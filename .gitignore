@@ -1,3 +1,7 @@
 *.ncb
 *.suo
 source/Release/
+ninja/.ninja_deps
+ninja/.ninja_log
+ninja/build.ninja
+/ninja/Release

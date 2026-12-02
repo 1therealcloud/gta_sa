@@ -10,7 +10,7 @@
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
-#include "../../../deps/dx90bsdk/sdk/Include/d3d8.h"
+#include "d3d8.h"
 #undef MoveMemory
 #endif
 #include <rwcore.h>

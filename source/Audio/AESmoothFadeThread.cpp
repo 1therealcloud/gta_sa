@@ -1,7 +1,7 @@
 #include "AESmoothFadeThread.h"
 #include "AEAudioUtility.h"
 #include "../Maths/Maths.h"
-#include <prerelease/dsound.h>
+#include <dsound.h>
 
 #include "AEAudioChannel.h"
 

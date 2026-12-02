@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtasa", "source/gtasa.vcproj", "{CF09B42C-F10B-43B3-AC60-F168DE1155CA}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{CF09B42C-F10B-43B3-AC60-F168DE1155CA}.Debug.ActiveCfg = Debug|Win32
+		{CF09B42C-F10B-43B3-AC60-F168DE1155CA}.Debug.Build.0 = Debug|Win32
+		{CF09B42C-F10B-43B3-AC60-F168DE1155CA}.Release.ActiveCfg = Release|Win32
+		{CF09B42C-F10B-43B3-AC60-F168DE1155CA}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

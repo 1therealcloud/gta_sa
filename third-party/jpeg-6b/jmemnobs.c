@@ -25,7 +25,6 @@ extern void * malloc JPP((size_t size));
 extern void free JPP((void *ptr));
 #endif
 
-
 /*
  * Memory allocation and freeing are controlled by the regular library
  * routines malloc() and free().

@@ -1,7 +1,7 @@
 // PC only: the D3D9 texture and index buffer pools. libGTASA has a TexturePool.cpp in RwStuff with no code, right
 // after RwCam.cpp, and the original has this code (72fe10-730e50, its own inline copies first) after RwCam.cpp's
 // CameraSize and CameraDestroy.
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 #include <rwcore.h>
 #include "TexturePool.h"
 // the Direct3D device: rwcore.h declares it only if d3d9.h came before it, which a precompiled rwcore.h hasn't seen

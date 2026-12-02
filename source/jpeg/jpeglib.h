@@ -105,6 +105,10 @@ struct jpeg_decompress_struct
     char pad7c[0x134];
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 jpeg_error_mgr *jpeg_std_error(jpeg_error_mgr *err);
 void jpeg_CreateCompress(j_compress_ptr cinfo, int version, size_t structsize);
 void jpeg_CreateDecompress(j_decompress_ptr cinfo, int version, size_t structsize);
@@ -119,6 +123,10 @@ boolean jpeg_start_decompress(j_decompress_ptr cinfo);
 JDIMENSION jpeg_read_scanlines(j_decompress_ptr cinfo, JSAMPARRAY scanlines, JDIMENSION max_lines);
 boolean jpeg_finish_decompress(j_decompress_ptr cinfo);
 boolean jpeg_resync_to_restart(j_decompress_ptr cinfo, int desired);
+
+#ifdef __cplusplus
+}
+#endif
 
 #define jpeg_create_compress(cinfo) jpeg_CreateCompress((cinfo), JPEG_LIB_VERSION, sizeof(jpeg_compress_struct))
 #define jpeg_create_decompress(cinfo) jpeg_CreateDecompress((cinfo), JPEG_LIB_VERSION, sizeof(jpeg_decompress_struct))

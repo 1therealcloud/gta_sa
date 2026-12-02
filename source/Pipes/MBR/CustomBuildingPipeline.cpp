@@ -6,7 +6,7 @@
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
 // none of its IIDs (no <initguid.h>)
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include "d3d9.h"
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 #include "../../../RenderWare/driver/d3d9/d3d9rendst.h"

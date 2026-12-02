@@ -7,7 +7,7 @@
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
 // none of its IIDs (no <initguid.h>)
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include "d3d9.h"
 
 // RenderWare's D3D9 driver (RwD3D9SetMaterial, _rwD3D9SetPixelShader/VertexShader, _rwD3D9DrawIndexedPrimitive and
 // _rwD3D9DrawPrimitive are the SDK's rwcore.h's); AmbientSaturated isn't in the SDK's headers, but the driver's own

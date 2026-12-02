@@ -2,6 +2,7 @@
 
 #include "../Core/dma.h"
 
+class CEntity;
 class CVehicle;
 
 class CCranes

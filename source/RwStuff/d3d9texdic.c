@@ -1,5 +1,5 @@
-#include "RenderWare/driver/d3d9/d3d9raster.h"
-#include "RenderWare/driver/d3d9/d3d9rendst.h"
+#include "../../RenderWare/driver/d3d9/d3d9raster.h"
+#include "../../RenderWare/driver/d3d9/d3d9rendst.h"
 
 #include <string.h>
 

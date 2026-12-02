@@ -23,7 +23,7 @@
 #include <windows.h>
 #include <initguid.h>
 #include <winioctl.h>
-#include "../../../deps/dx90bsdk/sdk/Include/dplay.h"
+#include <dplay.h>
 #include <ios>
 #endif
 

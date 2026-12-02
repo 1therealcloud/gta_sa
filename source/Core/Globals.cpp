@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "dma.h"
 
 // Android's file, which PC has too: its .bss (b72940-b72960) and .data (8cd060-8cd068) sit between Game.cpp's and

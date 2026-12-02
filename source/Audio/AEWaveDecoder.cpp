@@ -1,5 +1,6 @@
 #include "AEWaveDecoder.h"
 #include <stdio.h>
+#include "../Core/dma.h"
 
 // real names unknown: named as Android's AEWaveDecoder.h:27-31, which marks them its own, from the format
 // CAEWaveDecoder::Initialise accepts (were 16, 2, 7000, and the 4 and 2 bytes per frame and sample)

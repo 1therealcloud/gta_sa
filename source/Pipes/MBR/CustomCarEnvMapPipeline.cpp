@@ -6,7 +6,7 @@
 #include <math.h>
 #include <string.h>
 // Direct3D 9 (the DirectX 9.0b SDK's)
-#include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 // the original's file works out Camera.h's constants at startup (8507e0, #383)
 #include "../../Core/Camera.h"
 #include "../../Effects/fx.h"

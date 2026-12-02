@@ -5,7 +5,7 @@
 #include <string.h>
 
 /* D3DX's matrix types, from the DirectX 9.0b SDK in deps, as d3d9device.h reaches d3d9.h */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9math.h"
+#include <d3dx9math.h>
 
 /* The D3D9 vertex shader cache and the default vertex shader pipeline callbacks (the SDK's
    world/pipe/p2/d3d9/d3d9vertexshader.c, rpworld.lib's d3d9vertexshader.obj, which has the game's bytes but for
@@ -295,7 +295,7 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 }
 
 /* D3DX's shader assembler */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9shader.h"
+#include <d3dx9shader.h>
 
 /* Writes a vertex shader for the descriptor in assembly, works out where its constants go (dispatch) and assembles
    it. rpworld.lib's d3d9vertexshader.obj (an older build, two fog range tests and the colouring apart) guides the

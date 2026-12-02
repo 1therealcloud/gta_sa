@@ -22,7 +22,7 @@
 // the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
 // definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
 // pointers start its .data (8cbab8)
-#include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"
+#include <wmsdk.h>
 #endif
 #include <stdio.h>
 #include <string.h>
@@ -43,7 +43,7 @@
 #include "AEWMADecoder.h"
 
 // PC only: the decoder that goes through Windows Media (0x20038 bytes)
-class CAudioFileWindowsMedia : public CAEStreamingDecoder
+class CAEWMADecoder : public CAEStreamingDecoder
 {
 #if defined(PLATFORM_LINUX)
     // the Linux port's: FFmpeg reading the track's data stream, as wmvcore's sync reader reads it on PC
@@ -54,14 +54,14 @@ class CAudioFileWindowsMedia : public CAEStreamingDecoder
     uint8 _pad8[0x20038 - 8];  // not declared yet
 #endif
 public:
-    CAudioFileWindowsMedia(CAEDataStream *dataStream);
+    CAEWMADecoder(CAEDataStream *dataStream);
     virtual bool Initialise();
     virtual long FillBuffer(void *, unsigned long);
     virtual long GetStreamLengthMs();
     virtual long GetStreamPlayTimeMs();
     virtual void SetCursor(unsigned long);
     virtual long GetSampleRate();
-    virtual ~CAudioFileWindowsMedia();
+    virtual ~CAEWMADecoder();
     virtual int GetStreamID();
 };
 
@@ -333,7 +333,7 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
             pDecoder = new CAEWaveDecoder(pStream);
             break;
         case USER_TRACK_WMA:
-            pDecoder = new CAudioFileWindowsMedia(pStream);
+            pDecoder = new CAEWMADecoder(pStream);
             break;
         }
         if (!pDecoder)

@@ -1,5 +1,5 @@
 #ifndef PLATFORM_LINUX // nothing here reads it; the Linux port has no DirectX SDK (docs/linux-port.md)
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include "d3d9.h"
 #endif
 #include <rwcore.h>
 

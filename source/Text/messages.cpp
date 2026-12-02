@@ -231,6 +231,10 @@ Int16 CMessages::CutString(Int16 CharNum, char *pInString, char **ppCutStrings)
     return NumStrings;
 }
 
+void CMessages::AddMessage(GxtChar *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
+{
+}
+
 void CMessages::AddMessage(char *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
 {
     Int16 Index;

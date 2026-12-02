@@ -1,5 +1,6 @@
 #include "AEDataStream.h"
 #include "AEStreamTransformer.h"
+#include "../Maths/Maths.h"
 
 CAEStreamTransformer AEStreamTransformer;
 

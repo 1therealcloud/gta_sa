@@ -2,7 +2,7 @@
 #include <string.h>
 
 /* Direct3D 9 first, so that rwcore.h gives the driver's macros */
-#include "../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 #include <rwcore.h>
 #include <rpworld.h>
 #include <rpskin.h>

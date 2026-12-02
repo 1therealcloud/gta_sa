@@ -1,6 +1,6 @@
-#include "RenderWare/driver/d3d9/d3d9raster.h"
-#include "RenderWare/driver/d3d9/d3d9rendst.h"
-#include "RenderWare/driver/d3d9/d3d9convrt.h"
+#include "../../RenderWare/driver/d3d9/d3d9raster.h"
+#include "../../RenderWare/driver/d3d9/d3d9rendst.h"
+#include "../../RenderWare/driver/d3d9/d3d9convrt.h"
 
 /* The D3D9 driver's rasters (the SDK's driver/d3d9/d3d9raster.c). The game's copy isn't rwcore.lib's d3d9raster.obj: it
    was changed and built with the game's own compiler, among the game's objects (4c9970-4cd35f). Android's driver is
@@ -48,7 +48,7 @@ const _rwRasterConvData _rwRasterConvTable[] = {
 };
 
 /* The D3D9 driver's Im2D rendering (d3d92drend.c) */
-#include "RenderWare/driver/d3d9/d3d92drend.h"
+#include "../../RenderWare/driver/d3d9/d3d92drend.h"
 
 /* The rasters with video memory, to release and restore with the device (an RwFreeList entry) */
 typedef struct _rxD3D9VideoMemoryRaster _rxD3D9VideoMemoryRaster;
@@ -80,84 +80,6 @@ struct _rwD3D9Palette
 
 RwBool _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode);
 RwBool _rwD3D9RasterUnlock(void *unused1, void *rasterIn, RwInt32 unused3);
-
-/* The game's index buffers and textures (TexturePool.cpp) */
-#include "TexturePool.h"
-
-/* The game's own, in place of the SDK's (d3d9device.obj's, which isn't linked). Its index buffers come from the game */
-RwBool
-RwD3D9IndexBufferCreate(RwUInt32 numIndices, void **indexBuffer)
-{
-    return SUCCEEDED(gtaD3D9IndexBufferCreate(numIndices, D3DFMT_INDEX16, (IDirect3DIndexBuffer9 **)indexBuffer));
-}
-
-/* The game's own, in place of D3D9pipe.obj's */
-void
-_rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry)
-{
-    RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(repEntry + 1);
-    void *owner = repEntry->owner;
-    RwUInt32 i;
-
-    if (owner != NULL && !RWD9DOBJECTISWORLDSECTOR(owner))
-    {
-        for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
-        {
-            if (!resEntryHeader->vertexStream[i].managed)
-            {
-                if (RWD9DOBJECTISGEOMETRY(owner))
-                {
-                    _rpD3D9RemoveDynamicGeometry((RpGeometry *)owner);
-                }
-                else if (RWD9DOBJECTISATOMIC(owner))
-                {
-                    _rpD3D9RemoveDynamicGeometry(RpAtomicGetGeometry((RpAtomic *)owner));
-                }
-
-                break;
-            }
-        }
-    }
-
-    if (resEntryHeader->indexBuffer != NULL)
-    {
-        gtaD3D9IndexBufferDestroy(resEntryHeader->indexBuffer);
-        resEntryHeader->indexBuffer = NULL;
-    }
-
-    if (resEntryHeader->vertexDeclaration != NULL)
-    {
-        RwD3D9DeleteVertexDeclaration(resEntryHeader->vertexDeclaration);
-        resEntryHeader->vertexDeclaration = NULL;
-    }
-
-    for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
-    {
-        void *vertexBuffer = resEntryHeader->vertexStream[i].vertexBuffer;
-
-        if (vertexBuffer != NULL)
-        {
-            if (resEntryHeader->vertexStream[i].managed)
-            {
-                RwD3D9DestroyVertexBuffer(resEntryHeader->vertexStream[i].stride,
-                                          resEntryHeader->vertexStream[i].stride * resEntryHeader->totalNumVertex,
-                                          vertexBuffer, resEntryHeader->vertexStream[i].offset);
-            }
-            else if (resEntryHeader->vertexStream[i].offset == 0 && !resEntryHeader->vertexStream[i].dynamicLock)
-            {
-                RwD3D9DynamicVertexBufferDestroy(vertexBuffer);
-            }
-
-            resEntryHeader->vertexStream[i].vertexBuffer = NULL;
-        }
-
-        resEntryHeader->vertexStream[i].offset = 0;
-        resEntryHeader->vertexStream[i].stride = 0;
-        resEntryHeader->vertexStream[i].geometryFlags = 0;
-        resEntryHeader->vertexStream[i].managed = FALSE;
-        resEntryHeader->vertexStream[i].dynamicLock = FALSE;
-    }
-}
 
 static void *
 rwD3D9RasterCtor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt32 sizeInObject __RWUNUSED__)

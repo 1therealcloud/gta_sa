@@ -1242,9 +1242,9 @@ png_set_filter_heuristics(png_structp png_ptr, int heuristic_method,
          else
          {
             png_ptr->inv_filter_weights[i] =
-               (png_uint_16)((double)PNG_WEIGHT_FACTOR*filter_weights[i]+0.5);
+               (png_uint_16)int32fromreal((double)PNG_WEIGHT_FACTOR*filter_weights[i]+0.5);
             png_ptr->filter_weights[i] =
-               (png_uint_16)((double)PNG_WEIGHT_FACTOR/filter_weights[i]+0.5);
+               (png_uint_16)int32fromreal((double)PNG_WEIGHT_FACTOR/filter_weights[i]+0.5);
          }
       }
    }
@@ -1284,9 +1284,9 @@ png_set_filter_heuristics(png_structp png_ptr, int heuristic_method,
       else if (filter_costs[i] >= 1.0)
       {
          png_ptr->inv_filter_costs[i] =
-            (png_uint_16)((double)PNG_COST_FACTOR / filter_costs[i] + 0.5);
+            (png_uint_16)int32fromreal((double)PNG_COST_FACTOR / filter_costs[i] + 0.5);
          png_ptr->filter_costs[i] =
-            (png_uint_16)((double)PNG_COST_FACTOR * filter_costs[i] + 0.5);
+            (png_uint_16)int32fromreal((double)PNG_COST_FACTOR * filter_costs[i] + 0.5);
       }
    }
 }

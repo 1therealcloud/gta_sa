@@ -76,8 +76,8 @@
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
-#include "../../../deps/dx90bsdk/sdk/Include/ddraw.h"
+#include <d3d9.h>
+#include <ddraw.h>
 #endif
 
 // Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at

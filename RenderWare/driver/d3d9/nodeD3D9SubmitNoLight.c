@@ -1,5 +1,5 @@
 /* Direct3D 9 first, so that rwcore.h gives the driver's state-caching macros (RwD3D9SetIndices and the rest) */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 #include "d3d9rendst.h"
 
 #include <string.h>

@@ -105,7 +105,7 @@
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
-#include "../../../deps/dx90bsdk/sdk/Include/dplobby.h"
+#include <dplobby.h>
 #endif
 
 // Android's definitions (its 79-107), in its order, which the original's .bss (969070-9690e8) follows. Under the

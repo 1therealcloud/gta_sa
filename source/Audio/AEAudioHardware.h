@@ -6,7 +6,7 @@
 #include "../Core/dma.h"
 #include <windows.h>
 #include <mmsystem.h>
-#include <prerelease/dsound.h>
+#include <dsound.h>
 
 // windows.h defines this as a macro, which would rename PlaySound below
 #ifdef PlaySound

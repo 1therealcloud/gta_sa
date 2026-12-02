@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "BugstarInterface.h"
+#include "../Core/dma.h"
 
 void CBug::AppendData(void *data, unsigned int size)
 {

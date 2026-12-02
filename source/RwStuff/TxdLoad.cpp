@@ -34,7 +34,7 @@ struct _rwStreamTexDictionary
 // precompiled header lays out the last defined first
 // labelled anisotropySupported: PC's counterpart of Android's CheckAniso (isAnisotropySupported, 0x746940) sets it from
 // the D3D9 caps
-bool AnisoAvailable;
+extern "C" bool8 anisotropySupported = 0;
 int32 rasNumLoaded;
 float rasLoadTime;
 int32 texNumLoaded;
@@ -91,7 +91,7 @@ RwTexture *RwTextureGtaStreamRead(RwStream *stream)
         RwTextureSetFilterMode(pTexture, rwFILTERMIPLINEAR);
     }
 
-    if (AnisoAvailable)
+    if (anisotropySupported)
     {
         if (RpAnisotTextureGetMaxAnisotropy(pTexture) >= 1 && g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
         {

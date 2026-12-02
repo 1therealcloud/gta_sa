@@ -83,7 +83,7 @@ class CWorldPeds { public: };
 #ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include), until its GL renderer gives the ramp
 #include <d3d9.h>
 #else
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include "d3d9.h"
 #endif
 
 // savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has

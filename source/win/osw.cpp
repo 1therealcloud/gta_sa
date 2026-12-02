@@ -899,21 +899,11 @@ static void Resolutions(HWND wnd)
         if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             aspect = (float)vm.height / vm.width;
-            printf("%f\n", aspect);
 
-            if (aspect != 0.75f && aspect != 0.8f)
-            {
-                if (aspect != 0.6f && aspect != 0.625f)
-                {
-                    continue;
-                }
-
+            if (aspect < 0.7f)
                 rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(WIDESCREEN)");
-            }
             else
-            {
                 rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
-            }
 
             RwInt32 index = (RwInt32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
@@ -948,7 +938,6 @@ RwBool FreeVideoModeList()
 extern "C" char **GetVideoModeStringArray_()
 {
     RwVideoMode vm;
-    float aspect;
 
     if (arrayOfVideomode)
     {
@@ -972,10 +961,7 @@ extern "C" char **GetVideoModeStringArray_()
 
         if (vm.flags & rwVIDEOMODEEXCLUSIVE)
         {
-            aspect = (float)vm.height / vm.width;
-
             if (vm.width >= 640 && vm.height >= 480 &&
-                (aspect == 0.8f || aspect == 0.75f || aspect == 0.6f || aspect == 0.625f) &&
                 ((vm.width == 640 && vm.height == 480) ||
                  dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > 0x2d00000))
             {
@@ -1723,11 +1709,7 @@ RwBool psSelectDevice()
         return FALSE;
 
     if (vm.flags & rwVIDEOMODEEXCLUSIVE)
-    {
-        RwInt32 refreshRate = GetRefreshRate(vm.width, vm.height, vm.depth);
-        if (refreshRate != -1)
-            RwD3D9EngineSetRefreshRate(refreshRate);
-    }
+        RwD3D9EngineSetRefreshRate(0); // let driver decide
 
     if (vm.flags & rwVIDEOMODEEXCLUSIVE)
     {

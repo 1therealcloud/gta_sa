@@ -2,7 +2,6 @@
 
 // system
 #pragma comment(lib, "winmm.lib")
-#pragma comment(lib, "ws2_32.lib")
 
 // directx
 #pragma comment(lib, "d3d9.lib")

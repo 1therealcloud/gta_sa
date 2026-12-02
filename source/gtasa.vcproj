@@ -532,22 +532,6 @@
 			</Filter>
 		</Filter>
 		<Filter
-			Name="Bugstar"
-			Filter="">
-			<File
-				RelativePath=".\Bugstar\BugstarInterface.cpp">
-			</File>
-			<File
-				RelativePath=".\Bugstar\BugstarInterface.h">
-			</File>
-			<File
-				RelativePath=".\Bugstar\BugstarPC.cpp">
-			</File>
-			<File
-				RelativePath=".\Bugstar\BugstarPC.h">
-			</File>
-		</Filter>
-		<Filter
 			Name="Buildings"
 			Filter="">
 			<File
@@ -1520,25 +1504,6 @@
 			</File>
 			<File
 				RelativePath=".\ModelInfo\WeaponModelInfo.h">
-			</File>
-		</Filter>
-		<Filter
-			Name="Network"
-			Filter="">
-			<File
-				RelativePath=".\Network\NetMessages.cpp">
-			</File>
-			<File
-				RelativePath=".\Network\NetMessages.h">
-			</File>
-			<File
-				RelativePath=".\Network\network.cpp">
-			</File>
-			<File
-				RelativePath=".\Network\NetworkPC.cpp">
-			</File>
-			<File
-				RelativePath=".\Network\NetworkPC.h">
 			</File>
 		</Filter>
 		<Filter

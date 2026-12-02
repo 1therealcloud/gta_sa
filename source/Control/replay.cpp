@@ -68,7 +68,70 @@
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing gives the packet
 // types' real names to give their order.
 
-#include "../Network/NetMessages.h"
+// A vehicle's panel damage from a replay: copy each panel's status that differs and let the car show it; the rear
+// panels have no SetPanelDamage. (Moved here from Network/NetMessages.cpp, its only user is this file.)
+// a panel's status's place in m_Panels, and its status in a m_Panels
+#define PANEL_SHIFT(Panel) ((Panel) * DT_PANEL_STATUS_BITS)
+#define PANEL_STATUS(Panels, Panel) (((Panels) >> PANEL_SHIFT(Panel)) & DT_PANEL_STATUS_MASK)
+
+static void ApplyPanelDamageToCar(UInt32 PanelDamage, CAutomobile *pVeh, bool bDontSpawnStuff)
+{
+    UInt32 Mask;
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_LEFT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_LEFT_PANEL) != PANEL_STATUS(PanelDamage, FRONT_LEFT_PANEL))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_LEFT_PANEL) << PANEL_SHIFT(FRONT_LEFT_PANEL));
+        pVeh->SetPanelDamage(FRONT_LEFT_PANEL, bDontSpawnStuff);
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_RIGHT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_RIGHT_PANEL) != PANEL_STATUS(PanelDamage, FRONT_RIGHT_PANEL))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_RIGHT_PANEL) << PANEL_SHIFT(FRONT_RIGHT_PANEL));
+        pVeh->SetPanelDamage(FRONT_RIGHT_PANEL, bDontSpawnStuff);
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_LEFT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_LEFT_PANEL) != PANEL_STATUS(PanelDamage, REAR_LEFT_PANEL))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_LEFT_PANEL) << PANEL_SHIFT(REAR_LEFT_PANEL));
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_RIGHT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_RIGHT_PANEL) != PANEL_STATUS(PanelDamage, REAR_RIGHT_PANEL))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_RIGHT_PANEL) << PANEL_SHIFT(REAR_RIGHT_PANEL));
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(WINDSCREEN_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, WINDSCREEN_PANEL) != PANEL_STATUS(PanelDamage, WINDSCREEN_PANEL))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, WINDSCREEN_PANEL) << PANEL_SHIFT(WINDSCREEN_PANEL));
+        pVeh->SetPanelDamage(WINDSCREEN_PANEL, bDontSpawnStuff);
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_BUMPER);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_BUMPER) != PANEL_STATUS(PanelDamage, FRONT_BUMPER))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_BUMPER) << PANEL_SHIFT(FRONT_BUMPER));
+        pVeh->SetBumperDamage(FRONT_BUMPER, bDontSpawnStuff);
+    }
+
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_BUMPER);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_BUMPER) != PANEL_STATUS(PanelDamage, REAR_BUMPER))
+    {
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_BUMPER) << PANEL_SHIFT(REAR_BUMPER));
+        pVeh->SetBumperDamage(REAR_BUMPER, bDontSpawnStuff);
+    }
+}
 
 // The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no
 // initialiser last defined first (decompiling.md, "The order of a file's .bss"). What the globals are isn't known, so

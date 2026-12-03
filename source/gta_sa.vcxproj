@@ -320,7 +320,6 @@
     <ClCompile Include="Objects\HandObject.cpp" />
     <ClCompile Include="Objects\Object.cpp" />
     <ClCompile Include="Objects\ObjectData.cpp" />
-    <ClCompile Include="Objects\ProcObjects.cpp" />
     <ClCompile Include="Objects\Projectile.cpp" />
     <ClCompile Include="Peds\CivilianPed.cpp" />
     <ClCompile Include="Peds\CopPed.cpp" />
@@ -349,9 +348,6 @@
     <ClCompile Include="Pipes\Mbr\CustomBuildingPipeline.cpp" />
     <ClCompile Include="Pipes\Mbr\CustomCarEnvMapPipeline.cpp" />
     <ClCompile Include="Pipes\Mbr\CustomPipelinesCommon.cpp" />
-    <ClCompile Include="Pipes\PC_GrassRenderer.cpp" />
-    <ClCompile Include="Pipes\PC_PlantsMgr.cpp" />
-    <ClCompile Include="Pipes\PC_PlantsMgr_overlay.cpp" />
     <ClCompile Include="Ragdoll\BoneNode.cpp" />
     <ClCompile Include="Ragdoll\IKChain.cpp" />
     <ClCompile Include="Renderer\2dEffect.cpp" />
@@ -439,7 +435,6 @@
     <ClCompile Include="Vehicles\Bike.cpp" />
     <ClCompile Include="Vehicles\Bmx.cpp" />
     <ClCompile Include="Vehicles\boat.cpp" />
-    <ClCompile Include="Vehicles\cargen.cpp" />
     <ClCompile Include="Vehicles\cranes.cpp" />
     <ClCompile Include="Vehicles\DamageMgr.cpp" />
     <ClCompile Include="Vehicles\door.cpp" />
@@ -456,7 +451,6 @@
     <ClCompile Include="Vehicles\VehicleAnimGroupData.cpp" />
     <ClCompile Include="Vehicles\WaterCreatures.cpp" />
     <ClCompile Include="Vehicles\WaterLevel.cpp" />
-    <ClCompile Include="Vu\CustomGrassPipe\PlantSurfPropMgr.cpp" />
     <ClCompile Include="Weapons\BulletInfo.cpp" />
     <ClCompile Include="Weapons\Explosion.cpp" />
     <ClCompile Include="Weapons\ProjectileInfo.cpp" />
@@ -697,7 +691,6 @@
     <ClInclude Include="Objects\HandObject.h" />
     <ClInclude Include="Objects\Object.h" />
     <ClInclude Include="Objects\ObjectData.h" />
-    <ClInclude Include="Objects\ProcObjects.h" />
     <ClInclude Include="Objects\Projectile.h" />
     <ClInclude Include="Peds\CivilianPed.h" />
     <ClInclude Include="Peds\copped.h" />
@@ -722,8 +715,6 @@
     <ClInclude Include="Pipes\Mbr\CustomBuildingPipeline.h" />
     <ClInclude Include="Pipes\Mbr\CustomCarEnvMapPipeline.h" />
     <ClInclude Include="Pipes\Mbr\CustomPipelinesCommon.h" />
-    <ClInclude Include="Pipes\PC_GrassRenderer.h" />
-    <ClInclude Include="Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="Ragdoll\BoneNode.h" />
     <ClInclude Include="Ragdoll\IKChain.h" />
     <ClInclude Include="Renderer\2DEffect.h" />
@@ -812,7 +803,6 @@
     <ClInclude Include="Vehicles\Bike.h" />
     <ClInclude Include="Vehicles\Bmx.h" />
     <ClInclude Include="Vehicles\Boat.h" />
-    <ClInclude Include="Vehicles\cargen.h" />
     <ClInclude Include="Vehicles\component.h" />
     <ClInclude Include="Vehicles\cranes.h" />
     <ClInclude Include="Vehicles\DamageMgr.h" />
@@ -830,7 +820,6 @@
     <ClInclude Include="Vehicles\VehicleAnimGroupData.h" />
     <ClInclude Include="Vehicles\WaterCreatures.h" />
     <ClInclude Include="Vehicles\WaterLevel.h" />
-    <ClInclude Include="Vu\CustomGrassPipe\PlantSurfPropMgr.h" />
     <ClInclude Include="Weapons\BulletInfo.h" />
     <ClInclude Include="Weapons\explosion.h" />
     <ClInclude Include="Weapons\ProjectileInfo.h" />

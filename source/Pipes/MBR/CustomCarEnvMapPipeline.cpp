@@ -594,7 +594,7 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
 // material and hoists each load above the store before it. A declaration-only callee (or a dead `if (0)` call to one,
 // which is what was tagged) makes `color` escaped, and each byte is stored before the next is loaded, as the original has.
 // (fm9, 2026-11-19) The four helpers are CustomPipelinesCommon.cpp's: libGTASA has a code-less CU of that name in
-// Pipes/MBR between CustomCarEnvMapPipeline.cpp and PC_GrassRenderer.cpp, where the original has their code and data.
+// Pipes/MBR between CustomCarEnvMapPipeline.cpp and the removed plant renderer, where the original has their code and data.
 // With them there, this file sees only their declarations, and both probes are gone.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {

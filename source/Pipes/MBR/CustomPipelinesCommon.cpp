@@ -1,6 +1,6 @@
 // PC's D3D9 render helpers the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
 // CCustomBuildingDNPipeline's CustomPipeRenderCB call them. libGTASA has a CustomPipelinesCommon.cpp in Pipes/MBR with
-// no code (its driver is OpenGL), between CustomCarEnvMapPipeline.cpp and PC_GrassRenderer.cpp, and that is where the
+// no code (its driver is OpenGL), between CustomCarEnvMapPipeline.cpp and the removed plant renderer, and that is where the
 // original has these four functions (5da640-5daae0) and the data they use (8d12d8-8d132c).
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"

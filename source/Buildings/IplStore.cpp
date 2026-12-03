@@ -28,7 +28,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cargen.h"
 // the original's file defines dinput.h's 51 GUIDs at 858634-858964, ahead of its MAX_HORIZ_MOUSE_ACCEL and right after
 // Building.cpp's .rdata, in its own .rdata's run: dinput.h read under INITGUID gives exactly those, in that order. cl
 // writes the last definition first and the file's plain .rdata where its last member is, so they're read after the
@@ -60,7 +59,7 @@ static void ReadBinaryIplHeader(CIPLFileBinaryHeader *pTo, const UInt8 *pFile)
         ppOffsets[i] = (void *)(u_native)Offset;
     }
     memcpy(&Offset, pFile + 8 * sizeof(Offset), sizeof(Offset));
-    pTo->pCarGenerators = (CFileCarGenerator *)(u_native)Offset;
+    pTo->pCarGenerators = (void *)(u_native)Offset;
     for (i = 0; i < 3; i++)
     {
         memcpy(&Offset, pFile + (9 + i) * sizeof(Offset), sizeof(Offset));
@@ -265,13 +264,6 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
             }
         }
 
-        if (p_Header->iNumCarGenerator > 0)
-        {
-            p_Header->pCarGenerators = (CFileCarGenerator *)(pData + (u_native)p_Header->pCarGenerators);
-
-            for (UInt32 i = 0; i < p_Header->iNumCarGenerator; i++)
-                CFileLoader::LoadCarGenerator(&p_Header->pCarGenerators[i], index);
-        }
     }
     else
     {
@@ -513,8 +505,6 @@ void CIplStore::RemoveIpl(int32 index)
             delete pEntity;
         }
     }
-
-    CTheCarGenerators::RemoveCarGenerators(index);
 }
 
 CRect &CIplStore::GetBoundingBox(int32 index)

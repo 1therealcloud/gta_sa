@@ -30,7 +30,6 @@
 #include "../Control/replay.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/loadingscreen.h"
-#include "../Pipes/PC_PlantsMgr.h"
 #include "Pools.h"
 #include "Renderer.h"
 #include "../Control/shopping.h"
@@ -70,7 +69,6 @@
 #include "../FrontEnd/menusystem.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Objects/BreakObject.h"
-#include "../Objects/ProcObjects.h"
 #include "../Peds/Gangs.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
@@ -79,7 +77,6 @@
 #include "../Peds/population.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Pipes/PC_GrassRenderer.h"
 #include "../Ragdoll/BoneNode.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
@@ -110,7 +107,6 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/WaterCreatures.h"
 #include "../Vehicles/WaterLevel.h"
-#include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponEffects.h"
@@ -293,7 +289,6 @@ void CGame::ReInitGameObjectVariables()
     CTimer::Initialise();
 
     CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
-    CTheCarGenerators::Init();
 
     CHeli::InitHelis();
     CMovingThings::Init();
@@ -313,7 +308,6 @@ void CGame::ReInitGameObjectVariables()
     CVehicleRecording::Init();
     gFireManager.Init();
     g_interiorMan.Init();
-    g_procObjMan.Init();
     g_waterCreatureMan.Init();
     g_realTimeShadowMan.Init();
     CStreaming::RemoveInappropriatePedModels();
@@ -362,7 +356,6 @@ void CGame::ShutDownForRestart()
 
     g_interiorMan.Exit();
 
-    g_procObjMan.Exit();
 
     g_waterCreatureMan.Exit();
 
@@ -503,9 +496,6 @@ void CGame::Process()
 
         CWeapon::UpdateWeapons();
 
-        if (!CCutsceneMgr::IsCutsceneRunning())
-            CTheCarGenerators::Process();
-
         if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
             CCranes::UpdateCranes();
 
@@ -570,7 +560,6 @@ void CGame::Process()
 
         CShadows::UpdatePermanentShadows();
 
-        CPlantMgr::Update(TheCamera.GetPosition());
 
         CCustomBuildingRenderer::Update();
 
@@ -584,8 +573,6 @@ void CGame::Process()
 
         if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
         {
-            if (millisecondTimer < GAME_STREAMING_BUSY_TIME)
-                CCarCtrl::GenerateRandomCars();
 
             CRoadBlocks::GenerateRoadBlocks();
             CCarCtrl::RemoveDistantCars();
@@ -598,7 +585,6 @@ void CGame::Process()
 
         g_interiorMan.Update();
 
-        g_procObjMan.Update();
 
         g_waterCreatureMan.Update(CTimer::GetTimeStepInSeconds());
     }
@@ -773,14 +759,11 @@ bool CGame::Shutdown()
 {
     g_breakMan.Exit();
     g_interiorMan.Exit();
-    g_procObjMan.Exit();
     g_waterCreatureMan.Exit();
 
     D3DPoolsSetEnabled(0);
     ShutdownStencilShadows();
 
-    CPlantMgr::Shutdown();
-    CGrassRenderer::Shutdown();
 
     CRopes::Shutdown();
     CVehicleRecording::ShutDown();

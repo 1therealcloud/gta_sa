@@ -24,7 +24,6 @@
 #include "../Control/replay.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Renderer/specialfx.h"
-#include "../Pipes/PC_PlantsMgr.h"
 #include "Renderer.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
@@ -617,7 +616,6 @@ void RenderScene()
 
     g_breakMan.Render(true);
 
-    CPlantMgr::Render();
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 

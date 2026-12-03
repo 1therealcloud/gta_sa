@@ -38,7 +38,6 @@
 #include "Renderer/specialfx.h"
 #include "Renderer/pointlights.h"
 #include "Renderer/weather.h"
-#include "Pipes/PC_PlantsMgr.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "Control/tag.h"
 #include "Control/entryexits.h"

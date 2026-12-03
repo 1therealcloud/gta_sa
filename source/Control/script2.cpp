@@ -31,7 +31,6 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cargen.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
 // the heading commands go through Maths.h's DEGTORAD and RADTODEG: libGTASA's rows 1975:31, 2036:25 and 2096:21 put
@@ -67,36 +66,14 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR:
     {
-        Int32 CarGeneratorIndex;
-
         CollectParameters(12);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        if (NewZ > SCRIPT_FIND_GROUND_Z)
-            NewZ += 0.015f;
-        CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
-            NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4],
-            ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10],
-            ScriptParams[11], 0, true);
-        ScriptParams[0] = CarGeneratorIndex;
+        ScriptParams[0] = -1;
         StoreParameters(1);
         return 0;
     }
     case COMMAND_SWITCH_CAR_GENERATOR:
-    {
-        CCarGenerator *CurrCarGen;
-
         CollectParameters(2);
-        CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
-        if (ScriptParams[1] == 0)
-            CurrCarGen->SwitchOff();
-        else if (ScriptParams[1] > 100)
-            CurrCarGen->SwitchOn();
-        else
-            CurrCarGen->GenerateNumber(ScriptParams[1]);
         return 0;
-    }
     case COMMAND_DISPLAY_ONSCREEN_TIMER:
     {
         UInt16 VarIndex;

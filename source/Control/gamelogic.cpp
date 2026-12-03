@@ -153,7 +153,6 @@ void CGameLogic::ResetStuffUponResurrection()
     TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
     CPad::GetPad(0)->StopShaking(0);
     CReferences::RemoveReferencesToPlayer();
-    CCarCtrl::CountDownToCarsAtStart = RESTART_POPULATION_COUNTDOWN;
     CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
     CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
     pPlayerInfo->pPed->ClearWeapons();  // PC only
@@ -355,7 +354,6 @@ void CGameLogic::Update()
 
             CReferences::RemoveReferencesToPlayer();
 
-            CCarCtrl::CountDownToCarsAtStart = RESTART_POPULATION_COUNTDOWN;
             CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
 
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
@@ -503,7 +501,6 @@ void CGameLogic::Update()
 
             CReferences::RemoveReferencesToPlayer();
 
-            CCarCtrl::CountDownToCarsAtStart = RESTART_POPULATION_COUNTDOWN;
             CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
 
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
@@ -587,7 +584,6 @@ void CGameLogic::Update()
 
             CReferences::RemoveReferencesToPlayer();
 
-            CCarCtrl::CountDownToCarsAtStart = RESTART_POPULATION_COUNTDOWN;
             CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
 
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;

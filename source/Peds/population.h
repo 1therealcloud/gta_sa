@@ -216,8 +216,8 @@ public:
     // 406ee0, GetCarGroupCarIsEmpty 406f00, GetNumPedsInGroup 406f20, GetNumCarsInGroup 406f40, IsCarInCarGroup
     // 406f50). Here the first eleven bodies are in the class and the last two come after it (fitted, #4475): each body
     // out of the class is 2 more symbols for every later key of the header's readers, and this split keeps main's count.
-    // The declaration place matters for carctrl's GenerateOneRandomCar (430050): with this block where the class's
-    // other members are, it doesn't match. The first body that reads m_PedGroups comes before the first that reads
+    // The declaration place matters: with this block where the class's other members are, it doesn't match. The first
+    // body that reads m_PedGroups comes before the first that reads
     // m_CarGroups, for Population.cpp's .bss to be the original's (the inlines here touch them before its definitions
     // do, docs/decompiling.md, "The order of a file's .bss")
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)

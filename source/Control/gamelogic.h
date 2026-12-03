@@ -15,7 +15,7 @@
 #define RESTART_FADE_IN_TIME 3.0f  // real name unknown
 #define RESTART_CLEAR_AREA_RANGE 4000.0f  // real name unknown: ClearExcitingStuffFromArea's range
 #define RESTART_PASS_TIME_MINUTES 720  // real name unknown: the 12 game hours a death or an arrest takes
-#define RESTART_POPULATION_COUNTDOWN 10  // real name unknown: CountDownToCarsAtStart's and m_CountDownToPedsAtStart's
+#define RESTART_POPULATION_COUNTDOWN 10  // real name unknown: m_CountDownToPedsAtStart
 #define FORCE_DEATH_TIME_PAST_EVENT 3001  // real name unknown: just past RESTART_WAIT_BEFORE_FADE
 #define FORCE_DEATH_FADE_OUT_TIME 4.0f  // real name unknown
 

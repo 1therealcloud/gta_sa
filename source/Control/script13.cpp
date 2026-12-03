@@ -54,7 +54,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cargen.h"
 #include "cheat.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
@@ -417,12 +416,8 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     return -1;
 }
 
-// Compiled as it is what emits this file's copies of CLoadMonitor::DisableAmbientCrime,
-// CCarGenerator::SetPlayerHasAlreadyOwnedCar, CTheCarGenerators::GetCarGenerator and AddSpecialPlate (479d30-479d70).
-// 2530 declares the generator index and the plate string at the top of the case, before CollectParameters: an
-// address-taken array's lifetime starts with its block, and only then is the plate string live with NewX, NewY and
-// NewZ, so that it opens the 12-byte slot the original shares with vStartPos, vecDiff and the text labels instead of
-// joining NewX's (frame-model.py live sets). 2533 converts each colour int to float in a statement of its own.
+// Car-generator opcodes are retained for script stream compatibility; their parameters are consumed, but generation
+// is intentionally unsupported.
 Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -672,42 +667,10 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE:
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
-        // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
-        Char CustomPlateString[9];
+        Char ignoredPlate[9];
         CollectParameters(12);
-        {
-            Int32 CarGeneratorIndex;
-
-            float NewX = *(float *)&ScriptParams[0];
-            float NewY = *(float *)&ScriptParams[1];
-            float NewZ = *(float *)&ScriptParams[2];
-
-            if (NewZ > SCRIPT_FIND_GROUND_Z)
-            {
-                NewZ += 0.015f;
-            }
-
-            CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
-                NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4], ScriptParams[5], ScriptParams[6],
-                ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11], 0, 1);
-
-            ReadTextLabelFromScript(CustomPlateString, 9);
-
-            for (int32 loop = 0; loop < 8; loop++)
-            {
-                if (CustomPlateString[loop] == '_' || CustomPlateString[loop] == 0)
-                {
-                    CustomPlateString[loop] = ' ';
-                }
-            }
-            CustomPlateString[8] = 0;
-
-            CTheCarGenerators::AddSpecialPlate(CarGeneratorIndex, CustomPlateString);
-
-            ScriptParams[0] = CarGeneratorIndex;
-        }
+        ReadTextLabelFromScript(ignoredPlate, 9);
+        ScriptParams[0] = -1;
         StoreParameters(1);
         return 0;
     }
@@ -1094,11 +1057,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_HAS_BEEN_OWNED_FOR_CAR_GENERATOR:
         CollectParameters(2);
-        {
-            CCarGenerator *CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
-
-            CurrCarGen->SetPlayerHasAlreadyOwnedCar(ScriptParams[1]);
-        }
         return 0;
     case COMMAND_SET_UP_CONVERSATION_NODE_WITH_SCRIPTED_SPEECH:
     {

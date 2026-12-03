@@ -14,19 +14,14 @@
 #include "../Maths/Quaternion.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
-#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/glass.h"
 #include "../RwStuff/ClumpLoad.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Vehicles/cargen.h"
 #include <stdio.h>
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Vehicles/handlingMgr.h"
-
-// Maths.h's RADTODEG: its parentheses are what LoadCarGenerator needs, and libGTASA's row 1703:16 puts the multiply
-// and the divide in one column (was `(pFileCarGen->m_r) * 180.0f / PI`)
 
 #include "../win/osw.h"
 #include "../RwStuff/NodeNamePlugin.h"
@@ -417,8 +412,6 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
 
                 pColModel->SetLevel(level);
 
-                if (pModel->GetModelType() == MI_TYPE_ATOMIC)
-                    CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo *)pModel);
             }
         }
 
@@ -955,21 +948,6 @@ CEntity *CFileLoader::LoadObjectInstance(const char *pLine)
            &objectInstance.lodIndex);
 
     return LoadObjectInstance(&objectInstance, name);
-}
-
-void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
-{
-    Int32 indexNew = CTheCarGenerators::CreateCarGenerator(
-        pFileCarGen->m_x, pFileCarGen->m_y, pFileCarGen->m_z, RADTODEG(pFileCarGen->m_r), pFileCarGen->m_modelID,
-        pFileCarGen->m_col1, pFileCarGen->m_col2, pFileCarGen->m_flagVal & 1, pFileCarGen->m_alarmChance,
-        pFileCarGen->m_lockedChance, pFileCarGen->m_minDelay, pFileCarGen->m_maxDelay, level,
-        pFileCarGen->m_flagVal & 2);
-
-    if (indexNew >= 0)
-    {
-        CCarGenerator *p_cargen = CTheCarGenerators::GetCarGenerator(indexNew);
-        p_cargen->SwitchOn();
-    }
 }
 
 CEntity *CFileLoader::LoadObjectInstance(CFileObjectInstance *pObject, const char *pName)

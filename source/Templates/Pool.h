@@ -211,7 +211,7 @@ inline T *CPool<T, S>::GetSlot(int32 index)
     return (T *)&m_aStorage[index];
 }
 
-// No test of the index for being negative, which Android's has: CPools::GetVehicle and CCarGenerator::Process go
+// No test of the index for being negative, which Android's has: CPools::GetVehicle goes
 // straight to the flags
 template <typename T, typename S>
 inline T *CPool<T, S>::GetAt(int32 index)

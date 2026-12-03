@@ -38,7 +38,6 @@
 #include "../Core/General.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
-#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/rubbish.h"
 #include "../RwStuff/handy.h"
@@ -1187,7 +1186,6 @@ void CCutsceneMgr::StartCutscene()
         TheCamera.TakeControlWithSpline(CCamera::TRANS_JUMP_CUT);
         TheCamera.SetWideScreenOn();
         CHud::SetHelpMessage(NULL, true, false, false);
-        CPlantMgr::PreUpdateOnceForNewCameraPos(TheCamera.GetPosition());
     }
 }
 

@@ -53,13 +53,8 @@
 #define CAR_CREATION_MAX_ROAD_DIST 230.0f  // real name unknown
 #define CAR_CREATION_VISIBLE_RADIUS 5.0f  // real name unknown
 
-// GenerateRandomCars and GenerateOneRandomCar: the random cars' limit, how many are made at the start (and the car
-// generators' close-generation count then), how often (ms, a power of two) an emergency vehicle is considered, the
-// creation distances, the cop cars' creation intervals (ms), the riots' chance of a cop car (in 128) and the direction
-// tests
-#define CAR_GEN_MAX_RANDOM_CARS 45  // real name unknown
-#define CAR_GEN_NUM_AT_START 100  // real name unknown
-#define CAR_GEN_CLOSE_COUNTER_AT_START 20  // real name unknown
+// The emergency-vehicle timer, vehicle creation distances and the cop cars' creation intervals (ms), the riots' chance
+// of a cop car (in 128) and the direction tests
 #define EMERGENCY_GEN_INTERVAL 4096  // real name unknown
 #define CAR_GEN_ONSCREEN_DIST 160.0f  // real name unknown: times the camera's GenerationDistMultiplier
 #define CAR_GEN_OFFSCREEN_DIST 38.0f  // real name unknown
@@ -369,7 +364,6 @@ public:
     static UInt32 LastTimeFireTruckCreated;
     static UInt32 LastTimeLawEnforcerCreated;
     static float TimeNextMadDriverChaseCreated;
-    static UInt8 CountDownToCarsAtStart;
     static bool bCarsGeneratedAroundCamera;
     static Int32 MiamiViceCycle;
     static UInt32 LastTimeMiamiViceGenerated;
@@ -474,9 +468,6 @@ public:
     static void JoinCarWithRoadAccordingToMission(CVehicle *pVehicle);
     static UInt8 JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
                                                 bool bBoat);
-    static void GenerateRandomCars();
-    static void GenerateOneRandomCar();
-    static void GenerateEmergencyServicesCar();
     static void ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link, Int8 InvertDirLink,
                                             float *pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
     static void SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,

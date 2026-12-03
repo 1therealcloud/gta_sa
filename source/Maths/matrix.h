@@ -82,7 +82,7 @@ public:
             (&xx)[i + 2] *= s;
         }
     }
-    // Scale(float)'s loop, one factor per column: ProcObjects.cpp's copy (5a2e60) counts the rows down
+    // Scale(float)'s loop, one factor per column: the original's copy (5a2e60) counts the rows down
     void Scale(float sx, float sy, float sz)
     {
         for (int32 i = 0; i < 12; i += 4)

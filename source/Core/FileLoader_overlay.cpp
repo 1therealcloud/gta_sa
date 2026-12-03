@@ -717,16 +717,6 @@ void CFileLoader::LoadStuntJump(const char *pLine)
     }
 }
 
-void CFileLoader::LoadCarGenerator(const char *pLine, int32 level)
-{
-    CFileCarGenerator carGen;
-
-    if (sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d", &carGen.m_x, &carGen.m_y, &carGen.m_z, &carGen.m_r,
-               &carGen.m_modelID, &carGen.m_col1, &carGen.m_col2, &carGen.m_flagVal, &carGen.m_alarmChance,
-               &carGen.m_lockedChance, &carGen.m_minDelay, &carGen.m_maxDelay) == 12)
-        LoadCarGenerator(&carGen, level);
-}
-
 void CFileLoader::LoadPickup(const char *pLine)
 {
     float x, y, z;
@@ -2118,7 +2108,7 @@ void CFileLoader::LoadScene(const char *pFilename)
                     LoadPickup(pLine);
                     break;
                 case LOADING_CARGENERATORS:
-                    LoadCarGenerator(pLine, 0);
+                    // Consume the section without creating ambient cars.
                     break;
                 case LOADING_STUNTJUMPS:
                     LoadStuntJump(pLine);

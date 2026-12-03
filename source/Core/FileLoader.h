@@ -46,23 +46,6 @@ public:
     int32 lodIndex;
 };
 
-class CFileCarGenerator
-{
-public:
-    float m_x;
-    float m_y;
-    float m_z;
-    float m_r;
-    int32 m_modelID;
-    int32 m_col1;
-    int32 m_col2;
-    int32 m_flagVal;
-    int32 m_alarmChance;
-    int32 m_lockedChance;
-    int32 m_minDelay;
-    int32 m_maxDelay;
-};
-
 class CBoundingBox;
 class CColModel;
 
@@ -88,7 +71,7 @@ struct CIPLFileBinaryHeader
     void *pEntryExits;
     void *pGarages;
     void *pPickups;
-    CFileCarGenerator *pCarGenerators;
+    void *pCarGenerators;
     void *pStuntJumps;
     void *pTimeCyclesMods;
     void *pPaths;
@@ -170,8 +153,6 @@ public:
     static CEntity *LoadObjectInstance(CFileObjectInstance *pObject, const char *pName);
     static void LoadZone(const char *pLine);
     static void LoadPickup(const char *pLine);
-    static void LoadCarGenerator(const char *pLine, int32 level);
-    static void LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level);
     static void LoadStuntJump(const char *pLine);
     static void LoadTimeCyclesModifier(const char *pLine);
 };

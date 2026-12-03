@@ -774,9 +774,6 @@
     <ClCompile Include="Objects\ObjectData.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Objects\ProcObjects.cpp">
-      <Filter>Objects</Filter>
-    </ClCompile>
     <ClCompile Include="Objects\Projectile.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
@@ -847,15 +844,6 @@
       <Filter>Pipes</Filter>
     </ClCompile>
     <ClCompile Include="Pipes\CustomBuildingRenderer.cpp">
-      <Filter>Pipes</Filter>
-    </ClCompile>
-    <ClCompile Include="Pipes\PC_GrassRenderer.cpp">
-      <Filter>Pipes</Filter>
-    </ClCompile>
-    <ClCompile Include="Pipes\PC_PlantsMgr.cpp">
-      <Filter>Pipes</Filter>
-    </ClCompile>
-    <ClCompile Include="Pipes\PC_PlantsMgr_overlay.cpp">
       <Filter>Pipes</Filter>
     </ClCompile>
     <ClCompile Include="Pipes\Mbr\CustomBuildingDNPipeline.cpp">
@@ -1119,9 +1107,6 @@
     <ClCompile Include="Vehicles\boat.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
-    <ClCompile Include="Vehicles\cargen.cpp">
-      <Filter>Vehicles</Filter>
-    </ClCompile>
     <ClCompile Include="Vehicles\cranes.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
@@ -1169,9 +1154,6 @@
     </ClCompile>
     <ClCompile Include="Vehicles\WaterLevel.cpp">
       <Filter>Vehicles</Filter>
-    </ClCompile>
-    <ClCompile Include="Vu\CustomGrassPipe\PlantSurfPropMgr.cpp">
-      <Filter>VU\CustomGrassPipe</Filter>
     </ClCompile>
     <ClCompile Include="Weapons\BulletInfo.cpp">
       <Filter>Weapons</Filter>
@@ -1890,9 +1872,6 @@
     <ClInclude Include="Objects\ObjectData.h">
       <Filter>Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\ProcObjects.h">
-      <Filter>Objects</Filter>
-    </ClInclude>
     <ClInclude Include="Objects\Projectile.h">
       <Filter>Objects</Filter>
     </ClInclude>
@@ -1951,12 +1930,6 @@
       <Filter>Pipes</Filter>
     </ClInclude>
     <ClInclude Include="Pipes\CustomBuildingRenderer.h">
-      <Filter>Pipes</Filter>
-    </ClInclude>
-    <ClInclude Include="Pipes\PC_GrassRenderer.h">
-      <Filter>Pipes</Filter>
-    </ClInclude>
-    <ClInclude Include="Pipes\PC_PlantsMgr.h">
       <Filter>Pipes</Filter>
     </ClInclude>
     <ClInclude Include="Pipes\Mbr\CustomBuildingDNPipeline.h">
@@ -2232,9 +2205,6 @@
     <ClInclude Include="Vehicles\Boat.h">
       <Filter>Vehicles</Filter>
     </ClInclude>
-    <ClInclude Include="Vehicles\cargen.h">
-      <Filter>Vehicles</Filter>
-    </ClInclude>
     <ClInclude Include="Vehicles\component.h">
       <Filter>Vehicles</Filter>
     </ClInclude>
@@ -2285,9 +2255,6 @@
     </ClInclude>
     <ClInclude Include="Vehicles\WaterLevel.h">
       <Filter>Vehicles</Filter>
-    </ClInclude>
-    <ClInclude Include="Vu\CustomGrassPipe\PlantSurfPropMgr.h">
-      <Filter>VU\CustomGrassPipe</Filter>
     </ClInclude>
     <ClInclude Include="Weapons\BulletInfo.h">
       <Filter>Weapons</Filter>

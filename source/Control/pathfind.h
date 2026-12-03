@@ -277,7 +277,6 @@ public:
     float GetCoorsX() { return (CoorsX / 8.0f); }
     float GetCoorsY() { return (CoorsY / 8.0f); }
     // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
-    // GenerateOneRandomCar reloads AutoPilot's nodes and links after each call, which the original doesn't
     CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), 0.0f); }
 };
 

@@ -28,7 +28,6 @@
 #include "../Peds/PopCycle.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Pipes/PC_GrassRenderer.h"
 #include "../Ragdoll/BoneNode.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/font.h"
@@ -87,11 +86,9 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/ProcObjects.h"
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
-#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/clouds.h"
 #include "../Renderer/Coronas.h"
@@ -114,7 +111,6 @@
 #include "../Task/cover.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
-#include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterCreatures.h"
@@ -303,8 +299,6 @@ bool CGame::InitialiseEssentialsAfterRW()
 
     if (!CCarFXRenderer::Initialise())
         return false;
-    if (!CGrassRenderer::Initialise())
-        return false;
     if (!CCustomBuildingRenderer::Initialise())
         return false;
 
@@ -346,9 +340,6 @@ bool CGame::Init1(const char *pDatFile)
 
     CQuadTreeNode::InitPool();
 
-    if (!CPlantMgr::Initialise())
-        return false;
-
     if (!CCustomRoadsignMgr::Initialise())
         return false;
 
@@ -387,7 +378,6 @@ bool CGame::Init1(const char *pDatFile)
 
     CPickups::Init();
 
-    CTheCarGenerators::Init();
     CGarages::Init();
     CAudioZones::Init();
 
@@ -580,7 +570,6 @@ bool CGame::Init3(const char *pDatFile)
     LoadingScreen("Loading the Game", "Procedural Interiors", NULL);
     g_interiorMan.Init();
 
-    g_procObjMan.Init();
 
     g_waterCreatureMan.Init();
 

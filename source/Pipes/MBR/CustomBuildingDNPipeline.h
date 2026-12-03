@@ -18,9 +18,6 @@ struct CDNGeomExtension
 
 class CCustomBuildingDNPipeline
 {
-    // the plants are lit by the same day and night balance
-    friend class CPlantMgr;
-
     static RxPipeline *ObjPipeline;
     static float m_fDNBalanceParam;
     static uint32 m_AtmDNWorkingIndex;

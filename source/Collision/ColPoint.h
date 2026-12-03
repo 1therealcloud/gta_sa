@@ -40,8 +40,8 @@ enum
 class CColPoint
 {
 public:
-    // public, where libGTASA's DWARF has it private (with no friend records): CCarCtrl::GenerateOneRandomCar and
-    // CPed::ProcessEntityCollision read it directly. Android's ColPoint.h makes both friends, but `friend class
+    // public, where libGTASA's DWARF has it private (with no friend records): CPed::ProcessEntityCollision reads it
+    // directly. Android's ColPoint.h makes CCarCtrl a friend, but `friend class
     // CCarCtrl;` is a name more in every unit including this (+1 on Stats.cpp's keys, which have no room; #2512's
     // CShopping::LoadStats failed at one too)
     CVector m_vecPosition;

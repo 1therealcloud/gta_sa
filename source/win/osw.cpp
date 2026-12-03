@@ -3573,18 +3573,15 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     break;
 
                 case GS_INIT_FRONTEND:
-                    FrontEndMenuManager.m_field33 = true;
-                    FrontEndMenuManager.m_MainMenu = true;
-
-                    if (videoModeNotSelected)
-                    {
-                        FrontEndMenuManager.m_PrefsResolution = GcurSelVM;
-                        FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
-                        videoModeNotSelected = FALSE;
-                    }
-
-                    gGameState = GS_FRONTEND;
-#pragma todo("patched by SA-MP: do not fade out a startup title screen")
+                    // Start a fresh game through the same setup used by the menu's New Game action,
+                    // but never enable or draw the frontend.
+#pragma todo("patched by SA-MP: bypass frontend and start a new game immediately")
+                    FrontEndMenuManager.m_MainMenu = false;
+                    FrontEndMenuManager.m_field33 = false;
+                    FrontEndMenuManager.m_field5c = false;
+                    FrontEndMenuManager.m_field5e = false;
+                    FrontEndMenuManager.WantsToLoad = false;
+                    FrontEndMenuManager.DoSettingsBeforeStartingAGame();
                     break;
 
                 case GS_FRONTEND:

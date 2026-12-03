@@ -1232,15 +1232,112 @@ static void RendererChanged(HWND hWndRenderer)
 }
 #endif
 
+#ifndef EDD_GET_DEVICE_INTERFACE_NAME
+#define EDD_GET_DEVICE_INTERFACE_NAME 0x00000001
+#endif
+
+// the monitor's model from its EDID ("PG27UCDM"), instead of the video card's name, which every output of a card shares
+static bool GetMonitorName(IDirect3D9 *direct3d, UINT adapter, char *name, size_t nameSize)
+{
+    MONITORINFOEXA monitorInfo;
+    DISPLAY_DEVICEA monitorDevice;
+    char registryPath[256] = "SYSTEM\\CurrentControlSet\\Enum\\";
+    HKEY registryKey;
+    BYTE edid[512];
+    DWORD edidSize = sizeof(edid);
+    DWORD valueType = 0;
+    LONG result;
+    HMONITOR monitor = direct3d ? direct3d->GetAdapterMonitor(adapter) : NULL;
+
+    ZeroMemory(&monitorInfo, sizeof(monitorInfo));
+    monitorInfo.cbSize = sizeof(monitorInfo);
+    ZeroMemory(&monitorDevice, sizeof(monitorDevice));
+    monitorDevice.cb = sizeof(monitorDevice);
+
+    if (!monitor || !GetMonitorInfoA(monitor, &monitorInfo) ||
+        !EnumDisplayDevicesA(monitorInfo.szDevice, 0, &monitorDevice, EDD_GET_DEVICE_INTERFACE_NAME))
+    {
+        return false;
+    }
+
+    // "\\?\DISPLAY#AUS27F5#5&14b0cd61&0&UID4355#{guid}" is the key "DISPLAY\AUS27F5\5&14b0cd61&0&UID4355"
+    const char *id = monitorDevice.DeviceID;
+    size_t length = strlen(registryPath);
+
+    if (strncmp(id, "\\\\?\\", 4) == 0)
+    {
+        id += 4;
+    }
+
+    for (; *id && *id != '{' && length < sizeof(registryPath) - 20; id++)
+    {
+        registryPath[length++] = *id == '#' ? '\\' : *id;
+    }
+
+    strcpy(registryPath + length, "Device Parameters");
+
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, registryPath, 0, KEY_READ, &registryKey) != ERROR_SUCCESS)
+    {
+        return false;
+    }
+
+    result = RegQueryValueExA(registryKey, "EDID", NULL, &valueType, edid, &edidSize);
+    RegCloseKey(registryKey);
+
+    if (result != ERROR_SUCCESS || valueType != REG_BINARY || edidSize < 128)
+    {
+        return false;
+    }
+
+    // four 18-byte descriptors from byte 54: the one that starts 00 00 00 FC holds the name, ended by 0A
+    for (int offset = 54; offset <= 108; offset += 18)
+    {
+        const BYTE *descriptor = edid + offset;
+        size_t count = 0;
+
+        if (descriptor[0] || descriptor[1] || descriptor[2] || descriptor[3] != 0xFC)
+        {
+            continue;
+        }
+
+        for (int i = 5; i < 18 && descriptor[i] != 0x0A && count + 1 < nameSize; i++)
+        {
+            name[count++] = (char)descriptor[i];
+        }
+
+        while (count > 0 && name[count - 1] == ' ')
+        {
+            count--;
+        }
+
+        name[count] = '\0';
+
+        return count > 0;
+    }
+
+    return false;
+}
+
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
+    IDirect3D9 *direct3d = Direct3DCreate9(D3D_SDK_VERSION);
 
     for (RwInt32 i = 0; i < monitorCount; i++)
     {
-        SendMessageA(hWndDevice, CB_ADDSTRING, 0, (LPARAM)subsystemInfo[i].name);
+        char monitorName[64];
+
+        SendMessageA(hWndDevice, CB_ADDSTRING, 0,
+                     (LPARAM)(GetMonitorName(direct3d, (UINT)i, monitorName, sizeof(monitorName))
+                                  ? monitorName
+                                  : subsystemInfo[i].name));
         SendMessageA(hWndDevice, CB_SETITEMDATA, i, i);
+    }
+
+    if (direct3d)
+    {
+        direct3d->Release();
     }
 
     SendMessageA(hWndDevice, CB_SETCURSEL, uiAdapter, 0);

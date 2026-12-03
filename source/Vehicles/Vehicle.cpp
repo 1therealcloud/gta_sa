@@ -1661,10 +1661,6 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         }
     }
 
-    if (GetIsLawEnforcer() && pInflictor == FindPlayerPed())
-    {
-        FindPlayerPed()->SetWantedLevelNoDrop(1);
-    }
 }
 
 void CVehicle::ProcessDelayedExplosion()

@@ -92,15 +92,7 @@ public:
     void Initialise();
     static void InitialiseStaticVariables();
     void Reset();
-    void Update();
-    void UpdateWantedLevel();
-    void RegisterCrime(eCrimeType CrimeType, const CVector &Pos, s_native IDKey, bool bPoliceDontReallyCare);
-    void RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, s_native IDKey,
-                                   bool bPoliceDontReallyCare);
     void SetWantedLevel(Int32 NewLev);
-    void CheatWantedLevel(Int32 NewLev);
-    void SetWantedLevelNoDrop(Int32 NewLev);
-    void ClearWantedLevelAndGoOnParole();
     static void SetMaximumWantedLevel(Int32 NewMaxLev);
     eWantedLevel GetWantedLevel() { return m_WantedLevel; }
     void SetSwatRequired(bool);
@@ -111,20 +103,13 @@ public:
     bool AreFbiRequired();
     bool AreArmyRequired();
     Int32 NumOfHelisRequired();
-    void ResetPolicePursuit();
     bool PoliceBackOff() const { return m_PoliceBackOff || m_PoliceBackOffGarage || m_EverybodyBackOff; }
     void ClearQdCrimes();
-    bool AddCrimeToQ(eCrimeType ArgCrimeType, s_native ArgCrimeID, const CVector &Coors, bool bArgAlreadyReported,
-                     bool bArgPoliceDontReallyCare);
-    void UpdateCrimesQ();
-    void ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bPoliceDontReallyCare);
     bool CanCopJoinPursuit(CCopPed *pCopPed) const;
     bool SetPursuitCop(CCopPed *pCopPed);
     void RemovePursuitCop(CCopPed *pCopPed);
     bool IsInPursuit(CCopPed *pCopPed);
     void RemoveExcessPursuitCops();
-    static Int32 WorkOutPolicePresence(CVector Coors, float Radius);
-    static void UpdateEachFrame();
     bool IsClosestCop(CPed *pPed, const int iClosest) const;
 private:
     static bool CanCopJoinPursuit(CCopPed *pCopPed, const uint8 nMaxCopsInPursuit, CCopPed **ppCopsInPursuit,

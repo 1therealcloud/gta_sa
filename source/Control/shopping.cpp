@@ -735,10 +735,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
                                                                  ms_prices[index].clothes.type);
 
-        int32 modelType = CClothes::GetTextureDependency(ms_prices[index].clothes.type);
-        if (modelType == CLOTHES_SHIRT || modelType == CLOTHES_TROUSERS || modelType == CLOTHES_HEAD ||
-            modelType == CLOTHES_GLASSES || modelType == CLOTHES_HAT)
-            FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
         break;
     }
     case HaircutPrices:
@@ -750,7 +746,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
                                                                  ms_prices[index].clothes.type);
-        FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
         break;
     case TattoosPrices:
         CStats::ModifyStat(TATTOO_BUDGET, price);

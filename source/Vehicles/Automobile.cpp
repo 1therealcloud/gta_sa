@@ -1728,14 +1728,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
     if (fImpulse > fDamageThreshhold && GetStatus() != STATUS_WRECKED)
     {
-        if (GetIsLawEnforcer() && FindPlayerVehicle() && pDamageEntity == FindPlayerVehicle() &&
-            GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
-            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
-        {
-            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
-        }
-
         if (GetStatus() == STATUS_PLAYER && fImpulse > 50.0f)
         {
             uint8 nFreq = MIN(250.0f, fImpulse / m_fMass * 800.0f + 100.0f);
@@ -6593,10 +6585,6 @@ void CAutomobile::ScanForCrimes()
             // starts at column 11, `Dist = FindPlayerVehicle()` three tabs in
             CVector Dist;
             Dist = FindPlayerVehicle()->GetPosition() - GetPosition();
-            if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
-            {
-                CWorld::Players[CWorld::PlayerInFocus].pPed->SetWantedLevelNoDrop(WANTED_LEVEL1);
-            }
         }
     }
 }

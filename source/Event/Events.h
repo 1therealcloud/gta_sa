@@ -624,7 +624,6 @@ public:
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
     virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const;  // vtable 8
     virtual CEntity *GetSourceEntity() const;  // vtable 10
     virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
     virtual bool DoInformVehicleOccupants(CPed *pPed) const;  // vtable 13
@@ -836,18 +835,6 @@ public:
         if (GetInflictor()->pDriver && GetInflictor()->pDriver->IsPlayer())
             return true;
         return false;
-    }
-    virtual void ReportCriminalEvent(CPed *pPed) const  // vtable 8
-    {
-        if (IsCriminalEvent())
-        {
-            if (m_pKnockedDownPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, GetInflictor()->GetPosition(),
-                                                    (u_native)m_pInflictor->pDriver, false);
-            else
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, GetInflictor()->GetPosition(),
-                                                    (u_native)m_pInflictor->pDriver, false);
-        }
     }
     CPed *GetKnockedDownPed() const;
     CVehicle *GetInflictor() const { return m_pInflictor; }
@@ -1188,7 +1175,6 @@ public:
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
     virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const;  // vtable 8
     const CVehicle *GetVehicle() const { return m_pVehicle; }
     int GetDownTime() const { return m_nDownTime; }
     void SetPedOutCar(CPed *pPed);
@@ -1689,7 +1675,6 @@ public:
     virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
     virtual CEntity *GetSourceEntity() const;  // vtable 10
     virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const;  // vtable 8
     CVehicle *GetVehicle() const { return m_pVehicle; }
     CEntity *GetInflictor() const { return m_pInflictor; }
     eWeaponType GetWeaponUsed() const { return m_eWeaponUsed; }

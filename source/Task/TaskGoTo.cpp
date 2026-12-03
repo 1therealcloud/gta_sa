@@ -3066,31 +3066,10 @@ void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
         m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)
         {
-            LookForCarAlarms(pPed);
-            LookForStolenCopCars(pPed);
         }
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCriminalScanTime)
             LookForCriminals(pPed);
     }
-}
-
-void CTaskComplexWanderCop::LookForCarAlarms(CPed *pPed)
-{
-    if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-        FindPlayerVehicle()->IsAlarmActivated())
-    {
-        CVector vDiff;
-        vDiff.FromSubtract(FindPlayerVehicle()->GetPosition(), pPed->GetPosition());
-        if (vDiff.MagnitudeSqr() < ms_fCrimeDetectionRange * ms_fCrimeDetectionRange)
-            FindPlayerPed()->SetWantedLevelNoDrop(1);
-    }
-}
-
-void CTaskComplexWanderCop::LookForStolenCopCars(CPed *pPed)
-{
-    if (FindPlayerPed()->GetWantedLevel() == 0 && FindPlayerPed()->m_pMyVehicle &&
-        FindPlayerPed()->m_pMyVehicle->GetIsLawEnforcer())
-        FindPlayerPed()->SetWantedLevelNoDrop(1);
 }
 
 bool CTaskComplexWanderCop::LookForCriminals(CPed *pPed)

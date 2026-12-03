@@ -528,14 +528,6 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
 
     if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED)
     {
-        if (GetIsLawEnforcer() && FindPlayerVehicle() && GetDamageEntity() == FindPlayerVehicle() &&
-            GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
-            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
-        {
-            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
-        }
-
         fImpulse -= 25.0f;
         fImpulse *= pHandling->fCollisionDamageMultiplier;
 

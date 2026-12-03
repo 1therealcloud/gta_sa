@@ -759,8 +759,6 @@ public:
     virtual int GetWanderType() const { return WANDER_TYPE_COP; }
     virtual void ScanForStuff(CPed *pPed);
 private:
-    void LookForCarAlarms(CPed *pPed);
-    void LookForStolenCopCars(CPed *pPed);
     bool LookForCriminals(CPed *pPed);
     bool ShouldPursuePlayer(CPed *pPed) const;
 };

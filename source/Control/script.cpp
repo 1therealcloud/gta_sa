@@ -3744,14 +3744,6 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case COMMAND_GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER:
         return 0;
-    case COMMAND_ALTER_WANTED_LEVEL:
-        CollectParameters(2);
-        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevel(ScriptParams[1]);
-        return 0;
-    case COMMAND_ALTER_WANTED_LEVEL_NO_DROP:
-        CollectParameters(2);
-        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevelNoDrop(ScriptParams[1]);
-        return 0;
     case COMMAND_IS_WANTED_LEVEL_GREATER:
         CollectParameters(2);
         if (FindPlayerWanted(ScriptParams[0])->m_WantedLevel > ScriptParams[1])
@@ -3759,10 +3751,6 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         else
             LatestCmpFlagResult = FALSE;
         UpdateCompareFlag(LatestCmpFlagResult);
-        return 0;
-    case COMMAND_CLEAR_WANTED_LEVEL:
-        CollectParameters(1);
-        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevel(0);
         return 0;
     case COMMAND_SET_DEATHARREST_STATE:
         CollectParameters(1);

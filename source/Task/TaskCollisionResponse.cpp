@@ -308,13 +308,6 @@ void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
     pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_DIVE, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimEvasiveDiveCB, this);
-    if (m_pTargetVehicle && pPed->GetPedType() == PEDTYPE_COP && m_pTargetVehicle->pDriver &&
-        m_pTargetVehicle->pDriver->IsPlayer())
-    {
-        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, pPed->GetPosition(), (s_native)pPed,
-                                                        false);
-        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_SPEEDING, pPed->GetPosition(), (s_native)pPed, false);
-    }
 }
 
 void CTaskSimpleEvasiveDive::FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData)

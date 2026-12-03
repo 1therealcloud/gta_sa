@@ -281,13 +281,6 @@ void CCullZones::Update()
 
         CurrentFlags_Player = FindAttributesForCoors(TestCoors);
 
-        if (!bMilitaryZonesDisabled && (CurrentFlags_Player & ATTRZONE_MILITARYZONE))
-        {
-            if (FindPlayerPed()->IsAlive())
-            {
-                FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL5);
-            }
-        }
         break;
     }
 }

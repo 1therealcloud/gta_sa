@@ -587,7 +587,6 @@ void CGarage::Update(Int32 MyIndex)
                         if (bPlayerWasWanted)
                         {
                             bChargeMoney = true;
-                            FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
                         }
 
                         if (FindPlayerVehicle() &&

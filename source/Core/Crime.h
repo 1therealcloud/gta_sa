@@ -35,5 +35,4 @@ class CCrime
 {
 public:
     static void ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommitedby);
-    static float FindImmediateDetectionRange(eCrimeType CrimeType);
 };

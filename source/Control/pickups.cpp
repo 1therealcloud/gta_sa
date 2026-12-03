@@ -1675,7 +1675,6 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
     }
     else if (MI == MI_PICKUP_BRIBE)
     {
-        FindPlayerPed(0)->SetWantedLevel(MAX(0, FindPlayerPed()->GetWantedLevel() - 1));
         CStats::IncrementStat(POLICE_BRIBES, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;

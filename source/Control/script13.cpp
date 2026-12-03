@@ -547,9 +547,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_AMBIENT_CRIME_ENABLED:
         return 0;
-    case COMMAND_CLEAR_WANTED_LEVEL_IN_GARAGE:
-        FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
-        return 0;
     case COMMAND_SET_CHAR_SAY_CONTEXT_IMPORTANT:
         CollectParameters(5);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);

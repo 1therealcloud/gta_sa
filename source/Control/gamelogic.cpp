@@ -169,7 +169,6 @@ void CGameLogic::Update()
 
     CStats::UpdateRespectStat(0);
     CStats::UpdateSexAppealStat();
-    SetPlayerWantedLevelForForbiddenTerritories(false);
 
     if (CCutsceneMgr::IsCutsceneProcessing())
         return;
@@ -1094,40 +1093,6 @@ static CVector AreaLasVegas[NUM_AREA_LASVEGAS_POINTS] = {
     CVector(-2154.0f, 2497.0f, 0.0f), CVector(-2971.0f, 2180.0f, 0.0f), CVector(-3000.0f, 3000.0f, 0.0f),
     CVector(3000.0f, 3000.0f, 0.0f),
 };
-
-void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
-{
-    if (bAlways || (CTimer::m_FrameCounter & FORBIDDEN_TERRITORIES_FRAME_MASK) == FORBIDDEN_TERRITORIES_FRAME)
-    {
-        if (FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z)
-            return;
-
-        if (FindPlayerPed()->GetPedIntelligence()->GetTaskSwim())
-            return;
-
-        if (FindPlayerPed()->GetWantedLevel() >= WANTED_LEVEL4)
-            return;
-
-        if (CStats::GetStatValue(CITIES_PASSED) <= 1.0f)
-        {
-            if (IsPointWithinLineArea(AreaLasVegas, NUM_AREA_LASVEGAS_POINTS, FindPlayerCoors()))
-            {
-                FindPlayerPed()->SetWantedLevel(WANTED_LEVEL4);
-                if (bAlways)
-                    FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
-            }
-        }
-        if (CStats::GetStatValue(CITIES_PASSED) <= 0.0f)
-        {
-            if (IsPointWithinLineArea(AreaSanFran, NUM_AREA_SANFRAN_POINTS, FindPlayerCoors()))
-            {
-                FindPlayerPed()->SetWantedLevel(WANTED_LEVEL4);
-                if (bAlways)
-                    FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
-            }
-        }
-    }
-}
 
 float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
                                                        CVector *pVecToBarrier)

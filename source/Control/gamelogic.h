@@ -146,7 +146,6 @@ public:
     static bool SkipCanBeActivated();
     static bool IsSkipWaitingForScriptToFadeIn();
     static bool IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CVector TestPoint);
-    static void SetPlayerWantedLevelForForbiddenTerritories(bool bAlways);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
                                                       CVector *pVecToBarrier);
     static Int32 FindCityClosestToPoint(CVector Point);

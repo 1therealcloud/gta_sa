@@ -327,7 +327,6 @@ void CPlayerPed::ProcessControl()
 
     CPad *pPad = GetPadFromPlayer();
 
-    GetPlayerWanted()->Update();
 
     PruneReferences();
 
@@ -2108,16 +2107,6 @@ void CPlayerPed::Busted()
 void CPlayerPed::SetWantedLevel(Int32 NewLevel)
 {
     GetPlayerWanted()->SetWantedLevel(NewLevel);
-}
-
-void CPlayerPed::SetWantedLevelNoDrop(Int32 NewLevel)
-{
-    GetPlayerWanted()->SetWantedLevelNoDrop(NewLevel);
-}
-
-void CPlayerPed::CheatWantedLevel(Int32 NewLevel)
-{
-    GetPlayerWanted()->CheatWantedLevel(NewLevel);
 }
 
 // PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)

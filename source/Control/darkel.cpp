@@ -602,7 +602,6 @@ void CDarkel::Update()
             if (bProperKillFrenzy)
                 CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
             TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            FindPlayerPed()->SetWantedLevel(0);
 
             DealWithWeaponChangeAtEndOfFrenzy();
         }

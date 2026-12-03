@@ -3144,13 +3144,10 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             m_bWaitAfterEnteringCar = false;
         }
 
-        CWanted *pWanted = FindPlayerWanted();
-
         if (iTimeInMs > m_iNextTimeToScanForPeds)
         {
             m_bPedsNearby = false;
             m_bPedsReallyNear = false;
-            m_bCopNearby = false;
             m_iNextTimeToScanForPeds = iTimeInMs + ms_iScanForPedsFreq;
 
             CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
@@ -3168,21 +3165,6 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     if (fDistSqr < ms_fMinSecludedDistForSexSqr)
                         m_bPedsNearby = true;
 
-                    if (pNearbyPed->GetPedType() == PEDTYPE_COP && m_bHavingSex && pWanted &&
-                        pWanted->GetWantedLevel() < WANTED_LEVEL1)
-                    {
-                        bool bUsesCol = m_pPunterPed->m_pMyVehicle->GetUsesCollision();
-                        m_pPunterPed->m_pMyVehicle->SetUsesCollision(false);
-
-                        bool bLOS =
-                            CWorld::GetIsLineOfSightClear(pNearbyPed->GetPosition(), m_pPunterPed->GetPosition(), true,
-                                                          true, false, true, false, true, false);
-
-                        m_pPunterPed->m_pMyVehicle->SetUsesCollision(bUsesCol);
-
-                        if (bLOS)
-                            m_bCopNearby = true;
-                    }
                 }
             }
         }
@@ -3218,16 +3200,9 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
             bool bPadQuitPressed = Pads[0].GetAccelerate() || Pads[0].GetBrake();
             uint32 iRand = CGeneral::GetRandomNumber();
-            bool bInterrupted = false;
-
-            if (m_bCopNearby && pWanted && pWanted->GetWantedLevel() < WANTED_LEVEL1)
-            {
-                FindPlayerWanted()->SetWantedLevel(WANTED_LEVEL1);
-                bInterrupted = true;
-            }
 
             // Android's RAND_MAX / 4 and RAND_MAX / 8, 0x7fffffff there; this build's rand() stays under 0x8000
-            if (bPadQuitPressed || m_bPedsReallyNear || bInterrupted)
+            if (bPadQuitPressed || m_bPedsReallyNear)
             {
                 m_bHavingSex = false;
                 m_iLastTimeCarMoving = iTimeInMs;

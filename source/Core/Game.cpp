@@ -476,7 +476,6 @@ void CGame::Process()
         CSkidmarks::Update();
 
         CGlass::Update();
-        CWanted::UpdateEachFrame();
         CCreepingFire::Update();
 
         CSetPieces::Update();

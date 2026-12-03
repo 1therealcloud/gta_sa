@@ -137,7 +137,6 @@ public:
     static void DrawAreaName();
     static void DrawVehicleName();
     static void DrawMissionTimers();
-    static void DrawVitalStats();
     static void DrawRadar();
     static void DrawHelpText();
     static void DrawScriptText(Bool8 bBeforeFade);
@@ -158,7 +157,6 @@ public:
     static Int32 m_ZoneNameTimer;
     static Int32 m_ZoneFadeTimer;
     static Int32 m_ZoneState;
-    static bool8 bDrawingVitalStats;
     static bool m_Wants_To_Draw_Hud;
     static bool m_Wants_To_Draw_3dMarkers;
     static Int16 m_ItemToFlash;

@@ -74,7 +74,6 @@ int IsInRange10To15(int n) // real name unknown: named from what it does; nothin
 // last defined first
 CSprite2d CHud::Sprites[HUD_END];
 Int16 OddJob2On;
-bool8 CHud::bDrawingVitalStats;
 Int16 CHud::m_ItemToFlash;
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
@@ -572,123 +571,6 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     CFont::SetEdge(0);
 }
 
-// PC only (Android draws a CWidgetVitalStats): the stats window shown while the vital stats key is held
-void CHud::DrawVitalStats()
-{
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || TheCamera.m_WideScreenOn)
-        return;
-
-    eWeaponType CurrentWeaponType = FindPlayerPed()->GetWeapon()->m_eWeaponType;
-
-    if (CurrentWeaponType == WEAPONTYPE_TEC9)
-        CurrentWeaponType = WEAPONTYPE_MICRO_UZI;
-
-    CFont::SetBackground(false, false);
-    CFont::SetColor(CRGBA(225, 225, 225, 255));
-    CFont::SetWrapx(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-    CFont::SetRightJustifyWrap(0.0f);
-    CFont::SetProportional(true);
-
-    Int16 nTextX = SCREEN_SCALE_X(10.0f) + 40.0f;
-    Int16 nBarX = SCREEN_SCALE_X(90.0f) + 40.0f;
-    Int16 nBarOffsetY = SCREEN_SCALE_Y(5.0f);
-    Int16 nY;
-
-    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim() ||
-        (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9))
-    {
-        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f), SCREEN_SCALE_X(170.0f) + 40.0f,
-                                             RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f) + SCREEN_SCALE_Y(127.0f)),
-                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
-        nY = RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f) + SCREEN_SCALE_Y(15.0f);
-    }
-    else
-    {
-        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f) + SCREEN_SCALE_Y(15.0f),
-                                             SCREEN_SCALE_X(170.0f) + 40.0f,
-                                             RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f) + SCREEN_SCALE_Y(127.0f)),
-                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
-        nY = RsGlobal.screenHeight - SCREEN_SCALE_Y(140.0f) + SCREEN_SCALE_Y(15.0f) * 2;
-    }
-
-    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-    CFont::SetOrientation(FO_LEFT);
-    CFont::SetScale(SCREEN_SCALE_X(0.35f), SCREEN_SCALE_Y(0.9f));
-    CFont::SetColor(CRGBA(225, 225, 225, 255));
-    CFont::SetEdge(0);
-
-    CFont::PrintString(nTextX, nY, TheText.Get("STAT068"));
-    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                            100.0f * (CStats::GetStatValue(RESPECT_TOTAL) / 1000.0f), 0, false, true,
-                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-    nY += SCREEN_SCALE_Y(15.0f);
-
-    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim())
-    {
-        CFont::PrintString(nTextX, nY, TheText.Get("STAT225"));
-        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                                100.0f * (CStats::GetStatValue(UNDERWATER_BREATH_STAMINA) / 1000.0f), 0, false, true,
-                                CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-        nY += SCREEN_SCALE_Y(15.0f);
-    }
-    else if (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9)
-    {
-        CFont::PrintString(nTextX, nY, TheText.Get("CURWSKL"));
-
-        // the weapon's skill from the pistol's on: StatReactionValue holds each skill's time limit from 46 and its
-        // increment from 12 (Android's STAT_TIMELIMIT_PISTOL_SKILL and STAT_INC_PISTOL_SKILL)
-        Int32 nSkill = CWeaponInfo::GetSkillStatIndex(CurrentWeaponType) - WEAPONTYPE_PISTOL_SKILL;
-        float fWeaponStatIncrement = CStats::StatReactionValue[nSkill + 46] * CStats::StatReactionValue[nSkill + 12];
-        float fSkillRatio = CStats::GetStatValue(nSkill + WEAPONTYPE_PISTOL_SKILL);
-
-        if (fSkillRatio > 999.0f)
-            fSkillRatio = 1.0f;
-        else
-        {
-            fSkillRatio = (fSkillRatio + CStats::StatReactionValue[nSkill + 12] * 0.1f) / fWeaponStatIncrement;
-            fSkillRatio = CMaths::Floor(fSkillRatio) * fWeaponStatIncrement * 0.001f;
-        }
-
-        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f), fSkillRatio * 100.0f, 0, false,
-                                true, CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-        nY += SCREEN_SCALE_Y(15.0f);
-    }
-
-    CFont::PrintString(nTextX, nY, TheText.Get("STAT022"));
-    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                            100.0f * (CStats::GetStatValue(STAMINA) / 1000.0f), 0, false, true,
-                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-    nY += SCREEN_SCALE_Y(15.0f);
-
-    CFont::PrintString(nTextX, nY, TheText.Get("STAT023"));
-    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                            100.0f * (CStats::GetStatValue(BODY_MUSCLE) / 1000.0f), 0, false, true,
-                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-    nY += SCREEN_SCALE_Y(15.0f);
-
-    CFont::PrintString(nTextX, nY, TheText.Get("STAT021"));
-    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                            100.0f * (CStats::GetStatValue(FAT) / 1000.0f), 0, false, true,
-                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-    nY += SCREEN_SCALE_Y(15.0f);
-
-    CFont::PrintString(nTextX, nY, TheText.Get("STAT025"));
-    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, SCREEN_SCALE_X(70.0f), SCREEN_SCALE_Y(10.0f),
-                            100.0f * (CStats::GetStatValue(SEX_APPEAL) / 1000.0f), 0, false, true,
-                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
-    nY += SCREEN_SCALE_Y(15.0f) + SCREEN_SCALE_Y(3.0f);
-
-    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
-    CFont::SetOrientation(FO_RIGHT);
-    CFont::SetScale(SCREEN_SCALE_X(0.7f), SCREEN_SCALE_Y(0.7f));
-    CFont::SetEdge(1);
-    CFont::SetColor(CRGBA(200, 200, 200, 255));
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    sprintf(gString, "DAY_%d", CClock::CurrentDay);
-    CFont::PrintString(SCREEN_SCALE_X(160.0f) + 40.0f, nY, TheText.Get(gString));
-}
-
-// the label's name: Android has no such function
 void drawTripSkipText()
 {
     CHud::Sprites[HUD_SKIP_TRIP].Draw(CRect(SCREEN_SCALE_X(54.0f), RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(85.0f),
@@ -1548,22 +1430,6 @@ void CHud::DrawSubtitles()
                 CFont::PrintString(CTheScripts::MessageCentre * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
                                    RsGlobal.screenHeight - SCREEN_SCALE_Y(105.0f) - SCREEN_SCALE_Y(2.0f), m_Message);
             }
-            else if (bDrawingVitalStats)
-            {
-                CFont::SetScaleLang(SCREEN_SCALE_X(0.58f) * 0.8f, SCREEN_SCALE_Y(1.22f));
-                CFont::SetCentreSize(
-                    (RsGlobal.screenWidth - SCREEN_SCALE_X(20.0f) - SCREEN_SCALE_X(8.0f) - (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) * 0.8f);
-                // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20;
-                // was FAKEMATCH #1766): libGTASA's DrawSubtitles has no vital stats branch, so no
-                // column can exist here. The brackets round the other branch's x keep its sum ahead of
-                // SCREEN_SCALE_X(40.0f), as the original adds them; without them cl adds the 40 first
-                // and shares the last fadd with the other branch
-                CFont::PrintString(
-                    ((RsGlobal.screenWidth - SCREEN_SCALE_X(20.0f) - SCREEN_SCALE_X(8.0f) - (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) * 0.5f +
-                        (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) +
-                        SCREEN_SCALE_X(40.0f),
-                    RsGlobal.screenHeight - SCREEN_SCALE_Y(105.0f) - SCREEN_SCALE_Y(2.0f), m_Message);
-            }
             else
             {
                 CFont::SetCentreSize(RsGlobal.screenWidth - SCREEN_SCALE_X(20.0f) - SCREEN_SCALE_X(8.0f) -
@@ -1731,20 +1597,12 @@ void CHud::Draw()
 
     if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn)
     {
-        if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed()) && !FindPlayerVehicle())
-        {
-            bDrawingVitalStats = true;
-            DrawVitalStats();
-        }
-        else
-        {
-            bDrawingVitalStats = false;
-            DrawRadar();
-        }
+        // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
+        DrawRadar();
 
         static bool DisplayedHelperTextForTripSkip = false;
 
-        if (CGameLogic::SkipCanBeActivated() && !bDrawingVitalStats)
+        if (CGameLogic::SkipCanBeActivated())
         {
             drawTripSkipText();
 

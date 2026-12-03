@@ -456,7 +456,6 @@ public:
     bool ShiftTargetRightJustDown();
     bool GetAnaloguePadLeftJustUp();
     bool GetAnaloguePadRightJustUp();
-    Int16 GetDisplayVitalStats(CPed *pPed);
     bool CollectPickupJustDown();
     // libGTASA DWARF: Pad.cpp:3854 (was ForceCameraBehindPlayer, the label's name)
     Bool8 GetForceCameraBehindPlayer();

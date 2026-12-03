@@ -776,7 +776,7 @@ void Render2dStuffAfterFade()
 {
     CHud::DrawAfterFade();
 
-    CMessages::Display(false);
+    // Suppress the single-player upper-left brief-message window; big mission messages remain separate.
     RenderFontBuffer();
     CCredits::Render();
 }

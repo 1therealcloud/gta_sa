@@ -648,7 +648,7 @@ Int16 CPad::GetAnalogueUpDown()
 }
 
 // this and GetLookRight, CycleCameraModeUpJustDown, Next/LastStationJustUp, CycleWeaponLeftJustDown,
-// ShiftTargetLeftJustDown, JumpJustDown and GetDisplayVitalStats call Pad.h's JustDown/JustUp inlines, not their bodies
+// ShiftTargetLeftJustDown, JumpJustDown call Pad.h's JustDown/JustUp inlines, not their bodies
 // written out: the original's copies of LeftShoulder1Down to ButtonSquareJustDown are in Pad.cpp's run (53edb0-53ef20),
 // and nothing in the exe calls them. Two ifs, not one ||: with || cl puts the shared return false between the tests
 // and the last return, where the original has it at the end
@@ -1223,28 +1223,6 @@ bool CPad::ShiftTargetRightJustDown()
         return false;
 
     return NewState.RightShoulder2 && !OldState.RightShoulder2;
-}
-
-Int16 CPad::GetDisplayVitalStats(CPed *pPed)
-{
-    if (DisablePlayerControls)
-        return 0;
-    if (bDisablePlayerDisplayVitalStats)
-        return 0;
-
-    bool bHasGun = false;
-    if (pPed && (pPed->GetPedIntelligence()->GetTaskUseGun() ||
-                 (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
-                  pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)))
-        bHasGun = true;
-
-    Int32 M = Mode;
-    if (M >= 0 && M <= 3 && !bHasGun)
-    {
-        return LeftShoulder1Down();
-    }
-
-    return 0;
 }
 
 bool CPad::GetAnaloguePadUp()

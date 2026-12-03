@@ -16,8 +16,6 @@
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 UInt16 CTheZones::TotalNumberOfNavigationZones;
-bool8 CTheZones::ZonesVisited[ZONES_VISITED_GRID_SIZE][ZONES_VISITED_GRID_SIZE];
-uint32 CTheZones::ZonesRevealed;
 CZoneInfo CTheZones::ZoneInfoArray[MAX_ZONE_INFOS];
 UInt16 CTheZones::TotalNumberOfZoneInfos;
 CZone CTheZones::MapZoneArray[MAX_MAP_ZONES];
@@ -43,27 +41,6 @@ void CTheZones::InitZonesPopulationSettings()
         ZoneInfoArray[loop].RadarMode = RADARMODE_OFF;
         ZoneInfoArray[loop].bNoCops = false;
     }
-}
-
-void CTheZones::ResetZonesRevealed()
-{
-    ZonesRevealed = 0;
-
-    for (int32 i = 0; i < ZONES_VISITED_GRID_SIZE; i++)
-    {
-        for (int32 j = 0; j < ZONES_VISITED_GRID_SIZE; j++)
-        {
-            ZonesVisited[i][j] = false;
-        }
-    }
-}
-
-bool8 CTheZones::GetCurrentZoneLockedOrUnlocked(float x, float y)
-{
-    if (ZonesVisited[(UInt8)((x + 3000.0f) / ZONES_VISITED_CELL_SIZE)]
-                    [ZONES_VISITED_GRID_SIZE - 1 - (UInt8)((y + 3000.0f) / ZONES_VISITED_CELL_SIZE)])
-        return true;
-    return false;
 }
 
 void CTheZones::AssignZoneInfoForThisZone(UInt16 NewZoneIndex)
@@ -272,15 +249,6 @@ void CTheZones::Init()
     TotalNumberOfZoneInfos = 1;
 
     MaxZCoord = 2000.0f;
-    ZonesRevealed = 0;
-
-    for (int32 i = 0; i < ZONES_VISITED_GRID_SIZE; i++)
-    {
-        for (int32 j = 0; j < ZONES_VISITED_GRID_SIZE; j++)
-        {
-            ZonesVisited[i][j] = false;
-        }
-    }
 
     strcpy((char *)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
     strcpy((char *)&NavigationZoneArray[0].TextLabel, "SAN_AND");
@@ -322,21 +290,10 @@ void CTheZones::Init()
     MapZoneArray[0].Level = LEVEL_GENERIC;
 }
 
-void CTheZones::SetCurrentZoneAsUnlocked()
+void CTheZones::UpdateCurrentLevel()
 {
     CVector playerPosn = FindPlayerCoors();
     m_CurrLevel = GetLevelFromPosition(&playerPosn);
-
-    if (!CTheScripts::bPlayerIsOffTheMap && CGame::currArea == AREA_MAIN_MAP)
-    {
-        if (!GetCurrentZoneLockedOrUnlocked(playerPosn.x, playerPosn.y))
-        {
-            ZonesVisited[(UInt8)((playerPosn.x + 3000.0f) / ZONES_VISITED_CELL_SIZE)]
-                        [ZONES_VISITED_GRID_SIZE - 1 - (UInt8)((playerPosn.y + 3000.0f) / ZONES_VISITED_CELL_SIZE)] =
-                            true;
-            ZonesRevealed++;
-        }
-    }
 }
 
 void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1,
@@ -532,7 +489,7 @@ void CTheZones::Update()
     {
         if (CTimer::GetTimeInMilliseconds() - CountSeconds > 5000)
         {
-            SetCurrentZoneAsUnlocked();
+            UpdateCurrentLevel();
             CountSeconds = CTimer::GetTimeInMilliseconds();
         }
     }

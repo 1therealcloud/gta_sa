@@ -349,8 +349,6 @@ void CGame::ShutDownForRestart()
     for (Int16 C = 0; C < WORLD_MAX_PLAYERS; C++)
         CWorld::Players[C].Clear();
 
-    memset(CTheZones::ZonesVisited, 0, sizeof(CTheZones::ZonesVisited));
-
     CTheScripts::UndoBuildingSwaps();
     CTheScripts::UndoEntityInvisibilitySettings();
 
@@ -389,7 +387,6 @@ void CGame::ShutDownForRestart()
 
     g_realTimeShadowMan.Exit();
 
-    CTheZones::ResetZonesRevealed();
     CEntryExitManager::ShutdownForRestart();
     CShopping::ShutdownForRestart();
     CTagManager::ShutdownForRestart();

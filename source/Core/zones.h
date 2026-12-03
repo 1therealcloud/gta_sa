@@ -78,13 +78,10 @@ public:
     GxtChar *GetTranslatedName();
 };
 
-// CTheZones' tables: the navigation zones, the zone infos and the map zones (info.zon's), and the 10 x 10 grid of the
-// map's 600-unit squares the player has visited (ZonesVisited, its rows north to south)
+// CTheZones' navigation, zone-info, and map-zone tables (info.zon's).
 #define MAX_NAVIGATION_ZONES 380  // real name unknown
 #define MAX_ZONE_INFOS 380  // real name unknown
 #define MAX_MAP_ZONES 39  // real name unknown
-#define ZONES_VISITED_GRID_SIZE 10  // real name unknown
-#define ZONES_VISITED_CELL_SIZE 600.0f  // real name unknown
 
 class CTheZones
 {
@@ -97,8 +94,6 @@ public:
     static UInt16 TotalNumberOfZoneInfos;
     static CZone MapZoneArray[MAX_MAP_ZONES];
     static UInt16 TotalNumberOfMapZones;
-    static bool8 ZonesVisited[ZONES_VISITED_GRID_SIZE][ZONES_VISITED_GRID_SIZE];
-    static uint32 ZonesRevealed;
 private:
     static Bool8 ZoneIsEntirelyContainedWithinOtherZone(CZone *pSmallZone, CZone *pBigZone);
 public:
@@ -106,9 +101,7 @@ public:
     static void Init();
     static void InitZonesPopulationSettings();
     static void Update();
-    static void ResetZonesRevealed();
-    static void SetCurrentZoneAsUnlocked();
-    static bool8 GetCurrentZoneLockedOrUnlocked(float x, float y);
+    static void UpdateCurrentLevel();
     static void CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1,
                            float NewX2, float NewY2, float NewZ2, eLevelName level, Char *pTextLabel);
     static void AssignZoneInfoForThisZone(UInt16 NewZoneIndex);

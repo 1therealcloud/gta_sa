@@ -823,18 +823,6 @@ void CRadar::ChangeBlipColour(int32 nIndex, UInt32 nNewColour)
         ms_RadarTrace[ActualIndex].nColour = nNewColour;
 }
 
-bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
-{
-    if (FrontEndMenuManager.DisplayingMap && ms_RadarTrace[nIndex].bShortRange)
-    {
-        if (CTheZones::ZonesRevealed >= MAP_ZONES_REVEALED_FOR_ALL_BLIPS ||
-            CTheZones::GetCurrentZoneLockedOrUnlocked(ms_RadarTrace[nIndex].position.x, ms_RadarTrace[nIndex].position.y))
-            return true;
-        return false;
-    }
-    return true;
-}
-
 // Android's `default: return false;` inside the interior switch (no return after the if/else) keeps the first case's
 // `return true` where the original has it, and each group's tests in one `||` stop cl turning the last into a setcc.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
@@ -2068,8 +2056,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             {
                 if (!p_RadarTrace->bShortRange || AlphaMult <= 1.0f || FrontEndMenuManager.DisplayingMap)
                 {
-                    if (HasThisBlipBeenRevealed(BlipIndex))
-                        DrawRadarSprite(p_RadarTrace->nBlipSprite, screenPt.x, screenPt.y, 255);
+                    DrawRadarSprite(p_RadarTrace->nBlipSprite, screenPt.x, screenPt.y, 255);
                 }
             }
         }
@@ -2383,8 +2370,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         }
         else if (ms_RadarTrace[BlipIndex].nBlipSprite)
         {
-            if (HasThisBlipBeenRevealed(BlipIndex))
-                DrawRadarSprite(ms_RadarTrace[BlipIndex].nBlipSprite, screenPt.x, screenPt.y, 255);
+            DrawRadarSprite(ms_RadarTrace[BlipIndex].nBlipSprite, screenPt.x, screenPt.y, 255);
         }
     }
 }

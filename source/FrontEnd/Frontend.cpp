@@ -1370,13 +1370,13 @@ void CMenuManager::PrintRadioStationList()
 // the 70.0f floor as MAX (147), xxx/yyy computed after the status block (31: the CRect's stretch order is no closer).
 // (dlocals, 2026-11-14) No DWARF local to add: Android's PrintMap is empty, and the DWARF of its descendant
 // Menu_MapRender (MobileMenuMap.cpp) lists nothing ahead of the section loop that this lacks (SECTION_SCALE,
-// SECTION_BLANK_SCALE, max_n/s/w/e, `i, j` declared before xxx/yyy, status and MapTimeUpdater, AreaName; the legend's
+// max_n/s/w/e, `i, j` declared before xxx/yyy, status and MapTimeUpdater, AreaName; the legend's
 // halfy/x_position/y_position and an unused `int columnPoint` come after the loop). Measured with the commute log:
 // `Int32 i, j;` ahead of xxx/yyy, at the top or ahead of max_n leaves tv1528-1550 and $T1029-1035 as they are; dropping
 // the zoom block's PlayerCoors local (`CVector2D PlayerPos(FindPlayerCentreOfWorld_NoSniperShift(0))`) moves the tvs the
 // wrong way (+4, 1522 bytes).
 // (tvscan, 2026-11-14) No natural -12: the function's only redundant float brackets are the two `(MAP_OFFSET_ - 140.0f)`
-// (-2, tv1548), the float locals (SECTION_SCALE, SECTION_BLANK_SCALE, xxx, yyy) are all read more than once, and
+// (-2, tv1548), the float locals (SECTION_SCALE, xxx, yyy) are all read more than once, and
 // StretchX/StretchY without Android's new_size local go to 16 masked instructions. Unused ints inside the test's block,
 // just ahead of DrawRadarSectionMap, move the CRect's stretch temporaries (12: $T1029 -> $T1041, tvs unchanged, still 8
 // masked) but at 24 the tvs jump a pool (tv1550 -> tv1582) as well, so the stretch never catches up.
@@ -1488,12 +1488,12 @@ void CMenuManager::PrintMap()
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
     // the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
     float SECTION_SCALE = (NEW_MAP_SCALE / (RADAR_NUM_TILES / 2));
-    float SECTION_BLANK_SCALE = (NEW_MAP_SCALE / 5.0f);
 
     Int32 max_n = StretchY(MAP_WINDOW_TOP);
     Int32 max_s = StretchY(MAP_WINDOW_BOTTOM);
     Int32 max_w = StretchX(MAP_WINDOW_LEFT);
     Int32 max_e = StretchX(MAP_WINDOW_RIGHT);
+    Int32 i, j;
 
     float xxx = StretchX((MAP_OFFSET_X - NEW_MAP_SCALE));
     float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
@@ -1515,7 +1515,6 @@ void CMenuManager::PrintMap()
         status = false;
     }
 
-    Int32 i, j;
     if (InOptionsMenu)
     {
         if (m_field5b)
@@ -1575,27 +1574,6 @@ void CMenuManager::PrintMap()
     if (status || !InOptionsMenu)
     {
         CRadar::DrawRadarGangOverlay(true);
-        if (CTheZones::ZonesRevealed < MAP_ZONES_REVEALED_FOR_ALL_BLIPS)
-        {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
-            // do-whiles for for loops (same bytes, 4 early temporaries fewer)
-            i = 0;
-            do
-            {
-                j = 0;
-                do
-                {
-                    if (!CTheZones::ZonesVisited[i][j])
-                        CSprite2d::DrawRect(CRect(xxx + StretchX(SECTION_BLANK_SCALE) * i,
-                                                  yyy + StretchY(SECTION_BLANK_SCALE) * j,
-                                                  xxx + StretchX(SECTION_BLANK_SCALE) * (i + 1),
-                                                  yyy + StretchY(SECTION_BLANK_SCALE) * (j + 1)),
-                                            CRGBA(111, 137, 170, 200));
-                    j++;
-                } while (j < 10);
-                i++;
-            } while (i < 10);
-        }
         if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }
@@ -1620,9 +1598,7 @@ void CMenuManager::PrintMap()
 
         if (status)
         {
-            if (CTheZones::ZonesRevealed >= MAP_ZONES_REVEALED_FOR_ALL_BLIPS ||
-                (CTheZones::GetCurrentZoneLockedOrUnlocked(m_field70, m_field74) &&
-                 !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()))
+            if (!CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn())
             {
                 CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
                 CFont::SetWrapx(640.0f);

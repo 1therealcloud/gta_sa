@@ -3070,8 +3070,10 @@ void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
 
 int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup)
 {
-    // no test of the slot for -1, which Android's has
     int32 nSlot = GetWeaponSlot(weaponType);
+
+    if (nSlot < 0 || nSlot >= NUM_WEAPON_SLOTS)
+        return -1;
 
     if (m_WeaponSlots[nSlot].m_eWeaponType == weaponType)
     {

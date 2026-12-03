@@ -54,11 +54,11 @@ char *CFileLoader::LoadLine(s_native fid)
 
     for (linePosn = 0; ms_line[linePosn] != '\0'; linePosn++)
     {
-        if (ms_line[linePosn] < ' ' || ms_line[linePosn] == ',')
+        if ((unsigned char)ms_line[linePosn] < ' ' || ms_line[linePosn] == ',')
             ms_line[linePosn] = ' ';
     }
 
-    while (*pLineStart <= ' ' && *pLineStart != '\0')
+    while ((unsigned char)*pLineStart <= ' ' && *pLineStart != '\0')
         pLineStart++;
 
     return pLineStart;
@@ -87,7 +87,7 @@ char *CFileLoader::LoadLine(uint8 **ppData, int32 &size)
     *pLineStart = '\0';
 
     pLineStart = (char *)PC_Scratch;
-    while (*pLineStart <= ' ' && *pLineStart != '\0')
+    while ((unsigned char)*pLineStart <= ' ' && *pLineStart != '\0')
         pLineStart++;
 
     return pLineStart;

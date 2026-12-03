@@ -5,38 +5,6 @@
 
 sMenuScreen aScreens[] = {
     // 0
-    {"FEP_STA",
-     SCR_MAIN,
-     3,
-     {
-         {MENUOPT_SCROLL_STATS, "FES_PLA", TI_OPTION, 0, 0, 57, 120, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_MON", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_WEA", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_CRI", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_GAN", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_ACH", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_MIS", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SCROLL_STATS, "FES_MSC", TI_OPTION, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_MAIN, 0, 320, 380, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 1
-    {"FEH_LOA",
-     SCR_MAIN,
-     1,
-     {
-         {MENUOPT_CHOOSE_NEWGAME, "FES_NGA", TI_ENTER, SCR_NEWGAME, 0, 80, 150, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_JUMP, "FES_LOA", TI_ENTER, SCR_LOADGAME, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_JUMP, "FES_DEL", TI_ENTER, SCR_DELETEGAME, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
-     }},
-    // 2
-    {"FEH_BRI",
-     SCR_MAIN,
-     4,
-     {
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_MAIN, 0, 57, 410, {MENU_ALIGN_LEFT, 0}},
-     }},
-    // 3
     {"FEH_AUD",
      SCR_OPTIONS,
      1,
@@ -50,7 +18,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FET_DEF", TI_ENTER, SCR_DEFAULT_AUDIO, 0, 320, 367, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_MAIN, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 4
+    // 1
     {"FEH_DIS",
      SCR_OPTIONS,
      2,
@@ -65,177 +33,14 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FET_DEF", TI_ENTER, SCR_DEFAULT_DISPLAY, 0, 320, 365, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_OPTIONS, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 5
+    // 2
     {"FEH_MAP",
      SCR_MAIN,
      2,
      {
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_MAIN, 0, 57, 410, {MENU_ALIGN_LEFT, 0}},
      }},
-    // 6
-    {"FES_NGA",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FESZ_QR", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NO, "FEM_NO", TI_ENTER, SCR_GAME, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_NEWGAME, "FEM_YES", TI_ENTER, SCR_NEWGAME, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 7
-    {"FES_NGA",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FEN_NGS", TI_STRING, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_JUMP, "FEN_NGX", TI_ENTER, SCR_NEWGAME, 0, 320, 150, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_CHOOSE_MISSIONPACK, "FEN_MPX", TI_MPACK, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 8
-    {"FES_LMI",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FESZ_QM", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NO, "FEM_NO", TI_ENTER, SCR_GAME, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_LOAD_MISSION, "FEM_YES", TI_ENTER, 0, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 9
-    {"FET_LG",
-     SCR_GAME,
-     1,
-     {
-         {MENU_SUBTITLE, "FES_SEL", TI_STRING, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL1", TI_SLOT1, 0, 0, 80, 150, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL2", TI_SLOT2, 0, 0, 80, 170, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL3", TI_SLOT3, 0, 0, 80, 190, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL4", TI_SLOT4, 0, 0, 80, 210, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL5", TI_SLOT5, 0, 0, 80, 230, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL6", TI_SLOT6, 0, 0, 80, 250, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL7", TI_SLOT7, 0, 0, 80, 270, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL8", TI_SLOT8, 0, 0, 80, 290, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 490, 380, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 10
-    {"FES_DEL",
-     SCR_GAME,
-     2,
-     {
-         {MENU_SUBTITLE, "FES_SED", TI_STRING, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL1", TI_SLOT1, 0, 0, 80, 150, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL2", TI_SLOT2, 0, 0, 80, 170, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL3", TI_SLOT3, 0, 0, 80, 190, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL4", TI_SLOT4, 0, 0, 80, 210, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL5", TI_SLOT5, 0, 0, 80, 230, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL6", TI_SLOT6, 0, 0, 80, 250, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL7", TI_SLOT7, 0, 0, 80, 270, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTGAMESLOT, "FEM_SL8", TI_SLOT8, 0, 0, 80, 290, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 490, 380, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 11
-    {"FET_LG",
-     SCR_LOADGAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FESZ_QL", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NO, "FEM_NO", TI_ENTER, SCR_LOADGAME, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_YES, "FEM_YES", TI_ENTER, SCR_LOAD_WARNING, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 12
-    {"FES_DEL",
-     SCR_DELETEGAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FESZ_QD", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NO, "FEM_NO", TI_ENTER, SCR_DELETEGAME, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_YES, "FEM_YES", TI_ENTER, SCR_DELETE_WARNING, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 13
-    {"FET_LG",
-     SCR_LOADGAME,
-     0},
-    // 14
-    {"FES_DEL",
-     SCR_DELETEGAME,
-     0},
-    // 15
-    {"FES_DEL",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FES_DSC", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEM_OK", TI_ENTER, SCR_GAME, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 16
-    {"FET_SG",
-     -1,
-     0,
-     {
-         {MENU_SUBTITLE, "FES_SES", TI_STRING, 0, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL1", TI_SLOT1, SCR_SAVEGAMEPROCEED, 0, 80, 150, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL2", TI_SLOT2, SCR_SAVEGAMEPROCEED, 0, 80, 170, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL3", TI_SLOT3, SCR_SAVEGAMEPROCEED, 0, 80, 190, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL4", TI_SLOT4, SCR_SAVEGAMEPROCEED, 0, 80, 210, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL5", TI_SLOT5, SCR_SAVEGAMEPROCEED, 0, 80, 230, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL6", TI_SLOT6, SCR_SAVEGAMEPROCEED, 0, 80, 250, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL7", TI_SLOT7, SCR_SAVEGAMEPROCEED, 0, 80, 270, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_SELECTSAVESLOT, "FEM_SL8", TI_SLOT8, SCR_SAVEGAMEPROCEED, 0, 80, 290, {MENU_ALIGN_LEFT, 0}},
-         {MENUOPT_LEAVESAFEHOUSE, "FESZ_CA", TI_ENTER, 0, 0, 470, 380, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 17
-    {"FET_SG",
-     SCR_SAVEGAMELIST,
-     0,
-     {
-         {MENU_SUBTITLE, "FESZ_QZ", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NO, "FEM_NO", TI_ENTER, SCR_SAVEGAMELIST, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_YES, "FEM_YES", TI_ENTER, SCR_SAVE_WARNING_SCR, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 18
-    {"FET_SG",
-     SCR_SAVEGAMELIST,
-     0},
-    // 19
-    {"FET_SG",
-     SCR_SAVEGAMELIST,
-     0,
-     {
-         {MENU_SUBTITLE, "FES_SSC", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_RESUME, "FEM_OK", TI_ENTER, 0, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 20
-    {"FET_SG",
-     SCR_MAIN,
-     0,
-     {
-         {MENU_SUBTITLE, "", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEM_OK", TI_ENTER, 0, 0, 320, 270, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 21
-    {"FET_LG",
-     SCR_MAIN,
-     0,
-     {
-         {MENU_SUBTITLE, "", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEM_OK", TI_ENTER, 0, 0, 320, 270, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 22
-    {"FET_SG",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FES_CHE", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEM_OK", TI_ENTER, SCR_SAVEGAMELIST, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 23
+    // 3
     {"FEH_DIS",
      SCR_DISPLAY,
      7,
@@ -244,7 +49,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FEM_NO", TI_ENTER, SCR_DISPLAY, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_DEFAULT, "FEM_YES", TI_ENTER, SCR_DISPLAY, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 24
+    // 4
     {"FEH_AUD",
      SCR_AUDIO,
      6,
@@ -253,7 +58,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FEM_NO", TI_ENTER, SCR_AUDIO, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_DEFAULT, "FEM_YES", TI_ENTER, SCR_AUDIO, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 25
+    // 5
     {"FET_CTL",
      SCR_CONTROLLER_CONFIG_PC,
      3,
@@ -262,7 +67,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FEM_NO", TI_ENTER, SCR_CONTROLLER_CONFIG_PC, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_DEFAULT, "FEM_YES", TI_ENTER, SCR_CONTROLLER_CONFIG_PC, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 26
+    // 6
     {"FEA_TIT",
      SCR_AUDIO,
      4,
@@ -273,7 +78,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_SCAN, "FEA_SCN", TI_ENTER, SCR_AUDIO_MP3, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_AUDIO, 0, 320, 360, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 27
+    // 7
     {"FEH_DIS",
      SCR_DISPLAY,
      3,
@@ -287,7 +92,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_RESOLUTION, "FED_RES", TI_OPTION, SCR_DISPLAY_ADVANCED, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_DISPLAY, 0, 320, 360, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 28
+    // 8
     {"FEH_LAN",
      SCR_OPTIONS,
      3,
@@ -296,39 +101,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_LANGUAGE_SPANISH, "FEL_SPA", TI_ENTER, SCR_LANGUAGE, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_DISPLAY, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
      }},
-    // 29
-    {"FET_SG",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FED_LWR", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEC_OKK", TI_ENTER, SCR_SAVEGAMELIST, 0, 0, 0, {0, 0}},
-     }},
-    // 30
-    {"FET_SG",
-     SCR_SAVEGAMELIST,
-     0,
-     {
-         {MENU_SUBTITLE, "FEC_SVU", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_JUMP, "FEC_OKK", TI_ENTER, SCR_SAVEGAMELIST, 0, 0, 0, {0, 0}},
-     }},
-    // 31
-    {"FET_LG",
-     SCR_SAVEGAMELIST,
-     0,
-     {
-         {MENU_SUBTITLE, "FEC_SVU", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_NONE, "", TI_ENTER, 0, 0, 0, 0, {0, 0}},
-     }},
-    // 32
-    {"FET_LG",
-     SCR_GAME,
-     0,
-     {
-         {MENU_SUBTITLE, "FEC_LUN", TI_STRING, 0, 0, 0, 0, {0, 0}},
-         {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_GAME, 0, 0, 0, {0, 0}},
-     }},
-    // 33
+    // 9
     {"FET_OPT",
      SCR_MAIN,
      5,
@@ -339,16 +112,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FEH_LAN", TI_ENTER, SCR_LANGUAGE, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
      }},
-    // 34
-    {"FEM_MM",
-     -1,
-     0,
-     {
-         {MENUOPT_JUMP, "FEP_STG", TI_ENTER, SCR_GAME, 0, 320, 170, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FEP_OPT", TI_ENTER, SCR_OPTIONS, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FEP_QUI", TI_ENTER, SCR_QUIT, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-     }},
-    // 35
+    // 10
     {"FET_QG",
      SCR_MAIN,
      6,
@@ -357,7 +121,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_NOSELECTED, "FEM_NO", TI_ENTER, SCR_MAIN, 0, 320, 215, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_QUITGAME, "FEM_YES", TI_ENTER, SCR_MAIN, 0, 320, 240, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 36
+    // 11
     {"FET_CTL",
      SCR_OPTIONS,
      0,
@@ -368,7 +132,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FET_DEF", TI_ENTER, SCR_DEFAULT_CONTROLS, 0, 320, 275, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 37
+    // 12
     {"FET_CTL",
      SCR_CONTROLLER_CONFIG_PC,
      1,
@@ -377,11 +141,11 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP_CONTROLS_CAR, "FET_CCR", TI_ENTER, SCR_CONTROLLER_REDEFINE, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_CONTROLLER_CONFIG_PC, 0, 320, 270, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 38
+    // 13
     {"FET_CTL",
      SCR_REDEFINE_CHOICE,
      0},
-    // 39
+    // 14
     {"FEC_MOU",
      SCR_CONTROLLER_CONFIG_PC,
      2,
@@ -392,7 +156,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_MOUSE_FLYING, "FET_MFL", TI_OPTION, SCR_CONTROLLER_MOUSESETTINGS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 320, 290, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 40
+    // 15
     {"FEJ_TIT",
      SCR_CONTROLLER_CONFIG_PC,
      2,
@@ -405,27 +169,24 @@ sMenuScreen aScreens[] = {
          {MENUOPT_ONOFF_JOY_RIGHT_AXIS_INVERSION, "FEJ_RNA", TI_OPTION, SCR_CONTROLLER_JOYPADSETTINGS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 320, 370, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 41
+    // 16
     {"FET_PAU",
      -1,
      0,
      {
          {MENUOPT_RESUME, "FEP_RES", TI_ENTER, 0, 0, 320, 140, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FEH_SGA", TI_ENTER, SCR_GAME, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP, "FEH_MAP", TI_ENTER, SCR_MAP, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FEP_STA", TI_ENTER, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FEH_BRI", TI_ENTER, SCR_BRIEF, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP, "FEP_OPT", TI_ENTER, SCR_OPTIONS, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP, "FEP_QUI", TI_ENTER, SCR_QUIT, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
      }},
-    // 42
+    // 17
     {"",
      0,
      0,
      {
          {MENUOPT_NONE, "", TI_ENTER, 0, 0, 0, 0, {0, 0}},
      }},
-    // 43
+    // 18
     {"",
      0,
      0,

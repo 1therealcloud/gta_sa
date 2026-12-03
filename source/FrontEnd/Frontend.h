@@ -220,30 +220,6 @@ enum
 #define LOD_DEFAULT 1.2f  // real name unknown
 #define MOUSE_ACCEL_DEFAULT 0.0025f  // real name unknown
 
-// the stats screen (PrintStats): its categories (CStats::ConstructStatLine's; with STATS_COUNT_LINES for its line it
-// returns the category's number of lines), and the scroll: StretchY(STATS_SCROLL_STEP) / the speed (m_field4: the
-// normal speed, the fast one, or 0 stopped) every STATS_SCROLL_TIME ms, from STATS_SCROLL_START
-#define NUM_STATS_CATEGORIES 8  // real name unknown
-#define STATS_COUNT_LINES 99999  // real name unknown
-#define STATS_SCROLL_SPEED_NORMAL 150.0f  // real name unknown
-#define STATS_SCROLL_SPEED_FAST 20.0f  // real name unknown
-#define STATS_SCROLL_STEP 100.0f  // real name unknown
-#define STATS_SCROLL_TIME 40  // real name unknown
-#define STATS_SCROLL_START (-120.0f)  // real name unknown
-// the stats' lines, centred on STATS_X STATS_LINE_SPACING apart, wrap round between STATS_TOP and the screen's bottom
-// with STATS_GAP_LINES lines' gap; they are drawn above STATS_BOTTOM, fading in from STATS_FADE_IN_START to
-// STATS_FADE_IN_END and out from STATS_FADE_OUT_START to STATS_FADE_OUT_END, STATS_FADE_RATE alpha a unit
-#define STATS_X 450.0f  // real name unknown
-#define STATS_LINE_SPACING 54.0f  // real name unknown
-#define STATS_TOP 50.0f  // real name unknown
-#define STATS_BOTTOM 360.0f  // real name unknown
-#define STATS_GAP_LINES 7  // real name unknown
-#define STATS_FADE_IN_START 80.0f  // real name unknown
-#define STATS_FADE_IN_END 110.0f  // real name unknown
-#define STATS_FADE_OUT_START 300.0f  // real name unknown
-#define STATS_FADE_OUT_END 330.0f  // real name unknown
-#define STATS_FADE_RATE 8.0f  // real name unknown
-
 // the brief screen: BriefDisplay is the newest of the NUM_BRIEFS_SHOWN briefs shown, from NUM_BRIEFS_SHOWN - 1 to
 // BRIEF_DISPLAY_MAX (CMessages::PreviousBriefs's last)
 #define NUM_BRIEFS_SHOWN 4  // real name unknown
@@ -347,8 +323,8 @@ enum
 class CMenuManager
 {
 public:
-    bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
-    float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
+    bool8 m_field0;  // 0x00: reserved legacy frontend state
+    float m_field4;  // 0x04: reserved legacy frontend state; stats scrolling removed
     uint8 BriefDisplay;  // 0x08: Android's name: PrintBrief and AdditionalOptionInput use it as Android's does
     // libGTASA's DWARF members between BriefDisplay and m_PrefsUseVibration, as Android's (Frontend.h; was _pad09)
     int32 CurrentGallerySelected;  // 0x0c
@@ -400,7 +376,6 @@ public:
     bool8 m_WantsToRestartGame;  // 0x5d
     int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
     bool8 m_field5f;  // 0x5f
-    bool8 WantsToLoad;  // 0x60
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
     float MAP_OFFSET_X;  // 0x68
     float MAP_OFFSET_Y;  // 0x6c
@@ -523,15 +498,12 @@ public:
     void SmallMessageScreen(const char *pMsg);
     // libGTASA DWARF: Frontend.cpp:1711 (was PrintRadioIcons, the label's name)
     void PrintRadioStationList();
-    void PrintStats();
     void PrintMap();
     void PrintBrief();
     Int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value,
                         int seg_size);
-    void JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText);
     void SwitchMenuOnAndOff();
     void ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption);
-    void ProcessFileActions();
     void DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align);
     void DrawStandardMenus(bool8 DrawingCurrentScreen);
     void DrawBackground();
@@ -576,7 +548,6 @@ public:
     void DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen);
     void CheckCodesForControls(int WhereInputHasCameFrom);
     void RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBackOneMenu);
-    void SaveLoadFileError_SetUpErrorScreen();
     void CentreMousePointer();
     // real name unknown: named from what it does: MainWndProc's wait for the CD (PC only) (was sub_57C5E0)
     void DisplayNoCDScreen();
@@ -584,7 +555,6 @@ public:
     void ResetHelperText();
     void DisplayHelperText(char *passedHelper);
     bool8 CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
-    void SaveStatsToFile();
     void DrawQuitGameScreen();
     // the copy at 52d1b0, which ControllerConfig.cpp's tests of m_field5c call; Android's menu is another and nothing
     // names it, so the name follows #3299's rule and needs no tag (#2977)

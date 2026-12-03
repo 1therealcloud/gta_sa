@@ -127,7 +127,6 @@ char version_name[64];
 // first in Main.cpp's .data, ahead of NewTileRendererCB's statics (was 8cd4d0). They follow LoadMonitor.cpp's copy of
 // the movie tool's table, so they're Main.cpp's or LoadMonitor.cpp's; nothing says which
 uint8 MainUnusedData[2] = {1, 1};
-#include "../SaveLoad/GenericGameStorage.h"
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha);
@@ -801,39 +800,12 @@ void InitialiseGame()
 
     AudioEngine.Restart();
 
-    if (FrontEndMenuManager.WantsToLoad)
-    {
-        FrontEndMenuManager.m_WantsToRestartGame = true;
     }
-}
 
 void DoFade()
 {
     if (TIMER_PAUSED)
         return;
-
-    if (JustLoadedDontFadeInYet == true)
-    {
-        TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
-        JustLoadedDontFadeInYet = false;
-    }
-
-    if (StillToFadeOut == true)
-    {
-        if (CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut)
-        {
-            StillToFadeOut = false;
-            TheCamera.Fade(LOAD_FADE_IN_TIME, CCamera::FADE_IN);
-            TheCamera.ProcessFade();
-            TheCamera.ProcessMusicFade();
-        }
-        else
-        {
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(0.0f, CCamera::FADE_OUT);
-            TheCamera.ProcessFade();
-        }
-    }
 
     if (CDraw::FadeValue != 0)
     {

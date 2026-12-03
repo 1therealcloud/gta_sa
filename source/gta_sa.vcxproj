@@ -400,10 +400,6 @@
     <ClCompile Include="RwStuff\TxdLoad.cpp" />
     <ClCompile Include="RwStuff\TxdStore.cpp" />
     <ClCompile Include="RwStuff\VisibilityPlugins.cpp" />
-    <ClCompile Include="SaveLoad\GenericGameStorage.cpp" />
-    <ClCompile Include="SaveLoad\GenericGameStorage_overlap.cpp" />
-    <ClCompile Include="SaveLoad\PCSave.cpp" />
-    <ClCompile Include="SaveLoad\savegame_overlay.cpp" />
     <ClCompile Include="skeleton\skeleton.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -572,7 +568,6 @@
     <ClInclude Include="Control\carai.h" />
     <ClInclude Include="Control\carctrl.h" />
     <ClInclude Include="Control\cheat.h" />
-    <ClInclude Include="Control\CheatKeys.h" />
     <ClInclude Include="Control\commands.h" />
     <ClInclude Include="Control\conversations.h" />
     <ClInclude Include="Control\curves.h" />
@@ -777,9 +772,6 @@
     <ClInclude Include="RwStuff\TxdLoad.h" />
     <ClInclude Include="RwStuff\TxdStore.h" />
     <ClInclude Include="RwStuff\VisibilityPlugins.h" />
-    <ClInclude Include="SaveLoad\GenericGameStorage.h" />
-    <ClInclude Include="SaveLoad\pcsave.h" />
-    <ClInclude Include="SaveLoad\SaveStructures.h" />
     <ClInclude Include="skeleton\platform.h" />
     <ClInclude Include="skeleton\skeleton.h" />
     <ClInclude Include="stdafx.h" />

@@ -398,7 +398,6 @@ bool CGame::Init1(const char *pDatFile)
     ThePaths.AllocatePathFindInfoMem();
 
     CTaskSimpleFight::LoadMeleeData();
-    CCheat::ResetCheats();
 
     g_fx.Init();
 

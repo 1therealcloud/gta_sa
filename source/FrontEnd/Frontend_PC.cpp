@@ -22,7 +22,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "hud_colour.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/sprite2d.h"
-#include "../SaveLoad/pcsave.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
@@ -94,32 +93,6 @@ static const int ControllerActionsAvailableInCar[NUM_REDEFINE_CAR_ACTIONS] = {CO
                                                         CONT_TURRETRIGHT,
                                                         CONT_TURRETUP,
                                                         CONT_TURRETDOWN};
-
-// PcSaveHelper's error codes come in groups, each with its own error screen
-void CMenuManager::SaveLoadFileError_SetUpErrorScreen()
-{
-    switch (PcSaveHelper.GetErrorCode())
-    {
-    case DELETE_NOT_SUCCESS_OPEN_ERR:
-    case DELETE_NOT_SUCCESS_WRITE_ERR:
-    case DELETE_NOT_SUCCESS_CLOSE_ERR:
-        SwitchToNewScreen(SCR_ERRORDELETING);
-        break;
-    case SAVE_NOT_SUCCESS_OPEN_ERR:
-    case SAVE_NOT_SUCCESS_WRITE_ERR:
-    case SAVE_NOT_SUCCESS_CLOSE_ERR:
-        SwitchToNewScreen(SCR_ERRORSAVE_PC);
-        break;
-    case LOAD_NOT_SUCCESS_OPEN_ERR:
-    case LOAD_NOT_SUCCESS_READ_ERR:
-    case LOAD_NOT_SUCCESS_CLOSE_ERR:
-        SwitchToNewScreen(SCR_ERRORLOAD_PC);
-        break;
-    case LOAD_NOT_SUCCESS_FILE_CORRUPT:
-        SwitchToNewScreen(SCR_ERROR_LOAD_CORRUPT);
-        break;
-    }
-}
 
 bool8 CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom)
 {
@@ -264,7 +237,7 @@ void CMenuManager::LoadSettings()
 
         CFileMgr::Read(fid, FileHeader, 29);
 
-        if (strncmp(FileHeader, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) != 0)
+        if (strncmp(FileHeader, "THIS FILE IS NOT VALID YET", sizeof("THIS FILE IS NOT VALID YET") - 1) != 0)
         {
             CFileMgr::Seek(fid, 0, 0);
             CFileMgr::Read(fid, (char *)&Version, sizeof(Version));
@@ -423,12 +396,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         SaveSettings();
         break;
     case MENUOPT_ONOFF_MIPMAP:
-        if (m_MainMenu)
-        {
-            m_PrefsMipMap = !m_PrefsMipMap;
-            RwTextureSetMipmapping(m_PrefsMipMap);
-            SaveSettings();
-        }
+        m_PrefsMipMap = !m_PrefsMipMap;
+        RwTextureSetMipmapping(m_PrefsMipMap);
+        SaveSettings();
         break;
     case MENUOPT_ONOFF_MP3_MEDIA_SCAN:
         m_PrefsAutoMediaScan = !m_PrefsAutoMediaScan;
@@ -660,106 +630,16 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     return action_done;
 }
 
-// List the mission packs (MPACK//MPACK<n>//MPACK.DAT in the user's documents, n up to 24): each file holds
-// '#'-separated fields, alternately a pack's id and its name. Then the pack list screen, or a "none found" one
-void CMenuManager::ProcessMissionPackNewGame()
-{
-    uint8 c;
-    bool8 packFound = false;
-    s_native fid;
-    char mpname[256];
-
-    for (c = 0; c < NUM_MISSION_PACKS; c++)
-        MissionPack[c].id = 0;
-
-    uint8 CurrentMissionPackNum = 0;
-
-    for (uint8 d = 0; d < NUM_MISSION_PACKS; d++)
-    {
-        CFileMgr::SetDirMyDocuments();
-
-        sprintf(gString, "MPACK//MPACK%d//MPACK.DAT", d);
-        fid = CFileMgr::OpenFile(gString, "rb");
-
-        if (fid > 0)
-        {
-            packFound = true;
-
-            int32 ends = CFileMgr::GetTotalSize(fid);
-            bool8 doing_id = true;
-            char tempname;
-            uint8 count = 0;
-
-            // original bug: a uint8 counter, so a file over 255 bytes never ends the loop
-            for (uint8 c = 0; c < ends; c++)
-            {
-                CFileMgr::Read(fid, &tempname, 1);
-
-                if (tempname == '#')
-                {
-                    if (count > 0)
-                    {
-                        mpname[count] = '\0';
-
-                        if (doing_id)
-                            MissionPack[CurrentMissionPackNum].id = atoi(mpname);
-                        else
-                        {
-                            strcpy(MissionPack[CurrentMissionPackNum].name, mpname);
-                            CurrentMissionPackNum++;
-                        }
-
-                        doing_id = !doing_id;
-                        count = 0;
-                    }
-                }
-                else if (tempname != '\n' && tempname != '\r')
-                {
-                    mpname[count] = tempname;
-                    count++;
-                }
-            }
-
-            CFileMgr::CloseFile(fid);
-        }
-    }
-
-#if defined(GTA_FIXES)
-    // A fix of PC's own bug (#4758, GTA_FIXES: docs/decompiling.md): the scan leaves the working directory in the
-    // user's documents (57d520 calls SetDirMyDocuments and never SetDir), so until something sets it back the game's
-    // relative opens fail there. With the menu over a game that has a stream track, the frame loop's
-    // IsBeatInfoPresent reads the track's header from AUDIO\STREAMS\ in that folder: the open fails, and PC reads from
-    // INVALID_HANDLE_VALUE, which Windows fails and the port's shim used to crash on
-    CFileMgr::SetDir("");
-#endif
-
-    if (packFound)
-        SwitchToNewScreen(SCR_MISSIONPACKLIST);
-    else
-    {
-        SwitchToNewScreen(SCR_NEWGAME);
-
-        if (CGame::bMissionPackGame > 0)
-            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_MR", 8);
-        else
-            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_QR", 8);
-    }
-}
-
-// A mission pack needs its script and its text: without them, show NO_PAK until the player confirms and go back to
-// the main game
+// Used by the unchanged mission-script and text loaders for optional mission-pack data.
 bool8 CMenuManager::CheckMissionPackValidMenu()
 {
     s_native fid1, fid2;
 
     CFileMgr::SetDirMyDocuments();
-
     sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
     fid1 = CFileMgr::OpenFile(gString, "rb");
-
     sprintf(gString, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
     fid2 = CFileMgr::OpenFile(gString, "rb");
-
     CFileMgr::SetDir("");
 
     if (fid1 > 0 && fid2 > 0)
@@ -768,14 +648,10 @@ bool8 CMenuManager::CheckMissionPackValidMenu()
         CFileMgr::CloseFile(fid2);
         return true;
     }
-
-    if (fid1 > 0)
-        CFileMgr::CloseFile(fid1);
-    if (fid2 > 0)
-        CFileMgr::CloseFile(fid2);
+    if (fid1 > 0) CFileMgr::CloseFile(fid1);
+    if (fid2 > 0) CFileMgr::CloseFile(fid2);
 
     CTimer::StartUserPause();
-
     while (true)
     {
         MessageLoop();
@@ -783,17 +659,13 @@ bool8 CMenuManager::CheckMissionPackValidMenu()
         FrontEndMenuManager.MessageScreen("NO_PAK", true, false);
         DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 0);
         DoRWStuffEndOfFrame();
-
         if (CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->ButtonCrossJustDown())
             break;
     }
-
     CTimer::EndUserPause();
-
     CGame::bMissionPackGame = 0;
     FrontEndMenuManager.DoSettingsBeforeStartingAGame();
     m_field33 = false;
-
     return false;
 }
 
@@ -1024,184 +896,6 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
     }
 }
 
-void CMenuManager::SaveStatsToFile()
-{
-    Char *StatsString;
-    char StatsDate[9];
-    char *MissionName;
-    FILE *fid;
-
-    CFileMgr::SetDirMyDocuments();
-
-    _strdate(StatsDate);
-
-    if (CStats::LastMissionPassedName[0])
-        MissionName = TheText.Get(CStats::LastMissionPassedName);
-    else
-        MissionName = TheText.Get("ITBEG");
-
-    fid = fopen("stats.html", "w");
-
-    if (fid)
-    {
-        fprintf(fid, "<title>Grand Theft Auto San Andreas Stats</title>\n");
-        fprintf(
-            fid,
-            "<body bgcolor=\"#000000\" leftmargin=\"10\" topmargin=\"10\" marginwidth=\"10\" marginheight=\"10\">\n");
-        fprintf(fid, "<table width=\"560\" align=\"center\" border=\"0\" cellpadding=\"5\" cellspacing=\"0\">\n");
-        fprintf(fid, "<tr align=\"center\" valign=\"top\"> \n");
-        fprintf(
-            fid,
-            "<td height=\"59\" colspan=\"2\" bgcolor=\"#000000\"><div align=\"center\"><font color=\"#FFFFFF\" size=\"5\" face=\"Arial, \n");
-        fprintf(
-            fid,
-            "Helvetica, sans-serif\">-------------------------------------------------------------------</font><font \n");
-        fprintf(fid, "size=\"5\" face=\"Arial, Helvetica, sans-serif\"><br>\n");
-        fprintf(fid, "<strong><font color=\"#FFFFFF\">GRAND THEFT AUTO SAN ANDREAS ");
-        fprintf(fid, "%s</font></strong><br><font\n", strupr(GxtCharToAscii(TheText.Get("FEH_STA"), 0)));
-        fprintf(
-            fid,
-            "color=\"#FFFFFF\">-------------------------------------------------------------------</font></font></div></td> </tr>\n");
-        fprintf(
-            fid,
-            "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\">     <td height=\"22\" colspan=\"2\">&nbsp;</td>  </tr>\n");
-        fprintf(fid, "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
-        fprintf(
-            fid,
-            "<td height=\"40\" colspan=\"2\"> <p><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong><font color=\"#F0000C\" size=\"1\">%s: \n",
-            GxtCharToAscii(TheText.Get("FES_DAT"), 0));
-        fprintf(fid, "%s</font><br>        %s: </strong>", StatsDate, GxtCharToAscii(TheText.Get("FES_CMI"), 0));
-        fprintf(fid, "%s<strong><br></strong> </font></p></td></tr>\n", strupr(GxtCharToAscii(MissionName, 0)));
-        fprintf(
-            fid,
-            "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> <td height=\"5\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
-        fprintf(
-            fid,
-            "<td height=\"10\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
-        fprintf(
-            fid,
-            "<td height=\"20\" colspan=\"2\"><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong>%s</strong>\n",
-            GxtCharToAscii(TheText.Get("CRIMRA"), 0));
-
-        GxtCharStrcpy(gGxtString, (char *)CStats::FindCriminalRatingString());
-        StatsString = GxtCharToAscii(gGxtString, 0);
-
-        fprintf(
-            fid,
-            "%s (%d)</font></td>  </tr>  <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\"><td height=\"10\" colspan=\"2\"></td>  </tr>\n",
-            StatsString, CStats::FindCriminalRatingNumber());
-
-        for (uint8 CurrentStatOption = 0; CurrentStatOption < NUM_STATS_CATEGORIES; CurrentStatOption++)
-        {
-            Int32 LinesWithStuff = CStats::ConstructStatLine(STATS_COUNT_LINES, CurrentStatOption);
-
-            fprintf(
-                fid,
-                "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"25\" colspan=\"2\"></td> </tr>\n");
-            fprintf(
-                fid,
-                "<tr align=\"left\" valign=\"top\"><td height=\"30\" bgcolor=\"#000000\"><font color=\"#009900\" size=\"4\" face=\"Arial, Helvetica, sans-serif\"><strong>\n");
-
-            switch (CurrentStatOption)
-            {
-            case 0:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_PLA"), 0));
-                break;
-            case 1:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MON"), 0));
-                break;
-            case 2:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_WEA"), 0));
-                break;
-            case 3:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_GAN"), 0));
-                break;
-            case 4:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_CRI"), 0));
-                break;
-            case 5:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_ACH"), 0));
-                break;
-            case 6:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MIS"), 0));
-                break;
-            case 7:
-                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MSC"), 0));
-                break;
-            }
-
-            fprintf(
-                fid,
-                "</strong></font></td> <td width=\"500\" align=\"right\" valign=\"middle\" bgcolor=\"#000000\"> <div align=\"right\"><strong><font color=\"#FF0CCC\">\n");
-
-            for (Int32 Line = 0; Line < LinesWithStuff; Line++)
-            {
-                CStats::ConstructStatLine(Line, CurrentStatOption);
-
-                StatsString = GxtCharToAscii(gGxtString, 0);
-
-                if (StatsString[0])
-                    fprintf(
-                        fid,
-                        "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"10\" colspan=\"2\"></td> </tr>\n");
-
-                fprintf(
-                    fid,
-                    "<tr align=\"left\" valign=\"top\"><td width=\"500\" height=\"22\" bgcolor=\"#555555\"><font color=\"#FFFFFF\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong>\n");
-
-                if (StatsString[0])
-                    fprintf(fid, "%s", StatsString);
-                else
-                    fprintf(fid, " ");
-
-                fprintf(
-                    fid,
-                    "</strong></font></td> <td width=\"500\" align=\"right\" valign=\"middle\" bgcolor=\"#555555\"> <div align=\"right\"><strong><font color=\"#FFFFFF\">\n");
-
-                StatsString = GxtCharToAscii(gGxtString2, 0);
-
-                if (CStats::m_ThisStatIsABarChart)
-                {
-                    float perc_value = atoi(StatsString) / 1000.0f;
-                    perc_value = CMaths::Min(perc_value * 100.0f, 100.0f);
-                    sprintf(StatsString, "%0.0f%%", perc_value);
-                }
-
-                for (uint32 letter_count = 0; StatsString[letter_count] != '\0'; letter_count++)
-                {
-                    if (StatsString[letter_count] == '|')
-                        StatsString[letter_count] = 0xba;
-                }
-
-                fprintf(fid, "%s", StatsString);
-            }
-        }
-
-        fprintf(
-            fid,
-            "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"10\" colspan=\"2\"></td> </tr>\n");
-        fprintf(
-            fid,
-            "</table><br><table width=\"560\" border=\"0\"  align=\"center\" cellspacing=\"0\" cellpadding=\"5\"><tr align=\"center\" valign=\"middle\" bgcolor=\"#000000\">");
-        fprintf(
-            fid,
-            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><a href=\"http://www.rockstargames.com/sanandreas\">rockstargames.com/sanandreas</a></font></td>\n");
-        fprintf(
-            fid,
-            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><a href=\"http://www.rockstargames.com\">rockstargames.com</a></font></td>\n");
-        fprintf(
-            fid,
-            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\">&nbsp;<a href=\"http://www.rockstarnorth.com\">rockstarnorth.com</a></font></td></tr>\n");
-        fprintf(fid, "</table>\n</body>\n");
-
-        fclose(fid);
-    }
-
-    CFileMgr::SetDir("");
-
-    SetHelperText(HELPER_SAVED_STATS);
-}
-
 void CMenuManager::DisplayHelperText(char *passedHelper)
 {
     char *pHelperString;
@@ -1296,10 +990,7 @@ void CMenuManager::DisplayHelperText(char *passedHelper)
                 CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             default:
-                if (CurrentScreen == SCR_STATS)
-                    pHelperString = TheText.Get("FEH_SSA");
-                else
-                    pHelperString = TheText.Get("FET_MIG");
+                pHelperString = TheText.Get("FET_MIG");
 
                 if (CurrentScreen == SCR_MAP)
                     CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(2.0f),
@@ -2348,9 +2039,8 @@ void CMenuManager::UserInput()
 
         if (CPad::GetPad(0)->ButtonTriangleJustDown() || CPad::GetPad(0)->GetEscapeJustDown())
         {
-            if (CurrentScreen != SCR_MAINMENU && CurrentScreen != SCR_PAUSEMENU && CurrentScreen != SCR_SAVEGAMELIST &&
-                CurrentScreen != SCR_SAVE_AND_CHEAT_SCR && CurrentScreen != SCR_SAVE_WARNING_SCR &&
-                CurrentScreen != SCR_DELETE_WARNING && CurrentScreen != SCR_QUITTING_TO_OS)
+            if (CurrentScreen != SCR_PAUSEMENU &&
+                CurrentScreen != SCR_QUITTING_TO_OS)
             {
                 DisplayTheMouse = false;
                 GoBackOneMenu = true;
@@ -2373,7 +2063,6 @@ void CMenuManager::UserInput()
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {
-            case MENUOPT_SCROLL_STATS:
             case MENUOPT_SLIDER_BRIGHTNESS:
             case MENUOPT_SLIDER_MUSICVOLUME:
             case MENUOPT_SLIDER_SFXVOLUME:
@@ -2394,7 +2083,6 @@ void CMenuManager::UserInput()
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {
-            case MENUOPT_SCROLL_STATS:
             case MENUOPT_SLIDER_BRIGHTNESS:
             case MENUOPT_SLIDER_MUSICVOLUME:
             case MENUOPT_SLIDER_SFXVOLUME:

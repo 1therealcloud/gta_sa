@@ -8,41 +8,16 @@
 // after SCR_QUIT
 enum
 {
-    SCR_STATS,
-    SCR_GAME,
-    SCR_BRIEF,
     SCR_AUDIO,
     SCR_DISPLAY,
     SCR_MAP,
-    SCR_NEWGAME,
-    SCR_MISSIONPACKLIST,
-    SCR_LOADMISSION,
-    SCR_LOADGAME,
-    SCR_DELETEGAME,
-    SCR_SURETOLOAD,
-    SCR_SURETODELETE,
-    SCR_LOAD_WARNING,
-    SCR_DELETE_WARNING,
-    SCR_DELETE_SUCCESS,
-    SCR_SAVEGAMELIST,
-    SCR_SAVEGAMEPROCEED,
-    SCR_SAVE_WARNING_SCR,
-    SCR_SAVE_SUCCESS,
-    SCR_LOAD_INFO,
-    SCR_SAVE_INFO,
-    SCR_SAVE_AND_CHEAT_SCR,
     SCR_DEFAULT_DISPLAY,
     SCR_DEFAULT_AUDIO,
     SCR_DEFAULT_CONTROLS,
     SCR_AUDIO_MP3,
     SCR_DISPLAY_ADVANCED,
     SCR_LANGUAGE,
-    SCR_ERRORDELETING,
-    SCR_ERRORSAVE_PC,
-    SCR_ERRORLOAD_PC,
-    SCR_ERROR_LOAD_CORRUPT,
     SCR_OPTIONS,
-    SCR_MAINMENU,
     SCR_QUIT,
     SCR_CONTROLLER_CONFIG_PC,
     SCR_REDEFINE_CHOICE,  // on foot or in a car (Android's name; aScreens's entry 37)
@@ -54,8 +29,7 @@ enum
     SCR_QUITTING_TO_OS,
 };
 
-// a menu screen's entries, and the length of a screen's title and an entry's GXT key (JumpToGenericMessageScreen
-// copies them with strncpy). Real names unknown: Android has the literals
+// a menu screen's entries and the length of a screen's title and entry GXT key. Real names unknown: Android has the literals
 #define NUM_MENU_ENTRIES 12  // real name unknown
 #define MENU_TEXT_KEY_LENGTH 8  // real name unknown
 
@@ -99,18 +73,7 @@ enum
     MENUOPT_JUMP_MOUSEJOYPAD,
     MENUOPT_JUMP_CONTROLS_FOOT,
     MENUOPT_JUMP_CONTROLS_CAR,
-    MENUOPT_CHOOSE_NEWGAME,
-    MENUOPT_CHOOSE_MISSIONPACK,
-    MENUOPT_LOAD_MISSION,
-    MENUOPT_SELECTGAMESLOT,
-    MENUOPT_NEWGAME,
-    MENUOPT_LEAVESAFEHOUSE,
-    MENUOPT_SELECTLOADGAMES,
-    MENUOPT_SELECTDELETEGAMES,
-    MENUOPT_SELECTSAVESLOT,
-    MENUOPT_SWITCHABLE_START,
     MENUOPT_SKIP,
-    MENUOPT_SCROLL_STATS,
     MENUOPT_ONOFF_INVERT_CONTROLS,
     MENUOPT_ONOFF_CONTDISPLAY,
     MENUOPT_ONOFF_FRAME,

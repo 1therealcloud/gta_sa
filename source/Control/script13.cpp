@@ -265,10 +265,6 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case COMMAND_ACTIVATE_PIMP_CHEAT:
         CollectParameters(1);
-        if (ScriptParams[0])
-            CCheat::ActivateCheat(CCheat::PIMP_CHEAT);
-        else
-            CCheat::ClearCheat(CCheat::PIMP_CHEAT);
         return 0;
     case COMMAND_GET_RANDOM_CHAR_IN_AREA_OFFSET_NO_SAVE:
         CollectParameters(6);
@@ -1209,9 +1205,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_IMPROVE_CAR_BY_CHEATING:
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-
-        pVehicle->m_nVehicleFlags.bUseCarCheats = ScriptParams[1];
+        // Consume legacy operands; cheat-based vehicle upgrades are disabled.
         return 0;
     case COMMAND_CHANGE_CAR_COLOUR_FROM_MENU:
         CollectParameters(4);

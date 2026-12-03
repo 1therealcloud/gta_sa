@@ -285,8 +285,8 @@ public:
     virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);  // vtable 61
     virtual bool BreakTowLink();  // vtable 62
     virtual float FindWheelWidth(bool bRear);  // vtable 63
-    virtual bool Save();  // vtable 64
-    virtual bool Load();  // vtable 65
+    virtual bool Save() { return false; }  // vtable 64; savegames removed
+    virtual bool Load() { return false; }  // vtable 65; savegames removed
     virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
     virtual void ResetSuspension();  // vtable 67
     virtual void ProcessFlyingCarStuff();  // vtable 68

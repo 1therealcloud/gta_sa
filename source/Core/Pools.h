@@ -134,7 +134,6 @@ public:
     static CPedIntelligencePool *ms_pPedIntelligencePool;
     static CPedAttractorPool *ms_pPedAttractorPool;
     // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
-    // among GenericGameStorage_overlap.cpp's (5d0880, 5d0890), its one caller's (#3751)
     static bool Save()
     {
         if (!SavePedPool())

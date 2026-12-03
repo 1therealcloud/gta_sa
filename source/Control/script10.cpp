@@ -2350,8 +2350,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         return 0;
     case COMMAND_ACTIVATE_HELI_SPEED_CHEAT:
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        pVehicle->AutoPilot.SpeedCheat = ScriptParams[1];
+        // Consume legacy operands; cheat-based helicopter speed is disabled.
         return 0;
     case COMMAND_TASK_SET_CHAR_DECISION_MAKER:
     {

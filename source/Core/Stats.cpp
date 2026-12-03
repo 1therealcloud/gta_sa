@@ -514,13 +514,7 @@ Int32 CStats::FindCriminalRatingNumber()
                            GetStatValue(AMBULANCE_LEVEL) * 10 + GetStatValue(FIREFIGHTER_LEVEL) * 10 +
                            GetStatValue(FIRES_EXTINGUISHED) + CWorld::Players[CWorld::PlayerInFocus].Score / 5000;
 
-    if (CCheat::m_bHasPlayerCheated || GetStatValue(TIMES_CHEATED) > 0)
-    {
-        CriminalRating -= GetStatValue(TIMES_CHEATED) * 10;
-        CriminalRating = MAX(CriminalRating, -10000);
-    }
-    else
-        CriminalRating = MAX(CriminalRating, 0);
+    CriminalRating = MAX(CriminalRating, 0);
 
     if (GetStatValue(ROUNDS_FIRED) > 100)
         CriminalRating += GetStatValue(BULLETS_HIT) / GetStatValue(ROUNDS_FIRED) * 500.0f;

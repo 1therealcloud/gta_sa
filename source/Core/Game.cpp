@@ -29,7 +29,6 @@
 #include "../Text/text.h"
 #include "../Control/replay.h"
 #include "../Control/entryexits.h"
-#include "../SaveLoad/GenericGameStorage.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Pipes/PC_PlantsMgr.h"
 #include "Pools.h"
@@ -321,15 +320,14 @@ void CGame::ReInitGameObjectVariables()
 
     AudioEngine.ResetStatistics();
 
-    if (!FrontEndMenuManager.WantsToLoad)
-    {
+    
         CCranes::InitCranes();
 
         CTheScripts::StartTestScript();
         CTheScripts::Process();
 
         TheCamera.Process();
-    }
+    
 
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
@@ -412,25 +410,12 @@ void CGame::ShutDownForRestart()
 void CGame::InitialiseWhenRestarting()
 {
     CRGBA ScreenColor(255, 255, 255, 255);
-    bool bWrongVersion;
 
     CTimer::Initialise();
 
     CEventScanner::m_sDeadPedWalkingTimer = 0;
 
-    if (FrontEndMenuManager.WantsToLoad)
-    {
-        FrontEndMenuManager.MessageScreen("FELD_WR", true, false);
-
-        if (FrontEndMenuManager.WantsToLoad)
-        {
-            CGenericGameStorage::RestoreForStartLoad();
-
-            CStreaming::RemoveBigBuildings();
-        }
-    }
-
-    ReInitGameObjectVariables();
+        ReInitGameObjectVariables();
 
     CTimeCycle::InitForRestart();
 
@@ -438,42 +423,7 @@ void CGame::InitialiseWhenRestarting()
 
     CPlane::InitPlaneGenerationAndRemoval();
 
-    if (FrontEndMenuManager.WantsToLoad)
-    {
-        FrontEndMenuManager.WantsToLoad = false;
-        CGenericGameStorage::InitRadioStationPositionList();
-
-        if (CGenericGameStorage::GenericLoad(bWrongVersion))
-        {
-        }
-        else
-        {
-            int i;
-            const int WaitLoopNumIterations = 50;
-            for (i = 0; i < WaitLoopNumIterations; i++)
-            {
-                MessageLoop();
-                if (bWrongVersion)
-                    FrontEndMenuManager.MessageScreen("FES_LOC", true, false);
-                else
-                    FrontEndMenuManager.MessageScreen("FED_LFL", true, false);
-            }
-
-            TheCamera.SetFadeColour(0, 0, 0);
-
-            ShutDownForRestart();
-            CTimer::Stop();
-            CTimer::Initialise();
-            FrontEndMenuManager.WantsToLoad = false;
-
-            ReInitGameObjectVariables();
-            currLevel = LEVEL_GENERIC;
-            bMissionPackGame = 0;
-            CCollision::SortOutCollisionAfterLoad();
-        }
-    }
-
-    CTimer::Update();
+        CTimer::Update();
 
     AudioEngine.ResetSoundEffects();
     AudioEngine.Restart();
@@ -516,8 +466,8 @@ void CGame::Process()
         CSprite2d::InitPerFrame();
         CFont::InitPerFrame();
 
-        CCheat::DoCheats();
-
+        // SA-MP removes the native keyboard cheat-code parser.
+#pragma todo("patched by SA-MP: native keyboard cheat-code parser removed")
         CClock::Update();
 
         CWeather::Update();

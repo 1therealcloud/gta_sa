@@ -26,7 +26,6 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
-#include "../SaveLoad/pcsave.h"
 #include "../Text/text.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
@@ -2580,7 +2579,7 @@ RwBool psInitialize()
     RsGlobal.ps = &PsGlobal;
 
     CFileMgr::Initialise();
-    C_PcSave::SetSaveDirectory(InitUserDirectories());
+    InitUserDirectories();
     InitialiseLanguage();
 
     gGameState = GS_START_UP;
@@ -3576,11 +3575,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     // Start a fresh game through the same setup used by the menu's New Game action,
                     // but never enable or draw the frontend.
 #pragma todo("patched by SA-MP: bypass frontend and start a new game immediately")
-                    FrontEndMenuManager.m_MainMenu = false;
                     FrontEndMenuManager.m_field33 = false;
                     FrontEndMenuManager.m_field5c = false;
                     FrontEndMenuManager.m_field5e = false;
-                    FrontEndMenuManager.WantsToLoad = false;
                     FrontEndMenuManager.DoSettingsBeforeStartingAGame();
                     break;
 
@@ -3592,17 +3589,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                         RsEventHandler(rsFRONTENDIDLE, NULL);
                     }
 
-                    if (FrontEndMenuManager.m_field5c && !FrontEndMenuManager.WantsToLoad)
+                    if (FrontEndMenuManager.m_field5c)
                     {
                         break;
                     }
 
                     gGameState = GS_INIT_PLAYING_GAME;
 
-                    if (!FrontEndMenuManager.WantsToLoad)
-                    {
-                        break;
-                    }
+                    break;
 
                 case GS_INIT_PLAYING_GAME:
                     // Show the single title image only when entering the game; do not play the loading tune.
@@ -3611,7 +3605,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     CLoadingScreen::DoPCTitleFadeIn();
                     InitialiseGame();
                     gGameState = GS_PLAYING_GAME;
-                    FrontEndMenuManager.m_MainMenu = false;
                     AudioEngine.InitialisePostLoading();
                     break;
 
@@ -3659,25 +3652,17 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             break;
         }
 
-        CCheat::ResetCheats();
         CPad::StopPadsShaking();
         CTimer::Stop();
 
-        if (FrontEndMenuManager.WantsToLoad)
-        {
-            CGame::ShutDownForRestart();
-            CGame::InitialiseWhenRestarting();
-            FrontEndMenuManager.WantsToLoad = false;
-        }
-        else if (firstRun)
+        if (firstRun)
         {
             CTimer::Stop();
             gGameState = FrontEndMenuManager.m_field5e == 1 ? GS_INIT_FRONTEND : GS_INIT_PLAYING_GAME;
         }
         else
         {
-            CCheat::ResetCheats();
-            CGame::ShutDownForRestart();
+                CGame::ShutDownForRestart();
             CTimer::Stop();
             CGame::InitialiseWhenRestarting();
         }

@@ -447,8 +447,8 @@ public:
     virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }  // vtable 61
     virtual bool BreakTowLink() { return false; }  // vtable 62
     virtual float FindWheelWidth(bool bRear);  // vtable 63
-    virtual bool Save();  // vtable 64
-    virtual bool Load();  // vtable 65
+    virtual bool Save() { return false; }  // vtable 64; savegames removed
+    virtual bool Load() { return false; }  // vtable 65; savegames removed
     // libGTASA's DWARF declares this (Vehicle.h:779); no libGTASA unit defines it
     static CEntity *GetTappedGasTankVehicle();
     void SetupRender();

@@ -1190,10 +1190,6 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_ALL_TAXIS_HAVE_NITRO:
         CollectParameters(1);
-        if (ScriptParams[0])
-            CCheat::ActivateCheat(CCheat::TAXINITRO_CHEAT);
-        else
-            CCheat::ClearCheat(CCheat::TAXINITRO_CHEAT);
         return 0;
     case COMMAND_FREEZE_CAR_POSITION_AND_DONT_LOAD_COLLISION:
         CollectParameters(2);

@@ -22,12 +22,12 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../SaveLoad/pcsave.h"
 // AllValidWinJoys (win.h) and gtaTranslateShiftKey
 #include "../win/osw.h"
 
 // nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
 // real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_b70178)
+static const char EmptySettingsFileMarker[] = "THIS FILE IS NOT VALID YET";
 int32 nUnusedB70178;
 CControllerConfigManager ControlsManager;
 
@@ -98,7 +98,7 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
     {
         char FirstLine[50];
         CFileMgr::Read(FileHandle, FirstLine, 29);
-        if (strncmp(FirstLine, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) == 0)
+        if (strncmp(FirstLine, EmptySettingsFileMarker, sizeof(EmptySettingsFileMarker) - 1) == 0)
         {
             FileIsValid = false;
         }

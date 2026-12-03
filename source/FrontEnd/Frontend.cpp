@@ -43,8 +43,6 @@
 // header inline this file used. EmptyFrontendFunction2 is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. (Its
 // neighbour at 572d90 was CMousePointerStateHelper::Init's copy, Pad.h.) It's defined here, ahead of
-// GenericGameStorage.h, as cl writes a function where its body is parsed: the original's run has
-// CGenericGameStorage::GetSlot's copy (572eb0) after it (definition order fitted to the original's layout, untagged:
 // maintainer's ruling 2026-11-28 12:43Z, #3750; #3751 wp5)
 void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
 {
@@ -52,8 +50,6 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 // Renderer.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
 // CRenderer::SetLodDistanceScale's copy (572ea0), after EmptyFrontendFunction2 and ahead of GetSlot
 #include "../Core/Renderer.h"
-#include "../SaveLoad/GenericGameStorage.h"
-#include "../SaveLoad/pcsave.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
@@ -127,7 +123,6 @@ CMenuManager::CMenuManager()
     m_ControlMethod = 0;
     CCamera::m_bUseMouse3rdPerson = true;
     ListSelection = 0;
-    m_MainMenu = true;
     MousePosX = WinMousePosX;
     MousePosY = WinMousePosY;
     oldMousePosX = 0;
@@ -150,11 +145,7 @@ CMenuManager::CMenuManager()
     m_field32 = false;
     m_field33 = false;
     m_field5c = false;
-    m_field5f = false;
-    WantsToLoad = false;
     m_fieldf4 = false;
-    m_field4 = STATS_SCROLL_SPEED_NORMAL;
-    m_field0 = true;
     m_KeyPressedCode = -1;
     m_PrefsUseVibration = true;
     NEW_MAP_SCALE = MAP_MIN_SCALE;
@@ -203,7 +194,6 @@ void CMenuManager::Initialise()
     m_PrefsRadioStation = AudioEngine.GetCurrentRadioStationID();
     m_field30 = MENU_NONE;
     CFileMgr::SetDir("");
-    PcSaveHelper.PopulateSlotInfo();
     CTimer::StartUserPause();
 }
 
@@ -416,10 +406,7 @@ void CMenuManager::DrawFrontEnd()
         MenuIsAbleToQuit = false;
     if (CurrentScreen == SCR_MAIN)
     {
-        if (m_MainMenu)
-            CurrentScreen = SCR_MAINMENU;
-        else
-            CurrentScreen = SCR_PAUSEMENU;
+        CurrentScreen = SCR_PAUSEMENU;
     }
     if (CurrentOption == 0 && aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
         CurrentOption = 1;
@@ -439,18 +426,10 @@ void CMenuManager::DrawBackground()
     case SCR_CONTROLLER_REDEFINE:
         backgroundToDraw = 0;
         break;
-    case SCR_BRIEF:
-    case SCR_LOADGAME:
-    case SCR_DELETEGAME:
-    case SCR_SAVEGAMELIST:
-        backgroundToDraw = SPRITEI_MENU_BACKGROUND2;
-        break;
-    case SCR_GAME:
     case SCR_AUDIO_MP3:
     case SCR_OPTIONS:
         backgroundToDraw = SPRITEI_MENU_BACKGROUND3;
         break;
-    case SCR_STATS:
     case SCR_LANGUAGE:
     case SCR_QUIT:
         backgroundToDraw = SPRITEI_MENU_BACKGROUND4;
@@ -677,12 +656,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
     switch (CurrentScreen)
     {
-    case SCR_STATS:
-        PrintStats();
-        break;
-    case SCR_BRIEF:
-        PrintBrief();
-        break;
     case SCR_AUDIO:
         if (DrawingCurrentScreen)
             PrintRadioStationList();
@@ -714,39 +687,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         CFont::SetColor(CRGBA(74, 90, 107, 255));
         switch (CurrentScreen)
         {
-        case SCR_NEWGAME:
-            if (m_MainMenu)
-                pMainString = TheText.Get("FESZ_QQ");
-            else
-                pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
-            break;
         case SCR_QUIT:
-            if (m_MainMenu)
-                pMainString = TheText.Get("FEQ_SRW");
-            else
-                pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
-            break;
-        case SCR_SAVEGAMEPROCEED:
-            switch (CGenericGameStorage::GetSlot(m_field15f))
-            {
-            case SLOT_FILLED:
-                pMainString = TheText.Get("FESZ_QO");
-                break;
-            case SLOT_CORRUPTED:
-                pMainString = TheText.Get("FESZ_QC");
-                break;
-            default:
-                pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
-                break;
-            }
-            break;
-        case SCR_SURETOLOAD:
-            if (m_MainMenu)
-                pMainString = TheText.Get("FES_LCG");
-            else
-                pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
-            break;
-        case SCR_SURETODELETE:
             pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
             break;
         default:
@@ -839,51 +780,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName[0] != '\0')
         {
             ArrowPosition = 0;
-            if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType >= TI_SLOT1 &&
-                aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType <= TI_SLOT8)
-            {
-                aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = MENU_SLOT_X;
-                CFont::SetOrientation(FO_LEFT);
-
-                if (CGenericGameStorage::GetSlot(OptionLoop - 1) == SLOT_FILLED)
-                {
-                    pMainString = CGenericGameStorage::GetNameOfSavedGame(OptionLoop - 1);
-                    if (GxtCharStrlen(pMainString) >= 254)
-                    {
-                        AsciiToGxtChar("...", gGxtString2);
-                        GxtCharStrcat(pMainString, gGxtString2);
-                    }
-                    pExtraString = GetSavedGameDateAndTime(OptionLoop - 1);
-                }
-                else if (CGenericGameStorage::GetSlot(OptionLoop - 1) == SLOT_CORRUPTED)
-                    pMainString = TheText.Get("FESZ_CS");
-
-                if (pMainString == NULL || !pMainString[0])
-                {
-                    sprintf(gString, "FEM_SL%d", OptionLoop);
-                    CFont::SetOrientation(FO_CENTRE);
-                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = MENU_OPTION_START_X;
-                    pMainString = TheText.Get(gString);
-                    ArrowPosition = StretchX(MENU_ARROW_GAP);
-                }
-            }
-            else if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MPACK)
-            {
-                if (MissionPack[OptionLoop - MENU_FIRST_MISSION_PACK_ENTRY].id > 0)
-                {
-                    AsciiToGxtChar(MissionPack[OptionLoop - MENU_FIRST_MISSION_PACK_ENTRY].name, gGxtString);
-                    pMainString = gGxtString;
-                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction = MENUOPT_CHOOSE_MISSIONPACK;
-                }
-                else
-                {
-                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction = MENUOPT_SKIP;
-                    pMainString = NULL;
-                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY =
-                        aScreens[CurrentScreen].m_aEntries[OptionLoop - 1].m_nY;
-                }
-            }
-            else if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MOUSEJOYPAD)
+            if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MOUSEJOYPAD)
             {
                 if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
                     pMainString = TheText.Get("FEC_MOU");
@@ -1016,8 +913,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
-                if (!m_MainMenu)
-                    CFont::SetColor(CRGBA(14, 30, 47, 255));
                 break;
             case MENUOPT_ONOFF_MP3_MEDIA_SCAN:
                 if (m_PrefsAutoMediaScan)
@@ -1150,7 +1045,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
             if (pMainString && OptionLoop == CurrentOption)
             {
-                if (CurrentScreen != SCR_MAP && CurrentScreen != SCR_BRIEF)
+                if (CurrentScreen != SCR_MAP)
                 {
                     if (ArrowPosition == 0)
                     {
@@ -1173,8 +1068,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                             break;
                         }
                     }
-                    if (InOptionsMenu && CurrentScreen != SCR_LOAD_WARNING && CurrentScreen != SCR_DELETE_WARNING &&
-                        CurrentScreen != SCR_SAVE_WARNING_SCR)
+                    if (InOptionsMenu)
                         FrontEndSprites[SPRITEI_MENU_ARROW].Draw(
                             CRect(ArrowPosition,
                                   (RsGlobal.screenHeight / 448.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY -
@@ -1340,7 +1234,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
     switch (CurrentScreen)
     {
-    case SCR_STATS:
     case SCR_AUDIO:
     case SCR_DISPLAY:
     case SCR_AUDIO_MP3:
@@ -1364,97 +1257,6 @@ void CMenuManager::PrintRadioStationList()
     if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < RS_OFF)
         FrontEndSprites[m_PrefsRadioStation].Draw(StretchX(47 * m_PrefsRadioStation - 15), StretchY(290.0f),
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
-}
-
-// PC only: Android's is empty. The current category's stats scroll up the screen (m_field0 picks the way, m_field4
-// the speed) and fade in and out at the edges, with the criminal rating above them
-void CMenuManager::PrintStats()
-{
-    static uint8 OldStatCategory = 15;
-    static float StatScroll = STATS_SCROLL_START;
-    static UInt32 LastScrollTime;
-
-    uint8 StatCategory = MIN(CurrentOption, (float)NUM_STATS_CATEGORIES);
-    if (OldStatCategory != StatCategory)
-    {
-        StatScroll = STATS_SCROLL_START;
-        OldStatCategory = StatCategory;
-    }
-
-    Int32 NumLines = CStats::ConstructStatLine(STATS_COUNT_LINES, StatCategory);
-    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-    CFont::SetScale(StretchX(0.3f), StretchY(0.75f));
-
-    if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > STATS_SCROLL_TIME)
-    {
-        if (m_field4 > 0.0f)
-        {
-            if (m_field0)
-                StatScroll += StretchY(STATS_SCROLL_STEP) / m_field4;
-            else
-                StatScroll -= StretchY(STATS_SCROLL_STEP) / m_field4;
-        }
-        LastScrollTime = CTimer::m_snTimeInMillisecondsPauseMode;
-    }
-
-    for (Int32 i = 0; i < NumLines; i++)
-    {
-        float y = StretchY(STATS_LINE_SPACING) * i + StretchY(STATS_TOP) - StatScroll;
-        // the lines wrap round, with a gap of seven lines
-        while (y < StretchY(STATS_TOP))
-            y += StretchY((NumLines + STATS_GAP_LINES) * STATS_LINE_SPACING);
-        while (y > RsGlobal.screenHeight - StretchY(STATS_TOP))
-            y -= StretchY((NumLines + STATS_GAP_LINES) * STATS_LINE_SPACING);
-
-        float fAlpha = 0.0f;
-        if (y > StretchY(STATS_TOP) && y < StretchY(STATS_BOTTOM))
-        {
-            CStats::ConstructStatLine(i, StatCategory);
-            if (gGxtString[0] == '\0')
-                y -= StretchY(37.0f);
-
-            if (y < StretchY(STATS_FADE_OUT_END) && y > StretchY(STATS_FADE_OUT_START))
-                fAlpha = (StretchY(STATS_FADE_OUT_END) - y) * STATS_FADE_RATE;
-            if (y > StretchY(STATS_FADE_IN_START) && y < StretchY(STATS_FADE_IN_END))
-                fAlpha = (y - StretchY(STATS_FADE_IN_START)) * STATS_FADE_RATE;
-            if (y >= StretchY(STATS_FADE_IN_END) && y <= StretchY(STATS_FADE_OUT_START))
-                fAlpha = 255.0f;
-            if (fAlpha > 255.0f)
-                fAlpha = 255.0f;
-
-            CFont::SetDropColor(CRGBA(0, 0, 0, (uint8)fAlpha));
-            CFont::SetEdge(1);
-            CFont::SetOrientation(FO_CENTRE);
-            CFont::SetColor(CRGBA(225, 225, 225, (uint8)fAlpha));
-            CFont::PrintString(StretchX(STATS_X), y, gGxtString);
-            if (!CStats::m_ThisStatIsABarChart)
-            {
-                CFont::SetColor(CRGBA(172, 203, 241, (uint8)fAlpha));
-                CFont::PrintString(StretchX(STATS_X), StretchY(17.0f) + y, gGxtString2);
-            }
-            else
-            {
-                float Value = CStats::GetStatValue(CStats::m_ThisStatIsABarChart) / 1000.0f;
-                float Percentage = MIN(Value * 100.0f, 1000.0f);
-                CSprite2d::DrawBarChart(StretchX(400.0f), StretchY(17.0f) + y, (RsGlobal.screenWidth / 640.0f) * 100.0f,
-                                        (RsGlobal.screenHeight / 448.0f) * 10.0f, Percentage, 0, false, true,
-                                        CRGBA(172, 203, 241, (uint8)fAlpha), CRGBA(0, 0, 0, 0));
-            }
-        }
-    }
-
-    CFont::SetEdge(1);
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    CFont::SetColor(CRGBA(225, 225, 225, 255));
-    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
-    CFont::SetScale(StretchX(0.6f), StretchY(0.8f));
-    CFont::SetOrientation(FO_CENTRE);
-    char RatingNumber[80];
-    sprintf(gString, "%d", CStats::FindCriminalRatingNumber());
-    AsciiToGxtChar(gString, RatingNumber);
-    GxtCharStrcpy(gGxtString, (char *)CStats::FindCriminalRatingString());
-    CFont::PrintString(StretchX(STATS_X), StretchY(40.0f), gGxtString);
-    CFont::PrintString(StretchX(STATS_X), StretchY(57.0f), RatingNumber);
 }
 
 // (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (#2970). The requirement below was met from the
@@ -1964,30 +1766,12 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
     return xpos_value;
 }
 
-void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)
-{
-    SwitchToNewScreen(NewScreen);
-    // the message's OK entry goes back to where the load or save started
-    switch (NewScreen)
-    {
-    case SCR_LOAD_INFO:
-        aScreens[CurrentScreen].m_aEntries[1].m_nTargetMenu = SCR_GAME;
-        break;
-    case SCR_SAVE_INFO:
-        aScreens[CurrentScreen].m_aEntries[1].m_nTargetMenu = SCR_SAVEGAMELIST;
-        break;
-    }
-    strncpy(aScreens[CurrentScreen].m_szTitle, HeadingText, MENU_TEXT_KEY_LENGTH);
-    strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, ErrorText, MENU_TEXT_KEY_LENGTH);
-}
-
 void CMenuManager::Process()
 {
     if (m_field5c)
     {
         ProcessStreaming(m_field5b);
         UserInput();
-        ProcessFileActions();
         D3DPoolsReleaseIndexBuffers(1);
         D3DPoolsReleaseTextures(1);
     }
@@ -2050,12 +1834,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
         ProcessMenuOptions(0, &GoBackOneMenu, EnterMenuOption);
         if (!GoBackOneMenu)
         {
-            if (!m_fieldf4 && aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
-                aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8 &&
-                CGenericGameStorage::GetSlot(CurrentOption - 1) != SLOT_FILLED)
-                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
-            else
-                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
         }
     }
 
@@ -2085,26 +1864,14 @@ void CMenuManager::SwitchMenuOnAndOff()
 {
     static UInt16 SavedDisablePlayerControls;
 
-    if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
-          CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
+    if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU) &&
          CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
          (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
     {
         if (!AudioEngine.IsRadioRetuneInProgress())
         {
-            if (CurrentScreen == SCR_SAVE_WARNING_SCR || CurrentScreen == SCR_DELETE_WARNING)
-            {
-                m_field32 = false;
-                return;
-            }
-            if ((!m_field35 || !m_field33) && !WantsToLoad)
-            {
-                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
-                AudioEngine.Service();
-            }
-
-            m_field5c = !m_field5c;
+                        m_field5c = !m_field5c;
             if (m_field32)
                 m_field5c = false;
             if (m_field33)
@@ -2127,7 +1894,6 @@ void CMenuManager::SwitchMenuOnAndOff()
                     DIReleaseMouse();
                     DInput_InitMouseDevice(true);
                 }
-                m_field4 = STATS_SCROLL_SPEED_NORMAL;
                 SaveSettings();
                 pControlEdit = NULL;
                 m_fieldec = NULL;
@@ -2135,8 +1901,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 m_field32 = false;
                 m_field33 = false;
                 m_EditingControlOptions = false;
-                m_field5f = false;
-                UnloadTextures();
+                            UnloadTextures();
                 CTimer::EndUserPause();
                 CTimer::Update();
                 CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
@@ -2181,39 +1946,6 @@ void CMenuManager::SwitchMenuOnAndOff()
         }
     }
 
-    if (m_field5f)
-    {
-        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
-        DoRWStuffEndOfFrame();
-        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
-        DoRWStuffEndOfFrame();
-        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
-        AudioEngine.Service();
-        SavedDisablePlayerControls = CPad::GetPad(CurrentPadInUse)->DisablePlayerControls;
-        CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = 1;
-        m_field5f = false;
-        m_field5c = true;
-        m_fieldf4 = true;
-        if (isCurrentModeFullscreen())
-        {
-            DIReleaseMouse();
-            DInput_InitMouseDevice(false);
-        }
-        Initialise();
-        LoadAllTextures();
-        // Both arms reset the option: cl hoists a store the two arms share to between the test and its jump, as the
-        // original has it, where one store ahead of the if comes before the test and one after it gives a select
-        if (CCheat::m_bHasPlayerCheated)
-        {
-            CurrentScreen = SCR_SAVE_AND_CHEAT_SCR;
-            CurrentOption = 0;
-        }
-        else
-        {
-            CurrentScreen = SCR_SAVEGAMELIST;
-            CurrentOption = 0;
-        }
-    }
     m_field33 = false;
     m_field32 = false;
 }
@@ -2233,7 +1965,6 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
         m_field2c = 0;
     }
     CStats::UpdateRespectStat(true);
-    CCheat::m_bHasPlayerCheated = false;
     CHud::SetZoneName(NULL, true);
     TheCamera.SetFadeColour(0, 0, 0);
     TheCamera.Fade(0.0f, CCamera::FADE_OUT);
@@ -2305,46 +2036,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
         AudioEngine.SetBassEnhanceOnOff(m_PrefsUseBass);
         SaveSettings();
         break;
-    case MENUOPT_SCROLL_STATS:
-        // PC only: the stats scroll (m_field4 its speed, m_field0 its direction): the way it's going speeds it up,
-        // the other way stops it or starts it
-        if (LeftRight == 1)
-        {
-            if (!m_field0)
-            {
-                if (m_field4 == 0.0f)
-                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
-                else
-                    m_field4 = 0.0f;
-            }
-            else
-            {
-                if (m_field4 == 0.0f)
-                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
-                else if (m_field4 == STATS_SCROLL_SPEED_NORMAL)
-                    m_field4 = STATS_SCROLL_SPEED_FAST;
-            }
-            m_field0 = true;
-        }
-        else
-        {
-            if (m_field0)
-            {
-                if (m_field4 == 0.0f)
-                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
-                else
-                    m_field4 = 0.0f;
-            }
-            else
-            {
-                if (m_field4 == 0.0f)
-                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
-                else if (m_field4 == STATS_SCROLL_SPEED_NORMAL)
-                    m_field4 = STATS_SCROLL_SPEED_FAST;
-            }
-            m_field0 = false;
-        }
-        break;
     case MENUOPT_CHANNEL:
         ScrollRadioStations(LeftRight);
         break;
@@ -2381,52 +2072,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
     case MENUOPT_NO:
     case MENUOPT_JUMP:
         SwitchToNewScreen(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTargetMenu);
-        break;
-    case MENUOPT_CHOOSE_MISSIONPACK:
-        CurrentSelectedMissionPack = MissionPack[CurrentOption - MENU_FIRST_MISSION_PACK_ENTRY].id;
-        SwitchToNewScreen(SCR_LOADMISSION);
-        break;
-    case MENUOPT_CHOOSE_NEWGAME:
-        ProcessMissionPackNewGame();
-        break;
-    case MENUOPT_SELECTGAMESLOT:
-        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
-            aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8)
-        {
-            m_field15f = CurrentOption - 1;
-            switch (CurrentScreen)
-            {
-            case SCR_LOADGAME:
-                if (CGenericGameStorage::GetSlot(m_field15f) != SLOT_FREE &&
-                    CGenericGameStorage::GetSlot(m_field15f) != SLOT_CORRUPTED)
-                    SwitchToNewScreen(SCR_SURETOLOAD);
-                break;
-            case SCR_DELETEGAME:
-                if (CGenericGameStorage::GetSlot(m_field15f) != SLOT_FREE)
-                    SwitchToNewScreen(SCR_SURETODELETE);
-                break;
-            }
-        }
-        break;
-    case MENUOPT_SELECTSAVESLOT:
-        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
-            aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8)
-        {
-            m_field15f = CurrentOption - 1;
-            SwitchToNewScreen(SCR_SAVEGAMEPROCEED);
-        }
-        break;
-    case MENUOPT_LOAD_MISSION:
-        CGame::bMissionPackGame = CurrentSelectedMissionPack;
-        DoSettingsBeforeStartingAGame();
-        break;
-    case MENUOPT_NEWGAME:
-        CGame::bMissionPackGame = 0;
-        DoSettingsBeforeStartingAGame();
-        m_field32 = true;
-        break;
-    case MENUOPT_LEAVESAFEHOUSE:
-        m_field32 = true;
         break;
     }
 }
@@ -2499,26 +2144,7 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
 
     if (newCurrentScreen == SCREEN_GO_BACK)
     {
-        if (m_MainMenu)
-        {
-            switch (CurrentScreen)
-            {
-            case SCR_GAME:
-                CurrentOption = 0;
-                break;
-            case SCR_OPTIONS:
-                CurrentOption = 1;
-                break;
-            case SCR_QUIT:
-                CurrentOption = 2;
-                break;
-            default:
-                CurrentOption = aScreens[CurrentScreen].m_nParentOption;
-                break;
-            }
-        }
-        else
-            CurrentOption = aScreens[CurrentScreen].m_nParentOption;
+        CurrentOption = aScreens[CurrentScreen].m_nParentOption;
         CurrentScreen = aScreens[CurrentScreen].m_nParentScreen;
     }
     else if (!newCurrentScreen)
@@ -2526,9 +2152,6 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
         CurrentScreen = aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTargetMenu;
         CurrentOption = 0;
     }
-
-    if (CurrentScreen == SCR_SAVEGAMELIST)
-        CurrentOption = 9;
 
     if (PreviousScreen == SCR_AUDIO)
     {
@@ -2538,25 +2161,6 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
     if (CurrentScreen == SCR_AUDIO)
         AudioEngine.StartRadio(m_PrefsRadioStation, 0);
 
-    if (m_MainMenu)
-    {
-        switch (CurrentScreen)
-        {
-        case SCR_NEWGAME:
-            CGame::bMissionPackGame = 0;
-            DoSettingsBeforeStartingAGame();
-            m_field32 = true;
-            break;
-        case SCR_LOADMISSION:
-            CGame::bMissionPackGame = CurrentSelectedMissionPack;
-            DoSettingsBeforeStartingAGame();
-            m_field32 = true;
-            break;
-        case SCR_SURETOLOAD:
-            CurrentScreen = SCR_LOAD_WARNING;
-            break;
-        }
-    }
 }
 
 bool8 CMenuManager::CheckFrontEndUpInput()
@@ -3042,120 +2646,6 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
             FrontEndMenuManager.DisplayingMap = false;
         }
         break;
-    case SCR_BRIEF:
-        if (CheckFrontEndUpInput())
-        {
-            if (BriefDisplay < BRIEF_DISPLAY_MAX && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
-            {
-                BriefDisplay++;
-                *pGoUpMenu = true;
-            }
-        }
-        if (CheckFrontEndDownInput())
-        {
-            if (BriefDisplay > NUM_BRIEFS_SHOWN - 1)
-            {
-                BriefDisplay--;
-                *pGoDownMenu = true;
-            }
-        }
-        break;
-    case SCR_STATS:
-        if ((CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['S'] &&
-             !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['S']) ||
-            (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['s'] &&
-             !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['s']))
-            SaveStatsToFile();
-        break;
-    }
-}
-
-void CMenuManager::ProcessFileActions()
-{
-    bool8 action_done = false;  // unused: the DWARF's (2458, const 0), as are DeleteSuccessFull and the order below
-
-    // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
-    switch (CurrentScreen)
-    {
-    case SCR_DELETE_WARNING:
-        static bool8 CurrentlyDeleting;
-        if (!CurrentlyDeleting)
-            CurrentlyDeleting = true;
-        else
-        {
-            bool DeleteSuccessFull = false;
-            if (PcSaveHelper.DeleteSlot(m_field15f))
-            {
-                PcSaveHelper.PopulateSlotInfo();
-                SwitchToNewScreen(SCR_DELETE_SUCCESS);
-                CurrentOption = 1;
-            }
-            else
-                JumpToGenericMessageScreen(SCR_LOAD_INFO, "FES_DEL", "FES_DEE");
-            CurrentlyDeleting = false;
-        }
-        break;
-    case SCR_SAVE_WARNING_SCR:
-        static bool8 CurrentlySaving;
-        if (!CurrentlySaving)
-            CurrentlySaving = true;
-        else
-        {
-            Int8 SaveSucessFull = 0;
-            bool8 found_pack = true;
-            if (CGame::bMissionPackGame > 0)
-            {
-                CFileMgr::SetDirMyDocuments();
-                sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-                s_native fid = CFileMgr::OpenFile(gString, "rb");
-                if (fid > 0)
-                {
-                    CFileMgr::CloseFile(fid);
-                    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2113).
-                    // found_pack is already true here. The second copy of the constant gives
-                    // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
-                    // (docs/symptoms/2026-11-13-0337-*). Not an S1 copy (m1s1): found_pack assigned on every path
-                    // with no initial value is 298 bytes off, and splitting either `found_pack ||` test, with or
-                    // without this store, leaves copies cl doesn't merge (0x1fd/0x1f1 against 0x1f0). The DWARF's
-                    // action_done, DeleteSuccessFull and SaveSucessFull-first order don't take it away either
-                    found_pack = true;
-                }
-                else
-                    found_pack = false;
-            }
-            if (found_pack || CGame::bMissionPackGame == 0)
-            {
-                SaveSucessFull = PcSaveHelper.SaveSlot(m_field15f);
-                PcSaveHelper.PopulateSlotInfo();
-            }
-            if (SaveSucessFull == NO_ERR_SUCCESS && (found_pack || CGame::bMissionPackGame == 0))
-                SwitchToNewScreen(SCR_SAVE_SUCCESS);
-            else if (CGame::bMissionPackGame > 0 && !found_pack)
-                JumpToGenericMessageScreen(SCR_SAVE_INFO, "FET_SG", "FES_NIM");
-            else
-                JumpToGenericMessageScreen(SCR_SAVE_INFO, "FET_SG", "FES_CMP");
-            CurrentlySaving = false;
-        }
-        break;
-    case SCR_LOAD_WARNING:
-        static bool8 CurrentlyLoading;
-        if (!CurrentlyLoading)
-            CurrentlyLoading = true;
-        else
-        {
-            if (CGenericGameStorage::CheckSlotDataValid(m_field15f))
-            {
-                if (!m_MainMenu)
-                    DoSettingsBeforeStartingAGame();
-                m_field32 = true;
-                CGame::bMissionPackGame = 0;
-                WantsToLoad = true;
-            }
-            else
-                JumpToGenericMessageScreen(SCR_LOAD_INFO, "FET_LG", "FES_LCE");
-            CurrentlyLoading = false;
-        }
-        break;
     }
 }
 
@@ -3287,7 +2777,7 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
     static int32 oldCurrentScreen = FRONTEND_NONE;
     static uint8 num_options = 0;
 
-    if (CurrentScreen != SCR_MAP && CurrentScreen != SCR_BRIEF)
+    if (CurrentScreen != SCR_MAP)
     {
         if (oldCurrentScreen != CurrentScreen)
         {

@@ -28,6 +28,13 @@
 #include <rwcore.h>
 #include <stdio.h>
 #include <string.h>
+
+#if defined(_DEBUG)
+// The optimized original folds out the dead block that references this helper.
+void EscapeWaveLocals(const float *, const float *, const float *, const float *)
+{
+}
+#endif
 #include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"

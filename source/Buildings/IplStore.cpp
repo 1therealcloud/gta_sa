@@ -244,11 +244,16 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);
 
-                if (pEntity->GetLodIndex() != -1)
+                if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
                 {
                     CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                    pEntity->SetLod(pLod);
-                    pLod->AddLodChild();
+                    if (pLod)
+                    {
+                        pEntity->SetLod(pLod);
+                        pLod->AddLodChild();
+                    }
+                    else
+                        pEntity->SetLod(NULL);
                 }
                 else
                 {
@@ -294,11 +299,16 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
                         pEntity = CFileLoader::LoadObjectInstance(pLine);
                         pEntity->SetIplIndex(index);
 
-                        if (pEntity->GetLodIndex() != -1)
+                        if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
                         {
                             CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                            pEntity->SetLod(pLod);
-                            pLod->AddLodChild();
+                            if (pLod)
+                            {
+                                pEntity->SetLod(pLod);
+                                pLod->AddLodChild();
+                            }
+                            else
+                                pEntity->SetLod(NULL);
                         }
                         else
                         {
@@ -361,13 +371,18 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);
 
-                if (pEntity->GetLodIndex() != -1)
+                if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
                 {
                     CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                    pEntity->SetLod(pLod);
-                    pLod->AddLodChild();
+                    if (pLod)
+                    {
+                        pEntity->SetLod(pLod);
+                        pLod->AddLodChild();
+                    }
+                    else
+                        pEntity->SetLod(NULL);
 
-                    if (ppEntityArrayToUpdate)
+                    if (pLod && ppEntityArrayToUpdate)
                     {
                         *ppEntityArrayToUpdate = pEntity;
                         ppEntityArrayToUpdate++;
@@ -415,13 +430,18 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
                         pEntity = CFileLoader::LoadObjectInstance(pLine);
                         pEntity->SetIplIndex(index);
 
-                        if (pEntity->GetLodIndex() != -1)
+                        if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
                         {
                             CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                            pEntity->SetLod(pLod);
-                            pLod->AddLodChild();
+                            if (pLod)
+                            {
+                                pEntity->SetLod(pLod);
+                                pLod->AddLodChild();
+                            }
+                            else
+                                pEntity->SetLod(NULL);
 
-                            if (ppEntityArrayToUpdate)
+                            if (pLod && ppEntityArrayToUpdate)
                             {
                                 *ppEntityArrayToUpdate = pEntity;
                                 ppEntityArrayToUpdate++;

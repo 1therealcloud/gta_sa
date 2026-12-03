@@ -2858,7 +2858,7 @@ void CreateVideoPlayer(int cmdShow, const char *file)
         return;
     }
 
-    hr = ((IGraphBuilderSlots *)graphBuilder)->RenderFile(wideFile, NULL);
+         hr = ((IGraphBuilderSlots *)graphBuilder)->RenderFile(wideFile, NULL);
 
     if (FAILED(hr))
     {

@@ -30,23 +30,23 @@ class CVehicle;
 
 // CPools::Initialise's pool sizes. Real names unknown: neither Android's text nor libGTASA's DWARF names them (Android
 // has the same literals, with larger PtrNode, building and dummy pools); named in Android's NUM_ convention
-#define NUM_PTRNODE_SINGLES 70000  // real name unknown
-#define NUM_PTRNODE_DOUBLES 3200  // real name unknown
-#define NUM_ENTRYINFONODES 500  // real name unknown
-#define NUM_PEDS 140  // real name unknown
-#define NUM_VEHICLES 110  // real name unknown
-#define NUM_BUILDINGS 13000  // real name unknown
-#define NUM_OBJECTS 350  // real name unknown
-#define NUM_DUMMIES 2500  // real name unknown
-#define NUM_COLMODELS 10150  // real name unknown
-#define NUM_TASKS 500  // real name unknown
-#define NUM_EVENTS 200  // real name unknown
-#define NUM_POINTROUTES 64  // real name unknown
-#define NUM_PATROLROUTES 32  // real name unknown
-#define NUM_NODEROUTES 64  // real name unknown
-#define NUM_TASKALLOCATORS 16  // real name unknown
-#define NUM_PEDINTELLIGENCES NUM_PEDS  // real name unknown: one per ped
-#define NUM_PEDATTRACTORS 64  // real name unknown
+#define NUM_PTRNODE_SINGLES 300000
+#define NUM_PTRNODE_DOUBLES 210000
+#define NUM_ENTRYINFONODES 50000
+#define NUM_PEDS 240
+#define NUM_VEHICLES 710
+#define NUM_BUILDINGS 20000
+#define NUM_OBJECTS 3100
+#define NUM_DUMMIES 16000
+#define NUM_COLMODELS 0x7EFF
+#define NUM_TASKS 261
+#define NUM_EVENTS 257
+#define NUM_POINTROUTES 64
+#define NUM_PATROLROUTES 32
+#define NUM_NODEROUTES 64
+#define NUM_TASKALLOCATORS 16
+#define NUM_PEDINTELLIGENCES NUM_PEDS 
+#define NUM_PEDATTRACTORS 240
 
 // The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them under GTA_PORT).
 // Real names unknown: libGTASA's DWARF has only the char arrays

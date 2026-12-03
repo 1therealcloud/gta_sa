@@ -32,6 +32,18 @@ void CDebug::DebugDisplayTextBuffer()
 {
 }
 
+#if defined(_DEBUG)
+// Some reconstructed PC dead blocks remain emitted by the unoptimised Debug build.
+// The original executable has no implementation because those blocks are compiled away.
+void CDebug::DebugLine3D(float, float, float, float, float, float, UInt32, UInt32)
+{
+}
+
+void CDebug::DebugLine3D(const CVector &, const CVector &, UInt32, UInt32)
+{
+}
+#endif
+
 // No callers. Android's Debug.cpp has GetReturnAddress and GetStackPointer next, in that order, both returning NULL.
 uint32 *GetReturnAddress()
 {

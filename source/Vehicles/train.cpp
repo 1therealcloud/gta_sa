@@ -257,48 +257,97 @@ void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNode
     if (*ppTrackNodes == NULL)
     {
         bFreshFile = true;
-        pFileBuffer = new UInt8[TRAIN_TRACK_FILE_BUFFER_SIZE];
-        CFileMgr::LoadFile(pFileName, pFileBuffer, TRAIN_TRACK_FILE_BUFFER_SIZE, "rb");
+        // Give LoadFile room for its terminating NUL. The original parser assumed every
+        // line ended in '\n'; the intentionally empty optional track files contain just "0".
+        pFileBuffer = new UInt8[TRAIN_TRACK_FILE_BUFFER_SIZE + 1];
+        nFileSize = CFileMgr::LoadFile(pFileName, pFileBuffer, TRAIN_TRACK_FILE_BUFFER_SIZE, "rb");
+        *pNumTrackNodes = 0;
+        *pTotalLengthOfTrack = 0.0f;
+
+        // Read a bounded line, accepting EOF as the end of the final unterminated line.
+        // gString is 352 bytes, so never allow an input line to overrun it.
+        auto ReadLine = [&]() -> bool {
+            pos = 0;
+            while (fpos < nFileSize && pFileBuffer[fpos] != '\n')
+            {
+                if (pos >= 351)
+                    return false;
+                gString[pos++] = pFileBuffer[fpos++];
+            }
+            if (fpos < nFileSize && pFileBuffer[fpos] == '\n')
+                fpos++;
+            if (pos > 0 && gString[pos - 1] == '\r')
+                pos--;
+            gString[pos] = 0;
+            return true;
+        };
 
         fpos = 0;
-        pos = 0;
-        while (pFileBuffer[fpos] != '\n')
-            gString[pos++] = pFileBuffer[fpos++];
-        gString[pos] = 0;
-        fpos++;
+        if (nFileSize <= 0 || !ReadLine())
+        {
+            delete[] pFileBuffer;
+            return;
+        }
 
         if (!strcmp("processed", gString))
         {
-            pos = 0;
-            while (pFileBuffer[fpos] != '\n')
-                gString[pos++] = pFileBuffer[fpos++];
-            gString[pos] = 0;
-            fpos++;
+            if (!ReadLine())
+            {
+                delete[] pFileBuffer;
+                return;
+            }
         }
 
-        sscanf(gString, "%d", pNumTrackNodes);
-        *ppTrackNodes = new CTrainNode[*pNumTrackNodes];
+        char *pEnd = NULL;
+        long numNodes = strtol(gString, &pEnd, 10);
+        if (pEnd == gString || numNodes < 0 || numNodes > nFileSize)
+        {
+            delete[] pFileBuffer;
+            return;
+        }
+        *pNumTrackNodes = (Int32)numNodes;
 
+        // A zero-node track is valid and is represented by a null node array.
+        if (*pNumTrackNodes == 0)
+        {
+            delete[] pFileBuffer;
+            return;
+        }
+
+        *ppTrackNodes = new CTrainNode[*pNumTrackNodes];
         for (Node = 0; Node < *pNumTrackNodes; Node++)
         {
-            pos = 0;
-            while (pFileBuffer[fpos] != '\n')
-                gString[pos++] = pFileBuffer[fpos++];
-            fpos++;
+            if (!ReadLine())
+            {
+                delete[] *ppTrackNodes;
+                *ppTrackNodes = NULL;
+                *pNumTrackNodes = 0;
+                delete[] pFileBuffer;
+                return;
+            }
 
             float X, Y, Z;
             Int32 Station;
-            sscanf(gString, "%f %f %f %d", &X, &Y, &Z, &Station);
+            if (sscanf(gString, "%f %f %f %d", &X, &Y, &Z, &Station) != 4)
+            {
+                delete[] *ppTrackNodes;
+                *ppTrackNodes = NULL;
+                *pNumTrackNodes = 0;
+                delete[] pFileBuffer;
+                return;
+            }
             (*ppTrackNodes)[Node].SetCoorsX(X);
             (*ppTrackNodes)[Node].SetCoorsY(Y);
             (*ppTrackNodes)[Node].SetCoorsZ(Z);
-            if (TrackType == TTYPE_MAIN && Station)
-            {
+            if (TrackType == TTYPE_MAIN && Station && NumStations < NUM_TRAIN_STATIONS)
                 aStationCoors[NumStations++] = CVector(X, Y, Z);
-            }
         }
         delete[] pFileBuffer;
     }
+
+    // Missing/empty optional track files have no array to compute a cyclic length from.
+    if (*pNumTrackNodes <= 0 || *ppTrackNodes == NULL)
+        return;
 
     RunningLength = 0.0f;
     for (C = 0; C < *pNumTrackNodes; C++)

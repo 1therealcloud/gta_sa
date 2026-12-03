@@ -406,25 +406,12 @@ void CClothes::RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId)
 
 void CClothes::RebuildPlayer(CPlayerPed *pPlayer, bool bForReplay)
 {
-    CAnimBlendAssociation *pAnims = RpAnimBlendClumpExtractAssociations((RpClump *)pPlayer->GetRwObject());
-
-    CTask *pTask = pPlayer->GetPedIntelligence()->GetTaskSecondaryIK();
-    if (pTask)
-        pTask->MakeAbortable(pPlayer, CTask::ABORT_PRIORITY_IMMEDIATE, NULL);
-
-    pPlayer->DeleteRwObject();
-    CWorld::Remove(pPlayer);
-
-    if (!bForReplay)
-    {
-        pPlayer->GetPlayerData()->m_pClothes->SetFatStat(CStats::GetStatValue(STAT_FAT));
-        pPlayer->GetPlayerData()->m_pClothes->SetStrengthStat(CStats::GetStatValue(STAT_MUSCLE));
-    }
-
-    ConstructPedModel(pPlayer->GetModelIndex(), *pPlayer->GetPlayerData()->m_pClothes, &gOldClothesState, false);
-    pPlayer->Dress();
-    RpAnimBlendClumpGiveAssociations((RpClump *)pPlayer->GetRwObject(), pAnims);
-    gOldClothesState = *pPlayer->GetPlayerData()->m_pClothes;
+#pragma todo("patched by SA-MP: CClothes::RebuildPlayer is a ret at 0x005A82C0")
+    // SA-MP patches GTA's CClothes::RebuildPlayer (0x005A82C0) to `ret`.
+    // Keep the same behavior here: player clothing rebuilds can touch TXDs that
+    // are not available in the multiplayer setup.
+    (void)pPlayer;
+    (void)bForReplay;
 }
 
 void CClothes::RebuildPlayerIfNeeded(CPlayerPed *pPlayer)

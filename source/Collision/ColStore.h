@@ -22,7 +22,7 @@ typedef struct
     bool interior;
 } ColDef;
 
-#define NUM_COL_SLOTS 255  // the collision file pool's size; Android's name, not the original's (unconfirmed)
+#define NUM_COL_SLOTS 20000  // SA-MP increases the collision file pool capacity
 // CColStore's quad tree (over WORLD_HALF_SIZE's square): the tree's depth
 #define COLSTORE_QUADTREE_DEPTH 3  // real name unknown
 // BoundingBoxesPostProcess grows each slot's box by COLDEF_BOX_GROWTH. A slot of another area than the current one is

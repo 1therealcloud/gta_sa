@@ -80,6 +80,9 @@ int32 CColStore::AddColSlot(const char *pName)
     pColDef->lastModel = -32768;
     pColDef->refCount = 0;
 
+    strncpy(pColDef->name, pName, sizeof(pColDef->name) - 1);
+    pColDef->name[sizeof(pColDef->name) - 1] = '\0';
+
     if (!strcasecmp(pName, "procobj") || !strcasecmp(pName, "proc_int") || !strcasecmp(pName, "proc_int2"))
         pColDef->inMemoryAlways = true;
 
@@ -108,6 +111,13 @@ void CColStore::RemoveColSlot(int32 index)
 
 int32 CColStore::FindColSlot(const char *pName)
 {
+    for (int32 i = 0; i < GetSize(); i++)
+    {
+        ColDef *pColDef = ms_pColPool->GetSlot(i);
+        if (pColDef && !stricmp(pName, pColDef->name))
+            return i;
+    }
+
     return -1;
 }
 

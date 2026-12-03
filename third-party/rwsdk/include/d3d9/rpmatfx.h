@@ -252,6 +252,89 @@ RpMatFXGetD3D9Pipeline( RpMatFXD3D9Pipeline d3d9Pipeline );
 
 /*---- end: c:/daily/rwsdk/plugin/matfx/d3d9/matfxplatform.h----*/
 
+/*---- added: private matfx data, exported by rpmatfx.lib but not declared by the sdk ----*/
+
+/* 2 passes of 0x18 bytes each, then the flags at 0x30 */
+enum MatFXPass
+{
+    rpSECONDPASS,
+    rpTHIRDPASS,
+    rpMAXPASS
+};
+
+typedef struct MatFXBumpMapData MatFXBumpMapData;
+struct MatFXBumpMapData
+{
+    RwFrame     *frame;
+    RwTexture   *texture;
+    RwTexture   *bumpTexture;
+    RwReal      coef;
+    RwReal      invBumpWidth;
+};
+
+typedef struct MatFXEnvMapData MatFXEnvMapData;
+struct MatFXEnvMapData
+{
+    RwFrame     *frame;
+    RwTexture   *texture;
+    RwReal      coef;
+    RwBool      useFrameBufferAlpha;
+};
+
+typedef struct MatFXDualData MatFXDualData;
+struct MatFXDualData
+{
+    RwTexture       *texture;
+    RwBlendFunction srcBlendMode;
+    RwBlendFunction dstBlendMode;
+};
+
+typedef struct MatFXUVAnimData MatFXUVAnimData;
+struct MatFXUVAnimData
+{
+    RwMatrix    *baseTransform;
+    RwMatrix    *dualTransform;
+};
+
+typedef union MatFXEffectUnion MatFXEffectUnion;
+union MatFXEffectUnion
+{
+    MatFXBumpMapData    bumpMap;
+    MatFXEnvMapData     envMap;
+    MatFXDualData       dual;
+    MatFXUVAnimData     uvAnim;
+};
+
+typedef struct MatFXEffectData MatFXEffectData;
+struct MatFXEffectData
+{
+    MatFXEffectUnion        data;
+    RpMatFXMaterialFlags    flag;
+};
+
+typedef struct rpMatFXMaterialData rpMatFXMaterialData;
+struct rpMatFXMaterialData
+{
+    MatFXEffectData         data[rpMAXPASS];
+    RpMatFXMaterialFlags    flags;
+};
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif /* __cplusplus */
+
+extern RwInt32 MatFXMaterialDataOffset;
+
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
+
+#define MATFXMATERIALGETDATA(_material) \
+    ((rpMatFXMaterialData **)(((RwUInt8 *)(_material)) + MatFXMaterialDataOffset))
+
+/*---- end: added ----*/
+
 #endif /* RPMATFX_H */
 
 

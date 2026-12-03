@@ -3370,6 +3370,12 @@ RwD3D9SetStreamSource(RwUInt32 streamNumber,
                       RwUInt32 offset,
                       RwUInt32 stride);
 
+/* driver internals, exported by rwcore.lib but not declared by the sdk */
+extern RwRGBAReal AmbientSaturated;
+
+extern RwBool
+_rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+
 /* Draw Primitive functions */
 #if (!defined(RWDEBUG) && !defined(RWSUPPRESSINLINE) && !defined(RWMETRICS))
 

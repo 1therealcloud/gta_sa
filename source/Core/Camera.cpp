@@ -78,7 +78,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../../RenderWare/src/bacamera.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Task/TaskPlayer.h"

@@ -4,8 +4,8 @@
 #include <d3d9.h>
 #include <rwcore.h>
 #include "TexturePool.h"
-// the Direct3D device: rwcore.h declares it only if d3d9.h came before it, which a precompiled rwcore.h hasn't seen
-#include "../../RenderWare/driver/d3d9/d3d9device.h"
+// rwcore.h only declares it if d3d9.h came first, which the precompiled header doesn't do
+extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;
 
 /* PC only: pools of the Direct3D textures and index buffers the game lets go of, which gtaD3D9CreateTexture and
    gtaD3D9IndexBufferCreate hand out again before they create new ones. Android's source has none of this, so it's written

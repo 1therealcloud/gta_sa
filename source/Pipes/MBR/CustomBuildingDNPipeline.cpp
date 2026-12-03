@@ -4,7 +4,7 @@
 #include "../../RwStuff/PipelinePlugin.h"
 #include "../../RwStuff/MemoryMgr.h"
 #include "../../RwStuff/lights.h"
-#include "../../../RenderWare/plugin/matfx/effectPipes.h"
+#include <rpmatfx.h>
 #include <math.h>
 #include <string.h>
 // The DirectX 9.0b SDK's headers (#3339's way to deps). The original's file has every GUID d3dx9.h defines, as
@@ -18,10 +18,6 @@
 // writes a unit's data in reverse definition order, so MAX_HORIZ_MOUSE_ACCEL (86bb3c) is ahead of the GUIDs only when
 // it's defined after them (LINK 7 lays the object's .rdata out in that order)
 #include "../../Core/Camera.h"
-
-// RenderWare's D3D9 driver, not in the SDK's headers (_rwD3D9LightDirectionalEnable is the SDK's rpworld.h's): its
-// render state cache, and AmbientSaturated (d3d9device.h, which d3d9rendst.h reads)
-#include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
 // name ours, not the original's (unconfirmed): the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \

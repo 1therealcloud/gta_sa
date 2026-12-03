@@ -2,7 +2,7 @@
 #include "CustomPipelinesCommon.h"
 #include "../../Maths/Vector.h"
 #include "../../RwStuff/PipelinePlugin.h"
-#include "../../../RenderWare/plugin/matfx/effectPipes.h"
+#include <rpmatfx.h>
 #include <math.h>
 #include <string.h>
 // Direct3D 9 (the DirectX 9.0b SDK's)
@@ -13,9 +13,6 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Renderer/clouds.h"
 #include "../../RwStuff/lights.h"
-
-// RenderWare's D3D9 driver; not in the SDK's headers
-#include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
 #include "../../RwStuff/VisibilityPlugins.h"
 

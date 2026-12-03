@@ -123,11 +123,11 @@ class CPacketTrainUpdate : public CPacketVehicleUpdate
 {
 public:
     float m_fLinearSpeed;  // 0x34
-    float m_fPositionOnTrack;  // 0x38
+    float m_fManualTrainReserved;  // 0x38: reserved where the old replay format stored track distance
     float m_fOffsetFromLeader;  // 0x3c
     uint32 m_nLinkedToForward;  // 0x40: the linked train's index in the vehicle pool plus one, or 0
     uint32 m_nLinkedToBackward;  // 0x44: as m_nLinkedToForward
-    uint8 m_nTrainType;  // 0x48
+    uint8 m_nManualTrainReserved;  // 0x48: reserved where the old replay format stored track type
     uint8 _pad49[3];
 
     // real name unknown: named from what it does for a train (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45cd10)

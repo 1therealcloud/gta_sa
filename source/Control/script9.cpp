@@ -2698,18 +2698,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     // [CASES 1700-1750 END]
     // [CASES 1751-1799 BEGIN]
-    case COMMAND_SWITCH_RANDOM_TRAINS:
-        CollectParameters(1);
-
-        if (ScriptParams[0])
-        {
-            CTrain::DisableRandomTrains(false);
-        }
-        else
-        {
-            CTrain::DisableRandomTrains(true);
-        }
-        return 0;
     case COMMAND_CREATE_MISSION_TRAIN:
         CollectParameters(5);
 
@@ -2717,8 +2705,8 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        CTrain::CreateMissionTrain(CVector(NewX, NewY, NewZ), ScriptParams[4], ScriptParams[0], &pTrainEngine, NULL, -1,
-                                   -1, true);
+        CTrain::CreateMissionTrain(CVector(NewX, NewY, NewZ), ScriptParams[4], ScriptParams[0], &pTrainEngine, NULL,
+                                   true);
 
         ScriptParams[0] = CPools::GetVehiclePool().GetIndex(pTrainEngine);
         StoreParameters(1);

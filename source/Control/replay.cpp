@@ -806,9 +806,9 @@ void CPacketTrainUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     CPacketVehicleUpdate::Fill(pVehicle, Index);
     CTrain *pTrain = (CTrain *)pVehicle;
     m_fLinearSpeed = pTrain->LinearSpeed;
-    m_fPositionOnTrack = pTrain->PositionOnTrack;
+    m_fManualTrainReserved = 0.0f;
     m_fOffsetFromLeader = pTrain->OffsetFromLeader;
-    m_nTrainType = pTrain->TrainType;
+    m_nManualTrainReserved = 0;
     m_nLinkedToForward = 0;
     m_nLinkedToBackward = 0;
     if (pTrain->pLinkedToForward)
@@ -822,9 +822,7 @@ void CPacketTrainUpdate::Extract(CVehicle *pVehicle, float Interpolation)
     CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
     CTrain *pTrain = (CTrain *)pVehicle;
     pTrain->LinearSpeed = m_fLinearSpeed;
-    pTrain->PositionOnTrack = m_fPositionOnTrack;
     pTrain->OffsetFromLeader = m_fOffsetFromLeader;
-    pTrain->TrainType = m_nTrainType;
     if (m_nLinkedToForward)
     {
         if (pTrain->pLinkedToForward)

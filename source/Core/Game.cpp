@@ -329,7 +329,6 @@ void CGame::ReInitGameObjectVariables()
         CTheScripts::Process();
 
         TheCamera.Process();
-        CTrain::InitTrains();
     }
 
     CPad::GetPad(0)->Clear(true, true);
@@ -446,7 +445,6 @@ void CGame::InitialiseWhenRestarting()
 
         if (CGenericGameStorage::GenericLoad(bWrongVersion))
         {
-            CTrain::InitTrains();
         }
         else
         {
@@ -530,7 +528,6 @@ void CGame::Process()
 
         ThePaths.UpdateStreaming(false);
 
-        CTrain::UpdateTrains();
 
         CHeli::UpdateHelis();
         CDarkel::Update();
@@ -843,7 +840,6 @@ bool CGame::Shutdown()
     CReplay::FinishPlayback();
     CReplay::EmptyReplayBuffer();
 
-    CTrain::Shutdown();
 
     CBirds::Shutdown();
 

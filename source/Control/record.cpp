@@ -371,11 +371,6 @@ void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
                                           (pVehNextState->TimeInRecording - pVehState->TimeInRecording);
                     InterpolateInfoForCar(pVehicleForPlayback[C], pVehNextState, Interpolation);
 
-                    if (pVehicleForPlayback[C]->GetVehicleType() == VEHICLE_TYPE_TRAIN)
-                    {
-                        ((CTrain *)pVehicleForPlayback[C])->FindPositionOnTrackFromCoors();
-                    }
-
                     pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
                     pVehicleForPlayback[C]->RemoveAndAdd();
                     pVehicleForPlayback[C]->UpdateRwMatrix();

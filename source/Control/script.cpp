@@ -210,7 +210,6 @@ void CMissionCleanup::Process()
 
     DoFadeScrewUpCheck();
 
-    CTrain::DisableRandomTrains(false);
     CTrain::ReleaseMissionTrains();
 
     CPlane::SwitchAmbientPlanes(true);

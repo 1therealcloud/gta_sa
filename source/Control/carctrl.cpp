@@ -555,7 +555,6 @@ void CCarCtrl::GenerateRandomCars()
         }
     }
 
-    CTrain::DoTrainGenerationAndRemoval();
     CPlane::DoPlaneGenerationAndRemoval();
 
     if (CTimer::GetTimeInMilliseconds() / EMERGENCY_GEN_INTERVAL !=

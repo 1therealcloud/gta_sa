@@ -972,19 +972,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_GET_VEHICLE_FIRING_RATE_MULTIPLIER:
         return 0;
-    case COMMAND_IS_NEXT_STATION_ALLOWED:
-        CollectParameters(1);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-
-        LatestCmpFlagResult = CTrain::IsNextStationAllowed((CTrain *)pVehicle);
-        UpdateCompareFlag(LatestCmpFlagResult);
-        return 0;
-    case COMMAND_SKIP_TO_NEXT_ALLOWED_STATION:
-        CollectParameters(1);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-
-        CTrain::SkipToNextAllowedStation((CTrain *)pVehicle);
-        return 0;
     case COMMAND_GET_STRING_WIDTH_WITH_NUMBER:
     {
         char TextLabel[10];

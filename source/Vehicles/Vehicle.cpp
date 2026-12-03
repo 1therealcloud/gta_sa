@@ -6417,8 +6417,6 @@ bool CVehicle::CanBeDriven() const
 {
     if (GetVehicleType() == VEHICLE_TYPE_TRAILER)
         return false;
-    if (GetVehicleType() == VEHICLE_TYPE_TRAIN && ((CTrain *)this)->TrainType != TTYPE_MAIN)
-        return false;
     if (m_nVehicleFlags.bIsRCVehicle)
         return false;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());

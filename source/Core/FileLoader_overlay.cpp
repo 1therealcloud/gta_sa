@@ -2913,7 +2913,6 @@ void CFileLoader::LoadLevel(const char *pDatFilename)
     {
         CIplStore::LoadAllRemainingIpls();
         CColStore::BoundingBoxesPostProcess();
-        CTrain::InitTrains();
         CColStore::RemoveAllCollision();
     }
 }

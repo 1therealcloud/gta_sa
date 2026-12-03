@@ -1,14 +1,13 @@
 #include <windows.h>
 #include <ddraw.h>
 #include <dsound.h>
-#include <evcode.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 #include <rwcore.h>
 #include <rwplcore.h>
 #include <stdio.h>
-// Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
+// Direct3D 9 (the DirectX 9.0b SDK's)
 #include <d3d9.h>
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
@@ -36,20 +35,6 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Control/replay.h"
-// The DirectX 9.0b SDK's strmif.h (#3339's way to deps): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
-// wherever it's included (selectany, with or without <initguid.h>), and the original's file has it ahead of its
-// MAX_HORIZ_MOUSE_ACCEL (874738). After the game's headers, as the precompiled header writes the file's data last
-// defined first. Nothing reads it
-#include "strmif.h"
-// The original's file defines control.h's 18 GUIDs and uuids.h's 370 (ksuuids.h's among them) at 872ef8-874738,
-// between its AppClassName string and IID_IAMFilterGraphCallback, in its .rdata's run: the DirectX 9.0b SDK's
-// control.h and uuids.h read under INITGUID after strmif.h give exactly those, in that order (cl writes the last
-// defined first, so control.h's come last), and uuids.h leaves out its DirectDraw GUIDs as ddraw.h came in first.
-// strmiids.lib has the same GUIDs, which LINK would pull and put among the libraries' data
-#include <initguid.h>
-#include "control.h"
-#include "uuids.h"
-
 #include "../Renderer/PostEffects.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
@@ -69,16 +54,10 @@ RwInt32 monitorCount;
 // real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
 RwBool bWindowActive;
 RwBool bRWInitialised;
-IUnknown *videoFilter;
-IVideoWindow *videoWindow;
-IMediaEventEx *mediaEvent;
-IMediaControl *mediaControl;
-IUnknown *graphBuilder;
 extern "C"
 {
 char **arrayOfVideomode;
 }
-RwBool dontCreateVideoPlayer;
 bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 // libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
 // is that long), so 4096 ints. The bytes can't tell this from a byte array of 16384: Android's indices at four sites
@@ -141,30 +120,6 @@ CGamma gamma;
 
 // after the constructor, which its static initialiser (855fd0) inlines
 CJoySticks AllValidWinJoys;
-
-// the filter graph manager as uuids.h names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
-// value, at 874668
-extern "C" const CLSID CLSID_FilterGraph;
-extern "C" const GUID IID_IGraphBuilder;
-extern "C" const GUID IID_IMediaSeeking;
-extern "C" const GUID IID_IMediaControl;
-extern "C" const GUID IID_IMediaEventEx;
-extern "C" const GUID IID_IVideoWindow;
-
-struct IGraphBuilderSlots : public IUnknown
-{
-    virtual void __stdcall slot3() = 0;
-    virtual void __stdcall slot4() = 0;
-    virtual void __stdcall slot5() = 0;
-    virtual void __stdcall slot6() = 0;
-    virtual void __stdcall slot7() = 0;
-    virtual void __stdcall slot8() = 0;
-    virtual void __stdcall slot9() = 0;
-    virtual void __stdcall slot10() = 0;
-    virtual void __stdcall slot11() = 0;
-    virtual void __stdcall slot12() = 0;
-    virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
-};
 
 #include "../Core/Main.h"
 
@@ -1478,53 +1433,6 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     return FALSE;
 }
 
-// the graph's interfaces
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920d4)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920dc)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e0)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e4)
-
-void videoPlayerWaitState(OAFilterState state)
-{
-    OAFilterState current;
-
-    do
-    {
-        mediaControl->GetState(10, &current);
-    } while (state != current);
-}
-
-HRESULT videoPlayerEvent()
-{
-    long code;
-    LONG_PTR param1;
-    LONG_PTR param2;
-    HRESULT hr = S_OK;
-
-    while (SUCCEEDED(mediaEvent->GetEvent(&code, &param1, &param2, 0)))
-    {
-        hr = mediaEvent->FreeEventParams(code, param1, param2);
-
-        if (code == EC_COMPLETE)
-        {
-            switch (gGameState)
-            {
-            case GS_LOGO_MPEG:
-                gGameState = GS_INIT_INTRO_MPEG;
-                break;
-
-            case GS_INTRO_MPEG:
-                gGameState = GS_INIT_ONCE;
-                break;
-            }
-
-            mediaEvent->SetNotifyWindow(NULL, 0, 0);
-        }
-    }
-
-    return hr;
-}
-
 bool IsForeground()
 {
     return ForegroundApp;
@@ -1928,72 +1836,6 @@ void InitialiseLanguage()
 
     TheText.Unload(false);
     TheText.Load(false);
-}
-
-HRESULT videoPlayerShow()
-{
-    RECT rect;
-    HRESULT hr;
-
-    GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
-
-    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
-
-    if (SUCCEEDED(hr))
-    {
-        hr = videoWindow->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
-        SetFocus((HWND)PSGLOBAL(m_field0));
-    }
-
-    return hr;
-}
-
-void ReleaseVideoPlayer()
-{
-    if (mediaEvent)
-    {
-        mediaEvent->Release();
-    }
-
-    mediaEvent = NULL;
-
-    if (videoFilter)
-    {
-        videoFilter->Release();
-    }
-
-    videoFilter = NULL;
-
-    if (mediaControl)
-    {
-        mediaControl->Release();
-    }
-
-    mediaControl = NULL;
-
-    if (videoWindow)
-    {
-        videoWindow->Release();
-    }
-
-    videoWindow = NULL;
-
-    if (graphBuilder)
-    {
-        graphBuilder->Release();
-    }
-
-    graphBuilder = NULL;
-}
-
-void StopVideoPlayer() // real name unknown: named from what it does (PC only) (was sub_7467B0)
-{
-    if (mediaControl)
-    {
-        mediaControl->Stop();
-    }
-
-    ReleaseVideoPlayer();
 }
 
 // PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
@@ -2835,97 +2677,6 @@ RwBool psInitialize()
     return TRUE;
 }
 
-void CreateVideoPlayer(int cmdShow, const char *file)
-{
-    WCHAR wideFile[256];
-    HRESULT hr;
-
-    UpdateWindow((HWND)PSGLOBAL(m_field0));
-
-    MultiByteToWideChar(CP_ACP, 0, file, -1, wideFile, 255);
-
-    hr = CoInitialize(NULL);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&graphBuilder);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-         hr = ((IGraphBuilderSlots *)graphBuilder)->RenderFile(wideFile, NULL);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = graphBuilder->QueryInterface(IID_IMediaControl, (void **)&mediaControl);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = graphBuilder->QueryInterface(IID_IMediaEventEx, (void **)&mediaEvent);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = graphBuilder->QueryInterface(IID_IMediaSeeking, (void **)&videoFilter);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = graphBuilder->QueryInterface(IID_IVideoWindow, (void **)&videoWindow);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = videoWindow->put_Owner((OAHWND)PSGLOBAL(m_field0));
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = videoWindow->put_WindowStyle(WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    hr = mediaEvent->SetNotifyWindow((OAHWND)PSGLOBAL(m_field0), WM_USER + 13, 0);
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    videoPlayerShow();
-
-    hr = mediaControl->Run();
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    SetFocus((HWND)PSGLOBAL(m_field0));
-}
-
 HRESULT initPads()
 {
     HRESULT hr;
@@ -3388,59 +3139,6 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             }
         }
 
-        switch (gGameState)
-        {
-        case GS_START_UP:
-            if (!LOWORD(wParam) && PSGLOBAL(fullScreen))
-            {
-                dontCreateVideoPlayer = TRUE;
-            }
-
-            break;
-
-        case GS_LOGO_MPEG:
-        case GS_INTRO_MPEG:
-        {
-            OAFilterState state;
-
-            mediaControl->GetState(10, &state);
-
-            if (!LOWORD(wParam))
-            {
-                if (state == 2 && mediaControl)
-                {
-                    if (mediaControl->Pause())
-                    {
-                        OutputDebugStringA("Failed to pause the MPEG");
-                    }
-                    else
-                    {
-                        videoPlayerWaitState(1);
-                    }
-                }
-            }
-            else
-            {
-                videoPlayerShow();
-
-                if (state != 2 && mediaControl)
-                {
-                    if (mediaControl->Run())
-                    {
-                        OutputDebugStringA("Failed to run the MPEG");
-                    }
-                    else
-                    {
-                        videoPlayerWaitState(2);
-                        SetFocus((HWND)PSGLOBAL(m_field0));
-                    }
-                }
-            }
-
-            break;
-        }
-        }
-
         CPad::GetPad(0)->Clear(false, true);
         CPad::GetPad(1)->Clear(false, true);
         return 0;
@@ -3565,14 +3263,6 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
         break;
 
-    case WM_USER + 13:
-        if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
-        {
-            videoPlayerEvent();
-        }
-
-        break;
-
     case WM_DESTROY:
     case WM_CLOSE:
         ClipCursor(NULL);
@@ -3669,16 +3359,7 @@ static BOOL InitApplication(HANDLE instance)
 // scoped to its block (it shares its slot with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests
 // are two ifs (the first return then pops ebx alone, ahead of the other pushes); the command line is in a local
 // (GetCommandLineA is called before &argc is pushed); and GetAltJustDown/GetTabJustDown return bool (`test al, al`).
-// The original calls SetWindowLongA in two places sharing one SetWindowPos call, as the if/else below gives, and shares
-// the title movie's CreateVideoPlayer call between the two languages' arms, which the if/else gives once cmdShow is in
-// esi (a ?: for the name is worse).
-// The title movies' skip test is written once per state (ch22): in it the original has `mov ecx, eax` ahead of `add
-// esp, 4` after the first GetPad(0), for NewState.CheckForInput(). The scheduler ties the two (priority 7168), so the
-// block's own order decides, and it has the copy first where two copies of a call were merged
-// (docs/symptoms/2026-11-13-1344-a-this-copy-*). Not moving it with one body: brackets round the call, the member or the
-// whole operand, `(&...)->`, a cast to CControllerState *, an inline taking the pad, the pad or the state assigned to
-// a local inside the test, `== true`, `!= false`, GetJoyButtonJustDown() in brackets or `!= 0`, the `||` chain split
-// into an if/else if after its second or third test
+// The original calls SetWindowLongA in two places sharing one SetWindowPos call, as the if/else below gives.
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 {
     int argc;
@@ -3870,90 +3551,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 switch (gGameState)
                 {
                 case GS_START_UP:
-                    CLoadingScreen::LoadSplashes(true, false);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    CLoadingScreen::LoadSplashes(true, true);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    gGameState = GS_INIT_LOGO_MPEG;
-                    break;
-
-                case GS_INIT_LOGO_MPEG:
-                    if (!dontCreateVideoPlayer)
-                    {
-                        CreateVideoPlayer(cmdShow, "movies\\Logo.mpg");
-                    }
-
-                    gGameState = GS_LOGO_MPEG;
-                    break;
-
-                // One copy of the skip test per state, which cross-jumping merges into the one block both table
-                // entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx, eax` after
-                // the first GetPad(0) (5 bytes), and splitting the || chain leaves the same 5. (fmb, 2026-11-20) Was
-                // FAKEMATCH #2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
-                // shared by both states would be the same text), and every other plain form measured differs, so it's
-                // taken as PC's own source
-                case GS_LOGO_MPEG:
-                    CPad::UpdatePads();
-
-                    if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
-                        CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                        CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
-                    {
-                        gGameState++;
-                    }
-
-                    break;
-
-                case GS_INTRO_MPEG:
-                    CPad::UpdatePads();
-
-                    if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
-                        CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                        CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
-                    {
-                        gGameState++;
-                    }
-
-                    break;
-
-                case GS_INIT_INTRO_MPEG:
-                    if (mediaControl)
-                    {
-                        mediaControl->Stop();
-                    }
-
-                    ReleaseVideoPlayer();
-
-                    if (FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN)
-                    {
-                        CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
-                    }
-                    else
-                    {
-                        CreateVideoPlayer(cmdShow, "movies\\GTAtitles.mpg");
-                    }
-
-                    gGameState = GS_INTRO_MPEG;
+                    // SA-MP removes the startup movie player and skips all title/logo states.
+#pragma todo("patched by SA-MP: remove startup movies and logo playback")
+                    gGameState = GS_INIT_ONCE;
                     break;
 
                 case GS_INIT_ONCE:
-                    if (mediaControl)
-                    {
-                        mediaControl->Stop();
-                    }
-
-                    ReleaseVideoPlayer();
-
-                    CLoadingScreen::Init(true, false);
-                    CLoadingScreen::DoPCTitleFadeIn();
+                    // SA-MP starts directly without a splash/title screen at application startup.
+#pragma todo("patched by SA-MP: no loading title during startup")
 
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
@@ -3979,8 +3584,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     }
 
                     gGameState = GS_FRONTEND;
-
-                    CLoadingScreen::DoPCTitleFadeOut();
+#pragma todo("patched by SA-MP: do not fade out a startup title screen")
                     break;
 
                 case GS_FRONTEND:
@@ -4004,7 +3608,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     }
 
                 case GS_INIT_PLAYING_GAME:
-                    AudioEngine.StartLoadingTune();
+                    // Show the single title image only when entering the game; do not play the loading tune.
+#pragma todo("patched by SA-MP: show title only for game load; disable loading music")
+                    CLoadingScreen::Init(false, false);
+                    CLoadingScreen::DoPCTitleFadeIn();
                     InitialiseGame();
                     gGameState = GS_PLAYING_GAME;
                     FrontEndMenuManager.m_MainMenu = false;

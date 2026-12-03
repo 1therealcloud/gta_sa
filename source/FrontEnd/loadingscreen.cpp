@@ -1,8 +1,6 @@
 #include "loadingscreen.h"
 #include "hud_colour.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84f210)
 #include "../Core/Camera.h"
-#include "../Audio/AudioEngine.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Renderer/font.h"
@@ -118,91 +116,28 @@ void CLoadingScreen::RenderSplash()
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
-    if (!m_bFading)
-    {
-        if (!m_bReadyToDelete)
-            m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
-        return;
-    }
-
-    m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
-
-    if (m_bFadeInNextSplashFromBlack || m_bFadeOutCurrSplashToBlack)
-    {
-        ScreenColor.blue = 0;
-        ScreenColor.green = 0;
-        ScreenColor.red = 0;
-        if (m_bFadeInNextSplashFromBlack)
-            ScreenColor.alpha = 255 - m_FadeAlpha;
-        else
-            ScreenColor.alpha = m_FadeAlpha;
-        CSprite2d::DrawRect(ScreenRect, ScreenColor);
-    }
-    else
-    {
-        ScreenColor.alpha = 255 - m_FadeAlpha;
-        m_aSplashes[m_currDisplayedSplash - 1].Draw(ScreenRect, ScreenColor);
-    }
+    // Keep the single title image; never index into the random/legal splash sequence.
+#pragma todo("patched by SA-MP: display only title during loading")
+    if (m_aSplashes[0].mpTexture)
+        m_aSplashes[0].Draw(ScreenRect, ScreenColor);
 }
 
 void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 {
-    uint8 splashOrder[NUM_LOADSCS_SPLASHES];
-    uint8 choices[NUM_LOADSCS_SPLASHES];
-    int32 i, j;
-    int32 lastChoice;
-    int32 choice;
-    char texName[20];
-    int32 txdId;
-    LARGE_INTEGER seed;
+    // Load only the title texture from loadscs.txd. Do not load legal, random,
+    // NVIDIA, or EAX splash textures.
+#pragma todo("patched by SA-MP: load only title from loadscs.txd")
+    (void)use_splash_id;
+    (void)id;
 
     CFileMgr::SetDir("MODELS\\TXD\\");
 
-    txdId = CTxdStore::AddTxdSlot("loadscs");
+    Int32 txdId = CTxdStore::AddTxdSlot("loadscs");
     CTxdStore::LoadTxd(txdId, "loadscs.txd");
-
     CTxdStore::AddRef(txdId);
-
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(txdId);
-
-    for (i = 0; i < NUM_LOADSCS_SPLASHES; i++)
-        choices[i] = i;
-
-    QueryPerformanceCounter(&seed);
-    srand(seed.LowPart);
-
-    for (i = 0, lastChoice = NUM_LOADSCS_SPLASHES - 1; i < NUM_LOADSCS_SPLASHES; lastChoice--, i++)
-    {
-        if (i == 0)
-            choice = 0;
-        else
-            choice = CGeneral::GetRandomNumberInRange(0, lastChoice + 1);
-
-        splashOrder[i] = choices[choice];
-        for (j = choice; j < lastChoice; j++)
-            choices[j] = choices[j + 1];
-    }
-
-    splashOrder[NUM_LOADSCS_SPLASHES - 1] = choices[0];
-
-    for (i = 0; i < NUM_LOADING_SPLASHES; i++)
-    {
-        if (use_splash_id)
-        {
-            if (id == 1)
-                sprintf(texName, "nvidia");
-            else
-                sprintf(texName, "eax");
-        }
-        else if (i == 0)
-            sprintf(texName, "title_pc_US");
-        else
-            sprintf(texName, "loadsc%d", splashOrder[i]);
-
-        m_aSplashes[i].SetTexture(texName);
-    }
-
+    m_aSplashes[0].SetTexture("title");
     CTxdStore::PopCurrentTxd();
 
     CFileMgr::SetDir("");
@@ -275,46 +210,14 @@ void CLoadingScreen::Continue()
 
 void CLoadingScreen::RenderLoadingBar()
 {
-    CRGBA BarColor;
-
-    BarColor.red = HudColour.GetRGBA(HUD_COLOUR_WHITE).red;
-    BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
-    BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
-
-    float barXPos = LOADING_BAR_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
-    float barYPos =
-        RsGlobal.screenHeight - LOADING_BAR_TOP_FROM_BOTTOM * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
-    int32 barWidth = LOADING_BAR_WIDTH * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
-    int32 barHeight = LOADING_BAR_HEIGHT * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
-
-    BarColor.alpha = 255;
-
-    if (!m_bLegalScreen && m_PercentLoaded > 0.0f && m_PercentLoaded < 100.0f)
-    {
-        CSprite2d::DrawBarChart(barXPos, barYPos, barWidth, barHeight, m_PercentLoaded, 0, false, true, BarColor,
-                                CRGBA(0, 0, 0, 0));
-
-        if (m_TimeBarAppeared == 0.0f)
-            m_TimeBarAppeared = GetClockTime(false);
-    }
+#pragma todo("patched by SA-MP: do not render the loading progress bar")
 }
 
 void CLoadingScreen::DisplayNextSplash()
 {
-    if (m_currDisplayedSplash == NUM_LOADING_SPLASHES - 1 || m_bFading)
-        return;
-
-    m_FadeAlpha = 255;
-    if (RwCameraBeginUpdate(Scene.camera))
-    {
-        DefinedState2d();
-        RenderSplash();
-        RenderLoadingBar();
-        RwCameraEndUpdate(Scene.camera);
-        RsCameraShowRaster(Scene.camera);
-    }
-
-    m_currDisplayedSplash++;
+    // The game's seven-image sequence and loading bar are intentionally suppressed.
+#pragma todo("patched by SA-MP: suppress random splashes and progress bar")
+    DisplayPCScreen();
 }
 
 void CLoadingScreen::StartFading()
@@ -326,17 +229,13 @@ void CLoadingScreen::StartFading()
 
 void CLoadingScreen::DisplayPCScreen()
 {
+    // Render the same title texture for startup fades and throughout loading.
+#pragma todo("patched by SA-MP: keep only title on the loading screen")
     if (RwCameraBeginUpdate(Scene.camera))
     {
         DefinedState2d();
-
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-
         RenderSplash();
-
-        if (m_currDisplayedSplash > 0 && (!m_bFading || m_currDisplayedSplash != 1))
-            RenderLoadingBar();
-
         RwCameraEndUpdate(Scene.camera);
         RsCameraShowRaster(Scene.camera);
     }
@@ -344,8 +243,6 @@ void CLoadingScreen::DisplayPCScreen()
 
 void CLoadingScreen::Update()
 {
-    float fLoadingTuneFadeVolume;
-
     if (m_TimeBarAppeared > 0.0f)
     {
         float clockTime = GetClockTime(false);
@@ -410,17 +307,6 @@ void CLoadingScreen::Update()
         m_FadeAlpha = 255;
     }
 
-    if (!m_bLegalScreen)
-    {
-        if (m_bFadeInNextSplashFromBlack)
-            fLoadingTuneFadeVolume = m_FadeAlpha / 255.0f;
-        else if (m_bFadeOutCurrSplashToBlack)
-            fLoadingTuneFadeVolume = (255.0f - m_FadeAlpha) / 255.0f;
-        else
-            fLoadingTuneFadeVolume = 1.0f;
-
-        AudioEngine.ServiceLoadingTune(fLoadingTuneFadeVolume);
-    }
 }
 
 void CLoadingScreen::DoPCTitleFadeIn()
@@ -486,18 +372,6 @@ void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
     for (i = 0; i < LOADING_FADE_FRAMES; i++)
     {
         m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
-
-        if (bLastOne || m_bFadeInNextSplashFromBlack)
-        {
-            float fLoadingTuneFadeVolume;
-
-            if (m_bFadeOutCurrSplashToBlack)
-                fLoadingTuneFadeVolume = (255.0f - m_FadeAlpha) / 255.0f;
-            else
-                fLoadingTuneFadeVolume = 1.0f;
-
-            AudioEngine.ServiceLoadingTune(fLoadingTuneFadeVolume);
-        }
 
         DisplayPCScreen();
     }

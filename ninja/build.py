@@ -26,7 +26,7 @@ def gen():
         p = m.group(1).replace("\\", "/"); p = p[2:] if p.startswith("./") else p
         files[p] = {c.group(1): {k: attr(c.group(2), k) for k in ("UsePrecompiledHeader", "ForcedIncludeFiles")}
                     for c in re.finditer(r'<FileConfiguration\s+Name="(\w+)\|Win32">(.*?)</FileConfiguration>', m.group(2), re.S)}
-    srcs = [f for f in files if f.lower().endswith((".cpp", ".c"))]
+    srcs = [f for f in files if f.lower().endswith(".cpp")]  # .c files (d3d9raster.c, d3d9texdic.c) skipped: rwcore.lib's are used
     rcs = [f for f in files if f.lower().endswith(".rc")]
     o = ["msvc_deps_prefix = Note: including file:", "",
          "rule cxx\n  command = cl /nologo /c /showIncludes $flags $in /Fo$out\n  deps = msvc",
@@ -49,7 +49,7 @@ def gen():
             ov = files[f].get(name, {})
             use = ov.get("UsePrecompiledHeader") or attr(cl, "UsePrecompiledHeader")
             fi = ov.get("ForcedIncludeFiles", attr(cl, "ForcedIncludeFiles"))
-            fl = flags + (" /FI" + fi if fi and "NOINHERIT" not in fi else "") + (" /TC" if f.lower().endswith(".c") else "")
+            fl = flags + (" /FI" + fi if fi and "NOINHERIT" not in fi else "")
             obj = "%s/obj/%s.obj" % (name, os.path.splitext(f)[0])
             if use == "1":
                 o += ["build %s %s: pch %s" % (esc(obj), esc(pch), esc(S + '/' + f)), "  flags = " + fl, "  pch = " + pch, "  obj = " + obj]; pobj = obj

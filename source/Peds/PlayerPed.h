@@ -80,17 +80,10 @@ public:
     void PlayerWantsToAttack();
     CPed *FindPedToAttack();
     bool MovementDisabledBecauseOfTargeting();
-    float FindTargetPriority(CEntity *pTarget);
     bool DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon);
-    void EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
-                        float fLookOrientation, bool bTargetMustBeOnScreen);
-    void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
-                                    float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad *pPad);
-    bool FindWeaponLockOnTarget();
-    bool FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);

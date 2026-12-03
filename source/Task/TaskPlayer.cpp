@@ -538,99 +538,16 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         (pPlayerPed->GetMoveState() != PEDMOVE_SPRINT || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE) &&
         !TheCamera.Using1stPersonWeaponMode())
     {
-        if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
+        if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         {
-            if (!pPlayerPed->GetWeaponLockOnTarget())
+            // Player-controlled weapon aiming is always free aim; vehicle drive-by targeting is separate.
+            pPlayerPed->ClearWeaponTarget();
+            pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
+            if (CCamera::m_bUseMouse3rdPerson)
             {
-                if (!CCamera::m_bUseMouse3rdPerson)
-                {
-                    // ME (#3296): libGTASA's nTargeting holds mobile's CPad::GetEnterTargeting() (touch and joypad
-                    // lock-on widgets); PC tests the target press and the camera's byte here (lds9, 2026-11-21)
-                    if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
-                        m_nLastFrameProcessed < CTimer::m_FrameCounter - 1)
-                        pPlayerPed->FindWeaponLockOnTarget();
-                }
-                else
-                    pPlayerPed->ClearWeaponTarget();
+                const bool bUseCrosshair = pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE;
+                pPlayerPed->Compute3rdPersonMouseTarget(bUseCrosshair);
             }
-            else
-            {
-                if (((CMaths::Abs(pPad->AimWeaponLeftRight(pPlayerPed)) > PLAYER_LOCKON_BREAK_AIM_STICK ||
-                      CMaths::Abs(pPad->AimWeaponUpDown(pPlayerPed)) > PLAYER_LOCKON_BREAK_AIM_STICK) &&
-                     !CGameLogic::IsCoopGameGoingOn()) ||
-                    !pPlayerPed->GetWeaponLockOnTarget() || CCamera::m_bUseMouse3rdPerson == true ||
-                    (pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetWeaponLockOnTarget()->GetIsTypePed() &&
-                     (!CPlayerPed::PedCanBeTargettedVehicleWise((CPed *)pPlayerPed->GetWeaponLockOnTarget()) ||
-                      (!CLocalisation::KickingWhenDown() &&
-                       (((CPed *)pPlayerPed->GetWeaponLockOnTarget())->GetPedState() == PED_DIE ||
-                        ((CPed *)pPlayerPed->GetWeaponLockOnTarget())->GetPedState() == PED_DEAD)))) ||
-                    pPlayerPed->DoesTargetHaveToBeBroken(pPlayerPed->GetWeaponLockOnTarget(),
-                                                         pPlayerPed->GetWeapon()) ||
-                    (!pPlayerPed->m_nPedFlags.bCanPointGunAtTarget &&
-                     !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(),
-                                                 pPlayerPed->GetWeaponSkill())
-                          ->IsWeaponFlagSet(WEAPONINFO_CANAIM)))
-                {
-                    pPlayerPed->ClearWeaponTarget();
-                    pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
-                }
-
-                if (pPlayerPed->GetWeaponLockOnTarget())
-                {
-                    if (pPad->ShiftTargetLeftJustDown())
-                        pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), true);
-                    if (pPad->ShiftTargetRightJustDown())
-                        pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), false);
-                }
-
-                // Android's CheckForTargetToPutHandsUp, inline (its own function doesn't inline)
-                if (CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
-                        ->GetWeaponFireType() == FIRETYPE_INSTANT_HIT)
-                {
-                    CPed *pTargetPed = (CPed *)pPlayerPed->GetWeaponLockOnTarget();
-                    if (pTargetPed && pTargetPed->GetIsTypePed() &&
-                        pTargetPed->GetPedIntelligence()->IsInSeeingRange(pPlayerPed->GetPosition()))
-                    {
-                        CTask *task = pTargetPed->GetPedIntelligence()->GetTaskEventResponse();
-                        if (!task || task->GetTaskType() != CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
-                        {
-                            if (pPlayerPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
-                                pPlayerPed->Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
-                            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pTargetPed);
-                            if (pPedGroup)
-                            {
-                                if (!CPedGroups::AreInSameGroup(pTargetPed, pPlayerPed))
-                                {
-                                    CEventGroupEvent groupEvent(pTargetPed, new CEventGunAimedAt(pPlayerPed));
-                                    pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
-                                }
-                            }
-                            else
-                            {
-                                CEventGunAimedAt event(pPlayerPed);
-                                pTargetPed->GetPedIntelligence()->AddEvent(event, false);
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!pPlayerPed->GetWeaponLockOnTarget())
-                pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
-        }
-        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) &&
-                 (pPad->ShiftTargetLeftJustDown() || pPad->ShiftTargetRightJustDown()) &&
-                 !CCamera::m_bUseMouse3rdPerson)
-        {
-            if (pPlayerPed->GetWeaponLockOnTarget())
-            {
-                if (pPad->ShiftTargetLeftJustDown())
-                    pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), true);
-                if (pPad->ShiftTargetRightJustDown())
-                    pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), false);
-            }
-            else
-                pPlayerPed->FindNextWeaponLockOnTarget(NULL, pPad->ShiftTargetLeftJustDown());
         }
         else if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM) || pPlayerPed->GetWeaponLockOnTarget() ||
                  pPlayerPed->GetPlayerData()->m_bFreeAiming)

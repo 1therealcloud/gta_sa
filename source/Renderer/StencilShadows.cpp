@@ -1,4 +1,4 @@
-/* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
+﻿/* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
    made up unless a label gave them */
 
 // the original's file defines d3d8.h's 12 IIDs at 87275c-87281c, after its plain .rdata (MAX_HORIZ_MOUSE_ACCEL and
@@ -7,14 +7,10 @@
 // of the game's headers. windows.h comes in ahead of <initguid.h>, or its own headers' GUIDs would be made too, and its
 // MoveMemory macro would rename CMemoryMgr's (controllerconfig.h's #undef). dxguid.lib has the same GUIDs, which LINK
 // would pull and put among the libraries' data
-#ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
+// стало
 #include <windows.h>
-#include <initguid.h>
-#include "d3d8.h"
 #undef MoveMemory
-#endif
 #include <rwcore.h>
-#include <rpworld.h>
 
 #include "Sprite.h"
 #include "color.h"

@@ -1,17 +1,5 @@
 #include "stdafx.h"
 
-// system
-#pragma comment(lib, "legacy_stdio_definitions.lib")
-#pragma comment(lib, "winmm.lib")
-
-// directx
-#pragma comment(lib, "d3d9.lib")
-#pragma comment(lib, "ddraw.lib")
-#pragma comment(lib, "dsound.lib")
-#pragma comment(lib, "dinput8.lib")
-#pragma comment(lib, "dxguid.lib")
-#pragma comment(lib, "strmiids.lib")
-
 // audio
 #pragma comment(lib, "eax.lib")
 #pragma comment(lib, "ogg.lib")

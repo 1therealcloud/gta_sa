@@ -7,13 +7,8 @@
 #include <rpmatfx.h>
 #include <math.h>
 #include <string.h>
-// The DirectX 9.0b SDK's headers (#3339's way to deps). The original's file has every GUID d3dx9.h defines, as
-// <initguid.h> makes them (selectany), after its MAX_HORIZ_MOUSE_ACCEL (86bb3c): 86bb40-86be90, ID3DXAnimationController
-// first and IID_ID3DXMatrixStack last, cl's reverse definition order. d3d9.h's own IIDs aren't there, so d3d9.h comes
-// in ahead of <initguid.h>
-#include "d3d9.h"
-#include <initguid.h>
-#include "d3dx9.h"
+
+#include <d3d9.h>
 // the original's file works out Camera.h's constants at startup (8507c0, #383). Camera.h comes in after d3dx9.h: cl 13
 // writes a unit's data in reverse definition order, so MAX_HORIZ_MOUSE_ACCEL (86bb3c) is ahead of the GUIDs only when
 // it's defined after them (LINK 7 lays the object's .rdata out in that order)

@@ -3703,6 +3703,17 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
+    // the known fix for the mouse that moves but neither clicks nor turns the camera, which comes with several cores:
+    // the game on one
+    {
+        DWORD_PTR processMask, systemMask;
+
+        if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) && processMask)
+        {
+            SetProcessAffinityMask(GetCurrentProcess(), processMask & (~processMask + 1));
+        }
+    }
+
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
         return FALSE;

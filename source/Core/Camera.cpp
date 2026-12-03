@@ -1866,7 +1866,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             if (bUsingMouse)
             {
                 StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-                StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+                // the vertical speed follows the horizontal one (-3.0 against 4.0 above), not a constant of its own
+                StickAlphaOffset = fStickY * (FOV / 80.0f) * (CCamera::m_fMouseAccelHorzntl * 0.75f);
             }
             else
             {
@@ -2175,7 +2176,8 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+            // the vertical speed follows the horizontal one (-2.5 against 4.0 above), not a constant of its own
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * (CCamera::m_fMouseAccelHorzntl * 0.625f);
         }
         else
         {
@@ -2601,7 +2603,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         if (bUsingMouse)
         {
             float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-            float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+            float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;  // -3.0 and 3.0 above: the same
             StickBetaOffset = fStickX * fSensitivityX;
             StickAlphaOffset = fSensitivityY * fStickY;
 
@@ -2981,7 +2983,8 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+            // the vertical speed follows the horizontal one (-3.0 against 4.0 above), not a constant of its own
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * (CCamera::m_fMouseAccelHorzntl * 0.75f);
         }
         else
         {
@@ -10978,7 +10981,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     {
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         float fFOVScale = FOV * 0.0125f;
-        fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * CCamera::m_fMouseAccelVertical;
+        // the vertical speed follows the horizontal one (-2.5 against 4.0), not a constant of its own
+        fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * (CCamera::m_fMouseAccelHorzntl * 0.625f);
         fStickX = (vecMouseMovement.x * -2.5f) * fFOVScale * CCamera::m_fMouseAccelHorzntl;
 
         BetaSpeed = 0.0f;

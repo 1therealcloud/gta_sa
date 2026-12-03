@@ -425,35 +425,19 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         if (!EnterMenuOption)
         {
             char **VideoModes = GetVideoModeStringArray_();
+            Int32 modeCount = j__RwEngineGetNumVideoModes();
 
-            if (LeftRight > 0)
+            if (modeCount > 0)
             {
-                m_PrefsResolutionDisp++;
-
-                while (!VideoModes[m_PrefsResolutionDisp])
-                    m_PrefsResolutionDisp++;
-
-                if (m_PrefsResolutionDisp >= j__RwEngineGetNumVideoModes())
+                Int32 candidate = m_PrefsResolutionDisp;
+                for (Int32 checked = 0; checked < modeCount; checked++)
                 {
-                    m_PrefsResolutionDisp = 0;
-
-                    while (!VideoModes[m_PrefsResolutionDisp])
-                        m_PrefsResolutionDisp++;
-                }
-            }
-            else
-            {
-                m_PrefsResolutionDisp--;
-
-                while (!VideoModes[m_PrefsResolutionDisp])
-                    m_PrefsResolutionDisp--;
-
-                if (m_PrefsResolutionDisp < 0)
-                {
-                    m_PrefsResolutionDisp = j__RwEngineGetNumVideoModes() - 1;
-
-                    while (!VideoModes[m_PrefsResolutionDisp])
-                        m_PrefsResolutionDisp--;
+                    candidate = (candidate + (LeftRight > 0 ? 1 : modeCount - 1)) % modeCount;
+                    if (VideoModes[candidate])
+                    {
+                        m_PrefsResolutionDisp = candidate;
+                        break;
+                    }
                 }
             }
         }

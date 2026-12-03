@@ -50,6 +50,14 @@ static char *pFontBufferPosn;
 
 void AsciiToGxtChar(const Char *aStr, char *pOutput)
 {
+    if (!pOutput)
+        return;
+    if (!aStr)
+    {
+        *pOutput = 0;
+        return;
+    }
+
     while (*aStr)
         *pOutput++ = *aStr++;
     *pOutput = 0;

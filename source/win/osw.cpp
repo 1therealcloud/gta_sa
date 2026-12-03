@@ -75,10 +75,6 @@ float padX1;
 float padY2;
 float padX2;
 psGlobalType PsGlobal;
-// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf84)
-DWORD dwAvailVideoMemory;
-// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
-RwUInt32 dwTotalVideoMemory;
 #if defined(GTA_PORT)
 // MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
 SIZE_T dwAvailVirtualMemory;
@@ -865,21 +861,12 @@ extern "C" char **GetVideoModeStringArray_()
     {
         RwEngineGetVideoModeInfo(&vm, i);
 
-        if (vm.flags & rwVIDEOMODEEXCLUSIVE)
+        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
-            if (vm.width >= 640 && vm.height >= 480 &&
-                ((vm.width == 640 && vm.height == 480) ||
-                 dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > 0x2d00000))
-            {
-                char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
+            char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
 
-                arrayOfVideomode[i] = text;
-                rwsprintf(text, "%lu X %lu X %lu", vm.width, vm.height, vm.depth);
-            }
-            else
-            {
-                arrayOfVideomode[i] = NULL;
-            }
+            arrayOfVideomode[i] = text;
+            rwsprintf(text, "%lu X %lu X %lu (FULLSCREEN)", vm.width, vm.height, vm.depth);
         }
         else
         {
@@ -892,7 +879,14 @@ extern "C" char **GetVideoModeStringArray_()
 
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
 {
+    if (Mode < 0 || Mode >= RwEngineGetNumVideoModes())
+        return;
+
+    RwVideoMode vm;
+    RwEngineGetVideoModeInfo(&vm, Mode);
     RwD3D9ChangeVideoMode(Mode);
+    GcurSelVM = Mode;
+    PSGLOBAL(fullScreen) = (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
     CPostEffects::SetupBackBufferVertex();
     RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
     RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
@@ -1618,31 +1612,49 @@ RwBool psSelectDevice()
         if (!multiMonitor)
         {
             char **modes = GetVideoModeStringArray_();
-            if (modes[FrontEndMenuManager.m_PrefsResolutionDisp] && FrontEndMenuManager.m_PrefsResolutionDisp)
+            RwInt32 numModes = RwEngineGetNumVideoModes();
+            RwInt32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
+            RwVideoMode savedVideoMode;
+            bool savedModeValid = savedMode > 0 && savedMode < numModes && modes[savedMode];
+            if (savedModeValid)
+            {
+                RwEngineGetVideoModeInfo(&savedVideoMode, savedMode);
+                savedModeValid = (savedVideoMode.flags & rwVIDEOMODEEXCLUSIVE) != 0;
+            }
+
+            if (savedModeValid)
             {
                 FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp;
-                GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
+                GcurSelVM = savedMode;
             }
             else
             {
-                RwBool bFound = FALSE;
-                while (!bFound)
+                RwInt32 firstFullscreenMode = -1;
+                RwInt32 preferredMode = -1;
+                for (RwInt32 i = 0; i < numModes; i++)
                 {
-                    if (GcurSelVM >= RwEngineGetNumVideoModes())
+                    RwEngineGetVideoModeInfo(&vm, i);
+                    if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
                     {
-                        MessageBoxA(NULL, "Cannot find 800x600x32 video mode", "GTA: San Andreas", MB_OK);
-                        return FALSE;
+                        if (firstFullscreenMode < 0)
+                            firstFullscreenMode = i;
+                        if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
+                        {
+                            preferredMode = i;
+                            break;
+                        }
                     }
-
-                    RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-
-                    if (!videoModeNotSelected)
-                        bFound = TRUE;
-                    else if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & rwVIDEOMODEEXCLUSIVE))
-                        bFound = TRUE;
-                    else
-                        GcurSelVM++;
                 }
+
+                GcurSelVM = preferredMode >= 0 ? preferredMode : firstFullscreenMode;
+                if (GcurSelVM < 0)
+                    GcurSelVM = RwEngineGetCurrentVideoMode();
+                if (GcurSelVM < 0 || GcurSelVM >= numModes)
+                    return FALSE;
+
+                FrontEndMenuManager.m_PrefsResolution = GcurSelVM;
+                FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
+                FrontEndMenuManager.SaveSettings();
             }
         }
 
@@ -2662,8 +2674,6 @@ RwBool psInitialize()
     dwAvailPhysMemory = memory.dwAvailPhys;
     dwTotalVirtualMemory = memory.dwTotalVirtual;
     dwAvailVirtualMemory = memory.dwAvailVirtual;
-
-    ddrawGetAvailableVidMem((LPDWORD)&dwTotalVideoMemory, &dwAvailVideoMemory);
 
     if (!checkDirectSound())
     {

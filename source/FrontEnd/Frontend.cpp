@@ -162,7 +162,6 @@ void CMenuManager::Initialise()
     if (m_field1ade)
     {
         RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
-        CSettings__SetCurrentVideoMode(m_PrefsResolution);
         m_field1ade = false;
     }
     CentreMousePointer();
@@ -982,7 +981,25 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             {
                 // the mode's name, less what's in brackets and the spaces before it
                 char **VideoModes = GetVideoModeStringArray_();
-                AsciiToGxtChar(VideoModes[m_PrefsResolutionDisp], PrintString);
+                RwInt32 mode = m_PrefsResolutionDisp;
+                RwInt32 modeCount = RwEngineGetNumVideoModes();
+                if (mode < 0 || mode >= modeCount || !VideoModes[mode])
+                    mode = RwEngineGetCurrentVideoMode();
+
+                if (mode >= 0 && mode < modeCount && VideoModes[mode])
+                {
+                    AsciiToGxtChar(VideoModes[mode], PrintString);
+                }
+                else if (mode >= 0 && mode < modeCount)
+                {
+                    RwVideoMode videoMode;
+                    RwEngineGetVideoModeInfo(&videoMode, mode);
+                    sprintf(PrintString, "%lu X %lu X %lu", videoMode.width, videoMode.height, videoMode.depth);
+                }
+                else
+                {
+                    strcpy(PrintString, "Unavailable");
+                }
                 for (Int32 i = 0; PrintString[i] != '\0'; i++)
                 {
                     if (PrintString[i] == '(')

@@ -421,8 +421,6 @@ void CGame::InitialiseWhenRestarting()
 
     CWeaponEffects::Init();
 
-    CPlane::InitPlaneGenerationAndRemoval();
-
         CTimer::Update();
 
     AudioEngine.ResetSoundEffects();

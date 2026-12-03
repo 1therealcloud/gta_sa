@@ -1383,7 +1383,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         return 0;
     case COMMAND_SWITCH_AMBIENT_PLANES:
         CollectParameters(1);
-        CPlane::SwitchAmbientPlanes(ScriptParams[0]);
+        // Retain the opcode and its argument consumption; ambient aircraft are server-owned.
         return 0;
     case COMMAND_SET_DARKNESS_EFFECT:
         CollectParameters(2);

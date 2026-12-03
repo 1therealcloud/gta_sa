@@ -212,8 +212,6 @@ void CMissionCleanup::Process()
 
     CTrain::ReleaseMissionTrains();
 
-    CPlane::SwitchAmbientPlanes(true);
-
     CPopulation::PedDensityMultiplier = 1.0f;
     CCarCtrl::CarDensityMultiplier = 1.0f;
     if (CGangWars::bTrainingMission)

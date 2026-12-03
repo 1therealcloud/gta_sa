@@ -19,41 +19,10 @@ class FxSystem_c;
 #define HARRIER_NUM_NOZZLES 4  // real name unknown
 #define PLANE_FIRE_MIN_TIME 2000  // real name unknown
 #define PLANE_FIRE_MAX_TIME 4000  // real name unknown
-// FindPlaneCreationCoors: a generated plane starts PLANE_*_CREATE_DIST from the player and PLANE_*_BASE_HEIGHT above,
-// raised by PLANE_CREATE_HEIGHT_STEP (up to PLANE_CREATE_MAX_EXTRA_HEIGHT) until its run is clear, then by
-// PLANE_CREATE_EXTRA_HEIGHT. Real names unknown: Android has the literals
-#define PLANE_BIG_CREATE_DIST 340.0f  // real name unknown: an AT-400's or an Andromada's
-#define PLANE_BIG_BASE_HEIGHT 200.0f  // real name unknown
-#define PLANE_CREATE_DIST 140.0f  // real name unknown
-#define PLANE_BASE_HEIGHT 25.0f  // real name unknown
-#define PLANE_CREATE_MAX_EXTRA_HEIGHT 500  // real name unknown
-#define PLANE_CREATE_HEIGHT_STEP 10  // real name unknown
-#define PLANE_CREATE_EXTRA_HEIGHT 20.0f  // real name unknown
-// DoPlaneGenerationAndRemoval: planes and helis are generated while there are fewer than PLANE_GEN_MAX_PLANES_AND_HELIS,
-// each kind at least its time (ms) after the last: a police Hydra, a small plane, a gang area's police heli and a big
-// plane. The gang area's heli cruises at PLANE_GEN_HELI_CRUISE_SPEED, and a generated plane's extended removal range is
-// PLANE_GEN_REMOVAL_RANGE (a big plane's or a Hydra's PLANE_GEN_BIG_REMOVAL_RANGE). Real names unknown: Android has the
-// literals
-#define PLANE_GEN_MAX_PLANES_AND_HELIS 5  // real name unknown
-#define PLANE_GEN_POLICE_PLANE_TIME 60000  // real name unknown
-#define PLANE_GEN_SMALL_PLANE_TIME 120000  // real name unknown
-#define PLANE_GEN_GANG_HELI_TIME 350000  // real name unknown
-#define PLANE_GEN_BIG_PLANE_TIME 200000  // real name unknown
-#define PLANE_GEN_HELI_CRUISE_SPEED 50  // real name unknown
-#define PLANE_GEN_REMOVAL_RANGE 150  // real name unknown
-#define PLANE_GEN_BIG_REMOVAL_RANGE 360  // real name unknown
-
 // 0xa04 bytes: what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
 class CPlane : public CAutomobile
 {
 public:
-    // GenPlane_Status
-    enum
-    {
-        PGEN_NOPLANE,
-        PGEN_PLANEPENDING,
-    };
-
     static float ANDROM_COL_ANGLE_MULT;
     float m_fYawControl;  // 0x988
     float m_fPitchControl;  // 0x98c
@@ -85,10 +54,6 @@ public:
     int32 m_fireTime;  // 0x9fc
     bool8 m_fxActive;  // 0xa00
 
-    static Int32 GenPlane_Status;
-    static Int32 GenPlane_ModelIndex;
-    static UInt32 GenPlane_LastTimeGenerated;
-    static bool GenPlane_Active;
     static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
     static int16 HARRIER_NOZZLE_SWITCH_LIMIT;
     static float PLANE_MIN_PROP_SPEED;
@@ -115,12 +80,4 @@ public:
     virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
     virtual void Fix();  // vtable 50
     virtual void SetupDamageAfterLoad();  // vtable 51
-    static void FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, float *pPlaneOrientation,
-                                       float *pFlightHeight, bool bBigPlane);
-    static Int32 CountPlanesAndHelis();
-    static bool AreWeInNoPlaneZone();
-    static bool AreWeInNoBigPlaneZone();
-    static void InitPlaneGenerationAndRemoval();
-    static void SwitchAmbientPlanes(bool bActive);
-    static void DoPlaneGenerationAndRemoval();
 };

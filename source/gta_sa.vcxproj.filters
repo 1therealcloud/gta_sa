@@ -1,0 +1,2368 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Animation">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Audio\PC">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx</Extensions>
+    </Filter>
+    <Filter Include="Buildings">
+      <UniqueIdentifier>{935e3b85-fb5e-4801-8e09-47c4afe4de9f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Clothes">
+      <UniqueIdentifier>{59585e16-0469-44b4-a7c4-2539279b30ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Collision">
+      <UniqueIdentifier>{ff5daaf9-ab32-43b1-b777-953ab8c32421}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Control">
+      <UniqueIdentifier>{067c7e69-072b-4c28-a496-eb2e67f72ed6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{8e773c3a-24b1-4d1b-868f-dcaadafb0997}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Effects">
+      <UniqueIdentifier>{a80fec00-a95a-47c5-a2bb-0be145fa77d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Event">
+      <UniqueIdentifier>{e9a9c975-82af-4a78-b2a1-2da7ca33a4e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EventHandler">
+      <UniqueIdentifier>{481bc836-bb02-4719-860a-a29329162a75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="FrontEnd">
+      <UniqueIdentifier>{df3030f1-1a32-409b-9351-d62aea3d8b46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interiors">
+      <UniqueIdentifier>{e28c7a24-81c0-471c-bf43-38affe781c3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="IOP">
+      <UniqueIdentifier>{bf39488a-ee7d-415a-b3bd-edf750e7774f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="IOP\cdstream">
+      <UniqueIdentifier>{23b06efc-2074-4eeb-b0e3-f734c3e78f30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="jpeg">
+      <UniqueIdentifier>{a8edb599-576c-45e2-b542-733aae1d6f0e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Maths">
+      <UniqueIdentifier>{825937e0-adac-449f-af44-be39a611d637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ModelInfo">
+      <UniqueIdentifier>{0603a64f-9071-4a44-b309-eeaa45e6271e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Objects">
+      <UniqueIdentifier>{04fc123a-d33d-4fc8-88fc-1942e6aae413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Peds">
+      <UniqueIdentifier>{bc0a3d70-e6eb-43d2-9f2a-92c464fe2a71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pipes">
+      <UniqueIdentifier>{8bcd94ec-5f7d-4890-ae90-f0e91129b01c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pipes\MBR">
+      <UniqueIdentifier>{2d6c2b0f-b1cd-4a7e-96cb-c41c7e833213}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Ragdoll">
+      <UniqueIdentifier>{66f80b66-cca6-4858-907a-6a85c3cfc298}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Renderer">
+      <UniqueIdentifier>{62ac7e57-f5c3-44ab-ae2c-e1560e357b7d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RwStuff">
+      <UniqueIdentifier>{23544332-3c93-461b-b398-97d2426bbb37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SaveLoad">
+      <UniqueIdentifier>{551534df-89e5-4cee-aa15-e405d59c8865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="skeleton">
+      <UniqueIdentifier>{51bc4ce4-01b8-40ae-8913-b9c400afa11d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Task">
+      <UniqueIdentifier>{b542b0c4-cadd-41d9-b27a-1cb28d72e4da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Task\TaskAllocator">
+      <UniqueIdentifier>{ca93808e-4ee1-4be8-910d-5716d71b9de8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Templates">
+      <UniqueIdentifier>{8608e2e9-cd6c-44c8-8f28-a063c8976d6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Text">
+      <UniqueIdentifier>{b713cb70-09a7-458b-86e6-2bbb822c3050}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vehicles">
+      <UniqueIdentifier>{1b6f7586-d2ee-4a95-a7a3-0bea1397dc51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="VU">
+      <UniqueIdentifier>{ecb6a914-0e3f-4295-910f-7eac5b04bb0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="VU\CustomGrassPipe">
+      <UniqueIdentifier>{0518cb8e-1341-49ae-b16e-a2648c430b08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Weapons">
+      <UniqueIdentifier>{be39ad00-3ba7-4876-ba79-e6e10b363710}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="win">
+      <UniqueIdentifier>{9395b378-f21b-4356-9a3f-b2a812877d28}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Animation\AnimBlendAssocGroup.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendAssociation.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendClumpData.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendHierarchy.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendNode.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendSequence.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimBlendUpdate.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimManager.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimManagerData.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimManagerData_overlay.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\CutsceneMgr.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\CutsceneMgr_overlay.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\MemoryHeap.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\RpAnimBlend.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\RpAnimBlendClump.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAmbienceTrackManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAudioChannel.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAudioEnvironment.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAudioHardwarePC.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEAudioUtility.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AECollisionAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AECutsceneTrackManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEDataStream.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEDoorAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEExplosionAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEFireAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEFrontendAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEGlobalWeaponAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPCBankLoader.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPCTrackLoader.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPedAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPedSpeechAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPedWeaponAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AERadioTrackManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEScriptAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AESmoothFadeThread.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AESoundManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEStaticChannel_PC.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEStreamingChannel.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEStreamingDecoder.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEStreamThread.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEStreamTransformer.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AETwinLoopSoundManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEUserRadioTrackManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEVehicleAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEVorbisDecoder.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEWaterCannonAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEWaveDecoder.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEWeaponAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEWeatherAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AEWMADecoder.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AudioEngine.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AudioEngineInit_overlay.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AudioFileQT.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\audiozones.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Buildings\Building.cpp">
+      <Filter>Buildings</Filter>
+    </ClCompile>
+    <ClCompile Include="Buildings\IplStore.cpp">
+      <Filter>Buildings</Filter>
+    </ClCompile>
+    <ClCompile Include="Clothes\clothes.cpp">
+      <Filter>Clothes</Filter>
+    </ClCompile>
+    <ClCompile Include="Clothes\ClothesBuilder.cpp">
+      <Filter>Clothes</Filter>
+    </ClCompile>
+    <ClCompile Include="Clothes\OctTree.cpp">
+      <Filter>Clothes</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColAccel.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColBox.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColLine.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\Collision.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\CollisionPlugin.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColModel.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColPoint.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColSphere.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColStore.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\ColTriangle.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\TempColModels.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\autopilot.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\bridge.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\carai.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\carctrl.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\cheat.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\conversations.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\curves.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\darkel.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\entryexits.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\gamelogic.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\gangwars.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\garages.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\onsctime.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\pathfind.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\pedpath.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\phones.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\pickups.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\record.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\remote.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\replay.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\restart.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\roadblocks.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\Route.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script10.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script11.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script12.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script13.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script2.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script3.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script4.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script5.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script6.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script7.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script8.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\script9.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\scriptdebug.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\setpieces.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\shopping.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\stuntjump.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\stunts.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\tag.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\trafficlights.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\accident.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Camera.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Clock.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\ControllerConfig.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Crime.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\cutscenecamera.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Debug.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Directory.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Dummy.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Entity.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\EntryInfoList.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\FileLoader.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\FileLoader_overlay.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\FileMgr.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Fire.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Game.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\General.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Globals.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\inifile.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Init_overlay.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\KeyGen.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\LoadMonitor.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\localisation.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Main.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\MapStats.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\ModelIndices.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\obrstr.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Pad.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Physical.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Placeable.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\player.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Pools.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Profile.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\ps2keyboard.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\PtrList.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\QuadTree.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Range2D.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Range3D.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\references.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Renderer.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Ropes.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Stats.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\SurfaceTable.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\TimeCycle.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Timer.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\user.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Wanted.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\World.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\zones.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fx.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxEmitter.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxInfo.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxInterp.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxList.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxLoad.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxManager.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxMem.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxPrim.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxSystem.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\fxUtils.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Event\EventGroup.cpp">
+      <Filter>Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Event\Events.cpp">
+      <Filter>Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Event\EventSources.cpp">
+      <Filter>Event</Filter>
+    </ClCompile>
+    <ClCompile Include="EventHandler\EventHandler.cpp">
+      <Filter>EventHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\Frontend.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\Frontend_PC.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\hud.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\hud_colour.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\loadingscreen.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\Menus.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\MenuSystem.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="FrontEnd\Radar.cpp">
+      <Filter>FrontEnd</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\FurnitureManager.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\Interior.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorBedroom.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorGroup.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorInit_overlay.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorKitchen.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorLounge.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorManager.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorOffice.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Interiors\InteriorShop.cpp">
+      <Filter>Interiors</Filter>
+    </ClCompile>
+    <ClCompile Include="Iop\cdstream\eecdstream_osw.cpp">
+      <Filter>IOP\cdstream</Filter>
+    </ClCompile>
+    <ClCompile Include="jpeg\jpeg.cpp">
+      <Filter>jpeg</Filter>
+    </ClCompile>
+    <ClCompile Include="Maths\EulerAng.cpp">
+      <Filter>Maths</Filter>
+    </ClCompile>
+    <ClCompile Include="Maths\Maths.cpp">
+      <Filter>Maths</Filter>
+    </ClCompile>
+    <ClCompile Include="Maths\Matrix.cpp">
+      <Filter>Maths</Filter>
+    </ClCompile>
+    <ClCompile Include="Maths\Quaternion.cpp">
+      <Filter>Maths</Filter>
+    </ClCompile>
+    <ClCompile Include="Maths\Vector.cpp">
+      <Filter>Maths</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\AtomicModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\BaseModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\ClumpModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\LodAtomicModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\ModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\ModelInfoAccel.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\PedModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\VehicleModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelInfo\WeaponModelInfo.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\BreakObject.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\CutsceneObject.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\DummyObject.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\HandObject.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\Object.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\ObjectData.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\ProcObjects.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\Projectile.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\CivilianPed.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\CopPed.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\DummyPed.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\EmergencyPed.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\Gangs.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\Ped.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedAI.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedAttractor.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedComments.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedFight.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedGeometryAnalyser.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedGroup.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedIK.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedIntelligence.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\pedplacement.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedRoutes.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedTaskRecord.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedType.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PlayerPed.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PopCycle.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\Population.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\CarFXRenderer.cpp">
+      <Filter>Pipes</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\CustomBuildingRenderer.cpp">
+      <Filter>Pipes</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\PC_GrassRenderer.cpp">
+      <Filter>Pipes</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\PC_PlantsMgr.cpp">
+      <Filter>Pipes</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\PC_PlantsMgr_overlay.cpp">
+      <Filter>Pipes</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\Mbr\CustomBuildingDNPipeline.cpp">
+      <Filter>Pipes\MBR</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\Mbr\CustomBuildingPipeline.cpp">
+      <Filter>Pipes\MBR</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\Mbr\CustomCarEnvMapPipeline.cpp">
+      <Filter>Pipes\MBR</Filter>
+    </ClCompile>
+    <ClCompile Include="Pipes\Mbr\CustomPipelinesCommon.cpp">
+      <Filter>Pipes\MBR</Filter>
+    </ClCompile>
+    <ClCompile Include="Ragdoll\BoneNode.cpp">
+      <Filter>Ragdoll</Filter>
+    </ClCompile>
+    <ClCompile Include="Ragdoll\IKChain.cpp">
+      <Filter>Ragdoll</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\2dEffect.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\birds.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\clouds.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\color.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\Coronas.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\credits.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\credits_overlay.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\CustomCarPlateMgr.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\CustomRoadsignMgr.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\Draw.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\fluff.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\font.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\glass.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\gridref.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\lightning.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\Lines.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\mblur.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\occlusion.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\PlayerSkin.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\PointLights.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\PostEffects.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\RealTimeShadow.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\rubbish.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\Shadows.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\skidmarks.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\specialfx.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\Sprite.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\sprite2d.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\StencilShadows.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\streaming.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\watercannon.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\weather.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\windmodifiers.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\worldscan.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\zonecull.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\ClumpLoad.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\handy.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\lights.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\MemoryMgr.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\NodeNamePlugin.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\PipelinePlugin.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\RwCam.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\TexturePool.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\TxdLoad.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\TxdStore.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="RwStuff\VisibilityPlugins.cpp">
+      <Filter>RwStuff</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveLoad\GenericGameStorage.cpp">
+      <Filter>SaveLoad</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveLoad\GenericGameStorage_overlap.cpp">
+      <Filter>SaveLoad</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveLoad\PCSave.cpp">
+      <Filter>SaveLoad</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveLoad\savegame_overlay.cpp">
+      <Filter>SaveLoad</Filter>
+    </ClCompile>
+    <ClCompile Include="skeleton\skeleton.cpp">
+      <Filter>skeleton</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\cover.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\PlayerRelationships.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\Task.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskAnims.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskAttack.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskBasic.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskCar.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskCarAccessories.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskCarUtils.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskCollisionResponse.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskCounter.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskEmergencyServices.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskFlee.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskGangs.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskGoTo.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskInterior.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskJumpFall.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskManager.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskPartner.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskPlayer.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskPolice.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskSecondary.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskSeekEntity.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskThreatResponse.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskTypes.cpp">
+      <Filter>Task</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskAllocator\formation.cpp">
+      <Filter>Task\TaskAllocator</Filter>
+    </ClCompile>
+    <ClCompile Include="Task\TaskAllocator\taskallocator.cpp">
+      <Filter>Task\TaskAllocator</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\messages.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\pager.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\text.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Automobile.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Bike.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Bmx.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\boat.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\cargen.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\cranes.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\DamageMgr.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\door.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Floater.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\handlingMgr.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Heli.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\MonsterTruck.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Planes.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\QuadBike.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Trailer.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\train.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Transmission.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\Vehicle.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\VehicleAnimGroupData.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\WaterCreatures.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vehicles\WaterLevel.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="Vu\CustomGrassPipe\PlantSurfPropMgr.cpp">
+      <Filter>VU\CustomGrassPipe</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\BulletInfo.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\Explosion.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\ProjectileInfo.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\ShotInfo.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\Weapon.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\WeaponEffects.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapons\WeaponInfo.cpp">
+      <Filter>Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="win\event.cpp">
+      <Filter>win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\osw.cpp">
+      <Filter>win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\protCheck.cpp">
+      <Filter>win</Filter>
+    </ClCompile>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Animation\AnimBlendAssocGroup.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendAssociation.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendClumpData.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendHierarchy.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendKeyFrame.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendNode.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimBlendSequence.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimManager.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimManagerData.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\CutsceneMgr.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\List.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\MemoryHeap.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\RpAnimBlend.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAmbienceTrackManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioChannel.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioEnvironment.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioHardware.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioUtility.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEBankLoader.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEBasicDefinitions.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AECollisionAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AECutsceneTrackManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEDataStream.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEDoorAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEExplosionAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEFireAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEFrontendAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEGlobalWeaponAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEMP3BankLoader.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEPedAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEPedSpeechAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEPedWeaponAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AERadioTrackManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEScriptAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AESmoothFadeThread.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AESoundManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEStaticChannel.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEStreamingChannel.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEStreamingDecoder.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEStreamThread.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEStreamTransformer.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AETrackLoader.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AETwinLoopSoundManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEUserRadioTrackManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEVehicleAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEVorbisDecoder.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEWaterCannonAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEWaveDecoder.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEWeaponAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEWeatherAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEWMADecoder.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioCollisionTypes.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioEngine.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioFileQT.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioTracks.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\audiozones.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\IOPAudioRPC.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\RadioLookup.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\RadioStations.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\ScriptAudioEvents.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\EmgSpeech.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\GameAudioEvents.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\GenSpeech.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\GfdSpeech.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\GlobalSpeechContexts.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\GngSpeech.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\ModelToVoice.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\Pain.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\PlySpeech.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\SoundBanks.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\SoundBankSlots.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\Sounds.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\Pc\SpeechContexts.h">
+      <Filter>Audio\PC</Filter>
+    </ClInclude>
+    <ClInclude Include="Buildings\Building.h">
+      <Filter>Buildings</Filter>
+    </ClInclude>
+    <ClInclude Include="Buildings\IplStore.h">
+      <Filter>Buildings</Filter>
+    </ClInclude>
+    <ClInclude Include="Clothes\clothes.h">
+      <Filter>Clothes</Filter>
+    </ClInclude>
+    <ClInclude Include="Clothes\ClothesBuilder.h">
+      <Filter>Clothes</Filter>
+    </ClInclude>
+    <ClInclude Include="Clothes\OctTree.h">
+      <Filter>Clothes</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColAccel.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColBox.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColData.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColLine.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\Collision.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\CollisionPlugin.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColModel.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColPoint.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColSphere.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColStore.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\ColTriangle.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\CompressedFloat.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\StoredCollPoly.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\TempColModels.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\autopilot.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\bridge.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\carai.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\carctrl.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\cheat.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\CheatKeys.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\commands.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\conversations.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\curves.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\darkel.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\entryexits.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\gamelogic.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\gangwars.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\garages.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\onsctime.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\pathfind.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\pedpath.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\phones.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\pickups.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\record.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\remote.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\replay.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\restart.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\roadblocks.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\Route.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\script.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\setpieces.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\shopping.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\stuntjump.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\tag.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\trafficlights.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Accident.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Arch64Serialize.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Camera.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Clock.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\controllerconfig.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Crime.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Debug.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Directory.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\dma.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Dummy.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Entity.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\EntryInfoList.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\EntryInfoNode.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\FileLoader.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\FileMgr.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Fire.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Game.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\General.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Globals.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\inifile.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Init_overlay.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\KeyGen.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\LoadMonitor.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\localisation.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Main.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\ModelIds.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\ModelIndices.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\MovieTool.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\obrstr.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Pad.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Physical.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Placeable.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\player.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Pools.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Profile.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\PS2Keyboard.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\PtrList.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\QuadTree.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Range2D.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Range3D.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\references.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Renderer.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\ropes.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sector.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Stats.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\StatsDisplayList.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\SurfaceTable.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\TimeCycle.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Timer.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\user.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Wanted.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\World.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\zones.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fx.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxEmitter.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxInfo.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxInterp.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxList.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxManager.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxMem.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxPrim.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxSystem.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effects\fxUtils.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Event\EventGroup.h">
+      <Filter>Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Event\Events.h">
+      <Filter>Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Event\EventSources.h">
+      <Filter>Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Event\EventTypes.h">
+      <Filter>Event</Filter>
+    </ClInclude>
+    <ClInclude Include="EventHandler\EventHandler.h">
+      <Filter>EventHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\Frontend.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\hud.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\hud_colour.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\loadingscreen.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\Menus.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\menusystem.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="FrontEnd\Radar.h">
+      <Filter>FrontEnd</Filter>
+    </ClInclude>
+    <ClInclude Include="Interiors\FurnitureManager.h">
+      <Filter>Interiors</Filter>
+    </ClInclude>
+    <ClInclude Include="Interiors\Interior.h">
+      <Filter>Interiors</Filter>
+    </ClInclude>
+    <ClInclude Include="Interiors\InteriorGroup.h">
+      <Filter>Interiors</Filter>
+    </ClInclude>
+    <ClInclude Include="Interiors\InteriorManager.h">
+      <Filter>Interiors</Filter>
+    </ClInclude>
+    <ClInclude Include="Iop\cdstream\CdStream.h">
+      <Filter>IOP\cdstream</Filter>
+    </ClInclude>
+    <ClInclude Include="jpeg\jpeg.h">
+      <Filter>jpeg</Filter>
+    </ClInclude>
+    <ClInclude Include="jpeg\jpeglib.h">
+      <Filter>jpeg</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\Maths.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\matrix.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\Quaternion.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\Rect.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\Vector.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="Maths\Vector2D.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\AtomicModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\BaseModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\ClumpModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\LodAtomicModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\ModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\ModelInfoAccel.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\PedModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\TimeModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\VehicleModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelInfo\WeaponModelInfo.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\BreakObject.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\CutsceneObject.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\DummyObject.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\HandObject.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\Object.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\ObjectData.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\ProcObjects.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Objects\Projectile.h">
+      <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\CivilianPed.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\copped.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\DummyPed.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\EmergencyPed.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\Gangs.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\Ped.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedAttractor.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedGeometryAnalyser.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedGroup.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedIK.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedIntelligence.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\pedplacement.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedTaskRecord.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedType.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PlayerPed.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PopCycle.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\population.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\CarFXRenderer.h">
+      <Filter>Pipes</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\CustomBuildingRenderer.h">
+      <Filter>Pipes</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\PC_GrassRenderer.h">
+      <Filter>Pipes</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\PC_PlantsMgr.h">
+      <Filter>Pipes</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\Mbr\CustomBuildingDNPipeline.h">
+      <Filter>Pipes\MBR</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\Mbr\CustomBuildingPipeline.h">
+      <Filter>Pipes\MBR</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\Mbr\CustomCarEnvMapPipeline.h">
+      <Filter>Pipes\MBR</Filter>
+    </ClInclude>
+    <ClInclude Include="Pipes\Mbr\CustomPipelinesCommon.h">
+      <Filter>Pipes\MBR</Filter>
+    </ClInclude>
+    <ClInclude Include="Ragdoll\BoneNode.h">
+      <Filter>Ragdoll</Filter>
+    </ClInclude>
+    <ClInclude Include="Ragdoll\IKChain.h">
+      <Filter>Ragdoll</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\2DEffect.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\birds.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\clouds.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\color.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Coronas.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\credits.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\CustomCarPlateMgr.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\CustomRoadsignMgr.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Draw.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\fluff.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\font.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\glass.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\gridref.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\HierarchyIds.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Lines.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\mblur.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\occlusion.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\PlayerSkin.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\pointlights.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\PostEffects.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\RealTimeShadow.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\rubbish.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Shadows.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\skidmarks.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\specialfx.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Sprite.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\sprite2d.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\StencilShadows.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\Streaming.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\watercannon.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\weather.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\windmodifiers.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\worldscan.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\zonecull.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\ClumpLoad.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\handy.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\lights.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\MemoryMgr.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\NodeNamePlugin.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\PipelinePlugin.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\RwCam.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\setup.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\TexturePool.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\TxdLoad.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\TxdStore.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="RwStuff\VisibilityPlugins.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveLoad\GenericGameStorage.h">
+      <Filter>SaveLoad</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveLoad\pcsave.h">
+      <Filter>SaveLoad</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveLoad\SaveStructures.h">
+      <Filter>SaveLoad</Filter>
+    </ClInclude>
+    <ClInclude Include="skeleton\platform.h">
+      <Filter>skeleton</Filter>
+    </ClInclude>
+    <ClInclude Include="skeleton\skeleton.h">
+      <Filter>skeleton</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\cover.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\PlayerRelationships.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\Task.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskAnims.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskAttack.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskBasic.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskCar.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskCarAccessories.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskCarUtils.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskCollisionResponse.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskEmergencyServices.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskFlee.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskGangs.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskGoTo.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskInterior.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskJumpFall.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskManager.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskPartner.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskPlayer.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskPolice.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskSecondary.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskSeekEntity.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskThreatResponse.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskTimer.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskTypes.h">
+      <Filter>Task</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskAllocator\formation.h">
+      <Filter>Task\TaskAllocator</Filter>
+    </ClInclude>
+    <ClInclude Include="Task\TaskAllocator\taskallocator.h">
+      <Filter>Task\TaskAllocator</Filter>
+    </ClInclude>
+    <ClInclude Include="Templates\gtastack.h">
+      <Filter>Templates</Filter>
+    </ClInclude>
+    <ClInclude Include="Templates\LinkList.h">
+      <Filter>Templates</Filter>
+    </ClInclude>
+    <ClInclude Include="Templates\Pool.h">
+      <Filter>Templates</Filter>
+    </ClInclude>
+    <ClInclude Include="Templates\Store.h">
+      <Filter>Templates</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\messages.h">
+      <Filter>Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\text.h">
+      <Filter>Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Automobile.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Bike.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Bmx.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Boat.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\cargen.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\component.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\cranes.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\DamageMgr.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\door.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Floater.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\handlingMgr.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Heli.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\MonsterTruck.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Planes.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\QuadBike.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Trailer.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\train.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Transmission.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\Vehicle.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\VehicleAnimGroupData.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\WaterCreatures.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vehicles\WaterLevel.h">
+      <Filter>Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="Vu\CustomGrassPipe\PlantSurfPropMgr.h">
+      <Filter>VU\CustomGrassPipe</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\BulletInfo.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\explosion.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\ProjectileInfo.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\ShotInfo.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\Weapon.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\WeaponEffects.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapons\WeaponInfo.h">
+      <Filter>Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="win\event.h">
+      <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="win\GameState.h">
+      <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="win\osw.h">
+      <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="win\protCheck.h">
+      <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="win\win.h">
+      <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="stdafx.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Audio\AEPedSpeechAudioEntityData.inl">
+      <Filter>Audio</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="win\gta_sa.rc">
+      <Filter>win</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>

@@ -2,7 +2,7 @@
 <VisualStudioProject
 	ProjectType="Visual C++"
 	Version="7.10"
-	Name="gtasa"
+	Name="gta_sa"
 	ProjectGUID="{CF09B42C-F10B-43B3-AC60-F168DE1155CA}"
 	Keyword="Win32Proj">
 	<Platforms>
@@ -34,11 +34,11 @@
 			<Tool
 				Name="VCLinkerTool"
 				AdditionalOptions="/VERBOSE:LIB"
-				OutputFile="$(OutDir)/gtasa.exe"
+				OutputFile="$(OutDir)/gta_sa.exe"
 				LinkIncremental="2"
 				AdditionalLibraryDirectories="..\third-party\rwsdk\lib\d3d9\release;..\third-party\dxsdk\Lib;..\third-party\eax\lib;..\third-party\oggvorbis-1.0.1\lib;..\third-party\qt6sdk\Interfaces &amp; Libraries\QTDevWin\Libraries\"
 				GenerateDebugInformation="TRUE"
-				ProgramDatabaseFile="$(OutDir)/gtasa.pdb"
+				ProgramDatabaseFile="$(OutDir)/gta_sa.pdb"
 				SubSystem="2"
 				TargetMachine="1"/>
 			<Tool
@@ -84,7 +84,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				AdditionalOptions="/VERBOSE:LIB"
-				OutputFile="$(OutDir)/gtasa.exe"
+				OutputFile="$(OutDir)/gta_sa.exe"
 				LinkIncremental="1"
 				AdditionalLibraryDirectories="..\third-party\rwsdk\lib\d3d9\release;..\third-party\dxsdk\Lib;..\third-party\eax\lib;..\third-party\oggvorbis-1.0.1\lib;..\third-party\qt6sdk\Interfaces &amp; Libraries\QTDevWin\Libraries\"
 				GenerateDebugInformation="TRUE"

@@ -1,5 +1,5 @@
 Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtasa", "source/gtasa.vcproj", "{CF09B42C-F10B-43B3-AC60-F168DE1155CA}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gta_sa", "source/gta_sa.vcproj", "{CF09B42C-F10B-43B3-AC60-F168DE1155CA}"
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject

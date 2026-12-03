@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 // system
+#pragma comment(lib, "legacy_stdio_definitions.lib")
 #pragma comment(lib, "winmm.lib")
 
 // directx

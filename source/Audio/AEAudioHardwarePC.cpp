@@ -17,7 +17,7 @@
 
 // the EAX 4.0 SDK's eax.h (deps/eax40): EAXDirectSoundCreate8, EAX.DLL's, and the property sets InitialiseEAX sets,
 // which AEAudioChannel.cpp defines
-#include <eax.h>
+#include <eax/eax.h>
 
 #include "AESmoothFadeThread.h"
 

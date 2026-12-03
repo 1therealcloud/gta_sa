@@ -172,7 +172,7 @@ void nullsub_449()
 }
 
 // real name unknown: named from what it does (PC only): medium effects quality or better and a 32-bit raster (was sub_70f9b0)
-inline bool AreStencilShadowsEnabled()
+bool AreStencilShadowsEnabled()
 {
     bool bEnabled = false;
 

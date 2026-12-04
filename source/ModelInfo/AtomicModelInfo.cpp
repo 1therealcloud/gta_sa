@@ -2,7 +2,6 @@
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"
 #include "../Animation/AnimManager.h"
-#include "../Control/tag.h"
 #include "../Core/KeyGen.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -42,9 +41,6 @@ void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
     {
         CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(pAtomic, NULL);
     }
-
-    if (!GetIsUpgrade() && GetIsTag())
-        CTagManager::SetupAtomic(pAtomic);
 
     SetHasBeenPreRendered(true);
 }

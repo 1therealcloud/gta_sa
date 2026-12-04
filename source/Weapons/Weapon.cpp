@@ -1760,8 +1760,6 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA)
         return false;
 
-    CPickups::PictureTaken();
-
     ms_bPhotographHasBeenTaken = true;
     ms_bTakePhoto = true;
 

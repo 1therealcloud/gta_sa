@@ -75,7 +75,6 @@
 #include "../Control/script.h"
 #include "../Control/setpieces.h"
 #include "../Control/shopping.h"
-#include "../Control/tag.h"
 #include "../Effects/fx.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
@@ -339,7 +338,6 @@ bool CGame::Init1(const char *pDatFile)
 
     CDebug::DebugInitTextBuffer();
 
-    CTagManager::Init();
     CWeather::Init();
     CCover::Init();
     CCullZones::Init();

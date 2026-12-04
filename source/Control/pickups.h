@@ -163,9 +163,6 @@ public:
     static void RemoveUnnecessaryPickups(const CVector &Centre, float Radius);
     static void SendUpdateToClients();
     static void ProcessUpdateFromServer(UInt8 *);
-    static void PictureTaken();
-    static void PickedUpOyster();
-    static void PickedUpHorseShoe();
     static void RemovePickupObjects();
     static bool PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType);
     static void RemovePickUpsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);

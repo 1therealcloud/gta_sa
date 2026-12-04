@@ -35,7 +35,6 @@
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Control/record.h"
-#include "../Control/tag.h"
 #include "../Effects/fx.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
@@ -94,9 +93,6 @@ int FilledColPointIndex = 0;
 
 float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
-// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax.
-// The name is libGTASA's DWARF global of World.cpp:3870, the line before CWorld::SprayPaintWorld (a static there)
-int16 SPRAY_ALPHA_CHANGE = 8;
 // Android's, with its values: cl folds CVector's inline constructor into .data (8cdef4), after SPRAY_ALPHA_CHANGE, as
 // the original has them
 CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
@@ -2895,46 +2891,6 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
             gFireManager.StartFire(pos, FIRE_DEFAULT_SIZE, true, NULL, 7000, FIRE_DEFAULT_GENERATIONS, true);
         }
     }
-}
-
-// Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
-// painted, 2 if one finished this frame.
-int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp)
-{
-    CEntity *pFoundEntity;
-    CEntity *ppResults[16];
-    int16 nOldAlpha, nAlpha;
-    int16 nNum, i;
-    bool bHitSomething = false, bFinishedTaggingThisFrame = false;
-
-    FindObjectsInRange(vecPos, fRadius, false, &nNum, 15, ppResults, true, false, false, false, false);
-
-    for (i = 0; i < nNum; i++)
-    {
-        if (CTagManager::IsTag(ppResults[i]))
-        {
-            // set first, as the original stores it straight after IsTag (Android sets it after SetAlpha)
-            bHitSomething = true;
-
-            vecHitNormal = ppResults[i]->GetMatrix().GetForward();
-
-            nOldAlpha = CTagManager::GetAlpha(ppResults[i]);
-            // original bug: nAlpha is never set when bFadeUp is false (ShotInfo.cpp, the only caller here, passes true)
-            if (bFadeUp)
-                nAlpha = MIN(255, nOldAlpha + SPRAY_ALPHA_CHANGE);
-
-            if (nOldAlpha < 255 && nAlpha == 255)
-                bFinishedTaggingThisFrame = true;
-
-            CTagManager::SetAlpha(ppResults[i], nAlpha);
-        }
-    }
-
-    if (bFinishedTaggingThisFrame)
-        return 2;
-    if (bHitSomething)
-        return 1;
-    return 0;
 }
 
 // The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's

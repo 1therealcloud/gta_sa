@@ -34,7 +34,6 @@
 #include "../Control/shopping.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/Streaming.h"
-#include "../Control/tag.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
 #include "FileLoader.h"

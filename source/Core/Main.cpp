@@ -52,7 +52,7 @@
 #include "ropes.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/skidmarks.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "user.h"
 #include "../Control/record.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -489,11 +489,11 @@ gColourBottom.alpha = 255;
     CRopes::Render();
     CVehicleRecording::Render();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
+    if (CHeli::GetNumberOfHeliSearchLights() || CScriptState::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
-        CTheScripts::RenderAllSearchLights();
+        CScriptState::RenderAllSearchLights();
         CHeli::Post_SearchLightCone();
     }
 
@@ -664,11 +664,11 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
+    if (CHeli::GetNumberOfHeliSearchLights() || CScriptState::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
-        CTheScripts::RenderAllSearchLights();
+        CScriptState::RenderAllSearchLights();
         CHeli::Post_SearchLightCone();
     }
 

@@ -30,7 +30,7 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "../Collision/ColModel.h"
 #include "../Control/entryexits.h"
 #include "../Control/pickups.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Effects/fx.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -177,10 +177,6 @@ void CEntity::CreateEffects()
 
         switch (pEffect->m_type)
         {
-        case ET_PEDQUEUE:
-            if (pEffect->attr.q.m_type == QT_TRIGGER_SCRIPT)
-                CTheScripts::ScriptsForBrains.RequestAttractorScriptBrainWithThisName(pEffect->attr.q.m_scriptName);
-            break;
         case ET_PARTICLE:
         {
             FxSystem_c *fxSysPtr;
@@ -287,13 +283,7 @@ void CEntity::DestroyEffects()
     {
         C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
 
-        if (pEffect->m_type == ET_PEDQUEUE)
-        {
-            if (pEffect->attr.q.m_type == QT_TRIGGER_SCRIPT)
-                CTheScripts::ScriptsForBrains.MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(
-                    pEffect->attr.q.m_scriptName);
-        }
-        else if (pEffect->m_type == ET_PARTICLE)
+        if (pEffect->m_type == ET_PARTICLE)
         {
             g_fx.DestroyEntityFx(this);
         }

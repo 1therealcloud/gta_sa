@@ -84,42 +84,10 @@ public:
     UInt8 TextIndex : 3;
 };
 
-// CRunningScript as saved. Its list pointers are put back after a load and its PC and stack from the offsets saved after
-// it, but BaseAddressOfThisScript is taken from the save: PC's is an address in CTheScripts::ScriptSpace, which is at
-// PC_SCRIPT_SPACE in the exe (config/labels: __placed_da43c78 + 0x5ce8), so the ports write and read the script
-// pointers as PC's addresses of the same place
-class CRunningScriptSerialize
-{
-public:
-    fakePtr pNext, pPrevious;
-    Char ScriptName[8];
-    fakePtr BaseAddressOfThisScript;
-    fakePtr PCPointer;
-    fakePtr PCStack[8];
-    UInt16 StackDepth;
-    Int32 Locals[34];
-    Bool8 bActive;
-    Bool8 CmpFlag;
-    Bool8 IsThisAMissionScript;
-    Bool8 bIsThisAStreamedScript;
-    Bool8 bIsThisAMiniGameScript;
-    Int8 ScriptBrainType;
-    UInt32 ActivateTime;
-    UInt16 AndOrState;
-    Bool8 NotForLatestExpression;
-    Bool8 DeatharrestCheckEnabled;
-    Bool8 DoneDeatharrest;
-    Int32 EndOfScriptedCutscenePC;
-    Bool8 ThisMustBeTheOnlyMissionRunning;
-};
-
-#define PC_SCRIPT_SPACE 0xa49960u
-
 static_assert(sizeof(CMatrixSerialize) == 0x48, "CMatrix is 0x48 bytes in PC's saves");
 static_assert(sizeof(CWeaponSaveStructure) == 0x1c, "CWeapon is 0x1c bytes in PC's saves");
 static_assert(sizeof(sRadarTraceSerialize) == 0x28, "sRadarTrace is 0x28 bytes in PC's saves");
 static_assert(sizeof(CPickupSerialize) == 0x20, "CPickup is 0x20 bytes in PC's saves");
-static_assert(sizeof(CRunningScriptSerialize) == 0xe0, "CRunningScript is 0xe0 bytes in PC's saves");
 
 inline void CopyToMatrixSerialize(CMatrixSerialize *pTo, const CMatrix &From)
 {
@@ -132,21 +100,6 @@ inline void CopyFromMatrixSerialize(CMatrix *pTo, const CMatrixSerialize &From)
 {
     // CMatrix isn't trivially copyable (its destructor frees the RwMatrix); only its floats are copied
     memcpy((void *)pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
-}
-
-// a pointer into ScriptSpace as PC's address of the same byte, and back (0 and anything outside it stay 0)
-inline fakePtr ScriptPointerToPC(const UInt8 *pPointer, const UInt8 *pScriptSpace, u_native SizeOfScriptSpace)
-{
-    if (pPointer < pScriptSpace || pPointer >= pScriptSpace + SizeOfScriptSpace)
-        return 0;
-    return (fakePtr)(PC_SCRIPT_SPACE + (u_native)(pPointer - pScriptSpace));
-}
-
-inline UInt8 *ScriptPointerFromPC(fakePtr Pointer, UInt8 *pScriptSpace, u_native SizeOfScriptSpace)
-{
-    if (Pointer < PC_SCRIPT_SPACE || Pointer - PC_SCRIPT_SPACE >= SizeOfScriptSpace)
-        return NULL;
-    return pScriptSpace + (Pointer - PC_SCRIPT_SPACE);
 }
 
 #endif

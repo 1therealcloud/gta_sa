@@ -12,7 +12,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Collision/ColStore.h"
 #include "../Control/darkel.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Control/pathfind.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -1305,13 +1305,10 @@ Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNorma
                 MI = aMembers[Member];
         }
 
-        if (!CTheScripts::HasCarModelBeenSuppressed(MI) && !CTheScripts::HasVehicleModelBeenBlockedByScript(MI))
+        if (!CStreaming::WeAreTryingToPhaseVehicleOut(MI))
         {
-            if (!CStreaming::WeAreTryingToPhaseVehicleOut(MI))
-            {
-                if (!bNotTooMany || CModelInfo::GetModelInfo(MI)->GetNumRefs() < 3)
-                    return MI;
-            }
+            if (!bNotTooMany || CModelInfo::GetModelInfo(MI)->GetNumRefs() < 3)
+                return MI;
         }
     }
 

@@ -7,11 +7,6 @@
 class CPed;
 class CSprite2d;
 
-// hud.cpp's: the help message box's width and PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it (an
-// invented name)
-extern float textBoxWidth;
-void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent);
-
 // CHud::Sprites' indices, from the DWARF: an anonymous enum in the original's hud.h (line 53)
 enum
 {
@@ -113,13 +108,10 @@ public:
 
     static void Shutdown();
     static void ReInitialise();
-    static void SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief);
     static void GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle);
     // the label's name, not Android's (PC only)
-    static bool8 HelpMessageShown();
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
     static void SetZoneName(char *pZoneName, bool8 forced);
-    static void SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue);
     static void SetVehicleName(char *pVehName);
     static void SetMessage(char *pMessage);
     static void SetBigMessage(char *pMessage, UInt16 Row);
@@ -138,7 +130,6 @@ public:
     static void DrawVehicleName();
     static void DrawMissionTimers();
     static void DrawRadar();
-    static void DrawHelpText();
     static void DrawScriptText(Bool8 bBeforeFade);
     static void DrawSubtitles();
     static void DrawSuccessFailedMessage();
@@ -191,10 +182,4 @@ public:
     static bool8 bScriptDontDisplayAreaName;
 
     // PC's help messages, which Android draws with a widget: the names are the labels'
-    static char m_HelpMessage[400];
-    static char m_LastHelpMessage[400];
-    static char m_HelpMessageToPrint[400];
-    static Int32 m_HelpMessageState;
-    static Int32 m_HelpMessageTimer;
-    static Int32 m_HelpMessageQuick;
 };

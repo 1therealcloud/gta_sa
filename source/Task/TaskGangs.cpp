@@ -17,7 +17,7 @@
 #include "../Collision/Collision.h"
 #include "../Collision/ColPoint.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
@@ -2896,7 +2896,7 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterP
     if (vDiff.MagnitudeSqr() > ms_fMaxSolicitDistanceSqr)
         return false;
 
-    if (CTheScripts::IsPlayerOnAMission())
+    if (CScriptState::IsPlayerOnAMission())
         return false;
 
     return true;

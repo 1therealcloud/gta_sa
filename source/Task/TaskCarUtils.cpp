@@ -10,7 +10,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"

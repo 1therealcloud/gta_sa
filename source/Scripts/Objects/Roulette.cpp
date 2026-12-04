@@ -2,7 +2,7 @@
 #include "../ScriptDraw.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/ModelIds.h"
@@ -881,7 +881,7 @@ static CObject *CreateObject(int32 ModelIndex, const CVector &Pos, CObject **ppR
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pObject);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pObject);
     CWorld::Add(pObject);
     *ppRef = pObject;
     REGISTER_REFERENCE(*ppRef, (CEntity **)ppRef);
@@ -1090,14 +1090,12 @@ void CRoulette::CleanUp()
 {
     if (m_State <= STATE_REQUEST_CROUPIER)
         return;
-    if (m_State > STATE_WAIT_FOR_PLAYER)
-        CScriptDraw::ClearHelp();
     if (m_pCroupier)
     {
         CPed *pCroupier = m_pCroupier;
         CLEAR_REFERENCE(m_pCroupier);
         m_pCroupier = NULL;
-        CTheScripts::RemoveThisPed(pCroupier);
+        CScriptState::RemoveThisPed(pCroupier);
     }
     if (m_bModelRequested)
     {
@@ -1128,16 +1126,14 @@ void CRoulette::EndGame()
     CWorld::SetAllCarsCanBeDamaged(true);
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
     TheCamera.RestoreWithJumpCut();
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CScriptDraw::RemoveTextureDictionary();
-    CScriptDraw::ClearHelp();
     DeleteObject(&pMarker);
     Player.Score += Staked;
     ClearBets();
     DeleteChips();
 
-    CTheScripts::bMiniGameInProgress = FALSE;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+    CScriptState::bMiniGameInProgress = FALSE;
     bGameInProgress = false;
 }
 
@@ -1426,7 +1422,7 @@ void CRoulette::MoveCursor(int32 Now)
         CVector Pos = GetOffsetInWorld(BoardOriginX + CursorX * BoardStepX, BoardOriginY + CursorY * BoardStepY, BoardZ);
         Pos.z += 0.01f;
         pMarker->Teleport(Pos, false);
-        CTheScripts::ClearSpaceForMissionEntity(Pos, pMarker);
+        CScriptState::ClearSpaceForMissionEntity(Pos, pMarker);
     }
 }
 
@@ -1549,7 +1545,7 @@ bool CRoulette::Process()
             pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
             pPed->SetPosition(Pos);
             pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-            CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+            CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
             CWorld::Add(pPed);
             CPopulation::ms_nTotalMissionPeds++;
             m_pCroupier = pPed;
@@ -1570,7 +1566,7 @@ bool CRoulette::Process()
             pPed->UpdateRwMatrix();
 
             pPed->GetPedIntelligence()->SetPedDecisionMakerType(
-                CTheScripts::GetActualScriptThingIndex(ROULETTE_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+                CScriptState::GetActualScriptThingIndex(ROULETTE_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
             m_pObject->m_nObjectFlags.bEnableDisabledAttractors = true;
             m_State++;
         }
@@ -1592,24 +1588,6 @@ bool CRoulette::Process()
     {
         if (bNearTable && IsPlayerAtTable(pPlayerPed, AreaMin, AreaMax))
         {
-            switch (m_ChipValue)
-            {
-            case 2:
-                CScriptDraw::PrintHelp("SLOT_06", true);
-                break;
-            case 20:
-                CScriptDraw::PrintHelp("SLOT_07", true);
-                break;
-            case 200:
-                CScriptDraw::PrintHelp("SLOT_08", true);
-                break;
-            case 2000:
-                CScriptDraw::PrintHelp("SLOT_09", true);
-                break;
-            case 20000:
-                CScriptDraw::PrintHelp("SLOT_10", true);
-                break;
-            }
             AudioEngine.PreloadMissionAudio(ROULETTE_AUDIO_SLOT, ROULETTE_AUDIO_BANK);
             m_State++;
         }
@@ -1636,7 +1614,6 @@ bool CRoulette::Process()
                             return true;
                         }
 
-                        CScriptDraw::ClearHelp();
                         Player.MakePlayerSafe(true, 10.0f);
                         Player.pPed->GetPlayerWanted()->m_EverybodyBackOff = true;
                         CWorld::StopAllLawEnforcersInTheirTracks();
@@ -1663,7 +1640,7 @@ bool CRoulette::Process()
                         TheCamera.TakeControlNoEntity(CamTarget, 1, 1);
                         TheCamera.SetNearClipScript(0.1f);
 
-                        CTheScripts::UseTextCommands = 2;
+                        CScriptState::UseTextCommands = 2;
                         CScriptDraw::LoadTextureDictionary("LD_ROUL");
                         CroupierSay(SAY_HELLO + CGeneral::GetRandomNumberInRange(0, 2));
                         CScriptDraw::LoadSprite(1, "ROULBLA");
@@ -1674,8 +1651,7 @@ bool CRoulette::Process()
                         MarkerPos.z += 0.01f;
                         CreateObject(MarkerModel, MarkerPos, &pMarker);
 
-                        CTheScripts::bMiniGameInProgress = TRUE;
-                        CTheScripts::bDisplayNonMiniGameHelpMessages = FALSE;
+                        CScriptState::bMiniGameInProgress = TRUE;
                         bGameInProgress = true;
                         m_bSaidCredit = false;
                         m_State++;
@@ -1688,7 +1664,6 @@ bool CRoulette::Process()
         }
         else
         {
-            CScriptDraw::ClearHelp();
             m_State = STATE_WAIT_FOR_PLAYER;
         }
     }
@@ -1700,7 +1675,6 @@ bool CRoulette::Process()
 
         if (SpinStage == 0)
         {
-            CScriptDraw::PrintHelp("ROUHELP", true);
             if (pMarker)
                 pMarker->m_nFlags.bIsVisible = true;
 
@@ -1721,7 +1695,6 @@ bool CRoulette::Process()
                         CStats::IncrementStat(35, (float)Staked);
                         CStats::DisplayScriptStatUpdateMessage(true, 35, (float)Staked);
                         const float fGambling = (float)Staked * 0.001f;
-                        CScriptDraw::ClearHelp();
                         CStats::IncrementStat(ROULETTE_GAMBLING_STAT, fGambling);
                         CStats::DisplayScriptStatUpdateMessage(true, ROULETTE_GAMBLING_STAT, fGambling);
                         SpinStage++;
@@ -1781,7 +1754,6 @@ bool CRoulette::Process()
 
         if (SpinStage == 3)
         {
-            CScriptDraw::PrintHelp("X_CONT", true);
             int32 Net = Won - Staked;
             intro_text_line &Line = DefaultTextStyle();
             Line.ScriptTextXScale = 1.3f;

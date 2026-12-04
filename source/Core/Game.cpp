@@ -50,7 +50,7 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Control/restart.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Scripts/World.h"
 #include "../Scripts/Brains.h"
 #include "../Task/TaskAttack.h"
@@ -207,11 +207,6 @@ bool CGame::Initialise(const char *pDatFile)
 
     InitUnknownRenderingSubsystem();
 
-    LoadingScreen("Loading the Game", "Start script", NULL);
-
-    CTheScripts::StartTestScript();
-    CTheScripts::Process();
-
     CScriptWorld::Init();
 
     TheCamera.Process();
@@ -252,7 +247,7 @@ void CGame::Process()
 
         CWeather::Update();
 
-        CTheScripts::Process();
+        CScriptState::Process();
         CScriptWorld::Process();
         CBrains::Process();
 
@@ -609,7 +604,7 @@ bool CGame::Shutdown()
     CTaskSimpleFight::Shutdown();
     CTaskSimpleClimb::Shutdown();
     CPedAttractor::Shutdown();
-    CTheScripts::Shutdown();
+    CScriptState::Shutdown();
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();

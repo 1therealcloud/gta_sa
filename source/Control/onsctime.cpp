@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "script.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
@@ -15,10 +14,19 @@
 
 #include "../FrontEnd/hud.h"
 
+// the clock and counter values, script globals (byte offsets into ScriptSpace) before the scm was removed
+#define NUM_ONSCREEN_VALUES 64
+static Int32 s_aOnscreenValues[NUM_ONSCREEN_VALUES];
+
+static Int32 &OnscreenValue(UInt32 Offset)
+{
+    return s_aOnscreenValues[(Offset / 4) % NUM_ONSCREEN_VALUES];
+}
+
 void COnscreenTimerEntry::ProcessForDisplayClock()
 {
     Int32 TotalSeconds, Minutes, Seconds;
-    TotalSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
+    TotalSeconds = OnscreenValue(ClockIndex) / 1000;
 
     Minutes = TotalSeconds / 60;
     Seconds = TotalSeconds % 60;
@@ -29,12 +37,12 @@ void COnscreenTimerEntry::ProcessForDisplayClock()
 
 void COnscreenCounterEntry::ProcessForDisplayCounter(UInt16 CounterDisplayMethod)
 {
-    Int32 CounterValue1 = *(Int32 *)&CTheScripts::ScriptSpace[CounterIndex];
+    Int32 CounterValue1 = OnscreenValue(CounterIndex);
     CounterValue1 = CounterValue1 < 0 ? 0 : CounterValue1;
 
     Int32 CounterValue2;
     if (CounterDisplayMethod == COUNTER_DISPLAY_NUMBER_NUMBER)
-        CounterValue2 = *(Int32 *)&CTheScripts::ScriptSpace[CounterIndex2];
+        CounterValue2 = OnscreenValue(CounterIndex2);
 
     switch (CounterDisplayMethod)
     {
@@ -63,15 +71,15 @@ void COnscreenTimerEntry::Process()
 
     TimeStep = CTimer::GetTimeElapsedInMilliseconds();
 
-    OldTimeInSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
+    OldTimeInSeconds = OnscreenValue(ClockIndex) / 1000;
 
     if (bCountDown)
     {
-        *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] -= TimeStep;
+        OnscreenValue(ClockIndex) -= TimeStep;
 
-        if (*(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] < 0)
+        if (OnscreenValue(ClockIndex) < 0)
         {
-            *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] = 0;
+            OnscreenValue(ClockIndex) = 0;
             ClockIndex = 0;
             ClockTextKey[0] = 0;
             Clock = false;
@@ -84,7 +92,7 @@ void COnscreenTimerEntry::Process()
     }
     else
     {
-        *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] += TimeStep;
+        OnscreenValue(ClockIndex) += TimeStep;
     }
 }
 

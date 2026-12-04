@@ -41,7 +41,6 @@ class CWheelOfFortune : public CObjectBrain
 
     // 13@ to 19@
     bool m_bQuit;
-    bool m_bHelpShown;
     bool m_bTriangleHeld;
     int m_CrossState;
     int m_Direction;

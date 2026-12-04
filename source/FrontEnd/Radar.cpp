@@ -12,7 +12,7 @@
 #include "../Core/zones.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Control/pickups.h"
 #include "../Core/Pools.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -1062,27 +1062,7 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UIn
 
 void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
 {
-    CVector TempVec1, TempVec2;
-
-    TempVec1 = vecTargetPos + (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetUp();
-    TempVec2 = vecTargetPos + (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetUp();
-    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
-                                   nColour);
-
-    TempVec1 = vecTargetPos - (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetUp();
-    TempVec2 = vecTargetPos - (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetUp();
-    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
-                                   nColour);
-
-    TempVec1 = vecTargetPos + (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetRight();
-    TempVec2 = vecTargetPos + (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetRight();
-    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
-                                   nColour);
-
-    TempVec1 = vecTargetPos - (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetRight();
-    TempVec2 = vecTargetPos - (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetRight();
-    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
-                                   nColour);
+    // drew script debug lines, which were empty
 }
 
 // Android's, with each colour's two calls as an if: case 7's test is for bFriend, as the original falls into colour 13's
@@ -1543,7 +1523,7 @@ void CRadar::SetMapCentreToPlayerCoords()
 
     CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
 
-    if (CTheScripts::HideAllFrontEndMapBlips || CTheScripts::bPlayerIsOffTheMap)
+    if (CScriptState::HideAllFrontEndMapBlips || CScriptState::bPlayerIsOffTheMap)
     {
         playerPosn.x = playerPosn.y = 0.0f;
     }
@@ -1575,7 +1555,7 @@ void CRadar::Draw3dMarkers()
             switch (ms_RadarTrace[nTrace].BlipType)
             {
             case BLIPTYPE_CONTACT:
-                if (!CTheScripts::IsPlayerOnAMission())
+                if (!CScriptState::IsPlayerOnAMission())
                 {
                     if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
                         ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
@@ -1733,7 +1713,7 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     Int32 yTemp = y;
     bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
 
-    if (!bOffMap && !CTheScripts::bPlayerIsOffTheMap)
+    if (!bOffMap && !CScriptState::bPlayerIsOffTheMap)
     {
         int32 tex = x + y * RADAR_NUM_TILES;
         if (gRadarTextures[tex] == -1)
@@ -1769,7 +1749,7 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(111, 137, 170, 255));
     }
-    else if (CTheScripts::bPlayerIsOffTheMap)
+    else if (CScriptState::bPlayerIsOffTheMap)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(204, 204, 204, 255));
@@ -1911,8 +1891,8 @@ void CRadar::DrawMap()
     }
     else
     {
-        if (CTheScripts::RadarZoomValue != 0)
-            m_radarRange = 180 - CTheScripts::RadarZoomValue;  // RADAR_MIN_RANGE, in int arithmetic
+        if (CScriptState::RadarZoomValue != 0)
+            m_radarRange = 180 - CScriptState::RadarZoomValue;  // RADAR_MIN_RANGE, in int arithmetic
         else
             m_radarRange = RADAR_MIN_RANGE;
     }
@@ -1927,7 +1907,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     sRadarTrace *p_RadarTrace = &ms_RadarTrace[BlipIndex];
 
-    if (p_RadarTrace->BlipType == BLIPTYPE_CONTACT && CTheScripts::IsPlayerOnAMission())
+    if (p_RadarTrace->BlipType == BLIPTYPE_CONTACT && CScriptState::IsPlayerOnAMission())
         return;
 
     UInt32 BlipColour;
@@ -1940,7 +1920,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
     if (p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_BOTH || p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
     {
-        if (CTheScripts::DbgFlag)
+        if (CScriptState::DbgFlag)
         {
             ShowRadarMarker(p_RadarTrace->position, BlipColour, p_RadarTrace->fBlipMarkerScale);
             p_RadarTrace->fBlipMarkerScale -= 0.1f;
@@ -1962,7 +1942,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         TransformRealWorldPointToRadarSpace(radarPt, CVector2D(realPosition));
         float AlphaMult = LimitRadarPoint(radarPt);
         UInt8 BlipAlpha = CalculateBlipAlpha(AlphaMult);
-        if (CTheScripts::RadarZoomValue)
+        if (CScriptState::RadarZoomValue)
             AlphaMult = 255.0f;
         if (!p_RadarTrace->bBlipFade)
             BlipAlpha = BlipColour;
@@ -2050,9 +2030,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         break;
     case BLIPTYPE_SEARCHLIGHT:
         ActualSearchlightIndex =
-            CTheScripts::GetActualScriptThingIndex(ms_RadarTrace[BlipIndex].PoolIndex, SCRIPT_THING_SEARCHLIGHT);
+            CScriptState::GetActualScriptThingIndex(ms_RadarTrace[BlipIndex].PoolIndex, SCRIPT_THING_SEARCHLIGHT);
         if (ActualSearchlightIndex >= 0)
-            pSearchLight = &CTheScripts::ScriptSearchLightArray[ActualSearchlightIndex];
+            pSearchLight = &CScriptState::ScriptSearchLightArray[ActualSearchlightIndex];
         break;
     case BLIPTYPE_PICKUP:
         ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[BlipIndex].PoolIndex);
@@ -2138,7 +2118,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         if (ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
             ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
         {
-            if (CTheScripts::DbgFlag)
+            if (CScriptState::DbgFlag)
             {
                 ShowRadarMarker(WorldPosition, nEntColour, ms_RadarTrace[BlipIndex].fBlipMarkerScale);
                 ms_RadarTrace[BlipIndex].fBlipMarkerScale -= 0.1f;
@@ -2161,7 +2141,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         if (ms_RadarTrace[BlipIndex].bShortRange && AlphaMult > 1.0f && !FrontEndMenuManager.DisplayingMap)
             return;
 
-        if (CTheScripts::RadarZoomValue && !FindPlayerVehicle() &&
+        if (CScriptState::RadarZoomValue && !FindPlayerVehicle() &&
             ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_OBJECT &&
             ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_PICKUP)
         {
@@ -2183,13 +2163,13 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
                     if (ph < bh - 2.0f)
                     {
-                        if (CTheScripts::RadarShowBlipOnAllLevels)
+                        if (CScriptState::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
                                                      nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, BLIP_HEIGHER_THAN_PLAYER);
                     }
                     else if (ph > bh + 4.0f)
                     {
-                        if (CTheScripts::RadarShowBlipOnAllLevels)
+                        if (CScriptState::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
                                                      nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, BLIP_LOWER_THAN_PLAYER);
                     }
@@ -2497,7 +2477,7 @@ void CRadar::DrawBlips()
                     case BLIPTYPE_AIRSTRIP:
                         if (c == 3)
                         {
-                            if (!CTheScripts::bPlayerIsOffTheMap || !FrontEndMenuManager.DisplayingMap)
+                            if (!CScriptState::bPlayerIsOffTheMap || !FrontEndMenuManager.DisplayingMap)
                                 DrawEntityBlip(nTrace, Order);
                         }
                         break;

@@ -48,7 +48,7 @@
 #include "../Vehicles/Bike.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Task/TaskEmergencyServices.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
 #include "../Weapons/Weapon.h"
@@ -2940,7 +2940,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
         m_pTaskEventResponse = new CTaskComplexLeaveCarAndWander(pVehicle, iTargetDoor, iDelayTime, false);
         return;
     case CTaskTypes::TASK_COMPLEX_SCREAM_IN_CAR_THEN_LEAVE:
-        if (pPedThatEnteredVehicle->IsPlayer() && CTheScripts::IsPlayerOnAMission())
+        if (pPedThatEnteredVehicle->IsPlayer() && CScriptState::IsPlayerOnAMission())
         {
             m_pTaskEventResponse =
                 new CTaskComplexLeaveCarAndFlee(pVehicle, pVehicle->GetPosition(), iTargetDoor, iDelayTime, false);
@@ -4277,7 +4277,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
                 (pInflictor->GetType() == ENTITY_TYPE_PED || pInflictor->GetType() == ENTITY_TYPE_VEHICLE))
             {
                 // PC has no mobile settings test here
-                if (FindPlayerPed() == pEvent->GetSourceEntity() && CTheScripts::IsPlayerOnAMission() &&
+                if (FindPlayerPed() == pEvent->GetSourceEntity() && CScriptState::IsPlayerOnAMission() &&
                     m_pPed->GetCharCreatedBy() == RANDOM_CHAR && pEventVD->GetWeaponUsed() == WEAPONTYPE_RAMMEDBYCAR)
                 {
                     m_pTaskEventResponse = new CTaskComplexCarDriveMissionFleeScene(m_pPed->m_pMyVehicle);

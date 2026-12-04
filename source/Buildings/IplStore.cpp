@@ -2,7 +2,7 @@
 #include "IplStore.h"
 #include "Building.h"
 #include "../Collision/ColAccel.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 // Streaming.h between script.h and Ped.h: the original's layout places it there, as its IplStore.obj has Streaming.h's
 // copies (404490-404530) after CMissionCleanup::GetMissionEntities (404480) and ahead of CPed::GetPedState and the CPools
 // getters (404540-404580). Nothing else IplStore.cpp includes brings Streaming.h in
@@ -733,49 +733,6 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
 
     if (gCheckIplPosn)
         SetIplsRequired(gIplPosn, CGame::currArea);
-
-    cleanup_entity_struct *pMissionEntities = CTheScripts::MissionCleanUp.GetMissionEntities();
-
-    for (int32 j = 0; j < 75; j++)
-    {
-        cleanup_entity_struct *pMissionEntity = &pMissionEntities[j];
-        CPhysical *pEntity = NULL;
-
-        if (pMissionEntity->Type == CLEANUP_CAR)
-        {
-            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
-            if (pEntity)
-            {
-                if (pEntity->m_pAttachToEntity)
-                    continue;
-                if (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE &&
-                    pEntity->GetStatus() != STATUS_ABANDONED)
-                    continue;
-            }
-        }
-        else if (pMissionEntity->Type == CLEANUP_CHAR)
-        {
-            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntity->Id);
-            if (pPed)
-            {
-                if (pPed->m_pAttachToEntity)
-                    continue;
-                if (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD)
-                    continue;
-            }
-            pEntity = pPed;
-        }
-        else
-        {
-            continue;
-        }
-
-        if (pEntity && !pEntity->m_nPhysicalFlags.bCoorsFrozenByScript && !pEntity->m_nPhysicalFlags.bDontLoadCollision)
-        {
-            entityAreaCode = pEntity->GetAreaCode();
-            ms_pQuadTree->ForAllMatching(CVector2D(pEntity->GetPosition()), SetIfIplIsRequiredReducedBB);
-        }
-    }
 
     for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {

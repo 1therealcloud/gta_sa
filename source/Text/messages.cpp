@@ -1,5 +1,5 @@
 #include "messages.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/hud.h"
 #include "../Renderer/font.h"
@@ -184,7 +184,7 @@ void CMessages::Display(Bool8 bBeforeFade)
         }
     }
 
-    if (bBeforeFade == CTheScripts::bDrawSubtitlesBeforeFade)
+    if (bBeforeFade == CScriptState::bDrawSubtitlesBeforeFade)
     {
         InsertNumberInString(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert,
                              BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,

@@ -19,7 +19,7 @@
 #include "../Control/pathfind.h"
 #include "../Control/Route.h"
 #include "../Control/garages.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -3245,9 +3245,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn()
 {
     if (m_pVehicle)
     {
-        CTheScripts::CleanUpThisVehicle(m_pVehicle);
-        int VehicleID = CPools::GetVehiclePool().GetIndex(m_pVehicle);
-        CTheScripts::MissionCleanUp.RemoveEntityFromList(VehicleID, CLEANUP_CAR);
+        CScriptState::CleanUpThisVehicle(m_pVehicle);
     }
 }
 
@@ -3294,9 +3292,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
     }
     if (!m_pVehicle->GetIsStatic())
     {
-        CTheScripts::CleanUpThisVehicle(m_pVehicle);
-        const int VehicleID = CPools::GetVehiclePool().GetIndex(m_pVehicle);
-        CTheScripts::MissionCleanUp.RemoveEntityFromList(VehicleID, CLEANUP_CAR);
+        CScriptState::CleanUpThisVehicle(m_pVehicle);
         m_pVehicle = NULL;
         return true;
     }

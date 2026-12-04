@@ -5,7 +5,7 @@
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
 #include "../../Control/entryexits.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Control/shopping.h"
 #include "../../Core/Camera.h"
 #include "../../Core/Pad.h"
@@ -118,7 +118,7 @@ static void SetMenuItemWithNumber(int Menu, int Column, int Row, const char *pKe
 static void SetCharCoordinates(CPed *pPed, CVector Pos, bool bWarpGang)
 {
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed) && bWarpGang)
         pPedGroup->Teleport(Pos);
@@ -148,7 +148,7 @@ static bool LocateCharOnFoot(CPed *pPed, const CVector &Target, float Width, flo
         CharPos = pPed->m_pMyVehicle->GetPosition();
     else
         CharPos = pPed->GetPosition();
-    if (bStopped && !CTheScripts::IsPedStopped(pPed))
+    if (bStopped && !CScriptState::IsPedStopped(pPed))
         return false;
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
@@ -258,8 +258,7 @@ void CAmmuNation::SetPlayerControl(bool bOn)
 
 void CAmmuNation::SetMinigameInProgress(bool bOn)
 {
-    CTheScripts::bMiniGameInProgress = bOn;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = !bOn;
+    CScriptState::bMiniGameInProgress = bOn;
 }
 
 // set_current_char_weapon player 0
@@ -292,7 +291,7 @@ CObject *CAmmuNation::CreateGun()
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pObject);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -331,7 +330,7 @@ void CAmmuNation::DropGun()
     if (m_pGun == NULL)
         return;
     m_pGun->Teleport(m_GunPos, false);
-    CTheScripts::ClearSpaceForMissionEntity(m_GunPos, m_pGun);
+    CScriptState::ClearSpaceForMissionEntity(m_GunPos, m_pGun);
     m_pGun->m_nPhysicalFlags.bInfiniteMass = true;
     m_pGun->m_nPhysicalFlags.bCoorsFrozenByScript = true;
 }
@@ -346,22 +345,20 @@ int CAmmuNation::CreateMenu(float x, float y, float ColumnSize, int NumColumns, 
     return CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, Title, x, y, ColumnSize, NumColumns, bInput, true, 1);
 }
 
-void CAmmuNation::DeleteMenu(int &Menu, bool &bShown, bool bClearHelp)
+void CAmmuNation::DeleteMenu(int &Menu, bool &bShown)
 {
     if (!bShown)
         return;
-    if (bClearHelp)
-        CScriptDraw::ClearHelp();
     CMenuSystem::SwitchOffMenu(Menu);
     bShown = false;
 }
 
-void CAmmuNation::DeleteMenus(bool bClearHelpForBought)
+void CAmmuNation::DeleteMenus()
 {
-    DeleteMenu(m_CategoryMenu, m_bCategoryMenu, true);
-    DeleteMenu(m_ItemMenu, m_bItemMenu, true);
-    DeleteMenu(m_BuyMenu, m_bBuyMenu, true);
-    DeleteMenu(m_BoughtMenu, m_bBoughtMenu, bClearHelpForBought);
+    DeleteMenu(m_CategoryMenu, m_bCategoryMenu);
+    DeleteMenu(m_ItemMenu, m_bItemMenu);
+    DeleteMenu(m_BuyMenu, m_bBuyMenu);
+    DeleteMenu(m_BoughtMenu, m_bBoughtMenu);
 }
 
 void CAmmuNation::SetUpCounter(float OffsetX, float OffsetY, float OffsetZ)
@@ -384,7 +381,6 @@ void CAmmuNation::ShowBuyMenu()
 {
     if (m_bBuyMenu)
         return;
-    CScriptDraw::PrintHelp("AMMU_H3", true);
     m_BuyMenu = CreateMenu(29.0f, 95.0f, 93.0f, 2, false);
     CMenuSystem::SetColumnOrientation(m_BuyMenu, 0, 1);
     const char *const Column0[AMMU_NUM_LABELS] = {m_ItemName, "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY",
@@ -402,9 +398,7 @@ void CAmmuNation::ShowBuyMenu()
 
 void CAmmuNation::ResetCounter()
 {
-    DeleteMenus(false);
-    if (m_State >= 1)
-        CScriptDraw::ClearHelp();
+    DeleteMenus();
     ClearPrints();
     m_SubState = 0;
     m_bNoMoneySaid = false;
@@ -430,9 +424,7 @@ void CAmmuNation::CleanUp()
         return;
     m_bCleanedUp = true;
 
-    DeleteMenus(false);
-    if (m_State >= 1)
-        CScriptDraw::ClearHelp();
+    DeleteMenus();
     ClearPrints();
     m_SubState = 0;
     m_bNoMoneySaid = false;
@@ -442,14 +434,14 @@ void CAmmuNation::CleanUp()
     for (int i = 0; i < AMMU_NUM_MODELS; i++)
         CStreaming::SetMissionDoesntRequireModel(Models[i]);
     // use_text_commands 0
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CStreaming::SetMissionDoesntRequireModel(AMMU_CLERK_MODEL);
     if (m_pClerk)
     {
         CPed *pClerk = m_pClerk;
         CLEAR_REFERENCE(m_pClerk);
         m_pClerk = NULL;
-        CTheScripts::RemoveThisPed(pClerk);
+        CScriptState::RemoveThisPed(pClerk);
     }
     // not in the script, which leaves the gun behind when it ends mid-sale
     DeleteGun();
@@ -591,7 +583,6 @@ void CAmmuNation::ShowCategoryMenu()
 {
     if (m_bCategoryMenu)
         return;
-    CScriptDraw::PrintHelp("AMMU_H", true);
     // German needs the menu lower
     const float y = FrontEndMenuManager.m_PrefsLanguage == 2 ? 165.0f : 145.0f;
     m_CategoryMenu = CreateMenu(29.0f, y, 186.0f, 1, true);
@@ -622,7 +613,6 @@ void CAmmuNation::ShowItemMenu()
 
     if (m_bItemMenu)
         return;
-    CScriptDraw::PrintHelp("AMMU_H2", true);
     const float y = FrontEndMenuManager.m_PrefsLanguage == 2 ? 165.0f : 145.0f;
     m_ItemMenu = CreateMenu(29.0f, y, 186.0f, 1, true);
     CMenuSystem::SetColumnOrientation(m_ItemMenu, 0, 1);
@@ -651,8 +641,7 @@ bool CAmmuNation::ProcessCounter()
 
     if (m_State > 0 && FrontEndMenuManager.HasLanguageChanged())
     {
-        CScriptDraw::ClearHelp();
-        DeleteMenus(false);
+        DeleteMenus();
     }
 
     if (m_State == 0)
@@ -671,7 +660,7 @@ bool CAmmuNation::ProcessCounter()
 
     if (m_State == 1)
     {
-        CTheScripts::UseTextCommands = 2;
+        CScriptState::UseTextCommands = 2;
         CStats::bShowUpdateStats = FALSE;
 
         // create_char 19 clerk at the counter
@@ -690,7 +679,7 @@ bool CAmmuNation::ProcessCounter()
         Pos.z += 1.0f;
         pPed->SetPosition(Pos);
         pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-        CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+        CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
         CWorld::Add(pPed);
         CPopulation::ms_nTotalMissionPeds++;
         m_pClerk = pPed;
@@ -740,7 +729,7 @@ bool CAmmuNation::ProcessCounter()
             m_State = 3;
         }
         // the locate's highlight, by this brain and the command's offset
-        CTheScripts::HighlightImportantArea((u_native)this + 2429, m_CounterPos.x - 1.0f, m_CounterPos.y - 1.0f,
+        CScriptState::HighlightImportantArea((u_native)this + 2429, m_CounterPos.x - 1.0f, m_CounterPos.y - 1.0f,
                                             m_CounterPos.x + 1.0f, m_CounterPos.y + 1.0f, m_CounterPos.z);
     }
 
@@ -807,7 +796,7 @@ bool CAmmuNation::ProcessCounter()
         // leave the counter
         if (m_SubState == 1 && !AMMU_TRIANGLE())
         {
-            DeleteMenus(false);
+            DeleteMenus();
             ClearPrints();
             ClerkSay(AMMU_SAY_BYE);
             TheCamera.RestoreWithJumpCut();
@@ -832,7 +821,7 @@ bool CAmmuNation::ProcessCounter()
             if (Accepted < 0)
                 Accepted = 0;
             CopyLabel(m_Category, m_Labels[Accepted]);
-            DeleteMenu(m_CategoryMenu, m_bCategoryMenu, true);
+            DeleteMenu(m_CategoryMenu, m_bCategoryMenu);
             if (!m_bItemMenu)
                 ShowItemMenu();
             m_SubState = 0;
@@ -860,7 +849,7 @@ bool CAmmuNation::ProcessCounter()
         // back to the categories
         if (m_SubState == 1 && !AMMU_TRIANGLE())
         {
-            DeleteMenu(m_ItemMenu, m_bItemMenu, true);
+            DeleteMenu(m_ItemMenu, m_bItemMenu);
             if (!m_bCategoryMenu)
             {
                 BuildCategories();
@@ -889,7 +878,7 @@ bool CAmmuNation::ProcessCounter()
             }
             else
                 m_WeaponModel = AMMU_ARMOUR_MODEL;
-            DeleteMenu(m_ItemMenu, m_bItemMenu, true);
+            DeleteMenu(m_ItemMenu, m_bItemMenu);
             PlayClerkAnim("SHP_G_LIFT_IN", false);
             UpdateClerkAnimTime("SHP_G_LIFT_IN");
             m_SubState = 3;
@@ -971,7 +960,7 @@ bool CAmmuNation::ProcessCounter()
         // the clerk takes the gun back
         if (m_SubState == 1 && !AMMU_TRIANGLE())
         {
-            DeleteMenu(m_BuyMenu, m_bBuyMenu, true);
+            DeleteMenu(m_BuyMenu, m_bBuyMenu);
             PlayClerkAnim(m_ReturnStartAnim, false);
             UpdateClerkAnimTime(m_ReturnStartAnim);
             m_SubState = 2;
@@ -1084,7 +1073,6 @@ bool CAmmuNation::ProcessCounter()
             if (m_bBuyMenu)
             {
                 CMenuSystem::SwitchOffMenu(m_BuyMenu);
-                CScriptDraw::ClearHelp();
                 m_bBuyMenu = false;
             }
             if (!m_bBoughtMenu)
@@ -1109,7 +1097,7 @@ bool CAmmuNation::ProcessCounter()
 
         if (m_SubState == 7 && CTimer::GetTimeInMilliseconds() - m_Timer33 >= 1000)
         {
-            DeleteMenu(m_BoughtMenu, m_bBoughtMenu, false);
+            DeleteMenu(m_BoughtMenu, m_bBoughtMenu);
             m_SubState = 0;
             if (!m_bBuyMenu)
                 ShowBuyMenu();

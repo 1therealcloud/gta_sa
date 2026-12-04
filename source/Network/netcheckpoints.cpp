@@ -1,6 +1,6 @@
 #include "netcheckpoints.h"
 
-#include "../Control/Script.h"
+#include "../Scripts/ScriptState.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/specialfx.h"
 
@@ -88,7 +88,7 @@ void NetCheckpointsProcess()
     if (s_Normal.bEnabled)
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag
-        CTheScripts::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize,
+        CScriptState::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize,
                                             s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
                                             s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
         if (!s_Normal.iBlip)

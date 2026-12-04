@@ -19,7 +19,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
@@ -2782,7 +2782,7 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
         return false;
     if (m_pVehicle == FindPlayerPed()->m_pMyVehicle)
     {
-        if (CTheScripts::IsPlayerOnAMission())
+        if (CScriptState::IsPlayerOnAMission())
             return false;
         if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
             return false;

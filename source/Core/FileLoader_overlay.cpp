@@ -21,7 +21,7 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/record.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
 // The model info headers in the order of the original's copies: CAtomicModelInfo's setters (5b32f0-5b3410), CTimeInfo's
@@ -2151,10 +2151,6 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
             {
                 index = CVehicleRecording::RegisterRecordingFile(info.name) + RESOURCE_ID_RRR;
             }
-            else if (!strnicmp(pDot + 1, "SCM", 3))
-            {
-                index = CTheScripts::StreamedScripts.RegisterScript(info.name) + RESOURCE_ID_SCM;
-            }
             else
             {
                 *pDot = '.';
@@ -2552,8 +2548,6 @@ void CStreaming::Init2()
     ms_loadedGangs = 0;
     ms_lastCullZone = -1;
     ms_numPriorityRequests = 0;
-
-    CTheScripts::StreamedScripts.Initialise();
 
     LoadCdDirectory();
 

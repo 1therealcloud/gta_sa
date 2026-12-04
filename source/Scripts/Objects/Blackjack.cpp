@@ -2,7 +2,7 @@
 #include "Blackjack.h"
 #include "../ScriptDraw.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -63,8 +63,6 @@ struct BlackjackGame
     int32 LastBet, Bet1, Bet2, HalfBet, Refund, Stake, Payout;
     // $9205, the bet the next round starts from
     int32 RememberedBet;
-    // $9206, the dealer spoke over a stat help
-    int32 StatHelpSpoken;
     // $9325
     int32 WinStreak;
 };
@@ -96,7 +94,7 @@ static void ShuffleCardDecks(int NumDecks)
 {
     static Int16 CardStackAddresses[NUM_CARDS_IN_STACK];
     for (int i = 0; i < NUM_CARDS_IN_STACK; i++)
-        CTheScripts::CardStack[i] = 0;
+        CScriptState::CardStack[i] = 0;
     for (int i = 0; i < NUM_CARDS_IN_STACK; i++)
         CardStackAddresses[i] = i;
     Int16 SpacesAvailable = NumDecks * NUM_CARDS_IN_DECK;
@@ -105,7 +103,7 @@ static void ShuffleCardDecks(int NumDecks)
         for (int n = 0; n < NumDecks; n++)
         {
             const int Index = CGeneral::GetRandomNumberInRange(0, SpacesAvailable);
-            CTheScripts::CardStack[CardStackAddresses[Index]] = i;
+            CScriptState::CardStack[CardStackAddresses[Index]] = i;
             for (int j = Index; j < SpacesAvailable; j++)
             {
                 if (j > NUM_CARDS_IN_STACK - 2)
@@ -116,18 +114,18 @@ static void ShuffleCardDecks(int NumDecks)
             SpacesAvailable--;
         }
     }
-    CTheScripts::CardStackPosition = 0;
+    CScriptState::CardStackPosition = 0;
 }
 
 // fetch_next_card
 static int32 FetchNextCard()
 {
-    if (CTheScripts::CardStack[CTheScripts::CardStackPosition] == 0)
-        CTheScripts::CardStackPosition = 0;
-    const int32 Card = CTheScripts::CardStack[CTheScripts::CardStackPosition];
-    CTheScripts::CardStackPosition++;
-    if (CTheScripts::CardStackPosition == NUM_CARDS_IN_STACK)
-        CTheScripts::CardStackPosition = 0;
+    if (CScriptState::CardStack[CScriptState::CardStackPosition] == 0)
+        CScriptState::CardStackPosition = 0;
+    const int32 Card = CScriptState::CardStack[CScriptState::CardStackPosition];
+    CScriptState::CardStackPosition++;
+    if (CScriptState::CardStackPosition == NUM_CARDS_IN_STACK)
+        CScriptState::CardStackPosition = 0;
     return Card;
 }
 
@@ -174,25 +172,6 @@ static bool IsButtonPressed(int Button)
     return State && !pPad->JustOutOfFrontEnd;
 }
 
-// is_this_help_message_being_displayed
-static bool IsThisHelpShown(const char *pKey)
-{
-    if (!CHud::HelpMessageShown())
-        return false;
-    char TestMessage[400];
-    CMessages::GxtStringCopy(TestMessage, TheText.Get(pKey), 400);
-    CMessages::InsertPlayerControlKeysInString(TestMessage);
-    return CMessages::GxtStringCompare(TestMessage, CHud::m_HelpMessageToPrint,
-                                       CMessages::GetGxtStringLength(TestMessage)) != FALSE;
-}
-
-// a gambling stat's help is up
-static bool IsStatHelpShown()
-{
-    return IsThisHelpShown("SGPUNT") || IsThisHelpShown("SGGAMB") || IsThisHelpShown("SGPROF") ||
-           IsThisHelpShown("SGHIRO");
-}
-
 static bool IsMessageShown()
 {
     return CMessages::BriefMessages[0].pMessage != NULL;
@@ -227,7 +206,7 @@ static void SetCharCoordinates(CPed *pPed, CVector Pos)
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
         pPedGroup->Teleport(Pos);
@@ -274,7 +253,7 @@ static CObject *CreateObjectNoOffset(int32 ModelIndex, const CVector &Pos)
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pObject);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -341,8 +320,8 @@ static void PayStake(int32 Amount)
 
 static void SetRectBeforeFade(bool bBeforeFade)
 {
-    if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
-        CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectBeforeFade = bBeforeFade;
+    if (CScriptState::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+        CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame].ScriptRectBeforeFade = bBeforeFade;
 }
 
 // the script's text style, then its colour for a label or its scale for a number
@@ -573,7 +552,7 @@ void CBlackjack::CleanUp()
         m_pObject->m_nObjectFlags.bEnableDisabledAttractors = false;
     if (m_pDealer)
     {
-        CTheScripts::CleanUpThisPed(m_pDealer);
+        CScriptState::CleanUpThisPed(m_pDealer);
         CLEAR_REFERENCE(m_pDealer);
         m_pDealer = NULL;
     }
@@ -606,19 +585,6 @@ void CBlackjack::DealerFacialTalk(int Time)
         ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, Time, -1, 0);
 }
 
-// print_help_forever: this brain is the mini game while it runs the game
-void CBlackjack::PrintHelpForever(const char *pKey)
-{
-    char *pString = TheText.Get(pKey);
-    if (CTheScripts::bDisplayNonMiniGameHelpMessages || m_bMiniGame || !CTheScripts::bMiniGameInProgress)
-    {
-        CHud::SetHelpMessage(pString, false, true, false);
-        if (CTheScripts::bAddNextMessageToPreviousBriefs)
-            CMessages::AddToPreviousBriefArray(pString, -1, -1, -1, -1, -1, -1, NULL);
-    }
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
-}
-
 void CBlackjack::PlayerCash(int32 &Cash) const
 {
     Cash = CWorld::Players[0].Score + GetCreditLimit();
@@ -628,12 +594,6 @@ void CBlackjack::SayNoMoney()
 {
     if (!IsDealerDead())
         DealerSay(5823 + Rand(0, 3));
-}
-
-void CBlackjack::ClearHelpUnlessStats()
-{
-    if (!IsStatHelpShown())
-        CScriptDraw::ClearHelp();
 }
 
 bool CBlackjack::Process()
@@ -740,7 +700,7 @@ void CBlackjack::ProcessIdle()
                 Pos.z += 1.0f;
                 pPed->SetPosition(Pos);
                 pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-                CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+                CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
                 CWorld::Add(pPed);
                 CPopulation::ms_nTotalMissionPeds++;
                 m_pDealer = pPed;
@@ -754,7 +714,7 @@ void CBlackjack::ProcessIdle()
                 pPed->m_nPhysicalFlags.bNotDamagedByMelee = true;
 
                 pPed->GetPedIntelligence()->SetPedDecisionMakerType(
-                    CTheScripts::GetActualScriptThingIndex(BLACKJACK_DEALER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+                    CScriptState::GetActualScriptThingIndex(BLACKJACK_DEALER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
                 SetCharHeading(pPed, GetHeading() + 180.0f);
 
                 if (m_bDealerModelRequested)
@@ -811,7 +771,6 @@ void CBlackjack::ProcessIdle()
                         if (m_HelpState == 1)
                         {
                             CMessages::ClearMessages(false);
-                            CScriptDraw::ClearHelp();
                             m_HelpState = 0;
                         }
                         m_Stage = 0;
@@ -832,27 +791,8 @@ void CBlackjack::ProcessIdle()
                     SayNoMoney();
                 }
             }
-            else if (m_HelpState != 1 && !IsStatHelpShown())
+            else if (m_HelpState != 1)
             {
-                textBoxWidth = 200.0f;
-                switch (m_MaxBet)
-                {
-                case 100:
-                    PrintHelpForever("BJ_1A");
-                    break;
-                case 1000:
-                    PrintHelpForever("BJ_1B");
-                    break;
-                case 10000:
-                    PrintHelpForever("BJ_1C");
-                    break;
-                case 100000:
-                    PrintHelpForever("BJ_1D");
-                    break;
-                case 1000000:
-                    PrintHelpForever("BJ_1E");
-                    break;
-                }
                 m_HelpState = 1;
             }
         }
@@ -863,7 +803,6 @@ void CBlackjack::ProcessIdle()
     {
         CMessages::ClearThisPrint(TheText.Get("BJ_2"));
         CMessages::ClearThisPrint(TheText.Get("GAMBSTA"));
-        CScriptDraw::ClearHelp();
         m_HelpState = 0;
     }
 }
@@ -872,53 +811,6 @@ void CBlackjack::ProcessIdle()
 void CBlackjack::ProcessGame()
 {
     CPlayerInfo &Player = CWorld::Players[0];
-
-    if (IsStatHelpShown())
-    {
-        if (Game.StatHelpSpoken != 1)
-        {
-            if (!IsDealerDead())
-                DealerSay(5820 + Rand(0, 3));
-            Game.StatHelpSpoken = 1;
-            m_Timer = 0;
-        }
-
-        // a press clears the stat help
-        if (m_CrossState == 0)
-        {
-            if (IsButtonPressed(16))
-            {
-                CScriptDraw::ClearHelp();
-                m_CrossState = 1;
-            }
-        }
-        else if (!IsButtonPressed(16))
-            m_CrossState = 0;
-
-        if (m_CircleState == 0)
-        {
-            if (IsButtonPressed(17))
-            {
-                CScriptDraw::ClearHelp();
-                m_CircleState = 1;
-            }
-        }
-        else if (!IsButtonPressed(17))
-            m_CircleState = 0;
-
-        if (m_SquareState == 0)
-        {
-            if (IsButtonPressed(14))
-            {
-                CScriptDraw::ClearHelp();
-                m_SquareState = 1;
-            }
-        }
-        else if (!IsButtonPressed(14))
-            m_SquareState = 0;
-    }
-    else if (Game.StatHelpSpoken != 0)
-        Game.StatHelpSpoken = 0;
 
     switch (m_Stage)
     {
@@ -971,14 +863,12 @@ void CBlackjack::EndGame()
 {
     CPlayerInfo &Player = CWorld::Players[0];
 
-    CTheScripts::bMiniGameInProgress = FALSE;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+    CScriptState::bMiniGameInProgress = FALSE;
     m_bMiniGame = false;
     m_Stage = 0;
     m_SubStage = 0;
     m_Step = 0;
     m_bQuit = false;
-    ClearHelpUnlessStats();
     TheCamera.Restore();
     DeleteChips();
     if (!IsDealerDead())
@@ -991,10 +881,9 @@ void CBlackjack::EndGame()
     TheCamera.RestoreWithJumpCut();
     RemoveAnimation("CASINO");
     CScriptDraw::RemoveTextureDictionary();
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CHud::bScriptDontDisplayRadar = false;
     CRubbish::SetVisibility(true);
-    textBoxWidth = 200.0f;
 }
 
 // task_play_anim DEALONE and fetch_next_card
@@ -1072,7 +961,7 @@ void CBlackjack::UpdateChips()
             CVector Pos = pChips[i]->GetPosition();
             Pos.z = GetOffsetInWorld(0.0f, 0.0f, fZ).z;
             pChips[i]->Teleport(Pos, false);
-            CTheScripts::ClearSpaceForMissionEntity(Pos, pChips[i]);
+            CScriptState::ClearSpaceForMissionEntity(Pos, pChips[i]);
         }
     }
 }
@@ -1138,13 +1027,9 @@ void CBlackjack::DrawCards()
         CScriptDraw::Window(SplitX[0] - HalfW - CardGap, SplitY[0] - HalfH - CardGap, Hand2X[4] + HalfW + CardGap,
                             Hand2Y[4] + HalfH + CardGap, "DUMMY", 0);
 
-    const bool bStatHelp = IsStatHelpShown();
-    if (!bStatHelp)
-    {
-        SetRectBeforeFade(true);
-        CScriptDraw::Window(DealerX[0] - HalfW - CardGap, DealerY[0] - HalfH - CardGap, DealerX[4] + HalfW + CardGap,
-                            DealerY[4] + HalfH + CardGap, "DUMMY", 0);
-    }
+    SetRectBeforeFade(true);
+    CScriptDraw::Window(DealerX[0] - HalfW - CardGap, DealerY[0] - HalfH - CardGap, DealerX[4] + HalfW + CardGap,
+                        DealerY[4] + HalfH + CardGap, "DUMMY", 0);
 
     for (int i = 0; i < BLACKJACK_HAND_SIZE; i++)
     {
@@ -1170,20 +1055,15 @@ void CBlackjack::DrawCards()
             }
         }
 
-        if (!bStatHelp)
+        if (Game.Dealer[i] != 0)
         {
-            if (Game.Dealer[i] != 0)
-            {
-                // the hole card stays face down until the hand plays out
-                int Slot = Game.Dealer[i];
-                if (i == 0 && (Game.HasSplit == 0 ? Game.Stuck1 == 0 : Game.Stuck2 == 0))
-                    Slot = BLACKJACK_CARD_BACK;
-                SetRectBeforeFade(true);
-                CScriptDraw::Sprite(Slot, DealerX[i], DealerY[i], CardWidth, CardHeight, CardColour);
-            }
+            // the hole card stays face down until the hand plays out
+            int Slot = Game.Dealer[i];
+            if (i == 0 && (Game.HasSplit == 0 ? Game.Stuck1 == 0 : Game.Stuck2 == 0))
+                Slot = BLACKJACK_CARD_BACK;
+            SetRectBeforeFade(true);
+            CScriptDraw::Sprite(Slot, DealerX[i], DealerY[i], CardWidth, CardHeight, CardColour);
         }
-        else
-            textBoxWidth = 200.0f;
     }
 }
 
@@ -1195,8 +1075,7 @@ void CBlackjack::StageSetUp()
 
     if (m_SubStage == 0)
     {
-        CTheScripts::bMiniGameInProgress = TRUE;
-        CTheScripts::bDisplayNonMiniGameHelpMessages = FALSE;
+        CScriptState::bMiniGameInProgress = TRUE;
         m_bMiniGame = true;
         Player.MakePlayerSafe(true, 10.0f);
         Game.WinStreak = 0;
@@ -1215,7 +1094,7 @@ void CBlackjack::StageSetUp()
 
     if (m_SubStage == 2)
     {
-        CTheScripts::UseTextCommands = 2;
+        CScriptState::UseTextCommands = 2;
         CScriptDraw::LoadTextureDictionary("LD_CARD");
         static const char Suits[4] = {'C', 'D', 'S', 'H'};
         for (int Suit = 0; Suit < 4; Suit++)
@@ -1324,12 +1203,6 @@ void CBlackjack::StageBet()
     {
         if (!IsMessageShown())
         {
-            if (!IsStatHelpShown() && !CHud::HelpMessageShown())
-            {
-                textBoxWidth = 200.0f;
-                PrintHelpForever("BJ_H1");
-            }
-
             PlayerCash(Cash);
             if (IsButtonPressed(14))
             {
@@ -1461,7 +1334,6 @@ void CBlackjack::StageBet()
 
     if (m_SubStage == 99)
     {
-        ClearHelpUnlessStats();
         m_SubStage = 0;
         m_Stage++;
     }
@@ -1521,7 +1393,6 @@ void CBlackjack::StageDeal()
 // stage 3: a natural for either side ends the hand
 void CBlackjack::StageCheckBlackjack()
 {
-    ClearHelpUnlessStats();
     if (m_SubStage == 0)
     {
         ComputeTotals();
@@ -1578,18 +1449,15 @@ void CBlackjack::StagePlay()
             {
                 if (Game.Hand1[2] != 0)
                 {
-                    ClearHelpUnlessStats();
                     Game.CannotSplit = 1;
                 }
             }
             else
             {
-                ClearHelpUnlessStats();
                 Game.CannotSplit = 1;
             }
             if (Game.HasSplit != 0)
             {
-                ClearHelpUnlessStats();
                 Game.CannotSplit = 1;
             }
         }
@@ -1600,41 +1468,21 @@ void CBlackjack::StagePlay()
             const int32 Bet = Game.HasSplit == 0 || Game.Stuck1 == 0 ? Game.Bet1 : Game.Bet2;
             if (pHand[2] != 0)
             {
-                ClearHelpUnlessStats();
                 Game.CannotDouble = 1;
             }
             PlayerCash(Cash);
             if (Bet > Cash)
             {
-                ClearHelpUnlessStats();
                 Game.CannotDouble = 1;
             }
         }
 
-        if (!IsStatHelpShown())
-        {
-            const char *pHelp = NULL;
-            if (Game.CannotSplit == 0 && Game.CannotDouble == 0)
-            {
-                pHelp = "BJ_H3";
-                m_HelpState = 1;
-            }
-            else if (Game.CannotSplit == 1 && Game.CannotDouble == 0)
-            {
-                pHelp = "BJ_H2";
-                m_HelpState = 2;
-            }
-            else if (Game.CannotSplit == 1 && Game.CannotDouble == 1)
-            {
-                pHelp = "BJ_H5";
-                m_HelpState = 3;
-            }
-            if (pHelp && !CHud::HelpMessageShown())
-            {
-                textBoxWidth = 128.0f;
-                PrintHelpForever(pHelp);
-            }
-        }
+        if (Game.CannotSplit == 0 && Game.CannotDouble == 0)
+            m_HelpState = 1;
+        else if (Game.CannotSplit == 1 && Game.CannotDouble == 0)
+            m_HelpState = 2;
+        else if (Game.CannotSplit == 1 && Game.CannotDouble == 1)
+            m_HelpState = 3;
 
         if (!IsMessageShown())
         {
@@ -1768,7 +1616,6 @@ void CBlackjack::StagePlay()
                 Game.Bet1 = Game.HalfBet;
                 Game.Bet2 = Game.HalfBet;
                 Game.CannotDouble = 0;
-                ClearHelpUnlessStats();
                 AnnounceHand();
                 m_Step = 99;
             }
@@ -1790,7 +1637,6 @@ void CBlackjack::StagePlay()
                 {
                     Game.Hand2[1] = Game.Card;
                     Game.CannotDouble = 0;
-                    ClearHelpUnlessStats();
                     AnnounceHand();
                     m_Step = 99;
                 }
@@ -1948,7 +1794,6 @@ void CBlackjack::StagePlay()
 
     if (m_SubStage == 99)
     {
-        ClearHelpUnlessStats();
         m_SubStage = 0;
         m_Stage++;
     }
@@ -2077,7 +1922,8 @@ void CBlackjack::StageResult()
         int32 Net = Game.Payout - Game.Stake;
         IncrementIntStat(STAT_GAMBLING_NET, Net);
         Player.Score += Game.Payout;
-        // the script starts main.scm's CASHWIN here with the net, 3000 and 69: not in the disassembly, so not ported
+        // 69 shows BJ_PUSH for a push
+        CBrains::StartCashWin(Net, 3000, 69);
         CStats::bShowUpdateStats = FALSE;
         if (Net > 0)
         {
@@ -2158,16 +2004,10 @@ void CBlackjack::StageResult()
             m_CrossState = 1;
             m_SubStage = 99;
         }
-        else if (!IsStatHelpShown() && !CHud::HelpMessageShown())
-        {
-            textBoxWidth = 128.0f;
-            PrintHelpForever("BJ_H4");
-        }
     }
 
     if (m_SubStage == 99)
     {
-        ClearHelpUnlessStats();
         m_Stage = 1;
         m_SubStage = 0;
     }

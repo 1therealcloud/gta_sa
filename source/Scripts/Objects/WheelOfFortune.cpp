@@ -2,7 +2,7 @@
 #include "../ScriptDraw.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -86,20 +86,8 @@ static CWheelOfFortune *pActiveWheel;
 // $9450
 static int32 NumWheels;
 
-// the cashwin script that start_new_script runs: the result in the middle of the screen
-static bool bCashWinActive;
-static int32 CashWinAmount;
-static UInt32 CashWinEndTime;
-static UInt32 CashWinFrame;
-
-// script globals the other casino scripts and main.scm share
-static int32 &GlobalInt(int Index)
-{
-    return *(int32 *)&CTheScripts::ScriptSpace[Index * 4];
-}
-#define GLOBAL_CASINO_OFF 1249
-#define GLOBAL_CASINO_BUSY 9470
-#define GLOBAL_WIN_STREAK 9325
+// was main.scm's global 9325
+static int32 s_WinStreak;
 
 static CPlayerInfo &GetPlayer()
 {
@@ -137,25 +125,6 @@ static bool IsButtonPressed(int Button)
         return pPad->GetButtonCircle() != 0;
     }
     return false;
-}
-
-// is_this_help_message_being_displayed
-static bool IsHelpBeingDisplayed(const char *pKey)
-{
-    if (!CHud::HelpMessageShown())
-        return false;
-    char TestMessage[400];
-    CMessages::GxtStringCopy(TestMessage, TheText.Get(pKey), 400);
-    CMessages::InsertPlayerControlKeysInString(TestMessage);
-    return CMessages::GxtStringCompare(TestMessage, CHud::m_HelpMessageToPrint,
-                                       CMessages::GetGxtStringLength(TestMessage)) != FALSE;
-}
-
-// the stat help that other scripts show must not be cleared
-static bool IsStatHelpBeingDisplayed()
-{
-    return IsHelpBeingDisplayed("SGPUNT") || IsHelpBeingDisplayed("SGGAMB") || IsHelpBeingDisplayed("SGPROF") ||
-           IsHelpBeingDisplayed("SGHIRO");
 }
 
 static bool IsPedDead(CPed *pPed)
@@ -207,7 +176,7 @@ static void SetObjectCoordinates(CObject *pObject, CVector Pos)
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
     pObject->Teleport(Pos, false);
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pObject);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pObject);
 }
 
 // set_char_heading for a ped on foot
@@ -231,7 +200,7 @@ static void SetPedCoordinates(CPed *pPed, CVector Pos)
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-    CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+    CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
         pPedGroup->Teleport(Pos);
@@ -286,51 +255,6 @@ static intro_text_line &SetTextStyle()
     return Line;
 }
 
-static void StartCashWin(int32 Amount, UInt32 Time)
-{
-    bCashWinActive = true;
-    CashWinAmount = Amount;
-    CashWinEndTime = CTimer::GetTimeInMilliseconds() + Time;
-}
-
-// the cashwin script's frame, once a frame whichever wheel draws it
-static void DrawCashWin()
-{
-    if (!bCashWinActive || CashWinFrame == CTimer::m_FrameCounter)
-        return;
-    CashWinFrame = CTimer::m_FrameCounter;
-    if (!IsPlayerPlaying() || CTimer::GetTimeInMilliseconds() > CashWinEndTime)
-    {
-        bCashWinActive = false;
-        return;
-    }
-
-    intro_text_line &Line = CScriptDraw::TextStyle();
-    Line.ScriptTextRightJustify = false;
-    Line.ScriptTextJustify = false;
-    Line.ScriptTextWrapX = 640.0f;
-    Line.ScriptTextProportional = true;
-    Line.ScriptTextBackgrnd = false;
-    Line.ScriptTextXScale = 1.3f;
-    Line.ScriptTextYScale = 3.36f;
-    Line.ScriptTextCentre = true;
-    Line.ScriptTextEdge = 2;
-    Line.ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
-    Line.ScriptTextFontStyle = 3;
-    CRGBA Colour = HudColour.GetRGBA(6);
-    Line.ScriptTextColor = CRGBA(Colour.red, Colour.green, Colour.blue, 255);
-
-    if (CashWinAmount == 0)
-    {
-        Line.ScriptTextColor = CRGBA(180, 180, 180, 255);
-        CScriptDraw::Text(320.0f, 180.333f, "NOWIN");
-    }
-    else if (CashWinAmount > 0)
-        CScriptDraw::Text(320.0f, 155.333f, "WINNER", CashWinAmount);
-    else
-        CScriptDraw::Text(320.0f, 155.333f, "LOSER", -CashWinAmount);
-}
-
 void CWheelOfFortune::Register()
 {
     // main.scm's 0929: 100%, range 70
@@ -343,7 +267,6 @@ void CWheelOfFortune::Register()
     }
     pActiveWheel = NULL;
     NumWheels = 0;
-    bCashWinActive = false;
 }
 
 CObjectBrain *CWheelOfFortune::Create(CObject *pObject)
@@ -354,7 +277,7 @@ CObjectBrain *CWheelOfFortune::Create(CObject *pObject)
 CWheelOfFortune::CWheelOfFortune(CObject *pObject)
     : CObjectBrain(pObject), m_State(STATE_SETUP), m_SubState(0), m_pClicker(NULL), m_pTable(NULL),
       m_pSupport(NULL), m_pCroupier(NULL), m_fHeading(0.0f), m_fTargetAngle(0.0f), m_fAngle(0.0f), m_fSpeed(0.0f),
-      m_fAccel(0.0f), m_SpinState(-1), m_fClickerAngle(0.0f), m_bClicked(false), m_bQuit(false), m_bHelpShown(false),
+      m_fAccel(0.0f), m_SpinState(-1), m_fClickerAngle(0.0f), m_bClicked(false), m_bQuit(false),
       m_bTriangleHeld(false), m_CrossState(0), m_Direction(0), m_CircleState(0), m_MaxBet(0), m_TimerA(0), m_TimerB(0),
       m_BetTotal(0), m_Selected(0), m_Multiplier(0), m_RoundStake(0), m_HeldStake(0), m_pMarker(NULL),
       m_bModelsRequested(false), m_bPedModelRequested(false)
@@ -400,7 +323,7 @@ CObject *CWheelOfFortune::CreateObject(int32 ModelIndex, const CVector &Pos, COb
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(NewPos, pObject);
+    CScriptState::ClearSpaceForMissionEntity(NewPos, pObject);
     CWorld::Add(pObject);
     *ppSlot = pObject;
     REGISTER_REFERENCE(pObject, (CEntity **)ppSlot);
@@ -425,7 +348,7 @@ void CWheelOfFortune::MarkObjectNoLongerNeeded(CObject **ppObject)
 {
     if (*ppObject == NULL)
         return;
-    CTheScripts::CleanUpThisObject(*ppObject);
+    CScriptState::CleanUpThisObject(*ppObject);
     CLEAR_REFERENCE(*ppObject);
     *ppObject = NULL;
 }
@@ -526,7 +449,7 @@ void CWheelOfFortune::CleanUp()
 {
     if (m_pCroupier)
     {
-        CTheScripts::CleanUpThisPed(m_pCroupier);
+        CScriptState::CleanUpThisPed(m_pCroupier);
         CLEAR_REFERENCE(m_pCroupier);
         m_pCroupier = NULL;
     }
@@ -553,14 +476,9 @@ void CWheelOfFortune::CleanUp()
 
 bool CWheelOfFortune::Process()
 {
-    DrawCashWin();
-
     const UInt32 TimeStep = CTimer::GetTimeElapsedInMillisecondsNonClipped();
     m_TimerA += TimeStep;
     m_TimerB += TimeStep;
-
-    if (GlobalInt(GLOBAL_CASINO_OFF) != 0)
-        return false;
 
     if (pActiveWheel == NULL)
     {
@@ -646,13 +564,13 @@ void CWheelOfFortune::Setup()
             Pos.z += 1.0f;
             m_pCroupier->SetPosition(Pos);
             m_pCroupier->SetOrientation(0.0f, 0.0f, 0.0f);
-            CTheScripts::ClearSpaceForMissionEntity(Pos, m_pCroupier);
+            CScriptState::ClearSpaceForMissionEntity(Pos, m_pCroupier);
             CWorld::Add(m_pCroupier);
             CPopulation::ms_nTotalMissionPeds++;
             REGISTER_REFERENCE(m_pCroupier, (CEntity **)&m_pCroupier);
 
             m_pCroupier->GetPedIntelligence()->SetPedDecisionMakerType(
-                CTheScripts::GetActualScriptThingIndex(WOF_CROUPIER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+                CScriptState::GetActualScriptThingIndex(WOF_CROUPIER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
             SetPedHeading(m_pCroupier, m_fHeading + 180.0f);
             m_pCroupier->m_nPhysicalFlags.bNotDamagedByBullets = true;
             m_pCroupier->m_nPhysicalFlags.bNotDamagedByFlames = true;
@@ -726,18 +644,8 @@ void CWheelOfFortune::Idle()
         return;
 
     const CVector SeatPos = GetObjectOffsetInWorld(m_pTable, 0.0f, -1.0f, 0.0f);
-    if (GlobalInt(GLOBAL_CASINO_BUSY) != 0)
-        return;
-
     if (!IsPedOnFootInBox(pPlayerPed, SeatPos, 0.5f, 0.5f, 2.0f))
-    {
-        if (m_bHelpShown)
-        {
-            CScriptDraw::ClearHelp();
-            m_bHelpShown = false;
-        }
         return;
-    }
     if (!IsPedOnFoot(pPlayerPed))
         return;
 
@@ -763,41 +671,11 @@ void CWheelOfFortune::Idle()
 
         if (!bRefused)
         {
-            if (m_bHelpShown)
-            {
-                CScriptDraw::ClearHelp();
-                m_bHelpShown = false;
-            }
             m_State = STATE_SETUP;
             m_SubState = 0;
             pActiveWheel = this;
             m_bTriangleHeld = true;
         }
-    }
-    else if (!m_bHelpShown && !IsStatHelpBeingDisplayed())
-    {
-        switch (m_MaxBet)
-        {
-        case 100:
-            CScriptDraw::PrintHelp("WOF_06A", true);
-            break;
-        case 1000:
-            CScriptDraw::PrintHelp("WOF_06B", true);
-            break;
-        case 10000:
-            CScriptDraw::PrintHelp("WOF_06C", true);
-            break;
-        case 100000:
-            CScriptDraw::PrintHelp("WOF_06D", true);
-            break;
-        case 1000000:
-            CScriptDraw::PrintHelp("WOF_06E", true);
-            break;
-        default:
-            CScriptDraw::PrintHelp("WOF_06", true);
-            break;
-        }
-        m_bHelpShown = true;
     }
 }
 
@@ -983,7 +861,6 @@ void CWheelOfFortune::ProcessGame()
         {
             m_CrossState = -1;
             CMessages::ClearMessages(false);
-            CScriptDraw::ClearHelp();
             m_State = STATE_WAITING;
             m_SubState = 0;
         }
@@ -1019,15 +896,14 @@ void CWheelOfFortune::StartGame()
         if (IsPlayerPlaying() && m_pTable)
         {
             CPlayerInfo &Player = GetPlayer();
-            CTheScripts::bMiniGameInProgress = TRUE;
-            CTheScripts::bDisplayNonMiniGameHelpMessages = FALSE;
+            CScriptState::bMiniGameInProgress = TRUE;
             Player.MakePlayerSafe(true, 10.0f);
             GivePedTask(Player.pPed,
                         new CTaskComplexTurnToFaceEntityOrCoord(m_pObject->GetPosition(),
                                                                 CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                         COMMAND_TASK_TURN_CHAR_TO_FACE_COORD);
-            CTheScripts::UseTextCommands = 2;
+            CScriptState::UseTextCommands = 2;
             CHud::bScriptDontDisplayRadar = true;
             RequestAnimation("CASINO");
             CMessages::ClearMessages(false);
@@ -1051,7 +927,7 @@ void CWheelOfFortune::StartGame()
                                  &m_apChips[j][i]);
                 }
             }
-            GlobalInt(GLOBAL_WIN_STREAK) = 0;
+            s_WinStreak = 0;
             CreateObject(Models[MODEL_ROULETTE_MARKER], GetObjectOffsetInWorld(m_pTable, -0.635f, 0.253f, 0.041f),
                          &m_pMarker);
         }
@@ -1084,7 +960,6 @@ void CWheelOfFortune::Betting()
         m_Selected = 0;
         m_TimerA = 0;
         m_TimerB = 0;
-        CScriptDraw::PrintHelp("WOFHD01", true);
 
         if (m_pTable)
         {
@@ -1286,7 +1161,6 @@ void CWheelOfFortune::Betting()
 
     if (m_SubState == 99)
     {
-        CScriptDraw::ClearHelp();
         m_State++;
         m_SubState = 0;
     }
@@ -1389,14 +1263,14 @@ void CWheelOfFortune::Payout()
             CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_MONEY_WON, (float)Winnings);
         }
 
-        StartCashWin(Winnings, 3000);
+        CBrains::StartCashWin(Winnings, 3000);
         CStats::bShowUpdateStats = FALSE;
         if (Winnings > 0)
         {
             CStats::SetNewRecordStat(WOF_STAT_BIGGEST_WIN, (float)Winnings);
             CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_BIGGEST_WIN, (float)Winnings);
             const float fRatio = (float)Winnings / (float)m_MaxBet;
-            int32 &WinStreak = GlobalInt(GLOBAL_WIN_STREAK);
+            int32 &WinStreak = s_WinStreak;
             WinStreak += 1;
             if (WinStreak < 3)
             {
@@ -1468,7 +1342,7 @@ void CWheelOfFortune::Payout()
             CStats::SetNewRecordStat(WOF_STAT_BIGGEST_LOSS, (float)-Winnings);
             CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_BIGGEST_LOSS, (float)-Winnings);
             SayResult();
-            GlobalInt(GLOBAL_WIN_STREAK) = 0;
+            s_WinStreak = 0;
         }
         CStats::bShowUpdateStats = TRUE;
         m_SubState++;
@@ -1479,7 +1353,6 @@ void CWheelOfFortune::Payout()
 
     if (m_SubState == 2)
     {
-        CScriptDraw::PrintHelp("WOF_09", true);
         for (int i = 0; i < WOF_NUM_BETS; i++)
             m_aBets[i] = 0;
         m_TimerA = 0;
@@ -1529,8 +1402,7 @@ void CWheelOfFortune::EndGame()
 {
     CPlayerInfo &Player = GetPlayer();
 
-    CTheScripts::bMiniGameInProgress = FALSE;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+    CScriptState::bMiniGameInProgress = FALSE;
     m_bQuit = false;
     m_State = STATE_SETUP;
     m_SubState = 0;
@@ -1541,8 +1413,7 @@ void CWheelOfFortune::EndGame()
         CroupierSay(CGeneral::GetRandomNumberInRange(0, 2) == 0 ? 43653 : 43654);
     if (IsPlayerPlaying())
         Player.MakePlayerSafe(false, 10.0f);
-    bCashWinActive = false;
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CHud::bScriptDontDisplayRadar = false;
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
     TheCamera.RestoreWithJumpCut();
@@ -1553,6 +1424,4 @@ void CWheelOfFortune::EndGame()
             DeleteObject(&m_apChips[j][i]);
     }
     DeleteObject(&m_pMarker);
-    if (!IsStatHelpBeingDisplayed())
-        CScriptDraw::ClearHelp();
 }

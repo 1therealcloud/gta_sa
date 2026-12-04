@@ -8,6 +8,7 @@
 #include "localplayer.h"
 #include "remoteplayer.h"
 #include "vehiclepool.h"
+#include "../Scripts/ScriptState.h"
 #include "pickuppool.h"
 #include "labelpool.h"
 #include "actorpool.h"
@@ -101,7 +102,8 @@ static void ScrInitGame(RPCParameters *p)
     pNetGame->m_iSpawnsAvailable = s->iSpawnsAvailable;
 
     pPlayerPool->SetLocalPlayerID(wPlayerID);
-    // todo: stunt bonus toggle and world gravity (PHYSICAL_GRAVITY is a constant here)
+    CScriptState::bStuntBonusEnabled = bStunt ? 1 : 0;
+    // todo: world gravity (PHYSICAL_GRAVITY is a constant here)
     if (bLanMode)
         pNetGame->SetLanMode(true);
     if (s->bDisableEnterExits)

@@ -30,7 +30,7 @@
 #include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
@@ -2405,7 +2405,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 bAttachedToEntity)
             {
                 if (bAttachedToEntity)
-                    Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+                    Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
                 else
                     Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
 
@@ -2499,25 +2499,25 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             FOV = DEFAULT_FOV;
         }
 
-        if (bAttachedToEntity && CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
+        if (bAttachedToEntity && CScriptState::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
         {
-            float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            float fDiff = Beta - CScriptState::fCameraHeadingWhenPlayerIsAttached;
 
             if (fDiff < 0.0f)
                 fDiff += TWOPI;
 
             float fDiff2 = TWOPI - fDiff;
 
-            if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
-                fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+            if (fDiff < CScriptState::fCameraHeadingStepWhenPlayerIsAttached ||
+                fDiff2 < CScriptState::fCameraHeadingStepWhenPlayerIsAttached)
             {
-                Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
-                CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+                Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
+                CScriptState::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
             }
             else if (fDiff > fDiff2)
-                Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta += CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
             else
-                Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta -= CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
         }
 
         float fStickX;
@@ -10036,26 +10036,26 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         }
     }
 
-    if (CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
+    if (CScriptState::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
     {
-        float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+        float fDiff = Beta - CScriptState::fCameraHeadingWhenPlayerIsAttached;
         if (fDiff < 0.0f)
             fDiff += TWOPI;
 
         float fDiff2 = TWOPI - fDiff;
 
-        if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
-            fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+        if (fDiff < CScriptState::fCameraHeadingStepWhenPlayerIsAttached ||
+            fDiff2 < CScriptState::fCameraHeadingStepWhenPlayerIsAttached)
         {
-            Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
-            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+            Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
+            CScriptState::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
         }
         else
         {
             if (fDiff > fDiff2)
-                Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta += CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
             else
-                Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta -= CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
         }
     }
 
@@ -11612,7 +11612,6 @@ void CCamera::ProcessObbeCinemaCameraCar()
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
             gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
         JustGoneIntoObbeCamera = true;
@@ -13874,7 +13873,6 @@ void CCamera::ProcessObbeCinemaCameraTrain()
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
             gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
         JustGoneIntoObbeCamera = true;
@@ -13924,7 +13922,6 @@ void CCamera::ProcessObbeCinemaCameraHeli()
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
             gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
         JustGoneIntoObbeCamera = true;
@@ -13983,7 +13980,6 @@ void CCamera::ProcessObbeCinemaCameraPlane()
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
             gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
     }
 
@@ -14038,7 +14034,6 @@ void CCamera::ProcessObbeCinemaCameraBoat()
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
             gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
         JustGoneIntoObbeCamera = true;

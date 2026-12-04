@@ -2,7 +2,7 @@
 #include "../ScriptDraw.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/Pad.h"
 #include "../../Core/Stats.h"
 #include "../../Core/Timer.h"
@@ -77,12 +77,11 @@ void CVendingMachine::CleanUp()
     {
         if (m_State > STATE_WAIT_FOR_PLAYER)
         {
-            CScriptDraw::ClearHelp();
             CPad::GetPad(0)->bDisablePlayerEnterCar = FALSE;
         }
         if (m_State > STATE_IN_POSITION && m_pCan)
         {
-            CTheScripts::CleanUpThisObject(m_pCan);
+            CScriptState::CleanUpThisObject(m_pCan);
             CLEAR_REFERENCE(m_pCan);
             m_pCan = NULL;
         }
@@ -127,7 +126,6 @@ bool CVendingMachine::Process()
             if (IsPlayerOnFootAt(pPlayerPed, GetOffsetInWorld(0.0f, -1.0f, 0.5f)))
             {
                 LoadAudio();
-                CScriptDraw::PrintHelp(IsSnackMachine() ? "SLOT_04" : "SLOT_05", true);
                 pPad->bDisablePlayerEnterCar = TRUE;
                 m_State++;
             }
@@ -165,7 +163,7 @@ bool CVendingMachine::Process()
                                     m_pCan->SetOrientation(0.0f, 0.0f, 0.0f);
                                     m_pCan->UpdateRwMatrix();
                                     m_pCan->UpdateRwFrame();
-                                    CTheScripts::ClearSpaceForMissionEntity(CVector(0.0f, 0.0f, 0.0f), m_pCan);
+                                    CScriptState::ClearSpaceForMissionEntity(CVector(0.0f, 0.0f, 0.0f), m_pCan);
                                     CWorld::Add(m_pCan);
                                     REGISTER_REFERENCE(m_pCan, (CEntity **)&m_pCan);
                                 }
@@ -210,7 +208,6 @@ bool CVendingMachine::Process()
                             }
 
                             Player.Score -= 1;
-                            CScriptDraw::ClearHelp();
                             LoadAudio();
                             if (AudioEngine.GetMissionAudioLoadingStatus(VENDING_AUDIO_SLOT) == 1)
                             {
@@ -230,7 +227,6 @@ bool CVendingMachine::Process()
             }
             else
             {
-                CScriptDraw::ClearHelp();
                 pPad->bDisablePlayerEnterCar = FALSE;
                 m_State = STATE_WAIT_FOR_PLAYER;
             }
@@ -252,11 +248,10 @@ bool CVendingMachine::Process()
 
             if (m_pCan)
             {
-                CTheScripts::CleanUpThisObject(m_pCan);
+                CScriptState::CleanUpThisObject(m_pCan);
                 CLEAR_REFERENCE(m_pCan);
                 m_pCan = NULL;
             }
-            CScriptDraw::ClearHelp();
             pPad->bDisablePlayerEnterCar = FALSE;
             m_Timer = CTimer::GetTimeInMilliseconds() + 1500;
             m_State++;

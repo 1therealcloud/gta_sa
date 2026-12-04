@@ -7,7 +7,7 @@
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
 #include "../Control/restart.h"
-#include "../Control/script.h"
+#include "ScriptState.h"
 #include "../Control/shopping.h"
 #include "../Core/Clock.h"
 #include "../Core/KeyGen.h"
@@ -34,8 +34,6 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-
-#define STUNT_BONUS_VAR_OFFSET (709 * 4)  // 0xa4a474 - 0xa49960
 
 #define SCRIPT_MAX_ENTITIES_FOUND_WORLD 16
 #define WORLD_ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
@@ -175,7 +173,7 @@ static CObject *CreateObject(const char *pModel, const CVector &pos, bool bOffse
     pObject->UpdateRwFrame();
     if (pModelInfo->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pObject);
+    CScriptState::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -239,8 +237,7 @@ static void DisableCollisionDamageEffect(CObject *pObj)
 
 static void ConnectLods(CObject *pObj, CObject *pLod)
 {
-    CTheScripts::ScriptConnectLodsFunction(CPools::GetObjectPool().GetIndex(pObj), CPools::GetObjectPool().GetIndex(pLod));
-    CTheScripts::AddToListOfConnectedLodObjects(pObj, pLod);
+    CScriptState::ScriptConnectLodsFunction(CPools::GetObjectPool().GetIndex(pObj), CPools::GetObjectPool().GetIndex(pLod));
 }
 
 // create_object_no_offset at another object's position and heading, as the scm builds its lods
@@ -320,7 +317,6 @@ static void SetVisibilityOfClosestObjectOfType(const CVector &pos, float radius,
     {
         pClosest->m_nFlags.bUsesCollision = bVisible;
         pClosest->m_nFlags.bIsVisible = bVisible;
-        CTheScripts::AddToInvisibilitySwapArray(pClosest, bVisible);
     }
 }
 
@@ -337,8 +333,8 @@ static void PrintWithNumbers(const char *pLabel, UInt32 duration, UInt16 colour,
                              Int32 n4 = -1, Int32 n5 = -1, Int32 n6 = -1)
 {
     CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6,
-                                    CTheScripts::bAddNextMessageToPreviousBriefs);
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
+                                    CScriptState::bAddNextMessageToPreviousBriefs);
+    CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
 static void RegisterStat(UInt16 index, float value)
@@ -349,7 +345,7 @@ static void RegisterStat(UInt16 index, float value)
 
 bool CScriptWorld::IsStuntBonusEnabled()
 {
-    return *(Int32 *)&CTheScripts::ScriptSpace[STUNT_BONUS_VAR_OFFSET] > 0;
+    return CScriptState::bStuntBonusEnabled > 0;
 }
 
 void CScriptWorld::Init()
@@ -528,7 +524,7 @@ void CScriptWorld::InitInitil2()
     for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
         const tSearchLight &light = s_searchLights[i];
-        Int32 lightIndex = CTheScripts::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL,
+        Int32 lightIndex = CScriptState::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL,
                                                              light.pointAt.x, light.pointAt.y, light.pointAt.z,
                                                              light.radius, 0.5f);
         CObject *pBulb = CreateObject("A51_SPOTBULB", light.object, false);
@@ -537,7 +533,7 @@ void CScriptWorld::InitInitil2()
         if (!pBulb || !pHousing || !pBase)
             continue;
 
-        CTheScripts::AttachSearchlightToSearchlightObject(lightIndex, pBase, pHousing, pBulb, 0.0f, 1.181f, 0.768f);
+        CScriptState::AttachSearchlightToSearchlightObject(lightIndex, pBase, pHousing, pBulb, 0.0f, 1.181f, 0.768f);
         pBulb->m_fHealth = 5000.0f;
         pBulb->m_nPhysicalFlags.bOnlyDamagedByPlayer = TRUE;
 
@@ -549,9 +545,7 @@ void CScriptWorld::InitInitil2()
         if (pParentMat)
         {
             char fxName[] = "SHOOTLIGHT";
-            FxSystem_c *pFx = g_fxMan.CreateFxSystem(fxName, &fxPos, pParentMat, true);
-            if (pFx)
-                CTheScripts::AddScriptEffectSystem(pFx);
+            g_fxMan.CreateFxSystem(fxName, &fxPos, pParentMat, true);
         }
     }
 }
@@ -598,7 +592,6 @@ void CScriptWorld::ProcessStatReset()
 
     CStats::SetStatValue(FAT, 0.0f);
     CStats::SetStatValue(BODY_MUSCLE, 0.0f);
-    CHud::SetHelpMessage(NULL, true, false, false);
 }
 
 // HJ: the insane stunt and wheelie bonuses. the engine has no native stunt bonus (stunts.cpp is empty)

@@ -79,7 +79,7 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Task/TaskBasic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "population.h"
 #include "../Core/Fire.h"
 #include "../Vehicles/Automobile.h"
@@ -399,16 +399,6 @@ CPed::CPed(uint32 pedType)
 // PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
 CPed::~CPed()
 {
-
-    if (m_nPedFlags.bWaitingForScriptBrainToLoad)
-    {
-        CStreaming::SetMissionDoesntRequireScript(
-            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
-        m_nPedFlags.bWaitingForScriptBrainToLoad = false;
-        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
-        StreamedScriptBrainToLoad = -1;
-    }
-
     CWorld::Remove(this);
 
     CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));

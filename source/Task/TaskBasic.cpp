@@ -28,7 +28,7 @@
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Scripts/Brains.h"
 #include "../Control/trafficlights.h"
 #include "../Core/Camera.h"
@@ -2006,19 +2006,13 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
     case QT_TRIGGER_SCRIPT:
         if (!pPed->m_nPedFlags.bHasAScriptBrain)
         {
-            // a native brain takes priority over the scm one
-            if ((CBrains::HasPedBrain(m_pAttractor->GetScriptName()) ||
-                 CTheScripts::ScriptsForBrains.HasAttractorScriptBrainWithThisNameLoaded(
-                     m_pAttractor->GetScriptName())) &&
-                m_pAttractor->GetEntity())
+            if (CBrains::HasPedBrain(m_pAttractor->GetScriptName()) && m_pAttractor->GetEntity())
             {
                 if (!m_pAttractor->GetEntity()->GetIsTypeObject() ||
                     ((CObject *)m_pAttractor->GetEntity())->m_nObjectFlags.bEnableDisabledAttractors)
                 {
-                    if (!CBrains::StartPedBrain(m_pAttractor->GetScriptName(), pPed,
-                                                pPed->m_nPedFlags.bUseAttractorInstantly))
-                        CTheScripts::ScriptsForBrains.StartAttractorScriptBrainWithThisName(
-                            m_pAttractor->GetScriptName(), pPed, pPed->m_nPedFlags.bUseAttractorInstantly);
+                    CBrains::StartPedBrain(m_pAttractor->GetScriptName(), pPed,
+                                           pPed->m_nPedFlags.bUseAttractorInstantly);
                 }
                 CScriptedBrainTaskStore::Clear(pPed);
                 pFirstSubTask = new CTaskComplexUseScriptedBrain(m_pAttractor->GetScriptName());

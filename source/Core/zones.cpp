@@ -1,7 +1,7 @@
 #include "zones.h"
 #include "Game.h"
 #include "Timer.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "player.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"

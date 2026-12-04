@@ -14,7 +14,7 @@
 #include "../Core/player.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Audio/AudioEngine.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
@@ -125,7 +125,7 @@ static void SetPlayerControllable(bool bControllable)
 static void DisplayHud(bool bShow)
 {
     // opcode 0826
-    CTheScripts::bDisplayHud = bShow;
+    CScriptState::bDisplayHud = bShow;
 }
 
 static WORD FindPlayerIDFromEntity(CEntity *pEntity)

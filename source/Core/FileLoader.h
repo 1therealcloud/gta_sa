@@ -122,9 +122,7 @@ private:
     static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
     static int32 LoadObject(const char *pLine);
     static int32 LoadTimeObject(const char *pLine);
-    // libGTASA's DWARF declares this (FileLoader.h:174), after LoadTimeObject as Android's header has it (its :133); no
-    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no mlo section: a payment (#3499) for Stats.cpp's
-    // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and TheCamera's reference
+    // libGTASA's DWARF declares this (FileLoader.h:174); no unit defines it
     static int32 LoadMLO(const char *pLine);
     // libGTASA's DWARF declares LoadMLOInstance(int32, const char *) here (FileLoader.h:175 private): left out, as
     // no libGTASA unit defines it and PC has no copy (a count payment, wid)

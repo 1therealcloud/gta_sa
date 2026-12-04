@@ -1892,7 +1892,6 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
         CRadar::ClearBlip(m_field2c);
         m_field2c = 0;
     }
-    CStats::UpdateRespectStat(true);
     CHud::SetZoneName(NULL, true);
     TheCamera.SetFadeColour(0, 0, 0);
     TheCamera.Fade(0.0f, CCamera::FADE_OUT);

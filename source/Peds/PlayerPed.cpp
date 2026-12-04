@@ -2118,9 +2118,6 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
             pCandidate->m_nPedFlags.bDrownsInWater = false;
 
-            CStats::IncrementStat(NUMBER_GANG_MEMBERS_RECRUITED, 1.0f);
-            CStats::DisplayScriptStatUpdateMessage(true, GANG_MEMBER_COUNT, 1.0f);
-
             UInt32 Colour = (gaGangColoursR[1] << 24) | (gaGangColoursG[1] << 16) | (gaGangColoursB[1] << 8) | 255;
             Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pCandidate), Colour,
                                                BLIPDISPLAY_BLIPONLY, (Char *)"CODEPLR");

@@ -590,7 +590,6 @@ public:
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     void RenderDriverAndPassengers();
-    void ReduceVehicleDamage(float &fDamage);
     bool GetSpecialColModel();
     Bool8 CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
     void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
@@ -675,19 +674,6 @@ public:
 };
 
 #include "../Core/Stats.h"
-
-// PC's: no test of the strap3 script, and the damage halved once the game is all done. libGTASA defines it inline in
-// Vehicle.cpp (line 2034). No unit calls it: the original has no copy of it, so Automobile.cpp and Vehicle.cpp write
-// the halving out as boat.cpp and Bike.cpp do (#3901). Taking the body away moves LoadHandlingData (5bd830) and
-// 5f8180 out of their count windows (4 and 9 bytes), so it stays until a backed change pays for it
-inline void CVehicle::ReduceVehicleDamage(float &fDamage)
-{
-    if (GetStatus() != STATUS_PLAYER)
-        return;
-
-    if (CStats::GetPercentageProgress() >= 100.0f)
-        fDamage *= 0.5f;
-}
 
 // Vehicle.cpp's
 bool IsVehiclePointerValid(CVehicle *pVeh);

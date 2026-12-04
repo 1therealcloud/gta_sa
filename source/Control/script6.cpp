@@ -396,7 +396,6 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         return 0;
     case COMMAND_REGISTER_FASTEST_TIME:
         CollectParameters(2);
-        CStats::RegisterFastestTime(ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_REGISTER_HIGHEST_SCORE:
         return 0;

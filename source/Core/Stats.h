@@ -10,10 +10,6 @@ class CVehicle;
 // the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
 #define FIRST_INT_STAT 120  // real name unknown
 #define MAX_INT_STATS 223  // real name unknown
-// the most a capped stat (IsStatCapped) can hold; energy past it turns to fat
-#define STAT_CAPPED_MAX 1000.0f  // real name unknown
-// the stat messages stat_msg.dat can hold (StatMessage)
-#define MAX_STAT_MESSAGES 128  // real name unknown
 
 // The float stats' indices, from the DWARF: an anonymous enum in the original's Stats.h (line 62)
 enum
@@ -356,39 +352,6 @@ enum
     MAX_BLANK_STATS,
 };
 
-typedef struct
-{
-    uint16 stat_num;  // 0x0
-    bool8 processed;  // 0x2
-    uint8 condition;  // 0x3
-    float value;  // 0x4
-    char TextLabel[8];  // 0x8
-} sStatMessageStruct;
-
-typedef struct
-{
-    int16 stat_num;  // 0x0
-    uint8 type;  // 0x2
-    bool8 show;  // 0x3
-    bool8 details;  // 0x4
-} sStatStruct;
-
-// sStatStruct's type: how ConstructStatLine and BuildStatLine show the value, as Android has it
-enum
-{
-    NUMBER_IS_INT,
-    NUMBER_IS_FLOAT,
-    NUMBER_IS_PERCENT,
-    NUMBER_IS_CASH,
-    NUMBER_IS_DEGREES,
-    NUMBER_IS_WEIGHT,
-    NUMBER_IS_MILES,
-    NUMBER_IS_METERS,
-    NUMBER_IS_FEET,
-    NUMBER_IS_SECONDS,
-    NUMBER_IS_CHART,
-};
-
 // StatReactionValue's indices (AR_STATS.DAT's rows), from the DWARF: an anonymous enum in the original's Stats.h
 // (line 513). Note STAT_TIMELIMIT_M4_SKILL and STAT_TIMELIMIT_AK47_SKILL: the other way round from the skills.
 enum
@@ -478,28 +441,13 @@ enum eStatModAbilities
 class CStats
 {
 public:
-    static sStatMessageStruct StatMessage[MAX_STAT_MESSAGES];
-    static uint32 TotalNumStatMessages;
-    static bool usingSexCheat;
-    static bool usingRespectCheat;
-    static UInt32 DebugStatValue;
     static bool8 m_byteB794D4;  // Init clears it
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static Int32 StatTypesInt[MAX_INT_STATS];
     static float StatReactionValue[MAX_REACTION_STATS];
     static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
-    static Int32 TimesMissionAttempted[100];
-    static Int32 FavouriteVehicle[100];
-    static Int32 FavouriteWeapon[57];
-    static float MoneySpent[4];
-    static float MoneyLost[4];
-    static float BiggestWin[4];
-    static float BiggestLoss[4];
-    static bool bShowRespectStat;
-    static bool bShowSexAppealStat;
     static bool8 bShowUpdateStats;
-    static bool8 ShowChaseStatOnScreen;
     static Char LastMissionPassedName[8];
     static UInt32 m_SprintStaminaCounter;
     static UInt32 m_CycleStaminaCounter;
@@ -517,50 +465,27 @@ public:
     static UInt32 m_MaxHealthCounter;
     static UInt32 m_AddToHealthCounter;
     static int32 m_LastWeaponTypeFired;
-    static uint16 m_ThisStatIsABarChart;
     static char *GetStatID(UInt16 index);
     static bool8 GetStatType(UInt16 index);
     static float GetStatValue(UInt16 index);
     static void ModifyStat(UInt16 index, float amount);
-    static void IncrementStat(UInt16 index, float amount);
-    static void DecrementStat(UInt16 index, float amount);
-    static void SetNewRecordStat(UInt16 index, float NewLevel);
+    // no stat gain in mp; kept for script callers
+    static void IncrementStat(UInt16 index, float amount) {}
+    static void DecrementStat(UInt16 index, float amount) {}
     static void SetStatValue(UInt16 index, float NewValue);
-    static uint8 GetTimesMissionAttempted(UInt8 MissionNumber);
-    static void RegisterMissionAttempted(UInt8 MissionNumber);
-    static void RegisterMissionPassed(UInt8 MissionNumber);
-    static void RegisterFastestTime(Int32 StatIndex, Int32 NewTime);
-    static void RegisterHighestScore(Int32, Int32);
-    static void RegisterBestPosition(Int32 StatIndex, Int32 NewPosition);
-    static float GetPercentageProgress();
     static bool8 PopulateFavoriteRadioStationList();
     static float GetFavoriteRadioStationList(Int32 station);
     static Int32 *GetFullFavoriteRadioStationList();
     static Int32 FindMostFavoriteRadioStation();
     static Int32 FindLeastFavoriteRadioStation();
     static void Init();
-    static Int32 ConstructStatLine(Int32 LineID, uint8 CurrentCategory);
-    static Int32 ProcessStatDetails(uint16, Int32, Int32);
-    static void BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, void *NumberPtr2, int32 Type);
-    // char here: PC's text is 8-bit (Android: GxtChar *)
-    static char *FindCriminalRatingString();
-    static Int32 FindCriminalRatingNumber();
     static bool Save();
     static bool Load();
-    static bool8 CheckForThreshold(float *stored_value, float new_value);
-    static bool8 IsStatCapped(UInt16 index);
-    static Int32 ConvertToMins(Int32 TimeInSecs);
-    static Int32 ConvertToSecs(Int32 TimeInSecs);
-    static bool8 SafeToShowThisStat(uint8 index);
-    static void ProcessReactionStatsOnIncrement(UInt8 index);
-    static void ProcessReactionStatsOnDecrement(UInt8 index);
-    static void DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, float fValue);
-    static void CheckForStatsMessage();
-    static void LoadStatUpdateConditions();
+    // no stat messages in mp
+    static void DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, float fValue) {}
+    static void CheckForStatsMessage() {}
     static void LoadActionReactionStats();
     static Int32 FindMaxNumberOfGroupMembers();
-    static void UpdateRespectStat(bool8 reset);
-    static void UpdateSexAppealStat();
     static void UpdateFatAndMuscleStats(uint32 nExerciseRate);
     static void UpdateStatsWhenSprinting();
     static void UpdateStatsWhenRunning();

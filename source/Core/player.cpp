@@ -541,8 +541,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
                 bool8 stat_changed = false;
                 if (CStats::GetStatValue(FAT) > 0.0f)
                 {
-                    CStats::DecrementStat(FAT, PLAYER_HUNGRY_STAT_LOSS);
-                    CStats::DisplayScriptStatUpdateMessage(false, FAT, PLAYER_HUNGRY_STAT_LOSS);
                     stat_changed = true;
                     if (!time_start_muscle_dec)
                         time_start_muscle_dec = TimeLastEaten + PLAYER_HUNGRY_MUSCLE_DELAY_HOURS;
@@ -551,8 +549,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
                 if (CStats::GetStatValue(BODY_MUSCLE) > 0 &&
                     (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
                 {
-                    CStats::DecrementStat(BODY_MUSCLE, PLAYER_HUNGRY_STAT_LOSS);
-                    CStats::DisplayScriptStatUpdateMessage(false, BODY_MUSCLE, PLAYER_HUNGRY_STAT_LOSS);
                     stat_changed = true;
                 }
                 if (!stat_changed)
@@ -995,8 +991,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                         fBestCarTwoWheelsDistM = fCarTwoWheelDist;
-                        CStats::SetNewRecordStat(LONGEST_2WHEEL_TIME, (Int32)(nCarTwoWheelCounter / 1000));
-                        CStats::SetNewRecordStat(LONGEST_2WHEEL_DIST, fCarTwoWheelDist);
                     }
                     nCarTwoWheelCounter = 0;
                     fCarTwoWheelDist = 0.0f;
@@ -1021,8 +1015,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                         fBestCarTwoWheelsDistM = fCarTwoWheelDist;
-                        CStats::SetNewRecordStat(LONGEST_2WHEEL_TIME, (Int32)(nCarTwoWheelCounter / 1000));
-                        CStats::SetNewRecordStat(LONGEST_2WHEEL_DIST, fCarTwoWheelDist);
                     }
                     nCarTwoWheelCounter = 0;
                     fCarTwoWheelDist = 0.0f;
@@ -1035,8 +1027,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 {
                     nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                     fBestCarTwoWheelsDistM = fCarTwoWheelDist;
-                    CStats::SetNewRecordStat(LONGEST_2WHEEL_TIME, (Int32)(nCarTwoWheelCounter / 1000));
-                    CStats::SetNewRecordStat(LONGEST_2WHEEL_DIST, fCarTwoWheelDist);
                 }
                 nCarTwoWheelCounter = 0;
                 fCarTwoWheelDist = 0.0f;
@@ -1069,8 +1059,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         nBestBikeWheelieTimeMs = nBikeRearWheelCounter;
                         fBestBikeWheelieDistM = fBikeRearWheelDist;
-                        CStats::SetNewRecordStat(LONGEST_WHEELIE_TIME, (Int32)(nBikeRearWheelCounter / 1000));
-                        CStats::SetNewRecordStat(LONGEST_WHEELIE_DIST, fBikeRearWheelDist);
                     }
                     nBikeRearWheelCounter = 0;
                     fBikeRearWheelDist = 0.0f;
@@ -1083,8 +1071,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 {
                     nBestBikeWheelieTimeMs = nBikeRearWheelCounter;
                     fBestBikeWheelieDistM = fBikeRearWheelDist;
-                    CStats::SetNewRecordStat(LONGEST_WHEELIE_TIME, (Int32)(nBikeRearWheelCounter / 1000));
-                    CStats::SetNewRecordStat(LONGEST_WHEELIE_DIST, fBikeRearWheelDist);
                 }
                 nBikeRearWheelCounter = 0;
                 fBikeRearWheelDist = 0.0f;
@@ -1109,8 +1095,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         nBestBikeStoppieTimeMs = nBikeFrontWheelCounter;
                         fBestBikeStoppieDistM = fBikeFrontWheelDist;
-                        CStats::SetNewRecordStat(LONGEST_STOPPIE_TIME, (Int32)(nBikeFrontWheelCounter / 1000));
-                        CStats::SetNewRecordStat(LONGEST_STOPPIE_DIST, fBikeFrontWheelDist);
                     }
                     nBikeFrontWheelCounter = 0;
                     fBikeFrontWheelDist = 0.0f;
@@ -1123,8 +1107,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 {
                     nBestBikeStoppieTimeMs = nBikeFrontWheelCounter;
                     fBestBikeStoppieDistM = fBikeFrontWheelDist;
-                    CStats::SetNewRecordStat(LONGEST_STOPPIE_TIME, (Int32)(nBikeFrontWheelCounter / 1000));
-                    CStats::SetNewRecordStat(LONGEST_STOPPIE_DIST, fBikeFrontWheelDist);
                 }
                 nBikeFrontWheelCounter = 0;
                 fBikeFrontWheelDist = 0.0f;
@@ -1469,31 +1451,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         }
     }
 
-    // distance travelled stats
     if (FindPlayerVehicle())
     {
-        if (FindPlayerVehicle()->GetModelIndex() == MODEL_CADDY)
-            CStats::IncrementStat(DIST_GOLF_CART, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-        else if (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX)
-            CStats::IncrementStat(DIST_CYCLE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-        else
-        {
-            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI)
-                CStats::IncrementStat(DIST_HELICOPTOR, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE)
-                CStats::IncrementStat(DIST_PLANE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_CAR)
-                CStats::IncrementStat(DIST_CAR, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_BIKE)
-                CStats::IncrementStat(DIST_BIKE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_BOAT)
-                CStats::IncrementStat(DIST_BOAT, FindPlayerVehicle()->m_fTrueDistanceTravelled);
-            if ((FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE ||
-                 FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI) &&
-                FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() > 0.2f)
-                CStats::IncrementStat(FLIGHT_TIME, CTimer::GetTimeStep() * 16.0f);
-        }
-
         if (FindPlayerTrain() == NULL && FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() > 0.0f)
         {
             switch (FindPlayerVehicle()->GetVehicleAppearance())
@@ -1513,18 +1472,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 break;
             }
         }
-    }
-    else if (FindPlayerPed()->m_fTrueDistanceTravelled > 0.0f)
-    {
-        if (pPed->GetPedIntelligence()->GetTaskSwim())
-        {
-            if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetAccelerate())
-                CStats::IncrementStat(DIST_SWIMMING, FindPlayerPed()->m_fTrueDistanceTravelled);
-        }
-        else if (pPed->GetPedIntelligence()->GetTaskJetPack())
-            CStats::IncrementStat(FLIGHT_TIME_JETPACK, CTimer::GetTimeStep() * 16.0f);
-        else
-            CStats::IncrementStat(DIST_FOOT, FindPlayerPed()->m_fTrueDistanceTravelled);
     }
 
     // chase value: how hard the cops are after the player

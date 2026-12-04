@@ -31,14 +31,6 @@ class FxSystem_c;
 #define PLAYER_GUN_END_WALK_STICK 50.0f  // real name unknown
 #define PLAYER_WEAPON_LOOK_TIME 9999999  // real name unknown
 
-// PlayIdleAnimations: the player's idle anims, the time without input (ms) before they're streamed in and between two
-// of them, the game time (ms) after which CJ may sing once STRAP 3 is passed, and the chance that he does
-#define PLAYER_NUM_IDLE_ANIMS 4  // real name unknown
-#define PLAYER_IDLES_INPUT_TIME 10000  // real name unknown
-#define PLAYER_IDLE_ANIM_INTERVAL 20000  // real name unknown
-#define PLAYER_SING_MIN_GAME_TIME 1200000  // real name unknown
-#define PLAYER_SING_PROBABILITY 0.2f  // real name unknown
-
 // The on-foot controls: the move blend ratio's most change a step (also the swim's), the walk stick's magnitude for
 // each unit of the move blend ratio, the stick past which a fighting player runs away and a ducked one gets up to
 // move, and the anims of PlayerControlZelda's two unused skating locals (libGTASA's DWARF's pSkateLeft/pSkateRight)
@@ -76,7 +68,6 @@ public:
     static CTask *CreateTask();
     void PlayerControlZelda(CPlayerPed *pPlayerPed, const bool bMoveOnly);
 private:
-    void PlayIdleAnimations(CPlayerPed *pPlayerPed);
     void PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed);
     void PlayerControlFighter(CPlayerPed *pPlayerPed);
     void PlayerControlDucked(CPlayerPed *pPlayerPed);

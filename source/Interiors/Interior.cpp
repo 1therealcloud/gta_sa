@@ -90,17 +90,12 @@ int32 Interior_c::Init(RwV3d *pos)
         }
     }
 
-    if (m_box->m_type == IT_LOUNGE || m_box->m_type == IT_BEDROOM)
-        AddPickups();
-
     return true;
 }
 
 void Interior_c::Exit()
 {
-    CVector center(m_mat.pos);
-    CPickups::RemovePickUpsInArea(center.x - 50.0f, center.x + 50.0f, center.y - 50.0f, center.y + 50.0f,
-                                  center.z - 50.0f, center.z + 50.0f);
+    // no interior pickups are added, so the server's pickups nearby aren't removed
 
     Unfurnish();
 }
@@ -1149,66 +1144,5 @@ void Interior_c::AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offset
 
             m_numGotoPts++;
         }
-    }
-}
-
-void Interior_c::AddPickups()
-{
-    if (CTimer::GetTimeInMilliseconds() - g_interiorMan.m_timeLastPickupsGenerated < 180000)
-        return;
-
-    int32 numPickups = 0;
-    int32 count = 0;
-    int32 maxPickups = 1;
-
-    while (count < 100 && numPickups < maxPickups)
-    {
-        int32 tileX = CGeneral::GetRandomNumberInRange(0, m_box->m_width - 1);
-        int32 tileY = CGeneral::GetRandomNumberInRange(0, m_box->m_depth - 1);
-
-        int32 tileStatus = GetTileStatus(tileX, tileY);
-
-        if (tileStatus == TILE_EMPTY || tileStatus == TILE_ROUTE || tileStatus == TILE_GOTO_PT)
-        {
-            CVector pos;
-            GetTileCentre(tileX, tileY, &pos);
-
-            int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
-            if (randNum < 75)
-            {
-                CPickups::GenerateNewOne(pos, MI_MONEY, 8, CGeneral::GetRandomNumberInRange(10, 50), 0, false,
-                                         NULL);
-            }
-            else
-            {
-                pos.z += 0.5f;
-
-                eWeaponType weaponType;
-                int32 randWeapon = CGeneral::GetRandomNumberInRange(0, 100);
-                if (randWeapon < 40)
-                {
-                    weaponType = WEAPONTYPE_BASEBALLBAT;
-                }
-                else if (randWeapon < 80)
-                {
-                    weaponType = WEAPONTYPE_PISTOL;
-                }
-                else if (randWeapon < 90)
-                {
-                    weaponType = WEAPONTYPE_KNIFE;
-                }
-                else
-                {
-                    weaponType = WEAPONTYPE_SHOTGUN;
-                }
-
-                CPickups::GenerateNewOne_WeaponType(pos, weaponType, 3, CGeneral::GetRandomNumberInRange(3, 18),
-                                                    false, NULL);
-            }
-
-            numPickups++;
-        }
-
-        count++;
     }
 }

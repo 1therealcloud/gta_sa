@@ -1009,7 +1009,7 @@ void CPickup::ExtractAmmoFromPickup(CPlayerPed *pPlayerPed)
 
 bool CPickup::IsPickUpCloseEnoughForObjects()
 {
-    return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 100.0f;
+    return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 10000.0f;  // 100 in the original
 }
 
 void CPickup::GetRidOfObjects()

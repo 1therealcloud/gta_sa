@@ -1456,34 +1456,8 @@ void CPed::UpdatePosition()
     float fChangeMagnitude;
     float fMaxChangeMagnitude;
 
-    if (m_pGroundPhysical && !m_pGroundPhysical->m_pAttachToEntity &&
-        !(m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass && !m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed))
-    {
-        fChangeMagnitude = vecChange.Magnitude();
-        fMaxChangeMagnitude = fChangeMagnitude;
-
-        // PC starts from the change itself and gives cars and everything else a literal 0.01f, where Android has an
-        // `else` for each and the tweak value
-        if (m_pGroundPhysical->GetIsTypeVehicle())
-        {
-            if (m_nPedState == PED_DIE)
-            {
-                fMaxChangeMagnitude = 0.002f * CTimer::GetTimeStep();
-            }
-            // 0.2f*0.2f and the 0.0002 below are float products: 0x3d23d70b and 0x3951b718, not 0.04f or 0.0002f
-            else if (((CVehicle *)m_pGroundPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
-                     m_pGroundPhysical->m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
-                fMaxChangeMagnitude = 0.1f * 0.002f * CTimer::GetTimeStep();
-            else if (((CVehicle *)m_pGroundPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-                fMaxChangeMagnitude = 0.01f * CTimer::GetTimeStep();
-        }
-        else
-            fMaxChangeMagnitude = 0.01f * CTimer::GetTimeStep();
-
-        if (fChangeMagnitude > fMaxChangeMagnitude)
-            vecChange *= fMaxChangeMagnitude / fChangeMagnitude;
-    }
-    else if (m_nPedFlags.bFallenDown && !m_pGroundPhysical)
+    // no speed-change limit from the ground physical: a ped stays put on a moving vehicle
+    if (m_nPedFlags.bFallenDown)
     {
         fChangeMagnitude = vecChange.Magnitude();
         fMaxChangeMagnitude = PED_MAXFALLINGSPEEDCHANGE * CTimer::GetTimeStep();
@@ -3215,28 +3189,24 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
     // The DWARF's first value is 55 (WEAPONTYPE_UNIDENTIFIED), not -1
     int32 nDoDrivebySlot = WEAPONTYPE_UNIDENTIFIED;
 
+    // no player info test: remote players have none, and any player may do drive-bys
     if (IsPlayer())
     {
-        CPlayerInfo *pPlayer = ((CPlayerPed *)this)->GetPlayerInfoForThisPlayerPed();
-
-        if (pPlayer->bCanDoDriveBy)
+        if ((m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MICRO_UZI ||
+             m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_TEC9 ||
+             (nVehicleType != 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MP5)) &&
+            m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0)
         {
-            if ((m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MICRO_UZI ||
-                 m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_TEC9 ||
-                 (nVehicleType != 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MP5)) &&
-                m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0)
-            {
-                nDoDrivebySlot = WEAPONSLOT_TYPE_SMG;
-            }
-            // original bug: a sawn-off in the shotgun slot picks the handgun slot. PC tests the vehicle type in each
-            // test, where Android has one `if` around both
-            else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_eWeaponType == WEAPONTYPE_SAWNOFF_SHOTGUN &&
-                     m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_nAmmoTotal > 0)
-                nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
-            else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_eWeaponType == WEAPONTYPE_PISTOL &&
-                     m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_nAmmoTotal > 0)
-                nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
+            nDoDrivebySlot = WEAPONSLOT_TYPE_SMG;
         }
+        // original bug: a sawn-off in the shotgun slot picks the handgun slot. PC tests the vehicle type in each
+        // test, where Android has one `if` around both
+        else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_eWeaponType == WEAPONTYPE_SAWNOFF_SHOTGUN &&
+                 m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_nAmmoTotal > 0)
+            nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
+        else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_eWeaponType == WEAPONTYPE_PISTOL &&
+                 m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_nAmmoTotal > 0)
+            nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
     }
 
     if (nDoDrivebySlot != WEAPONTYPE_UNIDENTIFIED)
@@ -3966,8 +3936,7 @@ void CPed::Render()
     }
 
     if (m_pWeaponClump && bRenderWeapon &&
-        (!m_nPhysicalFlags.bIsInWater || !GetPedIntelligence()->GetTaskSwim()) &&
-        !GetPedIntelligence()->GetTaskHold(false))
+        (!m_nPhysicalFlags.bIsInWater || !GetPedIntelligence()->GetTaskSwim()))
     {
         CVisibilityPlugins::AddWeaponPedForPC(this);
 

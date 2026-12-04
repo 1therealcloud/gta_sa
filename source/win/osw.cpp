@@ -2003,14 +2003,8 @@ HRESULT DInput_InitMouseDevice(bool exclusive)
     HRESULT hr;
     DWORD flags;
 
-    if (exclusive)
-    {
-        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
-    }
-    else
-    {
-        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
-    }
+    // the mouse is never exclusive
+    flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
 
     hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
 
@@ -3277,7 +3271,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         break;
 
     case WM_SETFOCUS:
-        CGame::InitAfterLostFocus();
+        // no automatic menu on alt+tab
         ForegroundApp = TRUE;
         break;
     }

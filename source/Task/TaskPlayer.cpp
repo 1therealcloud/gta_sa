@@ -115,7 +115,7 @@ static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
 
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
-      m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
+      m_nPlayerIdlesAnimBlock(-1),  // the player idle anims are never loaded
       m_fControlSprint(0.0f)
 {
     m_nLastFrameProcessed = CTimer::m_FrameCounter;
@@ -680,93 +680,6 @@ SET_LAST:
     m_lastLookAtEntity = currTarget;
 }
 
-// The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
-// 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
-void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
-{
-    CAnimBlendAssociation *pAnim;
-    CPad *pPad = pPlayerPed->GetPadFromPlayer();
-
-    if (CWorld::Players[0].pPed && CWorld::Players[1].pPed)
-        return;
-
-    if (TheCamera.m_WideScreenOn || pPlayerPed->m_nPedFlags.bIsDucking || pPlayerPed->m_nPedFlags.bUsingMobilePhone ||
-        pPlayerPed->GetPedIntelligence()->GetTaskHold(false) || pPad->IsDisabled() ||
-        pPlayerPed->GetMoveState() > PEDMOVE_STILL ||
-        (pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_PED && pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_FAT_PED &&
-         pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
-        pPad->SetInputOccured();
-
-    // RV (#3296): libGTASA's aIdleAnims is a function-local static (DW_OP_addr, 933), but PC builds it on the stack,
-    // and `static const` gives other bytes (sta, rvn, 2026-11-21)
-    const int32 aIdleAnims[PLAYER_NUM_IDLE_ANIMS][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
-    static int32 timeLastIdlePlayed = 0;
-    static int32 lastIdlePlayed = -1;
-    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[m_nPlayerIdlesAnimBlock];
-    bool bFoundAnim;
-    int32 howLongAgo = pPad->InputHowLongAgo();
-
-    if (howLongAgo > PLAYER_IDLES_INPUT_TIME)
-    {
-        CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
-        if (pAnimBlock->m_loaded)
-        {
-            bFoundAnim = false;
-            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
-            while (pAnim)
-            {
-                CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
-                int32 index = (int32)(pHier - CAnimManager::ms_aAnimations);
-                if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
-                {
-                    bFoundAnim = true;
-                    break;
-                }
-                pAnim = RpAnimBlendGetNextAssociation(pAnim);
-            }
-            if (!bFoundAnim)
-            {
-                if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
-                    howLongAgo - timeLastIdlePlayed > PLAYER_IDLE_ANIM_INTERVAL)
-                {
-                int32 anim;
-                do
-                {
-                    anim = CGeneral::GetRandomNumberInRange(0, PLAYER_NUM_IDLE_ANIMS);
-                } while (lastIdlePlayed == anim);
-                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
-                                                     (AssocGroupId)aIdleAnims[anim][1],
-                                                     (AnimationId)aIdleAnims[anim][0], 8.0f);
-                pAnim->SetFlag(ABA_FLAG_USER2);
-                timeLastIdlePlayed = howLongAgo;
-                lastIdlePlayed = anim;
-                // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
-                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f &&
-                    CTimer::GetTimeInMilliseconds() > PLAYER_SING_MIN_GAME_TIME)
-                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, PLAYER_SING_PROBABILITY, false, false, false);
-                }
-            }
-        }
-    }
-    else
-    {
-        if (pAnimBlock->m_loaded)
-        {
-            CStreaming::SetAnimationsAreDeletable(m_nPlayerIdlesAnimBlock);
-            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
-                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
-            {
-                if (pAnim->IsFlagSet(ABA_FLAG_USER2))
-                    pAnim->SetBlendDelta(-8.0f);
-            }
-        }
-        timeLastIdlePlayed = 0;
-    }
-}
-
 // This file's copy of CTaskSimpleFight::GetCurrentCommand (685740) is emitted for this function.
 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2193).
 // public members read directly (m_pPedIntelligence, m_pEntLockOnTarget) where Android has
@@ -1262,7 +1175,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
             pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexJump(0), false);
     }
 
-    PlayIdleAnimations(pPlayerPed);
     pPlayerPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
 }
 

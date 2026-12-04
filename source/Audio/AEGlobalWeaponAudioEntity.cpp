@@ -108,8 +108,6 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
     static Int32 GunShots;
     static eWeaponType Weapon;
     static Int32 Delay, LastTime = CTimer::GetTimeInMilliseconds();
-    CVector playerPos;
-    float fMag;
     CAESound LocalSound;
     static CVector vFogHornPosition(-2683.0f, 1445.0f, 37.0f);
     static CVector vFogHornPosition2(-2683.0f, 1804.0f, 69.0f);
@@ -228,43 +226,10 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         }
         break;
     case 1:
+        // no ambient gunfire: the shots are always cancelled
         if (LastTime + Delay <= CTimer::GetTimeInMilliseconds())
         {
-            playerPos = FindPlayerCoors();
-            playerPos -= m_pGunFirePhysical->GetPosition();
-            fMag = playerPos.Magnitude();
-
-            if (fMag <= 24.0f)
-            {
-                State = 0;
-            }
-            else
-            {
-                m_pGunFirePhysical->SetType(ENTITY_TYPE_NOTINPOOLS);
-                AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, Weapon, m_pGunFirePhysical);
-                GunShots--;
-                if (GunShots == 0)
-                {
-                    if (CGeneral::GetRandomNumberInRange(0, 100) < 40)
-                        PickAmbientGunFire(GunShots, Weapon, Delay);
-                    else
-                        State = 0;
-                }
-                else
-                {
-                    switch (Weapon)
-                    {
-                    case WEAPONTYPE_AK47:
-                        Delay = CAEAudioUtility::GetRandomNumberInRange(90, 450);
-                        break;
-                    case WEAPONTYPE_PISTOL:
-                        Delay = CAEAudioUtility::GetRandomNumberInRange(500, 1200);
-                        break;
-                    default:
-                        break;
-                    }
-                }
-            }
+            State = 0;
             LastTime = CTimer::GetTimeInMilliseconds();
         }
         break;

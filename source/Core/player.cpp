@@ -266,59 +266,6 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
     }
 }
 
-// sub_56dbd0: Process's only callee of this shape, where Android calls FindObjectToSteal. PC looks twice as far ahead
-// and around (3 where Android has 1.5, and 4.5 for the squared radius)
-CObject *CPlayerInfo::FindObjectToSteal(CPed *pPed)
-{
-    CObject *pObject;
-    CObject *pBestObject = NULL;
-    float fBestValue = 1000.0f;
-
-    CVector vecTargetPos = pPed->GetPosition() + 0.5f * pPed->m_pMat->GetForward() * 3.0f;
-    CVector vecTempOffset;
-
-    float MinX = vecTargetPos.x - 3.0f;
-    float MaxX = vecTargetPos.x + 3.0f;
-    float MinY = vecTargetPos.y - 3.0f;
-    float MaxY = vecTargetPos.y + 3.0f;
-
-    Int32 nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    Int32 nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    Int32 nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    Int32 nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
-
-    CWorld::AdvanceCurrentScanCode();
-
-    for (Int32 LoopY = nBottom; LoopY <= nTop; LoopY++)
-    {
-        for (Int32 LoopX = nLeft; LoopX <= nRight; LoopX++)
-        {
-            CPtrNode *pNode = CWorld::GetRepeatSector(LoopX, LoopY).GetOverlapObjectPtrList().GetHeadPtr();
-            while (pNode)
-            {
-                pObject = (CObject *)pNode->GetPtr();
-                pNode = pNode->GetNextPtr();
-
-                vecTempOffset = pObject->GetPosition() - vecTargetPos;
-
-                if (pObject->m_nObjectFlags.bIsStealable && pObject->GetScanCode() != CWorld::GetCurrentScanCode() &&
-                    vecTempOffset.MagnitudeSqr() < 4.5f)
-                {
-                    float fValue = CMaths::Abs(DotProduct(vecTempOffset, pPed->GetMatrix().GetRight())) * 3.0f;
-                    if (DotProduct(vecTempOffset, pPed->GetMatrix().GetForward()) < 0.0f)
-                        fValue += 10.0f - DotProduct(vecTempOffset, pPed->GetMatrix().GetForward());
-                    else
-                        fValue += DotProduct(vecTempOffset, pPed->GetMatrix().GetForward());
-
-                    if (fValue < fBestValue)
-                        pBestObject = pObject;
-                }
-            }
-        }
-    }
-    return pBestObject;
-}
-
 CVector CPlayerInfo::GetSpeed()
 {
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -1226,25 +1173,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         }
         else if (!pPed->m_pAttachToEntity)
         {
-            // pick something up or get into a vehicle
-            CObject *pStealObject = FindObjectToSteal(pPed);
+            // get into a vehicle: no stealing objects, and holding something doesn't block it
             CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetSimplestActiveTask();
-            CTaskSimpleHoldEntity *pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
 
-            if (pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_CLIMB &&
-                !pPed->GetPedIntelligence()->GetTaskFighting() && !(pTaskHold && pTaskHold->GetEntityBeingHeld()))
+            if (pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_CLIMB && !pPed->GetPedIntelligence()->GetTaskFighting())
             {
-                if (pStealObject)
-                {
-                    CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-                    if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
-                    {
-                        CTask *pTask = new CTaskComplexGoPickUpEntity(pStealObject, ANIM_CARRY_BOX);
-                        CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
-                        FindPlayerPed()->GetPedIntelligence()->AddEvent(cEvent, false);
-                    }
-                }
-                else
                 {
                     CVehicle *pTargetVehicle = NULL;
                     float CarCloseness = 0.0f;

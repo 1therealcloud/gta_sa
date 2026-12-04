@@ -301,19 +301,6 @@ void CEventHandler::SetEventResponseTask(const CEvent &event) const
     {
         pPedIntelligence->AddTaskSecondaryPartialAnim(m_pTaskSecondaryPartialAnim);
     }
-    if (event.HasEditableResponse())
-    {
-        const CEventEditableResponse &eventEditableResponse = (const CEventEditableResponse &)event;
-        if (m_pPed->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-        {
-            const int iFacial = eventEditableResponse.GetFacialResponseTaskType();
-            if (iFacial != -1)
-            {
-                ((CTaskComplexFacial *)m_pPed->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-                    ->SetRequest(iFacial, 10000, -1, 0);
-            }
-        }
-    }
 }
 
 void CEventHandler::HandleEvents()

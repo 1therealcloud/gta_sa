@@ -870,8 +870,6 @@ void Idle(void *param)
         CRenderer::PreRender();
         CWorld::ProcessPedsAfterPreRender();
 
-        g_realTimeShadowMan.Update();
-
         CMirrors::BeforeMainRender();
 
         if (CWeather::LightningFlash)

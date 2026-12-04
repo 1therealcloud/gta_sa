@@ -105,7 +105,6 @@ private:
     void GetTileCentre(float x, float y, RwV3d *centre);
     bool8 FindEmptyTiles(int32 w, int32 h, int32 *x, int32 *y);
     void AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offsetY);
-    void AddPickups();
     void FurnishShop(int32 subType);
     int32 Shop_PlaceCounter(bool8 onLeft);
     void Shop_PlaceFixedUnits();

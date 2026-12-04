@@ -103,7 +103,7 @@ static void ScrInitGame(RPCParameters *p)
 
     pPlayerPool->SetLocalPlayerID(wPlayerID);
     CScriptState::bStuntBonusEnabled = bStunt ? 1 : 0;
-    // todo: world gravity (PHYSICAL_GRAVITY is a constant here)
+    PHYSICAL_GRAVITY = s->fGravity;
     if (bLanMode)
         pNetGame->SetLanMode(true);
     if (s->bDisableEnterExits)

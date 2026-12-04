@@ -69,6 +69,11 @@ public:
     void HandleClassSelection();
     void HandleClassSelectionOutcome(bool bOutcome);
     void ProcessClassSelection();
+    // class selection actions, shared by the keyboard and the spawn screen buttons
+    void SelectPrevClass();
+    void SelectNextClass();
+    void RequestSpawnFromSelection();
+    void HandleSpawnScreenButton(int iButton);
     void ReturnToClassSelection() { m_bWantsAnotherClass = true; }
     bool IsInRCMode() { return m_bInRCMode; }
 

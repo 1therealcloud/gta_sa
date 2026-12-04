@@ -24,6 +24,7 @@
 #include "../Core/Clock.h"
 #include "../Core/player.h"
 #include "../Scripts/ScriptState.h"
+#include "../Control/entryexits.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../Peds/PlayerPed.h"
@@ -162,7 +163,7 @@ static void SetDefaultSettings(NETGAME_SETTINGS *s)
     s->byteWorldTime_Hour = 12;
     s->byteWorldTime_Minute = 0;
     s->byteWeather = 1;
-    s->fGravity = 0.008f;
+    s->fGravity = PHYSICAL_GRAVITY_DEFAULT;
     s->fWorldBoundaries[0] = 20000.0f;
     s->fWorldBoundaries[1] = -20000.0f;
     s->fWorldBoundaries[2] = 20000.0f;
@@ -783,12 +784,19 @@ void CNetGame::ShutdownForGameModeRestart()
     {
         pPed->SetAreaCode(0);
         CGame::currArea = 0;
+        pPed->ClearWeapons();
         pPed->m_nHealth = 0.0f;
         pPed->m_nArmour = 0.0f;
     }
     CWorld::Players[0].Score = 0;
     CWorld::Players[0].DisplayScore = 0;
-    // todo: gravity (sa-mp writes 0x863984), player colours reset, local weapon skills reset
+    pLocal->SetPlayerColor(0);
+    CEntryExitManager::DisableAllEntryExits(false);
+    CHud::m_ClockState = 0;
+    PHYSICAL_GRAVITY = m_Settings.fGravity;
+    CWeather::ForceWeatherNow(m_Settings.byteWeather);
+    ApplyHeldWorldTime();
+    // todo: local weapon skills reset, building removals restore (neither is ported yet)
 
     if (pChatWindow)
         pChatWindow->AddInfoMessage("The server is restarting..");

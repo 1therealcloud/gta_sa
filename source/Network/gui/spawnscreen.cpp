@@ -37,22 +37,9 @@ void CSpawnScreen::Show(BOOL show)
     GuiSetCursorMode(show ? 3 : 0, !show);
 }
 
+// keys are left to the pad (CLocalPlayer::ProcessClassSelection), so never swallowed here
 BOOL CSpawnScreen::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bEnabled || message != WM_KEYDOWN || !m_pButtonProc)
-        return FALSE;
-    switch (wparam)
-    {
-    case VK_LEFT:
-        m_pButtonProc(SPAWN_BUTTON_PREV);
-        return TRUE;
-    case VK_RIGHT:
-        m_pButtonProc(SPAWN_BUTTON_NEXT);
-        return TRUE;
-    case VK_SHIFT:
-        m_pButtonProc(SPAWN_BUTTON_SPAWN);
-        return TRUE;
-    }
     return FALSE;
 }
 

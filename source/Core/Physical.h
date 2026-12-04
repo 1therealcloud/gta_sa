@@ -16,7 +16,9 @@ class CRepeatSector;
 
 // gravity: the speed it takes off an entity each 50 fps step (and, times the mass, its force on hanging physics and
 // the soft collisions' push). Real name unknown: Android and libGTASA have the literal
-#define PHYSICAL_GRAVITY 0.008f  // real name unknown
+#define PHYSICAL_GRAVITY_DEFAULT 0.008f  // real name unknown
+// runtime value (sa-mp writes it at 0x863984 for SetGravity)
+extern float PHYSICAL_GRAVITY;
 // the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
 #define PHYSICAL_MAX_STATIC_FRAMES 10  // real name unknown
 // the entities an entity that uses collision records remembers hitting (m_aCollisionRecordPtrs)

@@ -950,7 +950,7 @@ static void ScrSetGravity(RPCParameters *rpcParams)
     float fGravity;
     bsData.Read(fGravity);
     pNetGame->GetSettings()->fGravity = fGravity;
-    // todo: engine gravity is a compile-time constant (handlingMgr.h); needs a // sa-mp: global
+    PHYSICAL_GRAVITY = fGravity;
 }
 
 static void ScrDisableVehicleCollisions(RPCParameters *rpcParams)

@@ -955,6 +955,13 @@ void CLocalPlayer::RequestSpawn()
     Rak()->RPC(&RPC_RequestSpawn, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
+static void OnSpawnScreenButton(int iButton)
+{
+    CLocalPlayer *pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
+    if (pLocal)
+        pLocal->HandleSpawnScreenButton(iButton);
+}
+
 void CLocalPlayer::HandleClassSelection()
 {
     m_bClearedToSpawn = false;
@@ -967,7 +974,10 @@ void CLocalPlayer::HandleClassSelection()
             NetRemovePedFromVehicle(pPed);
     }
     if (pSpawnScreen)
+    {
+        pSpawnScreen->SetButtonHandler(OnSpawnScreenButton);
         pSpawnScreen->Show(TRUE);
+    }
     RequestClass(m_iSelectedClass);
     m_dwInitialSelectionTick = NetGetTickCount();
     m_dwLastSpawnSelectionTick = NetGetTickCount();
@@ -993,32 +1003,62 @@ void CLocalPlayer::ProcessClassSelection()
     if (dwNow - m_dwInitialSelectionTick < 2000)
         return;
 
-    if (m_bClearedToSpawn && !m_bWaitingForSpawnRequestReply &&
-        (CPad::NewKeyState.kLSHIFT || CPad::NewKeyState.kRSHIFT))
-    {
-        m_bWaitingForSpawnRequestReply = true;
-        RequestSpawn();
-        return;
-    }
-    if (m_bWaitingForSpawnRequestReply || dwNow - m_dwLastSpawnSelectionTick < 250)
-        return;
-
-    int iSpawns = pNetGame->m_iSpawnsAvailable;
-    if (iSpawns <= 0)
-        return;
-    if (CPad::NewKeyState.kRIGHT)
-    {
-        PlaySound(1052);
-        m_iSelectedClass = (m_iSelectedClass + 1) % iSpawns;
-        m_dwLastSpawnSelectionTick = dwNow;
-        RequestClass(m_iSelectedClass);
-    }
+    if (CPad::NewKeyState.kLSHIFT || CPad::NewKeyState.kRSHIFT)
+        RequestSpawnFromSelection();
+    else if (CPad::NewKeyState.kRIGHT)
+        SelectNextClass();
     else if (CPad::NewKeyState.kLEFT)
+        SelectPrevClass();
+}
+
+void CLocalPlayer::RequestSpawnFromSelection()
+{
+    if (!m_bClearedToSpawn || m_bWaitingForSpawnRequestReply)
+        return;
+    m_bWaitingForSpawnRequestReply = true;
+    RequestSpawn();
+}
+
+void CLocalPlayer::SelectNextClass()
+{
+    DWORD dwNow = NetGetTickCount();
+    int iSpawns = pNetGame->m_iSpawnsAvailable;
+    if (m_bWaitingForSpawnRequestReply || dwNow - m_dwLastSpawnSelectionTick < 250 || iSpawns <= 0)
+        return;
+    PlaySound(1052);
+    m_iSelectedClass = (m_iSelectedClass + 1) % iSpawns;
+    m_dwLastSpawnSelectionTick = dwNow;
+    RequestClass(m_iSelectedClass);
+}
+
+void CLocalPlayer::SelectPrevClass()
+{
+    DWORD dwNow = NetGetTickCount();
+    int iSpawns = pNetGame->m_iSpawnsAvailable;
+    if (m_bWaitingForSpawnRequestReply || dwNow - m_dwLastSpawnSelectionTick < 250 || iSpawns <= 0)
+        return;
+    PlaySound(1053);
+    m_iSelectedClass = (m_iSelectedClass + iSpawns - 1) % iSpawns;
+    m_dwLastSpawnSelectionTick = dwNow;
+    RequestClass(m_iSelectedClass);
+}
+
+void CLocalPlayer::HandleSpawnScreenButton(int iButton)
+{
+    // same 2s settle time as the keyboard path
+    if (NetGetTickCount() - m_dwInitialSelectionTick < 2000)
+        return;
+    switch (iButton)
     {
-        PlaySound(1053);
-        m_iSelectedClass = (m_iSelectedClass + iSpawns - 1) % iSpawns;
-        m_dwLastSpawnSelectionTick = dwNow;
-        RequestClass(m_iSelectedClass);
+    case SPAWN_BUTTON_PREV:
+        SelectPrevClass();
+        break;
+    case SPAWN_BUTTON_NEXT:
+        SelectNextClass();
+        break;
+    case SPAWN_BUTTON_SPAWN:
+        RequestSpawnFromSelection();
+        break;
     }
 }
 

@@ -333,6 +333,7 @@
     <ClCompile Include="Peds\PedIntelligence.cpp" />
     <ClCompile Include="Peds\pedplacement.cpp" />
     <ClCompile Include="Peds\PedRoutes.cpp" />
+    <ClCompile Include="Peds\PedParachute.cpp" />
     <ClCompile Include="Peds\PedTaskRecord.cpp" />
     <ClCompile Include="Peds\PedType.cpp" />
     <ClCompile Include="Peds\PlayerPed.cpp" />
@@ -695,6 +696,7 @@
     <ClInclude Include="Peds\PedIK.h" />
     <ClInclude Include="Peds\PedIntelligence.h" />
     <ClInclude Include="Peds\pedplacement.h" />
+    <ClInclude Include="Peds\PedParachute.h" />
     <ClInclude Include="Peds\PedTaskRecord.h" />
     <ClInclude Include="Peds\PedType.h" />
     <ClInclude Include="Peds\PlayerPed.h" />

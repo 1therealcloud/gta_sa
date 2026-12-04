@@ -824,6 +824,9 @@
     <ClCompile Include="Peds\PlayerPed.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
+    <ClCompile Include="Peds\PedParachute.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
     <ClCompile Include="Peds\PopCycle.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
@@ -1895,6 +1898,9 @@
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\PlayerPed.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PedParachute.h">
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\PopCycle.h">

@@ -16,6 +16,8 @@
 #include "menupool.h"
 #include "actorpool.h"
 
+#include <RakNetStatistics.h>
+
 #include "../Core/World.h"
 #include "../Core/Game.h"
 #include "../Core/Camera.h"
@@ -873,16 +875,6 @@ void CNetGame::ToggleNameTagStatus()
     // todo: persist "nonametagstatus" once the gui config exists
 }
 
-void CNetGame::Render()
-{
-    if (m_iGameState != GAMESTATE_CONNECTED)
-        return;
-    if (m_pLabelPool)
-        m_pLabelPool->Draw();
-    if (m_pTextDrawPool)
-        m_pTextDrawPool->Draw();
-}
-
 // bitstream helpers
 
 void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q)
@@ -970,6 +962,7 @@ void NetSendCommand(const char *szCommand)
 // startup: -h host -p port -n name -z password, connects only when -h is given
 
 static bool bNetStartupDone = false;
+static void NetGuiSetup();
 
 static void ReadCommandLine(char *szHost, char *szName, char *szPass, int *piPort)
 {
@@ -1013,6 +1006,8 @@ void NetGameStartup()
     ReadCommandLine(szHost, szName, szPass, &iPort);
     if (!szHost[0])
         return;
+    // the gui must exist before the first rpc lands in the chat window
+    NetGuiSetup();
     if (!NetGetLocalPed())
         CPlayerPed::SetupPlayerPed(0);
     pNetGame = new CNetGame(szHost, iPort, szName, szPass);
@@ -1026,15 +1021,75 @@ void NetGameProcess()
         pNetGame->Process();
 }
 
-void NetGameRender()
-{
-    if (pNetGame)
-        pNetGame->Render();
-}
-
 void NetGameShutdown()
 {
     delete pNetGame;
     pNetGame = nullptr;
     bNetStartupDone = false;
+    GuiShutdown();
+}
+
+void NetGetStatisticsString(char *buffer, int size)
+{
+    if (size <= 0)
+        return;
+    buffer[0] = 0;
+    RakClientInterface *pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
+    RakNetStatisticsStruct *pStats = pRak ? pRak->GetStatistics() : nullptr;
+    if (!pStats)
+        return;
+    // StatisticsToString has no size parameter, verbosity 1 stays well under 2k
+    char szBuf[8192];
+    StatisticsToString(pStats, szBuf, 1);
+    strncpy_s(buffer, size, szBuf, _TRUNCATE);
+}
+
+// gui callbacks, each sends its rpc
+
+static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, const char *szInput)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    BYTE byteLen = (BYTE)min(strlen(szInput ? szInput : ""), 255u);
+    RakNet::BitStream bs;
+    bs.Write(wDialogID);
+    bs.Write(byteButton);
+    bs.Write(wListItem);
+    bs.Write(byteLen);
+    bs.Write(szInput ? szInput : "", byteLen);
+    pNetGame->GetRakClient()->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+static void GuiClickPlayer(WORD wPlayerID, BYTE byteSource)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    RakNet::BitStream bs;
+    bs.Write(wPlayerID);
+    bs.Write(byteSource);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickPlayer, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+}
+
+static void GuiScoreBoardUpdate()
+{
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED)
+        pNetGame->UpdatePlayerScoresAndPings();
+}
+
+static void GuiClickTextDraw(WORD wTextDrawID)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    RakNet::BitStream bs;
+    bs.Write(wTextDrawID);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickTextDraw, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+}
+
+static void NetGuiSetup()
+{
+    GuiInitialise();
+    pDialog->SetResponseHandler(GuiDialogResponse);
+    pScoreBoard->m_pClickProc = GuiClickPlayer;
+    pScoreBoard->m_pUpdateProc = GuiScoreBoardUpdate;
+    pTextDrawSelection->SetClickHandler(GuiClickTextDraw);
 }

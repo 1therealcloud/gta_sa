@@ -56,6 +56,8 @@ public:
     void ShowNameTag(bool bShow) { m_bShowNameTag = bShow; }
     bool IsNameTagShown() { return m_bShowNameTag; }
     BYTE GetSpecialAction() { return m_byteSpecialAction; }
+    // no sync for 2s, shown as paused on the name tag
+    bool IsPaused();
     float GetReportedHealth() { return m_fReportedHealth; }
     float GetReportedArmour() { return m_fReportedArmour; }
     void SetReportedHealth(float f) { m_fReportedHealth = f; }

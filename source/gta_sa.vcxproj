@@ -103,7 +103,6 @@
     <ClCompile Include="Network\netcheckpoints.cpp" />
     <ClCompile Include="Network\actorpool.cpp" />
     <ClCompile Include="Network\gangzonepool.cpp" />
-    <ClCompile Include="Network\gui_stubs.cpp" />
     <ClCompile Include="Network\labelpool.cpp" />
     <ClCompile Include="Network\localplayer.cpp" />
     <ClCompile Include="Network\menupool.cpp" />
@@ -477,6 +476,25 @@
     <ClCompile Include="win\event.cpp" />
     <ClCompile Include="win\osw.cpp" />
     <ClCompile Include="win\protCheck.cpp" />
+    <ClCompile Include="Network\gui\chatbubble.cpp" />
+    <ClCompile Include="Network\gui\chatwindow.cpp" />
+    <ClCompile Include="Network\gui\cmdprocs.cpp" />
+    <ClCompile Include="Network\gui\cmdwindow.cpp" />
+    <ClCompile Include="Network\gui\deathwindow.cpp" />
+    <ClCompile Include="Network\gui\dialog.cpp" />
+    <ClCompile Include="Network\gui\downloadwindow.cpp" />
+    <ClCompile Include="Network\gui\fontrender.cpp" />
+    <ClCompile Include="Network\gui\gui.cpp" />
+    <ClCompile Include="Network\gui\guibase.cpp" />
+    <ClCompile Include="Network\gui\helpdialog.cpp" />
+    <ClCompile Include="Network\gui\label.cpp" />
+    <ClCompile Include="Network\gui\netstats.cpp" />
+    <ClCompile Include="Network\gui\objectmaterialtext.cpp" />
+    <ClCompile Include="Network\gui\playertags.cpp" />
+    <ClCompile Include="Network\gui\scoreboard.cpp" />
+    <ClCompile Include="Network\gui\spawnscreen.cpp" />
+    <ClCompile Include="Network\gui\textdraw.cpp" />
+    <ClCompile Include="Network\gui\textdrawselection.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Network\netcheckpoints.h" />
@@ -867,6 +885,26 @@
     <ClInclude Include="win\osw.h" />
     <ClInclude Include="win\protCheck.h" />
     <ClInclude Include="win\win.h" />
+    <ClInclude Include="Network\gui\chatbubble.h" />
+    <ClInclude Include="Network\gui\chatwindow.h" />
+    <ClInclude Include="Network\gui\cmdprocs.h" />
+    <ClInclude Include="Network\gui\cmdwindow.h" />
+    <ClInclude Include="Network\gui\deathwindow.h" />
+    <ClInclude Include="Network\gui\dialog.h" />
+    <ClInclude Include="Network\gui\downloadwindow.h" />
+    <ClInclude Include="Network\gui\fontrender.h" />
+    <ClInclude Include="Network\gui\gui.h" />
+    <ClInclude Include="Network\gui\guibase.h" />
+    <ClInclude Include="Network\gui\helpdialog.h" />
+    <ClInclude Include="Network\gui\label.h" />
+    <ClInclude Include="Network\gui\netapi.h" />
+    <ClInclude Include="Network\gui\netstats.h" />
+    <ClInclude Include="Network\gui\objectmaterialtext.h" />
+    <ClInclude Include="Network\gui\playertags.h" />
+    <ClInclude Include="Network\gui\scoreboard.h" />
+    <ClInclude Include="Network\gui\spawnscreen.h" />
+    <ClInclude Include="Network\gui\textdraw.h" />
+    <ClInclude Include="Network\gui\textdrawselection.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Audio\AEPedSpeechAudioEntityData.inl" />

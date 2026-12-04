@@ -542,7 +542,8 @@ static void UpdateScoresPingsIPs(RPCParameters *p)
             pPlayerPool->SetPlayerPing(wPlayerID, dwPing);
         }
     }
-    // todo: pScoreBoard->UpdateList() once the gui has it
+    if (pScoreBoard)
+        pScoreBoard->UpdateList();
 }
 
 static void EnterEditObject(RPCParameters *p)
@@ -716,7 +717,7 @@ static void ScrChatBubble(RPCParameters *p)
     bs.Read(szText, byteLength);
     szText[byteLength] = 0;
     if (pPlayerPool->GetSlotState(wPlayerID))
-        pChatBubble->AddText(wPlayerID, szText, dwColor, fDistance, iDuration);
+        pChatBubble->Add(wPlayerID, szText, dwColor, fDistance, iDuration);
 }
 
 static void ScrShowDialog(RPCParameters *p)
@@ -738,8 +739,10 @@ static void ScrShowDialog(RPCParameters *p)
     bs.Read(byteLength);
     bs.Read(szButton2, byteLength);
     StringCompressor::Instance()->DecodeString(szInfo, 4096, &bs, 0);
-    if (strlen(szCaption) && strlen(szInfo))
-        pDialog->Show(sDialogID, byteStyle, szCaption, szInfo, szButton1, szButton2, true);
+    if (sDialogID < 0)
+        pDialog->Hide();
+    else if (strlen(szCaption) && strlen(szInfo))
+        pDialog->Show(sDialogID, byteStyle, szCaption, szInfo, szButton1, szButton2, TRUE);
 }
 
 static void ScrClientMessage(RPCParameters *p)

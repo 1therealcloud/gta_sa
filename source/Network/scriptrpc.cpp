@@ -1333,7 +1333,12 @@ static void ScrClickTextDraw(RPCParameters *rpcParams)
     DWORD dwColor;
     bsData.Read(bEnable);
     bsData.Read(dwColor);
-    // todo: textdraw selection mode lives in the gui (CTextDrawSelect)
+    if (!pTextDrawSelection)
+        return;
+    if (bEnable)
+        pTextDrawSelection->Enable(dwColor);
+    else
+        pTextDrawSelection->Disable();
 }
 
 // ---- gang zones ----

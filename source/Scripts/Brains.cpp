@@ -18,6 +18,13 @@
 #include "../Task/TaskSecondary.h"
 
 #include "Objects/VendingMachine.h"
+#include "Peds/OtbSlip.h"
+#include "Peds/OtbTill.h"
+#include "Peds/OtbWatch.h"
+#include "Peds/PedCard.h"
+#include "Peds/PedRoulette.h"
+#include "Peds/PedSlot.h"
+#include "Peds/Ticket.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
 #define MAX_PED_BRAIN_DEFS 16
@@ -291,6 +298,13 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    COtbSlip::Register();
+    COtbTill::Register();
+    COtbWatch::Register();
+    CPedCard::Register();
+    CPedRoulette::Register();
+    CPedSlot::Register();
+    CTicket::Register();
 }
 
 void CBrains::Init()

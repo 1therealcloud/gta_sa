@@ -54,7 +54,6 @@ void SetupPerformanceCounters()
 
 void CTimer::Initialise()
 {
-    LARGE_INTEGER frequency;
     uint64 (*GetTime)();
 
     m_UserPause = false;
@@ -75,16 +74,9 @@ void CTimer::Initialise()
     gTimerRunning = false;
     game_FPS = 0.0f;
 
-    if (QueryPerformanceFrequency(&frequency))
-    {
-        GetTime = GetPerformanceTime;
-        timerDef.millisecondRatio = frequency.LowPart / 1000;
-    }
-    else
-    {
-        GetTime = GetMillisecondTime;
-        timerDef.millisecondRatio = 1;
-    }
+    // always the millisecond timer, never the performance counter
+    GetTime = GetMillisecondTime;
+    timerDef.millisecondRatio = 1;
 
     timerDef.GetTime = GetTime;
     oldTimerValue = GetTime();

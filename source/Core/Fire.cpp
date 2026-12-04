@@ -792,16 +792,8 @@ void CFire::ProcessFire()
             {
                 if ((pVehicle->GetPosition() - m_vLocation).Magnitude() < FIRE_VEHICLE_CATCH_DIST)
                 {
-                    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
-                    {
-                        FindPlayerPed()->DoStuffToGoOnFire();
-                        gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true,
-                                               FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
-                        pVehicle->BurstTyre(COLPOINT_PIECETYPE_FRONTLEFTWHEEL +
-                                                pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y),
-                                            false);
-                    }
-                    else
+                    // a burning bmx no longer sets the local player on fire
+                    if (pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
                         gFireManager.StartFire(pVehicle, m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true,
                                                FIRE_ENTITY_BURN_TIME, 0);
                 }

@@ -489,33 +489,18 @@ void CGarage::Update(Int32 MyIndex)
 
                 if (IsStaticPlayerCarEntirelyInside())
                 {
-                    if (CGarages::IsCarSprayable(FindPlayerVehicle()))
+                    // every vehicle is sprayable
+                    if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree)
                     {
-                        if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree)
-                        {
-                            SetState(GSTATE_CLOSING);
-                            CPad::GetPad(0)->DisableControlsGarages();
-                            FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
-                        }
-                        else
-                        {
-                            CGarages::TriggerMessage("GA_3", -1, GARAGE_MESSAGE_TIME, -1);
-                            SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
-                            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_NO_CASH, 0.0f, 1.0f);
-                        }
+                        SetState(GSTATE_CLOSING);
+                        CPad::GetPad(0)->DisableControlsGarages();
+                        FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
                     }
                     else
                     {
-                        if (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX)
-                        {
-                            CGarages::TriggerMessage("GA_1B", -1, GARAGE_MESSAGE_TIME, -1);
-                        }
-                        else
-                        {
-                            CGarages::TriggerMessage("GA_1", -1, GARAGE_MESSAGE_TIME, -1);
-                        }
+                        CGarages::TriggerMessage("GA_3", -1, GARAGE_MESSAGE_TIME, -1);
                         SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_IS_HOT, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_NO_CASH, 0.0f, 1.0f);
                     }
 
                     CGarages::LastGaragePlayerWasIn = MyIndex;
@@ -1853,27 +1838,6 @@ void CGarages::PrintMessages()
     {
         MessageIDString[0] = '\0';
     }
-}
-
-bool CGarages::IsCarSprayable(CVehicle *pCar)
-{
-    if (pCar->IsLawEnforcementVehicle())
-        return false;
-
-    if (pCar->GetVehicleType() == VEHICLE_TYPE_BMX)
-        return false;
-
-    switch (pCar->GetModelIndex())
-    {
-    // model ids (the DWARF has no names for them): fire truck, ambulance, bus, coach
-    case MODEL_FIRETRUK:
-    case MODEL_AMBULAN:
-    case MODEL_BUS:
-    case MODEL_COACH:
-    case -2:  // the original compares with -2 as well
-        return false;
-    }
-    return true;
 }
 
 void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)

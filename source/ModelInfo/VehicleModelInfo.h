@@ -134,7 +134,7 @@ enum VehiclePartPosn
 #define BIKE_MISC_B_POSN 12
 #define BIKE_MAX_POSNS 13
 
-#define NUM_VEHICLE_STRUCTURES 50  // real name unknown: CVehicleStructure's pool size (Android has the literal)
+#define NUM_VEHICLE_STRUCTURES 127  // real name unknown: CVehicleStructure's pool size (50 in the original, 127 for multiplayer)
 
 // CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low
 // nibbles (15: none) and its kind in the top nibble (0: no rule). Android's names, not confirmed as the original's;

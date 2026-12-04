@@ -1754,37 +1754,9 @@ void CVehicle::SetDriver(CPed *pPed)
     pDriver = pPed;
     REGISTER_REFERENCE(pDriver, (CEntity **)&pDriver);
 
+    // no freebies (cash, health, armour, weapons) for getting in
     if (m_nVehicleFlags.bFreebies && pPed == FindPlayerPed())
-    {
         m_nVehicleFlags.bFreebies = false;
-        switch (GetModelIndex())
-        {
-        case MODEL_COPCARLA:
-        case MODEL_COPCARSF:
-        case MODEL_COPCARVG:
-        case MODEL_COPCARRU:
-            CStreaming::RequestModel(MODEL_CHROMEGUN, STRFLAG_DONTDELETE);
-            m_nVehicleFlags.bFreebies = true;
-            break;
-        case MODEL_TAXI:
-        case MODEL_CABBIE:
-            CWorld::Players[CWorld::PlayerInFocus].Score += 12;
-            break;
-        case MODEL_AMBULAN:  // ambulance
-            CWorld::Players[0].AddHealth(20);
-            break;
-        case MODEL_ENFORCER:
-            pPed->m_nArmour = MAX((float)CWorld::Players[0].MaxArmour, pPed->m_nArmour);
-            break;
-        case MODEL_CADDY:
-            if (!pPed->IsPlayer() || ((CPlayerPed *)pPed)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
-                CStreaming::RequestModel(MODEL_GOLFCLUB, STRFLAG_DONTDELETE);
-            break;
-        case MODEL_HOTDOG:
-            CStats::IncrementStat(CALORIES, 40.0f);
-            break;
-        }
-    }
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         ApplyMoveForce(-0.02f * pPed->m_fMass * GetMatrix().GetUp());

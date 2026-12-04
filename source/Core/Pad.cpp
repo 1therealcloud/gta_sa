@@ -984,11 +984,9 @@ Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
     return PAD_MELEE_ATTACK_NONE;
 }
 
+// disabled player controls don't block accelerate
 Int16 CPad::GetAccelerate()
 {
-    if (DisablePlayerControls)
-        return 0;
-
     switch (Mode)
     {
     case 0:

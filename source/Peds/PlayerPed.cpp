@@ -110,8 +110,8 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex)
 
     SetPedState(PED_IDLE);
 
-    // makes sure the idle anims are in memory
-    playerIdlesAnimBlock = CAnimManager::GetAnimationBlockIndex("playidles");
+    // the player idle anims are never loaded
+    playerIdlesAnimBlock = -1;
 
     GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
     CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);

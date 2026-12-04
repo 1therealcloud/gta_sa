@@ -159,7 +159,6 @@ void CCurrentVehicle::Process()
 
 void CUserDisplay::Process()
 {
-    PlaceName.Process();
     OnscnTimer.Process();
     CurrentVehicle.Process();
 }

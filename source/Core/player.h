@@ -205,7 +205,6 @@ public:
                                   float *pCloseness, CVehicle **ppClosestVehicle);
     void EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
                              CVehicle **ppClosestVehicle);
-    CObject *FindObjectToSteal(CPed *pPed);
     CVector GetSpeed();
     CVector GetPos();
     Bool8 IsRestartingAfterDeath();

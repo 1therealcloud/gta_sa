@@ -129,13 +129,9 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case COMMAND_POINT_CAMERA_AT_CHAR:
         CollectParameters(3);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        // players too: remote players are player peds
         if (pPed)
-        {
-            if (pPed->IsPlayer())
-                TheCamera.TakeControl(NULL, ScriptParams[1], ScriptParams[2], 1);
-            else
-                TheCamera.TakeControl(pPed, ScriptParams[1], ScriptParams[2], 1);
-        }
+            TheCamera.TakeControl(pPed, ScriptParams[1], ScriptParams[2], 1);
         return 0;
     case COMMAND_RESTORE_CAMERA:
         TheCamera.Restore();

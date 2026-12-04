@@ -313,7 +313,6 @@ void CGame::Process()
 
         CGameLogic::Update();
 
-        CCoronas::DoSunAndMoon();
         CCoronas::Update();
 
         CShadows::UpdatePermanentShadows();

@@ -522,7 +522,7 @@ void CGame::Process()
 
         CCullZones::Update();
 
-        CGameLogic::Update();\n
+        CGameLogic::Update();
 
         CBridge::Update();
 

@@ -27,7 +27,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
-#include "../Control/replay.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "Pools.h"
@@ -341,8 +340,6 @@ void CGame::ShutDownForRestart()
 
     CVehicleRecording::ShutDown();
 
-    CReplay::FinishPlayback();
-    CReplay::EmptyReplayBuffer();
 
     CMovingThings::Shutdown();
 
@@ -492,8 +489,7 @@ void CGame::Process()
 
         CWeapon::UpdateWeapons();
 
-        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-            CCranes::UpdateCranes();
+        CCranes::UpdateCranes();
 
         CClouds::Update();
 
@@ -502,7 +498,6 @@ void CGame::Process()
 
         CUserDisplay::Process();
 
-        CReplay::Update();
 
         CWorld::Process();
 
@@ -533,18 +528,12 @@ void CGame::Process()
         if (g_InterestingEvents.IsActive())
             g_InterestingEvents.ScanForNearbyEntities();
 
-        if (replayNotInProgress())
-            TheCamera.Process();
-        else
-            TheCamera.ProcessFade();
+        TheCamera.Process();
 
         CCullZones::Update();
 
-        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-        {
-            CGameLogic::Update();
-            CGangWars::Update();
-        }
+        CGameLogic::Update();
+        CGangWars::Update();
 
         CConversations::Update();
         CPedToPlayerConversations::Update();
@@ -567,13 +556,9 @@ void CGame::Process()
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
-        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-        {
-
-            CRoadBlocks::GenerateRoadBlocks();
-            CCarCtrl::RemoveDistantCars();
-            CCarCtrl::RemoveCarsIfThePoolGetsFull();
-        }
+        CRoadBlocks::GenerateRoadBlocks();
+        CCarCtrl::RemoveDistantCars();
+        CCarCtrl::RemoveCarsIfThePoolGetsFull();
 
         g_fx.Update(TheCamera.m_pRwCamera, CTimer::GetTimeStepInSeconds());
 
@@ -764,8 +749,6 @@ bool CGame::Shutdown()
     CRopes::Shutdown();
     CVehicleRecording::ShutDown();
 
-    CReplay::FinishPlayback();
-    CReplay::EmptyReplayBuffer();
 
 
     CBirds::Shutdown();

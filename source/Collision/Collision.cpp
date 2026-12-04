@@ -120,12 +120,6 @@ void CCollision::Update()
 {
 }
 
-void CCollision::SortOutCollisionAfterLoad()
-{
-    CColStore::LoadCollision(TheCamera.m_cameraMatrix.GetTranslate(), false);
-    CStreaming::LoadAllRequestedModels(false);
-}
-
 void CCollision::CalculateTrianglePlanes(CColModel *pModel)
 {
     CCollisionData *pColData = pModel->GetCollisionData();

@@ -76,7 +76,6 @@
 #include "../Control/restart.h"
 #include "../Control/roadblocks.h"
 #include "../Control/script.h"
-#include "../Control/replay.h"
 #include "../Control/setpieces.h"
 #include "../Control/shopping.h"
 #include "../Control/stuntjump.h"
@@ -551,7 +550,6 @@ bool CGame::Init2(const char *pDatFile)
     LoadingScreen(NULL, NULL, NULL);
 
     CCredits::Init();
-    CReplay::Init();
     CShopping::Init();
     LoadingScreen(NULL, NULL, NULL);
 

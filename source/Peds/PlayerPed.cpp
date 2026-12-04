@@ -98,7 +98,7 @@ static const float CHAINGUN_SPINUP_RATE = 0.025f;
 static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
 static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
 
-CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
+CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex)
     : CPed(PEDTYPE_PLAYER1)
 {
     m_pPlayerData = &CWorld::Players[nPlayerInfoIndex].PlayerPedData;
@@ -106,7 +106,7 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     m_pPlayerData->AllocateData();
 
     SetModelIndex(0);
-    SetInitialState(bForReplay);
+    SetInitialState();
 
     SetWeaponLockOnTarget(NULL);
 
@@ -115,17 +115,14 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     // makes sure the idle anims are in memory
     playerIdlesAnimBlock = CAnimManager::GetAnimationBlockIndex("playidles");
 
-    if (!bForReplay)
-    {
-        GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
-        GetPlayerData()->m_GroupStuffDisabled = false;
-        GetPlayerData()->m_GroupAlwaysFollow = false;
-        GetPlayerData()->m_GroupNeverFollow = false;
-    }
+    GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
+    GetPlayerData()->m_GroupStuffDisabled = false;
+    GetPlayerData()->m_GroupAlwaysFollow = false;
+    GetPlayerData()->m_GroupNeverFollow = false;
 
     m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
     m_nHealth = m_nMaxHealth;
@@ -137,7 +134,6 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
 
     m_PedSpeechAudioEntity.Initialise(this);
     GetPedIntelligence()->SetInformRespectedFriends(30.0f, 2);
-    m_nPedFlags.bUnknown117 = bForReplay;
 }
 
 CPlayerPed::~CPlayerPed()
@@ -158,13 +154,12 @@ CPlayerPed::~CPlayerPed()
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
-    if (!m_nPedFlags.bUnknown117)
-        CPedGroups::RemoveGroup(GetPlayerData()->m_PlayerGroup);
+    CPedGroups::RemoveGroup(GetPlayerData()->m_PlayerGroup);
 }
 
 void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
-    CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum, false);
+    CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum);
 
     // A switch where Android has `if (nPlayerNum == 1)`: the original tests a copy with `mov ecx, edi; dec ecx; jne`,
     // which is cl's switch dispatch; no if gives it (`== 1` is a cmp, `nPlayerNum - 1 == 0` is 3 bytes off)
@@ -211,7 +206,7 @@ void CPlayerPed::ReactivatePlayerPed(int32 nPlayerNum)
     CWorld::Add(CWorld::Players[nPlayerNum].pPed);
 }
 
-void CPlayerPed::SetInitialState(bool bReplay)
+void CPlayerPed::SetInitialState()
 {
     CMBlur::ClearDrunkBlur();
     CTimer::SetTimeScale(1.0f);
@@ -255,8 +250,7 @@ void CPlayerPed::SetInitialState(bool bReplay)
 
     m_pPedIntelligence->AddTaskSecondaryFacialComplex(new CTaskComplexFacial());
 
-    if (!bReplay)
-        TellGroupToStartFollowingPlayer(true, false, true);
+    TellGroupToStartFollowingPlayer(true, false, true);
 
     if (GetPlayerData())
         GetPlayerData()->SetInitialState();

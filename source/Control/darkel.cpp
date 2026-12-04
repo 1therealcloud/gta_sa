@@ -6,7 +6,6 @@
 #include "gangwars.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "replay.h"
 #include "../Core/Debug.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -62,9 +61,6 @@ void CDarkel::Init()
 void CDarkel::DrawMessages()
 {
     UInt32 TimeExpired;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     switch (Status)
     {

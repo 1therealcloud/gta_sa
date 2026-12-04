@@ -125,7 +125,6 @@ enum
     UNUSED_CHAR,
     RANDOM_CHAR,
     MISSION_CHAR,
-    REPLAY_CHAR,
 };
 
 class CPedFlags

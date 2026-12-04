@@ -22,7 +22,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Buildings/Building.h"
-#include "../Control/replay.h"
 
 // Android's definitions, in its order. The original's .bss (c197a0-c1a2c0) has bRenderCoverPoints, m_NumPoints, two
 // dwords nothing on PC reads (c197a8, c197ac), the header constants, then m_aPoints and m_ListOfProcessedBuildings:
@@ -55,9 +54,6 @@ void CCover::Init()
 void CCover::Update()
 {
     Int32 i;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {

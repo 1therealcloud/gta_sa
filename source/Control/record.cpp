@@ -14,7 +14,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
-#include "replay.h"
 
 Int32 CVehicleRecording::NumPlayBackFiles;
 CVehicleRecordingStreaming CVehicleRecording::StreamingArray[MAX_RECORDINGS];
@@ -308,9 +307,6 @@ void CVehicleRecording::SkipToEndAndStopPlaybackRecordedCar(CVehicle *pCar)
 
 void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
     {
         if (bPlaybackGoingOn[C])

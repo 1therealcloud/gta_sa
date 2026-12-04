@@ -149,9 +149,6 @@ public:
     int32 GetNumFiresInRange(CVector *pos, float range);
     int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     bool PlentyFiresAvailable();
-    void DestroyAllFxSystems();
-    // real name unknown: named from what it does: a new effect for each burning fire that lost its own (was sub_539d50)
-    void RecreateFxSystems();
 };
 
 class CCreepingFire

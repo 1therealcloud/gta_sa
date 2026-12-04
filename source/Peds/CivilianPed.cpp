@@ -22,8 +22,6 @@ CCivilianPed::~CCivilianPed()
 
 void CCivilianPed::ProcessControl()
 {
-    if (CharCreatedBy == REPLAY_CHAR)
-        return;
     CPed::ProcessControl();
     if (GetWasPostponed())
         return;

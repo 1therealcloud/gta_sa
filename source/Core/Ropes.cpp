@@ -23,7 +23,6 @@
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
 #include "ModelIds.h"
-#include "../Control/replay.h"
 
 CRope CRopes::aRopes[MAX_ROPES];
 Int32 CRopes::PlayerControlsCrane;
@@ -999,8 +998,6 @@ int CRopes::CreateRopeForSwatPed(const CVector &Coors)
 void CRopes::Update()
 {
     Int32 C;
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
     for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)

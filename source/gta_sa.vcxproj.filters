@@ -390,7 +390,6 @@
     <ClCompile Include="Control\remote.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\replay.cpp">
       <Filter>Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\restart.cpp">
@@ -1530,7 +1529,6 @@
     <ClInclude Include="Control\remote.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\replay.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\restart.h">

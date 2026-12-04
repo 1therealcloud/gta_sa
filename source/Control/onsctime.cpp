@@ -10,7 +10,6 @@
 #include "../FrontEnd/hud_colour.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849ec0-849f60, #383)
 #include "../Vehicles/handlingMgr.h"
-#include "replay.h"
 
 #include "../Audio/AudioEngine.h"
 
@@ -163,7 +162,7 @@ void COnscreenTimer::Process()
     UInt16 loop;
     COnscreenTimerEntry *pTempEntry;
 
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || FreezeTimers)
+    if (FreezeTimers)
         return;
 
     for (loop = 0; loop < NUM_ONSCREEN_TIMERS; loop++)

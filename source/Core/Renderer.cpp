@@ -38,7 +38,6 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "ModelIds.h"
-#include "../Control/replay.h"
 
 // Renderer.cpp.h
 struct EntityInfo
@@ -845,7 +844,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
         {
             if (FindPlayerVehicle() == pEntity)
             {
-                if (gbFirstPersonRunThisFrame && CReplay::Mode != REPLAY_MODE_PLAYBACK)
+                if (gbFirstPersonRunThisFrame)
                 {
                     int32 lastCam = TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking;
                     if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||

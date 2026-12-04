@@ -27,7 +27,7 @@ public:
     static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed *m_pMouseLockOnRecruitPed;  // 0x79c
     int m_iMouseLockOnRecruitTimer;  // 0x7a0
-    CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);
+    CPlayerPed(int32 nPlayerInfoIndex);
     virtual ~CPlayerPed();  // vtable 0
     virtual void ProcessControl();  // vtable 10
     virtual void SetMoveAnim() {}  // vtable 23
@@ -38,7 +38,7 @@ public:
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
     void KeepAreaAroundPlayerClear();
-    void SetInitialState(bool bReplay);
+    void SetInitialState();
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int weaponSlot);
     static bool PedCanBeTargettedVehicleWise(CPed *pPed);

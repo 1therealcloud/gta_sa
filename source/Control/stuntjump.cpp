@@ -11,7 +11,6 @@
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
-#include "replay.h"
 #include "../Audio/AudioEngine.h"
 #include "../FrontEnd/hud.h"
 #include "../Text/messages.h"
@@ -66,7 +65,7 @@ void CStuntJumpManager::ShutdownForRestart()
 
 void CStuntJumpManager::Update()
 {
-    if (mp_poolStuntJumps == NULL || CReplay::Mode == REPLAY_MODE_PLAYBACK)
+    if (mp_poolStuntJumps == NULL)
         return;
 
     CPed *pPlayerPed = FindPlayerPed();

@@ -154,7 +154,6 @@ public:
     bool PointInTriangle(const CVector &testPoint, const CVector *triPts);
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
                                               CColSphere *pB);
-    static void SortOutCollisionAfterLoad();
     static bool IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
                                                    CStoredCollPoly *pStoredPoly);
     static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,

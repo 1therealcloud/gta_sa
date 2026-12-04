@@ -92,7 +92,6 @@
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 // Maths.h's DEGTORAD and RADTODEG: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935), and
 // PreRenderAfterTest's minigun spin has the time step's multiply, the multiply by 180 and the divide by PI all at one
@@ -410,7 +409,6 @@ CPed::CPed(uint32 pedType)
 // PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
 CPed::~CPed()
 {
-    CReplay::RecordPedDeleted(this);
 
     if (m_nPedFlags.bWaitingForScriptBrainToLoad)
     {
@@ -1385,9 +1383,6 @@ void CPed::UpdatePosition()
 {
     CVector2D vecChange;
 
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     if (!GetIsStanding())
     {
         if (GetPedIntelligence()->GetTaskSwim() || GetPedIntelligence()->GetTaskJetPack() ||
@@ -1506,9 +1501,6 @@ void CPed::UpdatePosition()
 // PC returns during a replay's playback (Mode 1), which Android doesn't have
 void CPed::CalculateNewOrientation()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     if (!IsPedInControl())
         return;
 
@@ -1709,9 +1701,6 @@ void CPed::ProcessControl()
             }
         }
     }
-
-    if (m_nPedFlags.bUnknown117)
-        return;
 
     if (m_nPedFlags.bPartOfAttackWave &&
         (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z))
@@ -2834,8 +2823,6 @@ Bool8 CPed::CanBeDeleted()
         return true;
     case MISSION_CHAR:
         return false;
-    case REPLAY_CHAR:
-        return false;
     }
     return true;
 }
@@ -2847,8 +2834,6 @@ Bool8 CPed::CanBeDeletedEvenInVehicle()
     case RANDOM_CHAR:
         return true;
     case MISSION_CHAR:
-        return false;
-    case REPLAY_CHAR:
         return false;
     default:
         return true;
@@ -4300,9 +4285,6 @@ bool CPed::IsPointerValid()
 // by its negation
 void CPed::SetPedPositionInCar()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     CVector vecLocalSeatPosition;
     CVector vecFinalPosition;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());

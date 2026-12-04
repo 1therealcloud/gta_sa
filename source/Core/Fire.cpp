@@ -7,7 +7,6 @@
 #include "World.h"
 #include "player.h"
 #include "../Control/gamelogic.h"
-#include "../Control/replay.h"
 #include "../Control/script.h"
 #include "../Collision/ColPoint.h"
 #include "../Effects/fx.h"
@@ -585,29 +584,6 @@ void CCreepingFire::Update()
     }
 }
 
-void CFireManager::DestroyAllFxSystems()
-{
-    // PC only: Android has no such function
-    for (Int32 i = 0; i < MAX_NUM_FIRES; i++)
-    {
-        if (m_Fires[i].m_bActive && m_Fires[i].m_fxSysPtr)
-        {
-            g_fxMan.DestroyFxSystem(m_Fires[i].m_fxSysPtr);
-            m_Fires[i].m_fxSysPtr = NULL;
-        }
-    }
-}
-
-// Not in Android's file: gives every burning fire that has lost its effect a new one (CReplay::FinishPlayback calls it)
-void CFireManager::RecreateFxSystems()
-{
-    for (int32 i = 0; i < MAX_NUM_FIRES; i++)
-    {
-        if (m_Fires[i].m_bActive && !m_Fires[i].m_fxSysPtr)
-            m_Fires[i].CreateFxSysForStrength(&m_Fires[i].m_vLocation, NULL);
-    }
-}
-
 Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, float fFireSize, bool8 bExtinguishEnabled,
                                     Int8 NumGenerationsAllowed, Int32 Strength)
 {
@@ -941,9 +917,6 @@ void CFire::ProcessFire()
 void CFireManager::Update()
 {
     CVector vecLocation;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     for (int32 i = 0; i < MAX_NUM_FIRES; i++)
     {

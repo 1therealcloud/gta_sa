@@ -32,7 +32,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 enum
 {
@@ -2115,14 +2114,6 @@ void CAEVehicleAudioEntity::InhibitCrzForTime(UInt32 Time)
 
 void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams &vp)
 {
-    // a replay plays back the vehicle's pedals, as there's no pad to read (CReplay::Mode 1)
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-    {
-        vp.ThisAccel = CLAMP(vp.pVehicle->m_fGasPedal, 0.0f, 1.0f) * 255.0f;
-        vp.ThisBrake = CLAMP(vp.pVehicle->m_fBrakePedal, 0.0f, 1.0f) * 255.0f;
-        return;
-    }
-
     if (!s_pPlayerDriver)
     {
         vp.ThisAccel = 0;

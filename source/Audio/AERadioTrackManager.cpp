@@ -31,7 +31,6 @@
 // through AEVehicleAudioEntity.h before the file includes Camera.h
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
-#include "../Control/replay.h"
 
 // the radio channel's streams (the hardware client's channel)
 enum eRadioStreams
@@ -552,10 +551,6 @@ void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
     Int32 GameClockDaysPassed, GameClockHoursPassed;
     UInt32 CurrentTimeMs;
 
-    // PC doesn't start the radio in a replay
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     if (pSettings->RadioType == AE_RADIO_ES)
         StartRadio(RS_POLICE_BAND, pSettings->BassSetting, pSettings->BassFactor, false);
     else if (pSettings->RadioType == AE_RADIO)
@@ -836,9 +831,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
     int CurrentStationID;
     char *pStationName;
 
-    // PC tests the replay where Android tests the vehicle for a BMX or a train
-    if (TIMER_NOT_PAUSED && !TheCamera.m_WideScreenOn && FindPlayerVehicle() &&
-        CReplay::Mode != REPLAY_MODE_PLAYBACK)
+    if (TIMER_NOT_PAUSED && !TheCamera.m_WideScreenOn && FindPlayerVehicle())
     {
         if (m_bDisplayNewStationName && IsVehicleRadioActive())
         {
@@ -1309,7 +1302,7 @@ void CAERadioTrackManager::CheckForStationRetune()
     if ((m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
          m_nRadioStatus == RADIO_PLAYING || m_bStationChangePending || m_nRetunesPending || m_nPreviousRetunesPending ||
          m_ActiveSettings.StationID == RS_OFF) &&
-        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive() && CReplay::Mode != REPLAY_MODE_PLAYBACK)
+        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive())
     {
         if (CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()->RadioType != AE_RADIO)
             return;

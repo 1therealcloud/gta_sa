@@ -33,7 +33,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
-#include "../Control/replay.h"
 #include "../Renderer/PostEffects.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
@@ -3625,7 +3624,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     if (bRWInitialised)
                     {
-                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
+                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter &&
                              !AudioEngine.IsBeatInfoPresent()) ||
                             1000.0f / RsGlobal.maxFPS < ms)
                         {

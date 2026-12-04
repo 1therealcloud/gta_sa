@@ -86,7 +86,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/Renderer.h"  // 407360-407380 CRenderer's
 #include "../Animation/CutsceneMgr.h"  // 407390 CCutsceneMgr::IsCutsceneProcessing
 #include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
-#include "../Control/replay.h"  // 4073e0 CReplay::IsPlayingBack
 #include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
 #include "../Control/cheat.h"  // 407400-407410 CCheat's
 #include "../Animation/AnimManager.h"
@@ -382,7 +381,7 @@ void CStreaming::Update()
     }
 
     if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == AREA_MAIN_MAP &&
-        !CReplay::IsPlayingBack() && height < 50.0f)
+        height < 50.0f)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors());
         if (!IsVeryBusy())

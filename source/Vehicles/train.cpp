@@ -60,7 +60,6 @@
 #include "../Core/PtrList.h"
 #include "../Collision/ColModel.h"
 #include "../Maths/matrix.h"
-#include "../Control/replay.h"
 
 // gbModelViewer
 #include "../FrontEnd/Frontend.h"
@@ -381,9 +380,6 @@ void CTrain::RemovePassenger(CPed *pPed)
 
 void CTrain::RemoveRandomPassenger()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     CPlayerPed *pPlayerPed = FindPlayerPed();
 
     if (pPlayerPed->m_pMyVehicle == this)

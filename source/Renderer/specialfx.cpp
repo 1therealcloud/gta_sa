@@ -614,17 +614,6 @@ void CSpecialFX::Render2DFXs()
     }
 }
 
-// PC only, with no name: CReplay::TriggerPlayback ends a camera flash with it
-// real name unknown: named from what it does: ends CSpecialFX::bSnapShotActive (PC only) (was sub_721d30)
-void EndSnapShot()
-{
-    if (CSpecialFX::bSnapShotActive)
-    {
-        CSpecialFX::bSnapShotActive = false;
-        CTimer::SetTimeScale(1.0f);
-    }
-}
-
 void CBulletTraces::Init()
 {
     for (Int32 C = 0; C < MAX_NUM_BULLET_TRACES; C++)

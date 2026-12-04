@@ -51,7 +51,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/ModelIds.h"
-#include "replay.h"
 
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
 // so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
@@ -144,9 +143,6 @@ void CGarages::Update()
 {
     Int32 Index;
     static UInt32 GarageToBeTidied = 0;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     if (CGameLogic::IsCoopGameGoingOn())
         return;

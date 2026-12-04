@@ -53,7 +53,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
-#include "replay.h"
 #include "../Renderer/specialfx.h"
 #include "../Core/Renderer.h"
 
@@ -152,7 +151,7 @@ void CEntryExitManager::ShutdownForRestart()
 void CEntryExitManager::Update()
 {
     bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
-                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == REPLAY_MODE_PLAYBACK || ms_bDisabled;
+                     CGameLogic::IsCoopGameGoingOn() || ms_bDisabled;
 
     if (ms_exitEnterState == EE_DOING_NOTHING)
     {

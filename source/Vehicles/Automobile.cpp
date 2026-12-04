@@ -71,7 +71,6 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 // The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
 // original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
@@ -7943,7 +7942,7 @@ void CAutomobile::ProcessSuspension()
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
     // not during a replay, on PC
-    if (GetModelIndex() == MODEL_RHINO && CReplay::Mode != REPLAY_MODE_PLAYBACK)
+    if (GetModelIndex() == MODEL_RHINO)
         nLoops = 3;
 
     while (nLoops > 0)

@@ -66,7 +66,6 @@
 #include "PlayerPed.h"
 #include <string.h>
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)
@@ -176,10 +175,6 @@ void CPopulation::Update(bool bAddPeds)
         CurrentWorldZone = POP_WORLD_ZONE_VEGAS;
         break;
     }
-
-    // PC does nothing more while a replay plays back (Android has no such test)
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     ManagePopulation();
     RemovePedsIfThePoolGetsFull();

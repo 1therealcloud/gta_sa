@@ -57,7 +57,6 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 #include "../RwStuff/TexturePool.h"
 #include <stdio.h>
 #include <string.h>
-#include "../Control/replay.h"
 
 #include "../Core/Main.h"
 
@@ -1858,7 +1857,7 @@ void CMenuManager::SwitchMenuOnAndOff()
     static UInt16 SavedDisablePlayerControls;
 
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU) &&
-         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
+         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() &&
          (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
     {

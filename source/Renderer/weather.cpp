@@ -30,7 +30,6 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Control/replay.h"
 
 // Names ours, not the original's (unconfirmed)
 #define WEATHER_LIST_LENGTH 64  // a region's weather list: one entry per game hour, so a cycle of 64 hours
@@ -148,35 +147,31 @@ void CWeather::Update()
     if (!(CTimer::m_FrameCounter & WEATHER_REGION_FRAME_MASK))
         UpdateWeatherRegion(NULL);
 
-    // PC only: a replay doesn't move the weather on
-    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
+    NewInterpolationValue = (CClock::GetGameClockMinutes() + CClock::GetGameClockSeconds() / 60.0f) / 60.0f;
+
+    if (NewInterpolationValue < InterpolationValue)
     {
-        NewInterpolationValue = (CClock::GetGameClockMinutes() + CClock::GetGameClockSeconds() / 60.0f) / 60.0f;
+        UpdateWeatherRegion(NULL);
 
-        if (NewInterpolationValue < InterpolationValue)
+        OldWeatherType = NewWeatherType;
+
+        if (ForcedWeatherType < 0)
         {
-            UpdateWeatherRegion(NULL);
-
-            OldWeatherType = NewWeatherType;
-
-            if (ForcedWeatherType < 0)
+            if (TheCamera.GetPosition().z < WORLD_INTERIOR_MIN_Z)
             {
-                if (TheCamera.GetPosition().z < WORLD_INTERIOR_MIN_Z)
-                {
-                    WeatherTypeInList = (WeatherTypeInList + 1) % WEATHER_LIST_LENGTH;
+                WeatherTypeInList = (WeatherTypeInList + 1) % WEATHER_LIST_LENGTH;
 
-                    Int8 *pWeatherList = FindWeatherTypesList();
-                    NewWeatherType = pWeatherList[WeatherTypeInList];
-                }
-            }
-            else
-            {
-                NewWeatherType = ForcedWeatherType;
+                Int8 *pWeatherList = FindWeatherTypesList();
+                NewWeatherType = pWeatherList[WeatherTypeInList];
             }
         }
-
-        InterpolationValue = NewInterpolationValue;
+        else
+        {
+            NewWeatherType = ForcedWeatherType;
+        }
     }
+
+    InterpolationValue = NewInterpolationValue;
 
     if (IsRainy(NewWeatherType) && IsRainy(OldWeatherType) && !CCullZones::CamNoRain() &&
         !(CCullZones::PlayerNoRain()) && UnderWaterness <= 0.0f && CGame::currArea == AREA_MAIN_MAP)

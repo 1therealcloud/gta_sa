@@ -730,7 +730,7 @@ void CGameLogic::Remove2ndPlayerIfPresent()
         delete CWorld::Players[1].pPed;
         CWorld::Players[1].pPed = NULL;
 
-        CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+        CClothes::RebuildPlayer(CWorld::Players[0].pPed);
         CWorld::Players[0].pPed->m_nPedFlags.CantBeKnockedOffBike = KNOCKOFFBIKE_DEFAULT;
     }
     n2PlayerPedInFocus = 2;
@@ -803,7 +803,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
 
     pPlayerPed->m_nFlags.bRemoveFromWorld = false;
     pPlayerPed->ClearWeaponTarget();
-    pPlayerPed->SetInitialState(false);
+    pPlayerPed->SetInitialState();
     pPlayerPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPlayerPed->GetPedType());
 
     CCarCtrl::ClearInterestingVehicleList();
@@ -853,7 +853,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     if (pClothes->GetModel(CLOTHES_EXTRA1))
     {
         pClothes->SetTextureAndModel((UInt32)0, (UInt32)0, CLOTHES_TEX_EXTRA1);
-        CClothes::RebuildPlayer(pPlayerPed, false);
+        CClothes::RebuildPlayer(pPlayerPed);
     }
     else
         CClothes::RebuildPlayerIfNeeded(pPlayerPed);

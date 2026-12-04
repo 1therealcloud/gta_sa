@@ -9,7 +9,6 @@
 #include "conversations.h"
 #include "record.h"
 #include "remote.h"
-#include "replay.h"
 #include "tag.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
@@ -803,9 +802,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         return 0;
     case COMMAND_BUILD_PLAYER_MODEL:
         CollectParameters(1);
-        CClothes::RebuildPlayer(CWorld::Players[ScriptParams[0]].pPed, false);
-        // PC starts the replay buffer again
-        CReplay::Init();
+        CClothes::RebuildPlayer(CWorld::Players[ScriptParams[0]].pPed);
         return 0;
     case COMMAND_PLANE_ATTACK_PLAYER:
         CollectParameters(3);

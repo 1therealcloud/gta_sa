@@ -21,7 +21,6 @@
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
 #include "../Control/remote.h"
-#include "../Control/replay.h"
 #include "../Control/bridge.h"
 #include "../Control/pathfind.h"
 #include "../Control/script.h"
@@ -622,7 +621,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
         CProjectileInfo::RemoveAllProjectiles();
         CWorld::SetAllCarsCanBeDamaged(false);
         CWorld::ExtinguishAllCarFiresInArea(GetPos(), ExtinguishRange);
-        CReplay::DisableReplays();
         pPed->ClearWeaponTarget();
     }
     else
@@ -639,7 +637,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
         pPed->SetPlayerCanBeDamaged(true);
 
         CWorld::SetAllCarsCanBeDamaged(true);
-        CReplay::EnableReplays();
     }
 }
 
@@ -958,9 +955,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     Int32 LoopX, LoopY;
     UInt32 CurrentTime, Difference;
     Bool8 ResetTaxiTimer = TRUE;  // unused: libGTASA's DWARF (249, const 1)
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     pPad = CPad::GetPad(PlayerNumber);
 

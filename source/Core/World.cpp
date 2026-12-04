@@ -62,7 +62,6 @@
 #include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
-#include "../Control/replay.h"
 
 CPlayerInfo CWorld::Players[2];
 uint8 CWorld::PlayerInFocus;
@@ -1742,12 +1741,28 @@ void CWorld::Process()
 
     g_LoadMonitor.StartTimer(eCollision);
 
-    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-    {
-        // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
-        // one that marks those as stuck
-        bNoMoreCollisionTorque = false;
+    // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
+    // one that marks those as stuck
+    bNoMoreCollisionTorque = false;
 
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (!pEntity->GetIsInSafePosition())
+        {
+            pEntity->ProcessCollision();
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
+        }
+    }
+
+    bNoMoreCollisionTorque = true;
+
+    for (int32 i = 0; i < WORLD_NUM_COLLISION_PASSES; i++)
+    {
         pNode = ms_listMovingEntityPtrs.GetHeadPtr();
         while (pNode)
         {
@@ -1761,108 +1776,74 @@ void CWorld::Process()
                 pEntity->UpdateRwFrame();
             }
         }
+    }
 
-        bNoMoreCollisionTorque = true;
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
 
-        for (int32 i = 0; i < WORLD_NUM_COLLISION_PASSES; i++)
+        if (!pEntity->GetIsInSafePosition())
         {
-            pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-            while (pNode)
-            {
-                pEntity = (CEntity *)pNode->GetPtr();
-                pNode = pNode->GetNextPtr();
+            pEntity->SetIsStuck(true);
+            pEntity->ProcessCollision();
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
 
-                if (!pEntity->GetIsInSafePosition())
-                {
-                    pEntity->ProcessCollision();
-                    pEntity->UpdateRwMatrix();
-                    pEntity->UpdateRwFrame();
-                }
-            }
+            if (!pEntity->GetIsInSafePosition())
+                pEntity->SetIsStuck(true);
         }
+    }
 
-        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-        while (pNode)
+    // Then two passes pushing out what's still colliding. What the second can't free is stuck, and a player
+    // stuck there also slows down
+    bSecondShift = false;
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (!pEntity->GetIsInSafePosition())
         {
-            pEntity = (CEntity *)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
+            pEntity->ProcessShift();
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
+
+            if (!pEntity->GetIsInSafePosition())
+                pEntity->SetIsStuck(true);
+        }
+    }
+
+    bSecondShift = true;
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (!pEntity->GetIsInSafePosition())
+        {
+            pEntity->ProcessShift();
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
 
             if (!pEntity->GetIsInSafePosition())
             {
                 pEntity->SetIsStuck(true);
-                pEntity->ProcessCollision();
-                pEntity->UpdateRwMatrix();
-                pEntity->UpdateRwFrame();
 
-                if (!pEntity->GetIsInSafePosition())
-                    pEntity->SetIsStuck(true);
-            }
-        }
-
-        // Then two passes pushing out what's still colliding. What the second can't free is stuck, and a player
-        // stuck there also slows down
-        bSecondShift = false;
-
-        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-        while (pNode)
-        {
-            pEntity = (CEntity *)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
-
-            if (!pEntity->GetIsInSafePosition())
-            {
-                pEntity->ProcessShift();
-                pEntity->UpdateRwMatrix();
-                pEntity->UpdateRwFrame();
-
-                if (!pEntity->GetIsInSafePosition())
-                    pEntity->SetIsStuck(true);
-            }
-        }
-
-        bSecondShift = true;
-
-        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-        while (pNode)
-        {
-            pEntity = (CEntity *)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
-
-            if (!pEntity->GetIsInSafePosition())
-            {
-                pEntity->ProcessShift();
-                pEntity->UpdateRwMatrix();
-                pEntity->UpdateRwFrame();
-
-                if (!pEntity->GetIsInSafePosition())
+                if (pEntity->TreatAsPlayerForCollisions())
                 {
-                    pEntity->SetIsStuck(true);
-
-                    if (pEntity->TreatAsPlayerForCollisions())
-                    {
-                        CPhysical *pPhysicalTemp = (CPhysical *)pEntity;
-                        pPhysicalTemp->m_vecMoveSpeed *=
-                            CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
-                        pPhysicalTemp->ApplyMoveSpeed();
-                        pPhysicalTemp->ApplyTurnSpeed();
-                    }
+                    CPhysical *pPhysicalTemp = (CPhysical *)pEntity;
+                    pPhysicalTemp->m_vecMoveSpeed *=
+                        CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
+                    pPhysicalTemp->ApplyMoveSpeed();
+                    pPhysicalTemp->ApplyTurnSpeed();
                 }
             }
-        }
-    }
-    else
-    {
-        // A replay being played back sets everything where it was: no collision, and everything is in a safe
-        // position
-        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-        while (pNode)
-        {
-            pEntity = (CEntity *)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
-
-            pEntity->SetIsInSafePosition(true);
-            pEntity->UpdateRwMatrix();
-            pEntity->UpdateRwFrame();
         }
     }
 

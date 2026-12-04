@@ -22,7 +22,6 @@
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxManager.h"
 #include "../Control/cheat.h"
-#include "../Control/replay.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
@@ -923,9 +922,6 @@ void CBike::ProcessControl()
     nBrakesOn = 0;
     m_nBikeFlags.bPlayerBoost = false;
     m_nVehicleFlags.bRestingOnPhysical = false;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     ProcessCarAlarm();
 

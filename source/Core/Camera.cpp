@@ -95,7 +95,6 @@
 #include "../Maths/Rect.h"
 #include "../skeleton/skeleton.h"
 #include "../Renderer/HierarchyIds.h"
-#include "../Control/replay.h"
 // gbBigWhiteDebugLightSwitchedOn, which Android's Camera.cpp declares in the file (its 4250): +3 on gHandShaker and +2
 // on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
 #include "Globals.h"
@@ -12840,7 +12839,7 @@ void CCamera::CamControl()
                     // pWidgetRegionLook are mobile's HID-click and touch-pinch car zoom here (Android's text); PC
                     // cycles m_nCarZoom with the camera-mode buttons alone (rvn2, 2026-11-21)
                     if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
-                    && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
+                    && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
                     && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
                     {
                         if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
@@ -13192,7 +13191,7 @@ void CCamera::CamControl()
                 // HID-click and touch-pinch ped zoom here (Android's text); PC cycles m_nPedZoom with the camera-mode
                 // buttons alone (rvn2, 2026-11-21)
                 if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
-                && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
+                && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
                 && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
                 {
                     if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
@@ -14452,7 +14451,7 @@ void CCamera::CamControl()
     }
     if ((ModeAtStartOfCamControl!=Cams[ActiveCam].Mode)||(JustGoneOutOfObbeCam)||(Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED)||(Cams[ActiveCam].Mode==CCam::MODE_CAM_ON_A_STRING))
     {
-        if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == REPLAY_MODE_PLAYBACK))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
+        if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
         {
             if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
             {

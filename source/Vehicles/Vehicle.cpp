@@ -68,7 +68,6 @@
 #include "../Maths/Vector2D.h"
 #include "../Weapons/Weapon.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Control/replay.h"
 #include "../FrontEnd/Radar.h"
 #include "../Core/ropes.h"
 #include "../Renderer/Coronas.h"
@@ -473,7 +472,6 @@ CVehicle::~CVehicle()
 {
     UInt16 passenger_loop;
 
-    CReplay::RecordVehicleDeleted(this);
 
     CarAlarmState = 0;
 
@@ -7130,7 +7128,7 @@ void CVehicle::FillVehicleWithPeds(bool bBigPeds)
         MI = 0;
         CStats::SetStatValue(FAT, 1000.0f);
         pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
-        CClothes::RebuildPlayer(pPlayer, false);
+        CClothes::RebuildPlayer(pPlayer);
     }
     else
         MI = MODEL_WMOST;

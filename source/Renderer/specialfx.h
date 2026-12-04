@@ -11,9 +11,6 @@
 
 class CEntity;
 
-// PC only: ends CSpecialFX::bSnapShotActive (specialfx.cpp)
-void EndSnapShot();
-
 // The special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3D
 // markers and direction arrows (the script's), the 3D markers, the checkpoints and CLightFxs's lights. Real names
 // unknown: Android has the literals (CBrightLights' and CShinyTexts' sizes are the DWARF's, in their classes)

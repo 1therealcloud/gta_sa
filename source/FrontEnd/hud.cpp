@@ -61,7 +61,6 @@ int IsInRange10To15(int n) // real name unknown: named from what it does; nothin
 #include <stdlib.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 // Android has eight big-message rows where this build has seven (messages.h has BIG_MESSAGE_5 to 7): its BIG_MESSAGE_8
 // is a row of its own (drawn at the top of the screen), while this build's row 6 is its BIG_MESSAGE_7 (value 6 in
@@ -300,7 +299,7 @@ void CHud::SetZoneName(char *pZoneName, bool8 forced)
 
 void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
         CCutsceneMgr::IsCutsceneRunning())
         return;
 
@@ -341,7 +340,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -371,7 +370,7 @@ void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPerm
 {
     char String[800];
 
-    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
+    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -1560,7 +1559,7 @@ void CHud::DrawBustedWastedMessage()
 
 void CHud::Draw()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
+    if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
         gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
         return;
 
@@ -1828,7 +1827,7 @@ void CHud::DrawAfterFade()
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 
-    if (CTimer::m_UserPause || CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto)
+    if (CTimer::m_UserPause || CWeapon::ms_bTakePhoto)
         return;
 
     if ((!FindPlayerVehicle() || (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE &&

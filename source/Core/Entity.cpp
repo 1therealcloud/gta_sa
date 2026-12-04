@@ -30,7 +30,6 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "../Collision/ColModel.h"
 #include "../Control/entryexits.h"
 #include "../Control/pickups.h"
-#include "../Control/replay.h"
 #include "../Control/script.h"
 #include "../Effects/fx.h"
 #include "../ModelInfo/ClumpModelInfo.h"
@@ -714,22 +713,18 @@ void CEntity::PreRender()
         }
         else if (m_nModelIndex == MODEL_MISSILE)  // the missile
         {
-            // PC only: nothing during a replay's playback
-            if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-            {
-                CVector TempCoors = GetPosition();
-                float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
-                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f,
-                                                  0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f, false,
-                                                  1.0f, NULL, false);
-                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I,
-                                       I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
-                CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
-                                         I * 6.0f, 300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR],
-                                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0,
-                                         0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
-                                         false, false);
-            }
+            CVector TempCoors = GetPosition();
+            float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
+            CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f,
+                                              0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f, false,
+                                              1.0f, NULL, false);
+            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I,
+                                   I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
+            CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
+                                     I * 6.0f, 300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR],
+                                     CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0,
+                                     0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
+                                     false, false);
         }
         else if (m_nModelIndex == MI_FLARE)
         {

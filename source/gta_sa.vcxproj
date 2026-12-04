@@ -192,7 +192,6 @@
     <ClCompile Include="Control\pickups.cpp" />
     <ClCompile Include="Control\record.cpp" />
     <ClCompile Include="Control\remote.cpp" />
-    <ClCompile Include="Control\replay.cpp" />
     <ClCompile Include="Control\restart.cpp" />
     <ClCompile Include="Control\roadblocks.cpp" />
     <ClCompile Include="Control\Route.cpp" />
@@ -577,7 +576,6 @@
     <ClInclude Include="Control\pickups.h" />
     <ClInclude Include="Control\record.h" />
     <ClInclude Include="Control\remote.h" />
-    <ClInclude Include="Control\replay.h" />
     <ClInclude Include="Control\restart.h" />
     <ClInclude Include="Control\roadblocks.h" />
     <ClInclude Include="Control\Route.h" />

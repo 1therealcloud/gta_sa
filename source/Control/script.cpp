@@ -11,7 +11,6 @@
 #include "pathfind.h"
 #include "pickups.h"
 #include "record.h"
-#include "replay.h"
 #include "restart.h"
 #include "roadblocks.h"
 #include "../Buildings/IplStore.h"
@@ -3921,9 +3920,6 @@ void CTheScripts::Process()
     UInt32 Timer;
     UInt32 TimeStep;
     UInt16 loop, loop2;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     CommandsExecuted = 0;
     ScriptsUpdated = 0;

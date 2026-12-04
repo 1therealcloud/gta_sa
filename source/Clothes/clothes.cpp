@@ -404,33 +404,32 @@ void CClothes::RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId)
     ConstructPedModel(modelId, *pPlayer->GetPlayerData()->m_pClothes, NULL, true);
 }
 
-void CClothes::RebuildPlayer(CPlayerPed *pPlayer, bool bForReplay)
+void CClothes::RebuildPlayer(CPlayerPed *pPlayer)
 {
 #pragma todo("patched by SA-MP: CClothes::RebuildPlayer is a ret at 0x005A82C0")
     // SA-MP patches GTA's CClothes::RebuildPlayer (0x005A82C0) to `ret`.
     // Keep the same behavior here: player clothing rebuilds can touch TXDs that
     // are not available in the multiplayer setup.
     (void)pPlayer;
-    (void)bForReplay;
 }
 
 void CClothes::RebuildPlayerIfNeeded(CPlayerPed *pPlayer)
 {
     if (pPlayer->GetPlayerData()->m_pClothes->GetFatStat() != CStats::GetStatValue(STAT_FAT) ||
         pPlayer->GetPlayerData()->m_pClothes->GetStrengthStat() != CStats::GetStatValue(STAT_MUSCLE))
-        RebuildPlayer(pPlayer, false);
+        RebuildPlayer(pPlayer);
 }
 
 void SetFatStat(float fat)
 {
     CStats::SetStatValue(STAT_FAT, fat);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
 }
 
 void SetMuscleStat(float muscle)
 {
     CStats::SetStatValue(STAT_MUSCLE, muscle);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
 }
 
 void TryClothes(const char *pTex, const char *pModel, const char *pSection)
@@ -459,7 +458,7 @@ void TryClothes(const char *pTex, const char *pModel, const char *pSection)
         pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_HAT);
     if (!strcmp(pSection, "extra1"))
         pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_EXTRA1);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
 }
 
 void TryTattoo(const char *pTex, const char *pTattoo)
@@ -473,5 +472,5 @@ void TryTattoo(const char *pTex, const char *pTattoo)
         return;
 
     pData->m_pClothes->SetTextureAndModel(pTex, NULL, tattoo + CLOTHES_TEX_TATTOOS1 - 1);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
 }

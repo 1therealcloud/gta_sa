@@ -9,7 +9,6 @@
 #include "pickups.h"
 #include "../Core/Camera.h"
 #include "gamelogic.h"
-#include "replay.h"
 #include "darkel.h"
 #include "script.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -135,9 +134,6 @@ void CPickups::ReInit()
 void CPickups::Update()
 {
     Int32 Batch, Index;
-
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
 
     Batch = CTimer::m_FrameCounter % 32;
     for (Index = Batch * NUMPICKUPS / 32; Index < (Batch + 1) * NUMPICKUPS / 32; Index++)

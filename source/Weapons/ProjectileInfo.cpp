@@ -33,7 +33,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "Weapon.h"
 #include "../Core/ModelIds.h"
-#include "../Control/replay.h"
 
 CProjectileInfo gaProjectileInfo[MAX_PROJECTILES];
 CProjectile *CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];
@@ -475,9 +474,6 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
 void CProjectileInfo::Update()
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
     for (int32 i = 0; i < MAX_PROJECTILES; i++)
     {
         CProjectile *pProj = ms_apProjectile[i];

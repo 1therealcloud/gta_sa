@@ -21,7 +21,6 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
-#include "../Control/replay.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Renderer/specialfx.h"
 #include "Renderer.h"
@@ -675,7 +674,7 @@ void RenderEffects()
 
     CWeaponEffects::Render();
 
-    if (CReplay::Mode != REPLAY_MODE_PLAYBACK && !CPad::GetPad(0)->IsDisabled())
+    if (!CPad::GetPad(0)->IsDisabled())
         FindPlayerPed()->DrawTriangleForMouseRecruitPed();
 
     CSpecialFX::Render();
@@ -701,7 +700,6 @@ void Render2dStuff()
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-    CReplay::Display();
 
     CPopCycle::Display();
 

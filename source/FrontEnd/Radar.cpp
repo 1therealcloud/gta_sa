@@ -41,6 +41,7 @@
 #include <rwcore.h>
 #include <stdio.h>
 #include "../Core/ModelIds.h"
+#include "../Network/nethooks.h"
 
 // in the reverse of the original's .bss order (ba8300-ba86bb), as the precompiled header lays out the last defined
 // first
@@ -1868,6 +1869,8 @@ void CRadar::DrawRadarMap()
         gTransformSin = tempSin;
         gTransformCos = tempCos;
     }
+
+    NetHook_DrawRadarAreas(); // sa-mp: gang zones under the blips
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
 }

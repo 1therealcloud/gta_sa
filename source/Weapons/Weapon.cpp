@@ -6,6 +6,7 @@
 #include "ProjectileInfo.h"
 #include "WeaponEffects.h"
 #include "WeaponInfo.h"
+#include "../Network/nethooks.h"
 #include "explosion.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -1037,6 +1038,9 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     if (pEntity && pEntity->GetIsTypePed())
         pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, ((CPed *)pEntity)->GetWeaponSkill());
+
+    // sa-mp: bullet sync
+    NetHook_BulletFired(pEntity, pHitEntity, *pShotOrigin, *pShotTarget, m_eWeaponType);
 
     CPlayerPed *pPlayerPed = NULL;
     if (pEntity && pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())

@@ -35,6 +35,7 @@
 #include "../Task/Task.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
@@ -286,6 +287,13 @@ Bool8 CPlayerPed::CanPlayerStartMission()
 
 void CPlayerPed::ProcessControl()
 {
+    // sa-mp: swap in a remote player's synced pad/aim for this call
+    struct NetControlScope
+    {
+        CPlayerPed *p;
+        bool b;
+        ~NetControlScope() { if (b) NetHook_PlayerPedProcessControlEnd(p); }
+    } netScope = {this, NetHook_PlayerPedProcessControlBegin(this)};
     // native PLAYER_PARACHUTE, ahead of the physics as the script ran; only peds with a pad (remote peds have none)
     if (GetPadFromPlayer())
         CPedParachute::Update(this, GetPadFromPlayer());

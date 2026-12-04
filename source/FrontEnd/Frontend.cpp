@@ -63,6 +63,7 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
 #include "../Audio/AEUserRadioTrackManager.h"
+#include "../Network/gangzonepool.h"
 
 // Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
 // Its empty constructor's copy is 574330.
@@ -1568,6 +1569,7 @@ void CMenuManager::PrintMap()
 
     if (status || !InOptionsMenu)
     {
+        NetDrawGangZones(true); // sa-mp: gang zones on the full map
         if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }

@@ -58,6 +58,9 @@
     <Filter Include="ModelInfo">
       <UniqueIdentifier>{0603a64f-9071-4a44-b309-eeaa45e6271e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{6b1f3c2e-8a4d-4e7b-9c51-2d0e7f4a9b13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Scripts">
       <UniqueIdentifier>{24e1ded9-c2a8-4678-a96a-09ec58013f26}</UniqueIdentifier>
     </Filter>
@@ -1188,6 +1191,60 @@
     <ClCompile Include="Scripts\Objects\Blackjack.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Network\netcheckpoints.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\actorpool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gangzonepool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui_stubs.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\labelpool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\localplayer.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\menupool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\netgame.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\netrpc.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\netutil.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\objectpool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\pickuppool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\playerpool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\remoteplayer.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\rpcids.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\scriptrpc.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\textdrawpool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\vehiclepool.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -2291,6 +2348,66 @@
     </ClInclude>
     <ClInclude Include="Scripts\Objects\Blackjack.h">
       <Filter>Scripts\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netcheckpoints.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\actorpool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gangzonepool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\guiinterface.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\labelpool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\localplayer.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\menupool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netgame.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\nethooks.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netrpc.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netutil.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\objectpool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\pickuppool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\playerpool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\remoteplayer.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\rpcids.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\scriptrpc.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\synchronization.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\textdrawpool.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\vehiclepool.h">
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

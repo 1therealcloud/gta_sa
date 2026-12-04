@@ -1,0 +1,58 @@
+#pragma once
+
+#include "netgame.h"
+
+#define MAX_MENU_ITEMS 12
+#define MAX_MENU_LINE 32
+#define MAX_COLUMNS 2
+
+#pragma pack(push, 1)
+// wire layout of the InitMenu interaction block (0.3.7)
+struct MENU_INT
+{
+    BOOL bMenu;
+    BOOL bRow[MAX_MENU_ITEMS];
+    BOOL bPadding[8 - ((MAX_MENU_ITEMS + 1) % 8)];
+};
+#pragma pack(pop)
+
+// sa-mp side data of one script menu, shown through the engine's CMenuSystem
+struct NetMenu
+{
+    BYTE byteMenuID;
+    char szTitle[MAX_MENU_LINE];
+    char szItems[MAX_MENU_ITEMS][MAX_COLUMNS][MAX_MENU_LINE];
+    char szHeaders[MAX_COLUMNS][MAX_MENU_LINE];
+    bool bItemEnabled[MAX_MENU_ITEMS];
+    MENU_INT interaction;
+    float fXPos, fYPos;
+    float fCol1Width, fCol2Width;
+    BYTE byteColumns;
+    BYTE byteColCount[MAX_COLUMNS];
+};
+
+class CMenuPool
+{
+public:
+    CMenuPool();
+    ~CMenuPool();
+
+    NetMenu *New(BYTE byteMenuID, const char *szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT *pInteraction);
+    bool Delete(BYTE byteMenuID);
+    void ShowMenu(BYTE byteMenuID);
+    void HideMenu(BYTE byteMenuID);
+    void Process();
+
+    NetMenu *GetAt(BYTE byteMenuID) { return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID] ? m_pMenus[byteMenuID] : nullptr; }
+    bool GetSlotState(BYTE byteMenuID) { return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID]; }
+
+    void SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char *szTitle);
+    void AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char *szText);
+
+private:
+    NetMenu *m_pMenus[MAX_MENUS];
+    bool m_bMenuSlotState[MAX_MENUS];
+    BYTE m_byteCurrentMenu;   // MAX_MENUS when none
+    BYTE m_byteExited;
+    int m_iEngineMenu;        // CMenuSystem panel id, -1 when none
+};

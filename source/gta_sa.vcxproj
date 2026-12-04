@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -72,12 +72,12 @@
       <SubSystem>Windows</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -96,10 +96,28 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Network\netcheckpoints.cpp" />
+    <ClCompile Include="Network\actorpool.cpp" />
+    <ClCompile Include="Network\gangzonepool.cpp" />
+    <ClCompile Include="Network\gui_stubs.cpp" />
+    <ClCompile Include="Network\labelpool.cpp" />
+    <ClCompile Include="Network\localplayer.cpp" />
+    <ClCompile Include="Network\menupool.cpp" />
+    <ClCompile Include="Network\netgame.cpp" />
+    <ClCompile Include="Network\netrpc.cpp" />
+    <ClCompile Include="Network\netutil.cpp" />
+    <ClCompile Include="Network\objectpool.cpp" />
+    <ClCompile Include="Network\pickuppool.cpp" />
+    <ClCompile Include="Network\playerpool.cpp" />
+    <ClCompile Include="Network\remoteplayer.cpp" />
+    <ClCompile Include="Network\rpcids.cpp" />
+    <ClCompile Include="Network\scriptrpc.cpp" />
+    <ClCompile Include="Network\textdrawpool.cpp" />
+    <ClCompile Include="Network\vehiclepool.cpp" />
     <ClCompile Include="Animation\AnimBlendAssocGroup.cpp" />
     <ClCompile Include="Animation\AnimBlendAssociation.cpp" />
     <ClCompile Include="Animation\AnimBlendClumpData.cpp" />
@@ -461,6 +479,26 @@
     <ClCompile Include="win\protCheck.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Network\netcheckpoints.h" />
+    <ClInclude Include="Network\actorpool.h" />
+    <ClInclude Include="Network\gangzonepool.h" />
+    <ClInclude Include="Network\guiinterface.h" />
+    <ClInclude Include="Network\labelpool.h" />
+    <ClInclude Include="Network\localplayer.h" />
+    <ClInclude Include="Network\menupool.h" />
+    <ClInclude Include="Network\netgame.h" />
+    <ClInclude Include="Network\nethooks.h" />
+    <ClInclude Include="Network\netrpc.h" />
+    <ClInclude Include="Network\netutil.h" />
+    <ClInclude Include="Network\objectpool.h" />
+    <ClInclude Include="Network\pickuppool.h" />
+    <ClInclude Include="Network\playerpool.h" />
+    <ClInclude Include="Network\remoteplayer.h" />
+    <ClInclude Include="Network\rpcids.h" />
+    <ClInclude Include="Network\scriptrpc.h" />
+    <ClInclude Include="Network\synchronization.h" />
+    <ClInclude Include="Network\textdrawpool.h" />
+    <ClInclude Include="Network\vehiclepool.h" />
     <ClInclude Include="Scripts\World.h" />
     <ClInclude Include="Animation\AnimBlendAssocGroup.h" />
     <ClInclude Include="Animation\AnimBlendAssociation.h" />
@@ -835,6 +873,11 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="win\gta_sa.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\third-party\RakNet.vcxproj">
+      <Project>{781B4154-2BF0-4E95-9F30-F2D453B818B5}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

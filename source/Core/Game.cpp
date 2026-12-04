@@ -109,6 +109,7 @@
 #include "../Renderer/StencilShadows.h"
 // MessageLoop
 #include "../win/osw.h"
+#include "../Network/netgame.h" // sa-mp
 
 class CAutomobile;
 class CBoat;
@@ -340,6 +341,8 @@ void CGame::Process()
         g_waterCreatureMan.Update(CTimer::GetTimeStepInSeconds());
     }
 
+    NetGameProcess(); // sa-mp: starts on the first playing frame
+
     CWaterLevel::PreRenderWater();
 }
 
@@ -508,6 +511,8 @@ bool CGame::CanSeeWaterFromCurrArea()
 
 bool CGame::Shutdown()
 {
+    NetGameShutdown(); // sa-mp
+
     g_breakMan.Exit();
     g_interiorMan.Exit();
     g_waterCreatureMan.Exit();

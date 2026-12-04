@@ -1,0 +1,31 @@
+#pragma once
+
+// explicit calls from engine code into the net game; all return the engine default when not connected
+
+class CPed;
+class CPlayerPed;
+class CVehicle;
+class CEntity;
+class CVector;
+
+// Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
+// returns true when state was swapped and NetHook_PlayerPedProcessControlEnd must be called (remoteplayer.cpp)
+bool NetHook_PlayerPedProcessControlBegin(CPlayerPed *pPed);
+void NetHook_PlayerPedProcessControlEnd(CPlayerPed *pPed);
+
+// local player asks to enter a vehicle as driver; false cancels it (locked, etc.) (localplayer.cpp)
+bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger);
+// local player starts leaving its vehicle (localplayer.cpp)
+void NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
+
+// damage dealt to pVictim by pAttacker; true blocks the engine from applying it (localplayer.cpp)
+bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
+
+// an instant hit weapon fired by pShooter hit pHitEntity (may be null) at vecHit (localplayer.cpp)
+void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon);
+
+// Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
+void NetHook_PickupCollected(int iIndex);
+
+// radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
+void NetHook_DrawRadarAreas();

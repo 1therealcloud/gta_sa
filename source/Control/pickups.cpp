@@ -52,6 +52,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
+#include "../Network/nethooks.h"
 
 typedef struct
 {
@@ -627,6 +628,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
 
                 if (bPickedUp)
                 {
+                    NetHook_PickupCollected((Int32)(this - CPickups::aPickUps)); // sa-mp: report pickup to server
                     if (Type != PICKUP_COLLECTABLE1 && Type != PICKUP_MONEY && Type != PICKUP_MINE_INACTIVE &&
                         Type != PICKUP_MINE_ARMED && Type != PICKUP_NAUTICAL_MINE_INACTIVE &&
                         Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_FLOATINGPACKAGE_FLOATING &&

@@ -34,7 +34,6 @@
 #include "../Control/shopping.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/Streaming.h"
-#include "../Control/stuntjump.h"
 #include "../Control/tag.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
@@ -305,7 +304,6 @@ void CGame::Process()
 
             CGarages::Update();
             CEntryExitManager::Update();
-            CStuntJumpManager::Update();
             CBirds::Update();
 
             CSpecialFX::Update();
@@ -539,7 +537,6 @@ bool CGame::Shutdown()
     CSpecialFX::Shutdown();
     CGarages::Shutdown();
 
-    CStuntJumpManager::Shutdown();
     CMovingThings::Shutdown();
 
     CWeapon::ShutdownWeapons();

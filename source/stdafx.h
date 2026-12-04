@@ -44,5 +44,4 @@
 #include "Renderer/Streaming.h"
 #include "Control/shopping.h"
 #include "Collision/ColStore.h"
-#include "Control/stuntjump.h"
 #include "FrontEnd/loadingscreen.h"

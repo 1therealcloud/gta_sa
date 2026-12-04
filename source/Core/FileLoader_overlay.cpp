@@ -22,7 +22,6 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Control/script.h"
-#include "../Control/stuntjump.h"
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
 // The model info headers in the order of the original's copies: CAtomicModelInfo's setters (5b32f0-5b3410), CTimeInfo's
@@ -695,26 +694,6 @@ void CFileLoader::LoadGarage(const char *pLine)
     if (sscanf(pLine, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &ztop, &flag, &type,
                cBuffer) == 11)
         CGarages::AddOne(x1, y1, z1, x2, y2, x3, y3, ztop, type, 0, cBuffer, flag);
-}
-
-void CFileLoader::LoadStuntJump(const char *pLine)
-{
-    float fCamX, fCamY, fCamZ;
-    float fStartMinX, fStartMinY, fStartMinZ;
-    float fStartMaxX, fStartMaxY, fStartMaxZ;
-    float fEndMinX, fEndMinY, fEndMinZ;
-    float fEndMaxX, fEndMaxY, fEndMaxZ;
-    int32 iScore;
-
-    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &fStartMinX, &fStartMinY, &fStartMinZ,
-               &fStartMaxX, &fStartMaxY, &fStartMaxZ, &fEndMinX, &fEndMinY, &fEndMinZ, &fEndMaxX, &fEndMaxY, &fEndMaxZ,
-               &fCamX, &fCamY, &fCamZ, &iScore) == 16)
-    {
-        CStuntJumpManager::AddOne(
-            CBoundBox(CVector(fStartMinX, fStartMinY, fStartMinZ), CVector(fStartMaxX, fStartMaxY, fStartMaxZ)),
-            CBoundBox(CVector(fEndMinX, fEndMinY, fEndMinZ), CVector(fEndMaxX, fEndMaxY, fEndMaxZ)),
-            CVector(fCamX, fCamY, fCamZ), iScore);
-    }
 }
 
 void CFileLoader::LoadPickup(const char *pLine)
@@ -2111,7 +2090,7 @@ void CFileLoader::LoadScene(const char *pFilename)
                     // Consume the section without creating ambient cars.
                     break;
                 case LOADING_STUNTJUMPS:
-                    LoadStuntJump(pLine);
+                    // consume the section, no unique stunt jumps
                     break;
                 case LOADING_TIMECYCLEMODS:
                     LoadTimeCyclesModifier(pLine);

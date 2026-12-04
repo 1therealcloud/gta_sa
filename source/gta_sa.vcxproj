@@ -208,7 +208,6 @@
     <ClCompile Include="Control\scriptdebug.cpp" />
     <ClCompile Include="Control\setpieces.cpp" />
     <ClCompile Include="Control\shopping.cpp" />
-    <ClCompile Include="Control\stuntjump.cpp" />
     <ClCompile Include="Control\stunts.cpp" />
     <ClCompile Include="Control\tag.cpp" />
     <ClCompile Include="Control\trafficlights.cpp" />
@@ -575,7 +574,6 @@
     <ClInclude Include="Control\script.h" />
     <ClInclude Include="Control\setpieces.h" />
     <ClInclude Include="Control\shopping.h" />
-    <ClInclude Include="Control\stuntjump.h" />
     <ClInclude Include="Control\tag.h" />
     <ClInclude Include="Control\trafficlights.h" />
     <ClInclude Include="Core\Accident.h" />

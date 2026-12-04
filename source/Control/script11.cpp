@@ -44,9 +44,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
-// stuntjump.h after Streaming.h: the original's copies have CBoundBox's constructor (470100) after
-// CStreaming::SetMissionDoesntRequireScript (4700e0) and ahead of TaskPlayer.h's CTaskSimpleSwim::SetTargetPos (470130)
-#include "stuntjump.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/specialfx.h"
@@ -2234,16 +2231,6 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     case COMMAND_ADD_STUNT_JUMP:
     {
         CollectParameters(16);
-        CVector vStart(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]);
-        CVector vStartRadius(*(float *)&ScriptParams[3], *(float *)&ScriptParams[4], *(float *)&ScriptParams[5]);
-        CBoundBox bbStartBox(vStart - vStartRadius, vStart + vStartRadius);
-        CVector vEnd(*(float *)&ScriptParams[6], *(float *)&ScriptParams[7], *(float *)&ScriptParams[8]);
-        CVector vEndRadius(*(float *)&ScriptParams[9], *(float *)&ScriptParams[10], *(float *)&ScriptParams[11]);
-        CBoundBox bbEndBox(vEnd - vEndRadius, vEnd + vEndRadius);
-        NewX = *(float *)&ScriptParams[12];
-        NewY = *(float *)&ScriptParams[13];
-        NewZ = *(float *)&ScriptParams[14];
-        CStuntJumpManager::AddOne(bbStartBox, bbEndBox, CVector(NewX, NewY, NewZ), ScriptParams[15]);
         return 0;
     }
     case COMMAND_SET_OBJECT_COORDINATES_AND_VELOCITY:

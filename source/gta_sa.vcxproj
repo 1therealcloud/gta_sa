@@ -308,6 +308,7 @@
     <ClCompile Include="Objects\BreakObject.cpp" />
     <ClCompile Include="Scripts\Brains.cpp" />
     <ClCompile Include="Scripts\ScriptDraw.cpp" />
+    <ClCompile Include="Scripts\Objects\SlotMachine.cpp" />
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp" />
     <ClCompile Include="Scripts\Peds\AttractorPed.cpp" />
     <ClCompile Include="Scripts\Peds\OtbSlip.cpp" />
@@ -683,6 +684,7 @@
     <ClInclude Include="Objects\DummyObject.h" />
     <ClInclude Include="Scripts\Brains.h" />
     <ClInclude Include="Scripts\ScriptDraw.h" />
+    <ClInclude Include="Scripts\Objects\SlotMachine.h" />
     <ClInclude Include="Scripts\Objects\VendingMachine.h" />
     <ClInclude Include="Scripts\Peds\AttractorPed.h" />
     <ClInclude Include="Scripts\Peds\OtbSlip.h" />

@@ -62,7 +62,6 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
@@ -503,7 +502,6 @@ bool CGame::Init2(const char *pDatFile)
     LoadingScreen(NULL, NULL, NULL);
 
     CMovingThings::Init();
-    CDarkel::Init();
 
     LoadingScreen(NULL, NULL, NULL);
 

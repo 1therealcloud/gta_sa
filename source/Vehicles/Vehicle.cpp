@@ -9,7 +9,6 @@
 #include "Automobile.h"
 #include "Heli.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Core/Fire.h"
@@ -32,7 +31,6 @@
 #include "../Collision/ColTriangle.h"
 #include "Planes.h"
 #include "train.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -540,11 +538,6 @@ CVehicle::~CVehicle()
     if (RopeIndex >= 0)
     {
         CRopes::aRopes[RopeIndex].Remove();
-    }
-
-    if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < VEHICLE_HEALTH_ON_FIRE)
-    {
-        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     }
 }
 
@@ -1868,7 +1861,6 @@ void CVehicle::KillPedsInVehicle()
 {
     if (pDriver)
     {
-        CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
         CEventVehicleDied event(this);
         pDriver->GetPedIntelligence()->AddEvent(event, false);
     }
@@ -1877,7 +1869,6 @@ void CVehicle::KillPedsInVehicle()
     {
         if (pPassengers[Pass])
         {
-            CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
             CEventVehicleDied event(this);
             pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -2122,7 +2113,6 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
 
     if (pVehicle->pDriver)
     {
-        CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
         pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
     }
 
@@ -2130,7 +2120,6 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
     {
         if (pVehicle->pPassengers[Passenger])
         {
-            CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
             pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
         }
     }

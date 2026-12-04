@@ -16,7 +16,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/weather.h"
 
-#include "../Control/darkel.h"
 
 uint8 CPopCycle::m_nMaxNumPeds[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nMaxNumCars[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
@@ -307,9 +306,6 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
             }
         }
     }
-
-    if (CDarkel::FrenzyOnGoing())
-        fWeatherMultiplier = 1.0f;
 
     Result = Result * fWeatherMultiplier;
 

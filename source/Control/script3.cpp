@@ -3,7 +3,6 @@
 #include "../Collision/ColPoint.h"
 #include "script.h"
 #include "commands.h"
-#include "darkel.h"
 #include "carctrl.h"
 #include "garages.h"
 #include "pathfind.h"
@@ -109,11 +108,9 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         else
             pString = TheText.Get(TextLabel);
         CollectParameters(8);
-        CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], (GxtChar *)pString,
-                             ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, false);
         return 0;
     case COMMAND_READ_KILL_FRENZY_STATUS:
-        ScriptParams[0] = CDarkel::ReadStatus();
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_SQRT:
@@ -527,11 +524,10 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case COMMAND_RESET_NUM_OF_MODELS_KILLED_BY_PLAYER:
         CollectParameters(1);
-        CDarkel::ResetModelsKilledByPlayer(ScriptParams[0]);
         return 0;
     case COMMAND_GET_NUM_OF_MODELS_KILLED_BY_PLAYER:
         CollectParameters(2);
-        TotalKills = CDarkel::QueryModelsKilledByPlayer(ScriptParams[1], ScriptParams[0]);
+        TotalKills = 0;
         ScriptParams[0] = TotalKills;
         StoreParameters(1);
         return 0;
@@ -1223,7 +1219,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         {
             if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
             {
-                if (CDarkel::CheckDamagedWeaponType(pPed->LastDamagedWeaponType, ScriptParams[1]))
+                if (pPed->LastDamagedWeaponType != -1)
                     LatestCmpFlagResult = true;
             }
             else if (pPed->LastDamagedWeaponType == ScriptParams[1])
@@ -1239,7 +1235,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         {
             if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
             {
-                if (CDarkel::CheckDamagedWeaponType(pVehicle->LastDamagedWeaponType, ScriptParams[1]))
+                if (pVehicle->LastDamagedWeaponType != -1)
                     LatestCmpFlagResult = true;
             }
             else if (pVehicle->LastDamagedWeaponType == ScriptParams[1])

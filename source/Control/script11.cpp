@@ -3,7 +3,6 @@
 #include "commands.h"
 #include "carai.h"
 #include "carctrl.h"
-#include "darkel.h"
 #include "entryexits.h"
 #include "gamelogic.h"
 #include "onsctime.h"
@@ -2095,7 +2094,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         return 0;
     case COMMAND_GET_TOTAL_NUMBER_OF_PEDS_KILLED_BY_PLAYER:
         CollectParameters(1);
-        ScriptParams[0] = CDarkel::FindTotalPedsKilledByPlayer(ScriptParams[0]);
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_TWO_PLAYER_CAM_MODE_SAME_CAR_SHOOTING:

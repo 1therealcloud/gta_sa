@@ -22,7 +22,6 @@
 #include "Planes.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -849,8 +848,6 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     ChangeLawEnforcerState(false);
 
     CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_BOAT, GetPosition(), 0, true, -1.0f, bInACutscene);
-
-    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     if (m_aBoatNodes[BOAT_MOVING])
     {

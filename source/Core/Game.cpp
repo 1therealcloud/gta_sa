@@ -44,7 +44,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
@@ -262,7 +261,6 @@ void CGame::Process()
 
 
         CHeli::UpdateHelis();
-        CDarkel::Update();
 
         CSkidmarks::Update();
 

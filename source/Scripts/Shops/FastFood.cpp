@@ -6,7 +6,6 @@
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../../Control/darkel.h"
 #include "../../Control/entryexits.h"
 #include "../../Control/script.h"
 #include "../../Control/shopping.h"
@@ -484,7 +483,7 @@ void CFastFood::CheckHandsUp()
 {
     if (m_bHandsUp || m_pKeeper == NULL)
         return;
-    if (CDarkel::CheckDamagedWeaponType(m_pKeeper->LastDamagedWeaponType, WEAPONTYPE_ANYWEAPON) || ms_bRobbed)
+    if (m_pKeeper->LastDamagedWeaponType != -1 || ms_bRobbed)
     {
         KeeperSay(SAY_ROBBED);
         GivePedTask(m_pKeeper, new CTaskSimpleHandsUp(SCRIPT_LOOK_AT_FOREVER), COMMAND_TASK_HANDS_UP);

@@ -11,7 +11,6 @@
 #include "../Collision/Collision.h"
 #include "../Animation/AnimManager.h"
 #include "../Collision/ColStore.h"
-#include "../Control/darkel.h"
 #include "../Control/script.h"
 #include "../Control/pathfind.h"
 #include "../Core/Camera.h"
@@ -272,9 +271,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
             !(pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetType() == ENTITY_TYPE_VEHICLE))
         {
             int32 timeSinceDead = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
-            if (pPed->GetPedState() == PED_DEAD &&
-                (timeSinceDead > POP_DEAD_PED_FADE_TIME ||
-                 ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > POP_DEAD_PED_FADE_TIME_FRENZY)))
+            if (pPed->GetPedState() == PED_DEAD && timeSinceDead > POP_DEAD_PED_FADE_TIME)
             {
                 pPed->m_nPedFlags.bFadeOut = true;
             }

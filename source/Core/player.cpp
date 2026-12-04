@@ -14,7 +14,6 @@
 #include "Wanted.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pathfind.h"
@@ -424,7 +423,6 @@ void CPlayerInfo::KillPlayer()
         return;
 
     PlayerState = PLAYERSTATE_HASDIED;
-    CDarkel::ResetOnPlayerDeath();
     CStats::IncrementStat(TIMES_DIED, 1.0f);
 }
 
@@ -495,7 +493,6 @@ void CPlayerInfo::PlayerFailedCriticalMission()
     PlayerState = PLAYERSTATE_FAILEDMISSION;
     CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
     CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-    CDarkel::ResetOnPlayerDeath();
 }
 
 void CPlayerInfo::CancelPlayerEnteringCars(CVehicle *pSpecificCar)

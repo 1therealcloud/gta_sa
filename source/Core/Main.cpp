@@ -35,7 +35,6 @@
 #include "../Collision/CollisionPlugin.h"
 #include "../Renderer/Coronas.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Control/darkel.h"
 #include "Debug.h"
 #include "../Renderer/font.h"
 #include "../Control/garages.h"
@@ -759,7 +758,6 @@ void Render2dStuff()
     CSpecialFX::Render2DFXs();
     CUserDisplay::OnscnTimer.ProcessForDisplay();
     CMessages::Display(true);
-    CDarkel::DrawMessages();
     CGarages::PrintMessages();
     RenderFontBuffer();
 

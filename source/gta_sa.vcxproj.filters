@@ -354,9 +354,6 @@
     <ClCompile Include="Control\curves.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\darkel.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\entryexits.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1593,9 +1590,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\curves.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\darkel.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\entryexits.h">

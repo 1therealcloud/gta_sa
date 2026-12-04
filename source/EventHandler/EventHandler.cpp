@@ -57,7 +57,6 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/Stats.h"
-#include "../Control/darkel.h"
 #include "../Peds/PedGroup.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Buildings/Building.h"
@@ -2562,16 +2561,11 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
         {
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
-            CDarkel::RegisterKillByPlayer(pPed, eWeaponUsed, bHeadShot, ((CPed *)pInflictor)->GetPedType());
             CPedGroups::RegisterKillByPlayer();
         }
         else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle())
         {
             CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-        }
-        else
-        {
-            CDarkel::RegisterKillNotByPlayer(pPed, eWeaponUsed);
         }
     }
 }

@@ -10,7 +10,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
@@ -1017,7 +1016,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad *pPad)
 
 void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 {
-    if (!CDarkel::FrenzyOnGoing() && m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
+    if (m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
     {
         if (GetWeaponLockOnTarget() == NULL && !GetPlayerData()->m_bFreeAiming &&
             !GetPlayerData()->m_bDontAllowWeaponChange && !GetPlayerData()->m_bInVehicleDontAllowWeaponChange)

@@ -4,7 +4,6 @@
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "darkel.h"
 #include "entryexits.h"
 #include "gamelogic.h"
 #include "record.h"
@@ -1023,7 +1022,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         {
             if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
             {
-                if (CDarkel::CheckDamagedWeaponType(pObject->LastDamagedWeaponType, ScriptParams[1]))
+                if (pObject->LastDamagedWeaponType != -1)
                     LatestCmpFlagResult = TRUE;
             }
             else if (pObject->LastDamagedWeaponType == ScriptParams[1])
@@ -2698,7 +2697,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = ScriptParams[0];
         return 0;
     case COMMAND_FAIL_KILL_FRENZY:
-        CDarkel::FailKillFrenzy();
         return 0;
     case COMMAND_IS_COP_VEHICLE_IN_AREA_3D_NO_SAVE:
     {

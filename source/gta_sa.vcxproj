@@ -311,6 +311,9 @@
     <ClCompile Include="ModelInfo\VehicleModelInfo.cpp" />
     <ClCompile Include="ModelInfo\WeaponModelInfo.cpp" />
     <ClCompile Include="Objects\BreakObject.cpp" />
+    <ClCompile Include="Scripts\Brains.cpp" />
+    <ClCompile Include="Scripts\ScriptDraw.cpp" />
+    <ClCompile Include="Scripts\Objects\VendingMachine.cpp" />
     <ClCompile Include="Objects\CutsceneObject.cpp" />
     <ClCompile Include="Objects\DummyObject.cpp" />
     <ClCompile Include="Objects\HandObject.cpp" />
@@ -679,6 +682,9 @@
     <ClInclude Include="Objects\BreakObject.h" />
     <ClInclude Include="Objects\CutsceneObject.h" />
     <ClInclude Include="Objects\DummyObject.h" />
+    <ClInclude Include="Scripts\Brains.h" />
+    <ClInclude Include="Scripts\ScriptDraw.h" />
+    <ClInclude Include="Scripts\Objects\VendingMachine.h" />
     <ClInclude Include="Objects\HandObject.h" />
     <ClInclude Include="Objects\Object.h" />
     <ClInclude Include="Objects\ObjectData.h" />

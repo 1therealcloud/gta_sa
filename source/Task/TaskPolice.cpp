@@ -1111,7 +1111,6 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     // libGTASA's columns put this test at the function's depth (TaskPolice.cpp:1721), not inside the if above
     if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
         pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
-    g_InterestingEvents.Add(CInterestingEvents::ECopKillingCriminal, pPed);
 
     return pSubTask;
 }

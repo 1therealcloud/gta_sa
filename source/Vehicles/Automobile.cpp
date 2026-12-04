@@ -1980,8 +1980,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                             pPassenger->Say(CONTEXT_GLOBAL_CAR_CRASH, 0, 1.0f, false, false, false);
                     }
                 }
-
-                g_InterestingEvents.Add(CInterestingEvents::ECarCrash, this);
             }
 
             Int16 OldHealth;

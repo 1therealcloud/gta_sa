@@ -372,7 +372,6 @@ void CHeli::ProcessControl()
         if (m_nSwatOnBoard > 0)
         {
             SendDownSwat();
-            g_InterestingEvents.Add(CInterestingEvents::ESwatTeamAbseiling, this);
         }
     }
 
@@ -395,17 +394,6 @@ void CHeli::ProcessControl()
     UpdateWinch();
 
     ProcessWeapons();
-
-    if (g_InterestingEvents.IsActive())
-    {
-        float fTimeStep = CTimer::GetTimeStepInSeconds();
-        float fChance = fTimeStep / 10.0f;
-        if (bFireSearchLightGun)
-            fChance *= 2.0f;
-        float fRandVal = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        if (fRandVal < fChance)
-            g_InterestingEvents.Add(CInterestingEvents::EHelicopterOverhead, this);
-    }
 }
 
 // PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called,

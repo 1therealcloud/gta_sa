@@ -970,12 +970,8 @@ void VecTrunc(CVector *pV, int digits)
 
 void CIdleCam::IdleCamGeneralProcess()
 {
-    if (!IsItTimeForIdleCam())
-        g_InterestingEvents.SetActive(false);
-
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FOLLOWPED)
     {
-        g_InterestingEvents.SetActive(false);
         gIdleCam.idleTickerFrames = 0;
     }
 }
@@ -1090,41 +1086,14 @@ void CIdleCam::ProcessTargetSelection()
 
     if (tDelta > timeMinimumToLookAtSomething)
     {
-        g_InterestingEvents.InvalidateNonVisibleEvents();
-        const TInterestingEvent *pLatestEvent = g_InterestingEvents.GetInterestingEvent();
-        if (pLatestEvent == NULL)
+        if (!pTarget || !IsTargetValid(pTarget))
         {
-            if (!pTarget || !IsTargetValid(pTarget))
+            if (pTarget != pPlayer)
             {
-                if (pTarget != pPlayer)
-                {
-                    if (zoomState == ZOOMED_OUT)
-                        SetTargetPlayer();
-                    else
-                        bForceAZoomOut = true;
-                }
-            }
-        }
-        else
-        {
-            CEntity *pEntity = pLatestEvent->m_pEntity;
-
-            if (pTarget == pEntity)
-            {
-                if (!IsTargetValid(pEntity))
-                {
-                    g_InterestingEvents.InvalidateEvent(pLatestEvent);
-                }
-            }
-            else
-            {
-                if (IsTargetValid(pEntity))
-                {
-                    if (zoomState == ZOOMED_OUT)
-                        SetTarget(pEntity);
-                    else
-                        bForceAZoomOut = true;
-                }
+                if (zoomState == ZOOMED_OUT)
+                    SetTargetPlayer();
+                else
+                    bForceAZoomOut = true;
             }
         }
     }
@@ -11245,7 +11214,6 @@ bool CIdleCam::Process()
         pCam = &TheCamera.Cams[TheCamera.ActiveCam];
         if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
         {
-            g_InterestingEvents.SetActive(true);
             Reset(false);
             timeIdleCamStarted = time;
             SetTargetPlayer();

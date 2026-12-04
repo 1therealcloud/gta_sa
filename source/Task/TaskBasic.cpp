@@ -1575,11 +1575,6 @@ bool CTaskComplexSunbathe::MakeAbortable(CPed *pPed, const int iPriority, const 
 
 CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 {
-    if (CPedType::IsFemaleType(pPed->m_nPedType))
-    {
-        g_InterestingEvents.Add(CInterestingEvents::EPedSunbathing, pPed);
-    }
-
     CTask *pNextSubTask = NULL;
 
     switch (m_pSubTask->GetTaskType())
@@ -1984,7 +1979,6 @@ CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
 {
-    g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
 
     CTask *pFirstSubTask = NULL;
     int32 timeToDo = 0;
@@ -3571,7 +3565,6 @@ CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPe
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);
     if (pClosestFreeScriptedEffect)
     {
-        g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
         switch (m_iMoveState)
         {
         case PEDMOVE_WALK:

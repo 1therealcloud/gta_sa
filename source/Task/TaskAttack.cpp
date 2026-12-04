@@ -4674,7 +4674,6 @@ void CTaskComplexKillPedOnFootMelee::CalculateSearchPositionAndRanges(CPed *pPed
 
 CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
 {
-    g_InterestingEvents.Add(CInterestingEvents::EFistFight, pPed);
     m_bNewTarget = false;
     CTask *pFirstSubTask;
     CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
@@ -6918,7 +6917,6 @@ CTask *CTaskComplexRoadRage::CreateFirstSubTask(CPed *pPed)
                 pPed->SetCurrentWeapon(weaponType);
             }
         }
-        g_InterestingEvents.Add(CInterestingEvents::ERoadRage, pPed);
         if (!m_pTargetPed->m_nPedFlags.bInVehicle)
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);

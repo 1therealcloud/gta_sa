@@ -746,8 +746,6 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
                                                  m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED);
     GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
 
-    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
-
     // PC asks IsPlayer here and does nothing with the answer
     if (pThisPed && pThisPed->IsPlayer())
     {
@@ -1530,12 +1528,10 @@ bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
     if (pEntity->GetIsTypePed())
     {
         CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pEntity, (CPed *)pEntity);
-        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
     }
     else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
     {
         CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
-        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, ((CVehicle *)pEntity)->pDriver);
     }
 
     CVector vecShotVector;
@@ -1743,8 +1739,6 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
                                                  m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED ||
                                                      m_eWeaponType == WEAPONTYPE_TEARGAS);
     GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
-
-    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
 
     return true;
 }
@@ -2136,8 +2130,6 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CEventGunShot eventGunShot(pShotOwner ? pShotOwner : pVehicle, vecShotOrigin, vecShotTarget,
                                m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
     GetEventGlobalGroup()->Add(eventGunShot, false);
-
-    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pShotOwner);
 
     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f,
                            0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);

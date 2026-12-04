@@ -28,7 +28,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "zonecull.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
@@ -703,8 +702,6 @@ void CPostEffects::Render()
             }
             else
                 bUseSpeedFX = false;
-            if (CCutsceneMgr::IsCutsceneRunning())
-                bUseSpeedFX = false;
             if (bUseSpeedFX)
                 SpeedFX(FindPlayerSpeed().Magnitude());
         }
@@ -718,8 +715,6 @@ void CPostEffects::Render()
     m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
     m_bSpeedFXUserFlagCurrentFrame = true;
     m_bInCutscene = false;
-    if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
-        m_bInCutscene = true;
 
     if (m_bNightVision)
     {

@@ -144,12 +144,6 @@
     <ClCompile Include="Animation\AnimManagerData_overlay.cpp">
       <Filter>Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Animation\CutsceneMgr.cpp">
-      <Filter>Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Animation\CutsceneMgr_overlay.cpp">
-      <Filter>Animation</Filter>
-    </ClCompile>
     <ClCompile Include="Animation\MemoryHeap.cpp">
       <Filter>Animation</Filter>
     </ClCompile>
@@ -467,9 +461,6 @@
     <ClCompile Include="Core\Crime.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\cutscenecamera.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="Core\Debug.cpp">
       <Filter>Core</Filter>
     </ClCompile>
@@ -747,9 +738,6 @@
       <Filter>ModelInfo</Filter>
     </ClCompile>
     <ClCompile Include="Objects\BreakObject.cpp">
-      <Filter>Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="Objects\CutsceneObject.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
     <ClCompile Include="Objects\DummyObject.cpp">
@@ -1200,9 +1188,6 @@
       <Filter>Animation</Filter>
     </ClInclude>
     <ClInclude Include="Animation\AnimManagerData.h">
-      <Filter>Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation\CutsceneMgr.h">
       <Filter>Animation</Filter>
     </ClInclude>
     <ClInclude Include="Animation\List.h">
@@ -1832,9 +1817,6 @@
       <Filter>ModelInfo</Filter>
     </ClInclude>
     <ClInclude Include="Objects\BreakObject.h">
-      <Filter>Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="Objects\CutsceneObject.h">
       <Filter>Objects</Filter>
     </ClInclude>
     <ClInclude Include="Objects\DummyObject.h">

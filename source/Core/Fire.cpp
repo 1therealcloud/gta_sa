@@ -16,7 +16,6 @@
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"

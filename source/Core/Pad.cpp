@@ -2,7 +2,6 @@
 #include "Timer.h"
 #include "controllerconfig.h"
 #include "player.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
@@ -388,9 +387,6 @@ void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
 {
     if (!FrontEndMenuManager.m_PrefsUseVibration)
         return;
-    if (CCutsceneMgr::IsCutsceneRunning())
-        return;
-
     if (Frequency == 0)
     {
         ShakeDur = 0;
@@ -414,7 +410,7 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
 {
     float Distance = 0.0f;
 
-    if (!FrontEndMenuManager.m_PrefsUseVibration || CCutsceneMgr::IsCutsceneRunning())
+    if (!FrontEndMenuManager.m_PrefsUseVibration)
         return;
 
     Distance = CMaths::Sqrt((TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +
@@ -442,8 +438,6 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
 void CPad::StartShake_Train(float X, float Y)
 {
     if (!FrontEndMenuManager.m_PrefsUseVibration)
-        return;
-    if (CCutsceneMgr::IsCutsceneRunning())
         return;
     if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         return;

@@ -8,7 +8,7 @@
 #include "World.h"
 #include "../Collision/ColModel.h"
 #include "../Control/Route.h"
-#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/copped.h"
 #include "../Task/Task.h"
@@ -177,7 +177,7 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
         {
             CObject *pNewObject = new CObject(pOldObject->GetModelIndex(), false);
             CWorld::Remove(pOldObject);
-            // a whole pool slot (CCutsceneObject's size): the original's object has GetStorageSize's copy (54f690,
+            // a whole pool slot (CObjectPoolSlot's size): the original's object has GetStorageSize's copy (54f690,
             // mov eax, 19Ch) first in the object pool's run, so the size is read through it
             memcpy((void *)pNewObject, (void *)pOldObject, CObjectPool::GetStorageSize());
             CWorld::Add(pNewObject);

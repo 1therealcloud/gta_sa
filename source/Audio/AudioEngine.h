@@ -89,7 +89,6 @@ public:
     Int8 GetCurrentRadioStationID();
     Bool8 IsVehicleRadioActive();
     void PlayRadioAnnouncement(UInt32 AnnouncementID);
-    void PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitForPreload);
     void PlayPreloadedCutsceneTrack();
     void StopCutsceneTrack(Bool8 bWaitForFinish);
     Bool8 IsCutsceneTrackActive();

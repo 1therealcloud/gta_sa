@@ -16,7 +16,6 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -497,19 +496,6 @@ bool CVehicle::SetupLighting()
 }
 
 void CVehicle::RemoveLighting(bool reset)
-{
-    CRenderer::RemoveVehiclePedLights(this, reset);
-    SetAmbientColours();
-    DeActivateDirectional();
-}
-
-bool CCutsceneObject::SetupLighting()
-{
-    ActivateDirectional();
-    return CRenderer::SetupVehiclePedLights(this);
-}
-
-void CCutsceneObject::RemoveLighting(bool reset)
 {
     CRenderer::RemoveVehiclePedLights(this, reset);
     SetAmbientColours();

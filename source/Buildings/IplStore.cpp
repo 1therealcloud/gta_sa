@@ -1,6 +1,5 @@
 #include <new>
 #include "IplStore.h"
-#include "../Objects/CutsceneObject.h"
 #include "Building.h"
 #include "../Collision/ColAccel.h"
 #include "../Control/script.h"

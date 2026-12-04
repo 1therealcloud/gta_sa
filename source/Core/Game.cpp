@@ -14,7 +14,6 @@
 #include "localisation.h"
 #include "player.h"
 #include "../Audio/AudioEngine.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColModel.h"
 #include "../FrontEnd/Frontend.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -423,9 +422,7 @@ void CGame::Process()
 
     CStreaming::Update();
 
-    CCutsceneMgr::Update();
-
-    if (!CCutsceneMgr::IsCutsceneProcessing() && !CTimer::m_CodePause)
+    if (!CTimer::m_CodePause)
         FrontEndMenuManager.Process();
 
     CTheZones::Update();
@@ -758,7 +755,6 @@ bool CGame::Shutdown()
 
     CModelInfo::ShutDown();
     CAnimManager::Shutdown();
-    CCutsceneMgr::Shutdown();
     CVehicleModelInfo::DeleteVehicleColourTextures();
     CVehicleModelInfo::ShutdownEnvironmentMaps();
     CRadar::Shutdown();

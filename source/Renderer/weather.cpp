@@ -8,7 +8,6 @@
 #include "Sprite.h"
 #include "specialfx.h"
 #include "zonecull.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
@@ -516,8 +515,7 @@ void CWeather::Update()
     && FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)
         bPlayerInAir = true;
 
-    if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP &&
-        !CCutsceneMgr::IsCutsceneRunning())
+    if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP)
     {
         if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
             FindPlayerPed();

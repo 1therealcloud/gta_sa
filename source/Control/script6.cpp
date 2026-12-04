@@ -25,7 +25,6 @@
 #include "../Core/player.h"
 #include "../FrontEnd/Frontend.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/copped.h"
@@ -33,10 +32,6 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-// CutsceneMgr.h ahead of credits.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
-// CCutsceneMgr::SetProcessingCutscene (489400) after PedIntelligence.h's GetMaxNumPedsInRange (4893f0) and ahead of
-// CCredits::AreCreditsDone (489410) (an include fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/credits.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskCarAccessories.h"
@@ -163,7 +158,6 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         pPlayer = &CWorld::Players[ScriptParams[0]];
         CPad::GetPad(ScriptParams[0])->DisableControlsCutscenes();
         pPlayer->MakePlayerSafe(true, PLAYER_SAFE_EXTINGUISH_RANGE);
-        CCutsceneMgr::SetProcessingCutscene();
         return 0;
     case COMMAND_USE_TEXT_COMMANDS:
         CollectParameters(1);

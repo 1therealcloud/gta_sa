@@ -22,7 +22,6 @@
 #include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/copped.h"

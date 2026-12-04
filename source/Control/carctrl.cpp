@@ -63,10 +63,6 @@
 // CEventAcquaintancePedHate's vtable (858e68) in .rdata. Nothing else carctrl.cpp includes brings record.h in
 #include "record.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-// CutsceneMgr.h after VehicleModelInfo.h: the original's layout places it there, as its carctrl.obj has
-// CCutsceneMgr::IsCutsceneRunning's copy (421140) after CVehicleModelInfo's (421110, 421120) and ahead of TaskCar.h's
-// (421150-421270)
-#include "../Animation/CutsceneMgr.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"

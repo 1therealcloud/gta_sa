@@ -16,7 +16,6 @@
 #include "../Control/pickups.h"
 #include "../Core/Pools.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Maths/Maths.h"

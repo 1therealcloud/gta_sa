@@ -2,7 +2,7 @@
 #include "Entity.h"
 #include "player.h"
 #include "Pools.h"
-#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"

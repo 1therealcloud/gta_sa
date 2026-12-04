@@ -4,7 +4,6 @@
 #include "carctrl.h"
 #include "record.h"
 #include "tag.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
 // Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020). And
@@ -39,7 +38,6 @@
 #include "../Core/Entity.h"
 #include "../Core/Timer.h"
 #include "../Maths/matrix.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
@@ -2381,12 +2379,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_HAS_CUTSCENE_LOADED:
-        LatestCmpFlagResult = FALSE;
-        if (CCutsceneMgr::IsCutsceneLoaded())
-        {
-            LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_TASK_TURN_CHAR_TO_FACE_COORD:
         CollectParameters(4);
@@ -3218,7 +3211,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     case COMMAND_SKIP_CUTSCENE_START:
         return 0;
     case COMMAND_SKIP_CUTSCENE_END:
-        EndOfScriptedCutscenePC = 0;
         return 0;
     case COMMAND_GET_PERCENTAGE_TAGGED_IN_AREA:
         CollectParameters(4);
@@ -3321,8 +3313,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_SKIP_CUTSCENE_START_INTERNAL:
         CollectParameters(1);
-
-        EndOfScriptedCutscenePC = ScriptParams[0];
         return 0;
         // [CASES 1751-1799 END]
     }

@@ -35,7 +35,6 @@
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
@@ -44,10 +43,8 @@
 #include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Renderer/Coronas.h"
-// CutsceneMgr.h next to Streaming.h, after Ped.h: the unit parses both itself (build.SHORT_PCH_UNITS), and the
-// original's copy run has Physical.h's SetUsesCollisionRecords (48b540) ahead of CCutsceneMgr::WasCutsceneSkipped and
-// CStreaming::SetMissionDoesntRequireAnimations (48b560, 48b570) (an include fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
+// Streaming.h after Ped.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
+// CStreaming::SetMissionDoesntRequireAnimations (48b570) here (an include fitted to the original's layout, #3751 fpa)
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskBasic.h"
@@ -1125,10 +1122,7 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
     case COMMAND_LOAD_UNCOMPRESSED_ANIM:
         return 0;
     case COMMAND_WAS_CUTSCENE_SKIPPED:
-        LatestCmpFlagResult = false;
-        if (CCutsceneMgr::WasCutsceneSkipped())
-            LatestCmpFlagResult = true;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(false);
         return 0;
     case COMMAND_IS_CHAR_IN_ANY_POLICE_VEHICLE:
         CollectParameters(1);

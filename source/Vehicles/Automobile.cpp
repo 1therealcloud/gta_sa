@@ -55,7 +55,6 @@
 #include "../Core/Wanted.h"
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/DummyObject.h"
 #include "../Peds/copped.h"
 #include "../Core/ModelIndices.h"

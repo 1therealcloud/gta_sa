@@ -3,9 +3,9 @@
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
-// CutsceneObject.h (CEntity through CObject) and handlingMgr.h right after Pad.h: the original's copies have
+// Object.h (CEntity through CObject) and handlingMgr.h right after Pad.h: the original's copies have
 // CEntity::UpdateRwMatrix (446f90) and cHandlingDataMgr::GetPointer (446fc0) after CPad's and ahead of CAESound's
-#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
 #include "../Core/Wanted.h"

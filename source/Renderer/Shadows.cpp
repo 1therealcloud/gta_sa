@@ -7,7 +7,6 @@
 #include "pointlights.h"
 #include "specialfx.h"
 #include "weather.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Physical.h"
@@ -360,9 +359,6 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
 
         float DistSqr =
             (ShadowPos.x - CamPos.x) * (ShadowPos.x - CamPos.x) + (ShadowPos.y - CamPos.y) * (ShadowPos.y - CamPos.y);
-        if (CCutsceneMgr::IsCutsceneRunning())
-            DistSqr /= TheCamera.LODDistMultiplier * TheCamera.LODDistMultiplier * 4.0f;
-
         float fMAX_SHADOW_DISTANCE;
         bool bDrawShadow = false;
         switch (VehicleShadowType)
@@ -598,8 +594,7 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, s_native ID, RwTexture *pText
     float DistSqr = (pShadowPos->x - CamPos.x) * (pShadowPos->x - CamPos.x) +
                     (pShadowPos->y - CamPos.y) * (pShadowPos->y - CamPos.y);
     bool bRenderAlways = TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-                       TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
-                       CCutsceneMgr::IsCutsceneRunning();
+                       TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED;
 
     if (DistSqr < CAR_LIGHT_SHADOW_DIST * CAR_LIGHT_SHADOW_DIST || bRenderAlways)
     {

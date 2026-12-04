@@ -1,5 +1,4 @@
 #include "clothes.h"
-#include "ClothesBuilder.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/FileLoader.h"
@@ -317,29 +316,6 @@ void CClothes::Init()
 
 // An if chain where libGTASA has a switch (505:5): PC compares 0x37 and then 0x38 with the first arm between them, where
 // any switch on the two groups is `sub eax, 0x37; je; dec eax; je` under cl 13 (docs/symptoms 2026-11-21-0448)
-void CClothes::RequestMotionGroupAnims()
-{
-    AssocGroupId grpId = GetPlayerMotionGroupToLoad();
-    int32 fatAnimBlockId = CAnimManager::GetAnimationBlockIndex("fat");
-    int32 muscleAnimBlockId = CAnimManager::GetAnimationBlockIndex("muscular");
-
-    if (grpId == ANIM_PLAYER_FAT_PED)
-    {
-        CStreaming::RequestAnimations(fatAnimBlockId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
-        CStreaming::SetAnimationsAreDeletable(muscleAnimBlockId);
-    }
-    else if (grpId == ANIM_PLAYER_MUSCLE_PED)
-    {
-        CStreaming::RequestAnimations(muscleAnimBlockId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
-        CStreaming::SetAnimationsAreDeletable(fatAnimBlockId);
-    }
-    else
-    {
-        CStreaming::SetAnimationsAreDeletable(muscleAnimBlockId);
-        CStreaming::SetAnimationsAreDeletable(fatAnimBlockId);
-    }
-}
-
 AssocGroupId CClothes::GetDefaultPlayerMotionGroup()
 {
     AssocGroupId groupId = GetPlayerMotionGroupToLoad();
@@ -347,38 +323,6 @@ AssocGroupId CClothes::GetDefaultPlayerMotionGroup()
         !CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock()->m_loaded)
         groupId = ANIM_PLAYER_PED;
     return groupId;
-}
-
-void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, const CPedClothesDesc *pOldClothesDesc,
-                                 bool bCutsceneVersion)
-{
-    CTimer::Suspend();
-
-    CPedModelInfo *pPedModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(modelId);
-    CClumpModelInfo *pBonesModelInfo = pPedModelInfo;
-    RpClump *pBonesClump = pBonesModelInfo->GetClump();
-    RwTexDictionary *pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
-
-    RpClump *pPedClump =
-        CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc, pOldClothesDesc, bCutsceneVersion);
-    if (pPedClump)
-    {
-        RequestMotionGroupAnims();
-        pPedModelInfo->AddTexDictionaryRef();
-        pPedModelInfo->DeleteRwObject();
-        pPedModelInfo->SetClump(pPedClump);
-        pPedModelInfo->RemoveTexDictionaryRef();
-        CStreaming::LoadAllRequestedModels(true);
-    }
-
-    CTimer::Resume();
-}
-
-void CClothes::RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId)
-{
-    pPlayer->GetPlayerData()->m_pClothes->SetFatStat(CStats::GetStatValue(STAT_FAT));
-    pPlayer->GetPlayerData()->m_pClothes->SetStrengthStat(CStats::GetStatValue(STAT_MUSCLE));
-    ConstructPedModel(modelId, *pPlayer->GetPlayerData()->m_pClothes, NULL, true);
 }
 
 void CClothes::RebuildPlayer(CPlayerPed *pPlayer)

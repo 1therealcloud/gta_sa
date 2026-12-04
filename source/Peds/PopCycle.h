@@ -101,8 +101,6 @@ public:
     static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > POPCYCLE_MIN_DEALERS_TO_STREAM; }
     static void Update();
     static void Display();
-    static ePedType PickGangToCreateMembersOf();
-    static bool FindNewPedType(ePedType *pNewPedType, Int32 *pNewPedMI, bool bNoGangs, bool bNoCops);
     static void UpdatePercentages();
     static Int32 PickPedMIToStreamInForCurrentZone();
     static bool IsPedAppropriateForCurrentZone(Int32 PedMI);
@@ -114,7 +112,6 @@ public:
     static Int32 GetCurrentPercCops();
     static Int32 GetCurrentPercOther_Peds();
     static Int32 GetCurrentPercOther_Cars();
-    static Int32 GetCurrentPercTypeGroup(Int32 TypeGroup);
     static Int32 PickARandomGroupOfOtherPeds();
     static void PlayerKilledADealer();
     static void UpdateAreaDodgyness();

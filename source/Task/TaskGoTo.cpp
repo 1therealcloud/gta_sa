@@ -1821,52 +1821,18 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(const CPed *pPed)
                 m_pNodeRoute->SetSize(0);
         }
     }
-    if (!g_interiorMan.GetPedsInteriorGroup((CPed *)pPed))
+    for (i = 0; i < m_pNodeRoute->GetSize(); i++)
     {
-        for (i = 0; i < m_pNodeRoute->GetSize(); i++)
-        {
-            CNodeAddress Node = m_pNodeRoute->Get(i);
-            CVector vPos;
-            if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
-                ThePaths.FindNodePointer(Node)->GetCoors(vPos);
-            vPos.z += 1.0f;
-            if (CanGoStraightThere(*pPed, vPos, m_vTarget,
-                                   pPed->GetPedIntelligence()->GetFollowNodeThresholdDistance()))
-            {
-                m_pNodeRoute->SetSize(i + 1);
-                break;
-            }
-        }
-    }
-    else if (m_pNodeRoute->GetSize() != 0)
-    {
-        const CNodeAddress &Node = m_pNodeRoute->Get(0);
+        CNodeAddress Node = m_pNodeRoute->Get(i);
+        CVector vPos;
         if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
-        {
-            Interior_c *pInterior1 = g_interiorMan.GetPedsInterior((CPed *)pPed);
-            CVector vPos;
             ThePaths.FindNodePointer(Node)->GetCoors(vPos);
-            vPos.z += 1.0f;
-            Interior_c *pInterior2 = g_interiorMan.GetVectorsInterior(&vPos);
-            if (pInterior1 && pInterior1 != pInterior2)
-            {
-                if (!ThePaths.These2NodesAreAdjacent(Node, pInterior1->m_doorAddr))
-                {
-                    m_pNodeRoute->Clear();
-                    ThePaths.ComputeRoute(PFGRAPH_PEDS, pPed->GetPosition(), m_vTarget, pInterior1->m_doorAddr,
-                                          *m_pNodeRoute);
-                }
-            }
-            else if (!pInterior1 && pInterior2)
-            {
-                if (!ThePaths.These2NodesAreAdjacent(Node, pInterior2->m_doorAddr))
-                {
-                    m_pNodeRoute->Clear();
-                    ThePaths.ComputeRoute(PFGRAPH_PEDS, m_vTarget, pPed->GetPosition(), pInterior2->m_doorAddr,
-                                          *m_pNodeRoute);
-                    m_pNodeRoute->Reverse();
-                }
-            }
+        vPos.z += 1.0f;
+        if (CanGoStraightThere(*pPed, vPos, m_vTarget,
+                               pPed->GetPedIntelligence()->GetFollowNodeThresholdDistance()))
+        {
+            m_pNodeRoute->SetSize(i + 1);
+            break;
         }
     }
     m_iProgress = 0;

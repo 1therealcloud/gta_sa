@@ -50,11 +50,6 @@ void InteriorManager_c::Activate(bool8 active)
     m_active = active;
 }
 
-void InteriorManager_c::ActivatePeds(bool8 active)
-{
-    m_activePeds = active;
-}
-
 bool8 InteriorManager_c::GetBoundingBox(CEntity *pEntity, CVector *pCorners)
 {
     FurnitureEntity_c *pFurnEntity;
@@ -109,31 +104,10 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit *pEntryExit)
     {
         m_numStealableObjects = 0;
         m_numStealInfosIds = 0;
-
-        for (int32 i = 0; i < MAX_INTERIOR_PEDS; i++)
-            m_pedsAlive[i] = true;
     }
 
     m_pEntryExit = pEntryExit;
     m_entryExitRect = pEntryExit->rect;
-}
-
-InteriorGroup_c *InteriorManager_c::GetPedsInteriorGroup(CPed *pPed)
-{
-    InteriorGroup_c *pInteriorGroup = (InteriorGroup_c *)m_interiorGroupList.GetHead();
-
-    while (pInteriorGroup)
-    {
-        for (int32 i = 0; i < pInteriorGroup->m_numPeds; i++)
-        {
-            if (pInteriorGroup->m_pPeds[i] == pPed)
-                return pInteriorGroup;
-        }
-
-        pInteriorGroup = (InteriorGroup_c *)m_interiorGroupList.GetNext(pInteriorGroup);
-    }
-
-    return NULL;
 }
 
 bool8 InteriorManager_c::IsGroupActive(int32 groupId)
@@ -256,25 +230,6 @@ Interior_c *InteriorManager_c::GetInteriorFromPool()
 void InteriorManager_c::ReturnInteriorToPool(Interior_c *pInterior)
 {
     m_interiorPool.AddItem(pInterior);
-}
-
-Interior_c *InteriorManager_c::GetPedsInterior(CPed *pPed)
-{
-    InteriorGroup_c *pInteriorGroup = GetPedsInteriorGroup(pPed);
-
-    if (pInteriorGroup)
-    {
-        for (int32 i = 0; i < 8; i++)
-        {
-            if (pInteriorGroup->m_pInteriors[i])
-            {
-                if (pInteriorGroup->m_pInteriors[i]->IsPtInside((RwV3d *)&pPed->GetPosition(), 0.0f, 0.0f, 0.0f))
-                    return pInteriorGroup->m_pInteriors[i];
-            }
-        }
-    }
-
-    return NULL;
 }
 
 bool8 InteriorManager_c::IsInteriorEffectVisible(C2dEffect *pEffect, CEntity *pEntity)

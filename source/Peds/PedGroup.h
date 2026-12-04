@@ -338,29 +338,6 @@ public:
     friend class CDecisionMakerTypes;
 };
 
-// the entities CPedGroupPlacer's placements test a ped's spot against. Real name unknown: Android has the literal
-#define PEDGROUP_PLACER_MAX_HIT_ENTITIES 9  // real name unknown
-
-class CPedGroupPlacer
-{
-public:
-    CPedGroupPlacer() {}
-    ~CPedGroupPlacer() {}
-    bool PlaceGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
-                    const int iDefaultTaskAllocatorType) const;
-private:
-    bool PlaceFormationGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
-                             const int iDefaultTaskAllocatorType) const;
-    bool PlaceChatGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
-                        const int iDefaultTaskAllocatorType) const;
-    bool PlaceRandomGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
-                          const int iDefaultTaskAllocatorType) const;
-public:
-    static const int ms_minGangSize;
-    static const int ms_maxGangSize;
-    static int ComputeRandomisedGangSize() { return CGeneral::GetRandomNumberInRange(ms_minGangSize, ms_maxGangSize); }
-};
-
 class CPedGroups
 {
 public:

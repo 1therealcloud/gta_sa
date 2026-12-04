@@ -6,7 +6,6 @@
 #include "../Core/Game.h"
 #include "../Maths/Vector.h"
 
-class C2dEffect;
 class CObject;
 class CPed;
 class CVehicle;
@@ -45,19 +44,9 @@ enum
 // unknown: Android has the literals
 #define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown
 #define NUM_LOADED_GANG_CAR_GROUPS 11  // real name unknown
-// the lowest PopulateInterior fills (World.h's WORLD_INTERIOR_MIN_Z is where the player counts as inside). Real name
-// unknown: Android has the literal
-#define POP_INTERIOR_POPULATE_MIN_Z 900.0f  // real name unknown
-// the most random peds outside and in an interior, as Initialise sets them. Real names unknown: Android has the
-// literals
+// the most random peds, as Initialise sets it. Real name unknown: Android has the literal
 #define POP_DEFAULT_MAX_PEDS 25  // real name unknown
-#define POP_DEFAULT_MAX_PEDS_INTERIOR 40  // real name unknown
-// where peds are made around the player (scaled by PedCreationDistMultiplier, the outer two also by the camera's
-// generation distance): the ring's inner and outer radius and the close ring's outer one; gangs are made, and kept,
-// POP_GANG_EXTRA_DIST further out. Real names unknown: Android has the literals
-#define POP_PED_CREATION_MIN_DIST 42.5f  // real name unknown
-#define POP_PED_CREATION_MAX_DIST 50.5f  // real name unknown
-#define POP_PED_CREATION_CLOSE_DIST 25.0f  // real name unknown
+// gangs are kept this much further out than other peds. Real name unknown: Android has the literal
 #define POP_GANG_EXTRA_DIST 30.0f  // real name unknown
 // ManagePed: the distances past which a random ped goes (always, unless it's culled extra far away, and when off
 // screen), and how long a ped seen on screen keeps the larger range. Real names unknown: Android has the literals
@@ -98,7 +87,6 @@ public:
     static Int32 ms_nTotalGangPeds;
     static Int32 ms_nTotalPeds;
     static Int32 ms_nTotalMissionPeds;
-    static UInt8 m_CountDownToPedsAtStart;
     static bool m_bIsHospital;
     static bool m_bMoreCarsAndFewerPeds;
     static float PedDensityMultiplier;
@@ -109,27 +97,16 @@ public:
     static void LoadPedGroups();
     static void LoadCarGroups();
     static float FindDummyDistForModel(Int32 ModelIndex);
-    static float FindPedDensityMultiplierCullZone();
     static bool PedMICanBeCreatedAtAttractor(Int32 MI);
     static bool PedMICanBeCreatedInInterior(Int32 MI);
     static bool IsMale(const Int32 iOccupation);
     static bool IsFemale(const Int32 iOccupation);
-    static bool IsSecurityGuard(const ePedType pedType);
     static bool IsSkateable(const CVector &vPos);
     static float PedCreationDistMultiplier();
     static bool IsSunbather(const Int32 iModelID);
-    static bool CanSolicitPlayerOnFoot(const Int32 iModelID);
-    static bool CanSolicitPlayerInCar(const Int32 iModelID);
-    static bool CanJeerAtStripper(const Int32 iModelID);
-    static void PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos);
-    static void PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup);
     static void LoadSpecificDriverModelsForCar(Int32 CarMI);
     static Int32 FindSpecificDriverModelForCar_ToUse(Int32 CarMI);
     static void RemoveSpecificDriverModelsForCar(Int32 CarMI);
-    static bool IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect);
-    static float FindCarMultiplierMotorway();
-    static float FindPedMultiplierMotorway();
-    static Int32 FindNumberOfPedsWeCanPlaceOnBenches();
     static void RemoveAllRandomPeds();
     static void ConvertAllObjectsToDummyObjects();
     static void ConvertToDummyObject(CObject *pObject);
@@ -156,8 +133,6 @@ public:
     static Int32 ms_nNumCop;
     static Int32 ms_nNumCivMale;
     static Int32 ms_nNumCivFemale;
-    static Int32 NumberOfPedsInUseInterior;
-    static bool bInPoliceStation;
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
@@ -165,9 +140,6 @@ public:
     static CPed *AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
                              bool bCriminal);
     static void RemovePed(CPed *pPed);
-    static void CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation);
-    static void PopulateInterior(Int32 NumPeds, CVector Coors);
-    static Int32 ChoosePolicePedOccupation();
     static Int32 ChooseGangOccupation(int32 gang);
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                           Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
@@ -185,29 +157,16 @@ public:
     static CVector RegenerationFront;
     static bool bZoneChangeHasHappened;
     static void Shutdown();
-    static void Update(bool bAddPeds);
-    static bool AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClose, float fMaxRadClose);
-    static CPed *AddExistingPedInCar(CPed *pPed, CVehicle *pVehicle);
-    static CPed *AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle);
-    static void GeneratePedsAtStartOfGame();
+    static void Update();
     static void ManagePopulation();
     static bool8 ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
     static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain);
     static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle *pVeh);
-    static void PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
-                            const Int32 iFemaleOccupation, const CVector vManPos);
-    static void ChooseCivilianCoupleOccupations(Int32 &iPedMaleOccupation, Int32 &iPedFemaleOccupation);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only, as the DWARF has them (population.h:122-124); libGTASA defines none of the three
     static void FindCollisionZoneForCoors(CVector *, Int32 *, eLevelName *);
     static bool IsPointInSafeZone(CVector *);
     static void FindClosestZoneForCoors(CVector *, Int32 *, eLevelName, eLevelName);
-    static void DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, bool bAtStart);
-    static Int32 GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
-                                          float maxRadClose, int32 decisionMaker, Int32 NumToCreate);
-    static bool8 AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, class CEntity *pEntity,
-                                   int32 decisionMaker);
-    static float FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors);
     // The group accessors where libGTASA's DWARF declares them, last in the class (population.h:247-259), in its order.
     // The DWARF defines all of them after the class in that order (:278-353), as Android's text does. That order is the
     // original's copy order in streaming.cpp's run (GetPedGroupPed 406e80, GetPedGroupPedIsEmpty 406eb0, GetCarGroupCar

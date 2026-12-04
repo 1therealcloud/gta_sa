@@ -14,7 +14,6 @@ bool8 InteriorManager_c::Init()
 {
     m_freeze = false;
     m_active = true;
-    m_activePeds = true;
 
     for (int32 i = 0; i < 8; i++)
     {
@@ -33,11 +32,6 @@ bool8 InteriorManager_c::Init()
 
     m_numStealInfosIds = 0;
     m_numStealableObjects = 0;
-
-    for (int32 i = 0; i < MAX_INTERIOR_PEDS; i++)
-    {
-        m_pedsAlive[i] = true;
-    }
 
     m_timeLastPickupsGenerated = -180000;
 

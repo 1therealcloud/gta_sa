@@ -44,8 +44,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 
-// Maths.h's DEGTORAD: its parentheses are what GenerateAmbientPeds needs (#1735). AddOne's prot conversion goes
-// through it too: libGTASA's rows 548:25, 1355:24, 1363:29 and 1509:44 put the multiply and the divide in one column
+// Maths.h's DEGTORAD. AddOne's prot conversion goes through it: libGTASA's rows 548:25, 1355:24, 1363:29 and 1509:44 put the multiply and the divide in one column
 // (was written out, `x * PI / 180.0f`)
 #include "../Task/TaskSecondary.h"
 #include "../Text/text.h"
@@ -877,7 +876,6 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
     CStreaming::LoadScene(spawn);
 
     CStreaming::LoadAllRequestedModels(false);
-    GenerateAmbientPeds(spawn);
 
     if (g_interiorMan.Update())
     {
@@ -1017,32 +1015,6 @@ void CEntryExit::RequestAmbientPeds()
     {
         Int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
         CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-}
-
-void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
-{
-    CPopulation::bInPoliceStation = false;
-    if (CGame::currArea == AREA_MAIN_MAP)
-    {
-        CPopulation::NumberOfPedsInUseInterior = 0;
-        CPopulation::CreateWaitingCoppers(spawn, DEGTORAD(ms_spawnPoint->spawnrot));
-    }
-    else
-    {
-        if (!stricmp("POLICE1", cTitle) || !stricmp("POLICE2", cTitle) || !stricmp("POLICE3", cTitle) ||
-            !stricmp("POLICE4", cTitle))
-            CPopulation::bInPoliceStation = true;
-
-        Int32 PedsToSpawn = ENTRYEXIT_DEFAULT_PEDS_TO_SPAWN;
-
-        if (pLink)
-            PedsToSpawn = pLink->NumRandomPedsToCreate;
-        else
-            PedsToSpawn = NumRandomPedsToCreate;
-
-        CPopulation::NumberOfPedsInUseInterior = PedsToSpawn;
-        CPopulation::PopulateInterior(PedsToSpawn, spawn);
     }
 }
 

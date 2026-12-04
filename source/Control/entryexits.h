@@ -46,7 +46,6 @@ class CVector2D;
 #define ENTRYEXIT_WALK_IN_DIST 4.0f  // real name unknown: with no door, the player walks this far towards the spawn
 #define ENTRYEXIT_QUICK_FADE_TIME 0.5f  // real name unknown: the fade out with no walk in (or in a vehicle)
 #define ENTRYEXIT_FADE_TIME 1.0f  // real name unknown: the fade out after the walk in, and the fade in
-#define ENTRYEXIT_DEFAULT_PEDS_TO_SPAWN 5  // real name unknown: GenerateAmbientPeds overwrites it at once
 #define ENTRYEXIT_TELEPORT_TEST_RADIUS 0.35f  // real name unknown: the sphere a spawn point must be clear for
 #define ENTRYEXIT_TELEPORT_NUM_ANGLES 8  // real name unknown: the eighth turns EIGHTH_TURN_ANGLE steps round
 #define ENTRYEXIT_TELEPORT_NEAR_RING 1.25f  // real name unknown: the first ring tried round a blocked spawn point
@@ -103,7 +102,6 @@ public:
     }
     void GetPositionRelativeToOutsideWorld(CVector &posn);
     void RequestAmbientPeds();
-    void GenerateAmbientPeds(const CVector &spawn);
     void ProcessStealableObjects(CPed *pPed);
     void RequestObjectsInFrustum();
     CEntryExit *GetEntryExitToDisplayNameOf();

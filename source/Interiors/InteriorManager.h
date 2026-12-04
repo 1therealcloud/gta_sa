@@ -11,18 +11,16 @@
 class C2dEffect;
 class CEntity;
 class CEntryExit;
-class CPed;
 class CVector;
 class InteriorGroup_c;
 class Interior_c;
 
 // the interior manager's interiors and groups, the interiors that set up stealable objects and the stealable objects,
-// the peds' alive flags, an interior effect's 2d effects, and the effects InteriorManager_c::Update looks at
+// an interior effect's 2d effects, and the effects InteriorManager_c::Update looks at
 #define MAX_INTERIORS 8  // real name unknown
 #define MAX_INTERIOR_GROUPS 8  // real name unknown
 #define MAX_STEAL_INFO_SETUP_IDS 64  // real name unknown
 #define MAX_STEALABLE_INFOS 32  // real name unknown
-#define MAX_INTERIOR_PEDS 16  // real name unknown
 #define MAX_INTERIOR_EFFECT_PARTS 8  // real name unknown
 #define MAX_VISIBLE_INTERIOR_EFFECTS 32  // real name unknown
 
@@ -60,12 +58,10 @@ class InteriorManager_c
     int32 m_stealInfoSetupIds[MAX_STEAL_INFO_SETUP_IDS];
     int32 m_numStealableObjects;
     StealableInfo_t m_stealableInfos[MAX_STEALABLE_INFOS];
-    bool8 m_pedsAlive[MAX_INTERIOR_PEDS];
     CEntryExit *m_pEntryExit;
     CRect m_entryExitRect;
     bool8 m_freeze;
     bool8 m_active;
-    bool8 m_activePeds;
     int32 m_timeLastPickupsGenerated;
 public:
     bool8 Init();
@@ -73,12 +69,9 @@ public:
     bool Update();
     void Freeze(bool8 freeze);
     void Activate(bool8 active);
-    void ActivatePeds(bool8 active);
     bool8 GetBoundingBox(CEntity *pEntity, CVector *pCorners);
     bool8 AreAnimsLoaded(int32 groupType);
     void SetEntryExitPtr(CEntryExit *pEntryExit);
-    InteriorGroup_c *GetPedsInteriorGroup(CPed *pPed);
-    Interior_c *GetPedsInterior(CPed *pPed);
     Interior_c *GetVectorsInterior(CVector *pVector);
     bool8 IsGroupActive(int32 groupId);
     bool8 HasInteriorHadStealDataSetup(Interior_c *pInterior);

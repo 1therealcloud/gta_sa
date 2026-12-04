@@ -801,14 +801,6 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_ACTIVATE_INTERIOR_PEDS:
         CollectParameters(1);
-        if (ScriptParams[0])
-        {
-            g_interiorMan.ActivatePeds(TRUE);
-        }
-        else
-        {
-            g_interiorMan.ActivatePeds(FALSE);
-        }
         return 0;
     case COMMAND_SET_VEHICLE_CAN_BE_TARGETTED:
         CollectParameters(2);

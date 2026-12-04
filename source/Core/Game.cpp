@@ -417,15 +417,11 @@ void CGame::InitialiseWhenRestarting()
 
 void CGame::Process()
 {
-    uint32 millisecondTimer;
-
     CPad::UpdatePads();
 
     g_LoadMonitor.BeginFrame();
 
-    millisecondTimer = CTimer::GetCurrentTimeInMilleseconds();
     CStreaming::Update();
-    millisecondTimer = CTimer::GetCurrentTimeInMilleseconds() - millisecondTimer;
 
     CCutsceneMgr::Update();
 
@@ -469,16 +465,7 @@ void CGame::Process()
 
         gFireManager.Update();
 
-        if (millisecondTimer < GAME_STREAMING_BUSY_TIME)
-        {
-            millisecondTimer = CTimer::GetCurrentTimeInMilleseconds();
-            CPopulation::Update(true);
-            millisecondTimer = CTimer::GetCurrentTimeInMilleseconds() - millisecondTimer;
-        }
-        else
-        {
-            CPopulation::Update(false);
-        }
+        CPopulation::Update();
 
         CWeapon::UpdateWeapons();
 

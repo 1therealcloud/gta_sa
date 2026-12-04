@@ -7115,62 +7115,6 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
     }
 }
 
-// PC sets the model to 0 before the big ped's clothes and tests for the model not being loaded first
-void CVehicle::FillVehicleWithPeds(bool bBigPeds)
-{
-    CPed *pNewPed;
-    int32 i;
-    bool bAddOne;
-    int32 MI;
-    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
-    if (bBigPeds)
-    {
-        MI = 0;
-        CStats::SetStatValue(FAT, 1000.0f);
-        pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
-        CClothes::RebuildPlayer(pPlayer);
-    }
-    else
-        MI = MODEL_WMOST;
-    for (i = -1; i < m_nMaxPassengers; i++)
-    {
-        // starts false, as libGTASA's DWARF has it (const 0; Android's `= true` then `= false` gives const 1), with
-        // libGTASA's rows: the slot test alone (11113), the driver test two lines on with `!(` ahead of its pDriver
-        // (11115:10, the `&&` at 18), and the else's store before the next test (11123, eight lines on)
-        bAddOne = false;
-        if (i == -1)
-        {
-            if (!(pDriver && pDriver == pPlayer))
-                bAddOne = true;
-        }
-        else
-            bAddOne = true;
-
-        if (bAddOne)
-        {
-            if (!CStreaming::HasModelLoaded(MI))
-                CStreaming::RequestModel(MI, STRFLAG_FORCE_LOAD);
-            else
-            {
-                pNewPed = CPopulation::AddPed(PEDTYPE_CIVFEMALE, MI, GetPosition(), false);
-                if (i == -1)
-                {
-                    if (pDriver)
-                        delete pDriver;
-                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, 0, true);
-                }
-                else
-                {
-                    if (pPassengers[i])
-                        delete pPassengers[i];
-                    int door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*this, i);
-                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, door, false);
-                }
-            }
-        }
-    }
-}
-
 float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
 {
     return 0.0f;

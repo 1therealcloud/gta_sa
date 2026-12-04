@@ -523,7 +523,6 @@ public:
         mat.zz = 1.0f;
     }
     void DoBoatSplashes(float fForceMag);
-    void FillVehicleWithPeds(bool bBigPeds);
     void PreRenderDriverAndPassengers();
     void InitWinch(Int32 ArgWinchType);
     void ReleasePickedUpEntityWithWinch();

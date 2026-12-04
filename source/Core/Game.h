@@ -37,11 +37,9 @@ enum eVisibleArea
     MAX_VISIBLE_AREAS,
 };
 
-// CGame's tuning. Real names unknown: Android has the literals. The CD stream's channels; a frame whose streaming
-// update took this many ms or more skips the population's update and the random cars; the stencil shadows' light
+// CGame's tuning. Real names unknown: Android has the literals. The CD stream's channels; the stencil shadows' light
 // direction, from the time cycle's shadow direction; how many textures and index buffers a tidy-up releases
 #define GAME_NUM_CD_STREAM_CHANNELS 5  // real name unknown
-#define GAME_STREAMING_BUSY_TIME 4  // real name unknown
 #define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f  // real name unknown
 #define GAME_STENCIL_SHADOW_DIR_Z (-1.5f)  // real name unknown
 #define GAME_TIDY_UP_NUM_TEXTURES 100  // real name unknown

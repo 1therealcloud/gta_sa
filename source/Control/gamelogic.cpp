@@ -153,7 +153,6 @@ void CGameLogic::ResetStuffUponResurrection()
     TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
     CPad::GetPad(0)->StopShaking(0);
     CReferences::RemoveReferencesToPlayer();
-    CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
     CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
     pPlayerInfo->pPed->ClearWeapons();  // PC only
     GameState = GAMESTATE_PLAYING;
@@ -353,8 +352,6 @@ void CGameLogic::Update()
 
             CReferences::RemoveReferencesToPlayer();
 
-            CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
-
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
 
             if (CRestart::bFadeInAfterNextDeath)
@@ -500,8 +497,6 @@ void CGameLogic::Update()
 
             CReferences::RemoveReferencesToPlayer();
 
-            CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
-
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
 
             if (CRestart::bFadeInAfterNextArrest)
@@ -582,8 +577,6 @@ void CGameLogic::Update()
             CPad::GetPad(0)->StopShaking(0);
 
             CReferences::RemoveReferencesToPlayer();
-
-            CPopulation::m_CountDownToPedsAtStart = RESTART_POPULATION_COUNTDOWN;
 
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
 
@@ -824,7 +817,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     CEntryExitManager::ClearEntryExitStack();
 
     CGame::currArea = AREA_MAIN_MAP;
-    CPopulation::bInPoliceStation = false;
     CStreaming::RemoveBuildingsNotInArea(AREA_MAIN_MAP);
 
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();

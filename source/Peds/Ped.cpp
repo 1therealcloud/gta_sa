@@ -71,7 +71,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
-#include "../Control/cheat.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/windmodifiers.h"
 #include "../Core/KeyGen.h"

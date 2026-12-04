@@ -21,7 +21,6 @@
 #include "../Event/EventGroup.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxManager.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"

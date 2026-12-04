@@ -1,7 +1,6 @@
 #include "PopCycle.h"
 #include "PlayerPed.h"
 #include "population.h"
-#include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/script.h"
 #include "../Core/Clock.h"

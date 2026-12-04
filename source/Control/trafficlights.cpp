@@ -1,5 +1,4 @@
 #include "trafficlights.h"
-#include "cheat.h"
 #include "gamelogic.h"
 #include "pathfind.h"
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before Vehicle.h's handlingMgr.h constants (84b450)

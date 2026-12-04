@@ -348,9 +348,6 @@
     <ClCompile Include="Control\carctrl.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\cheat.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\curves.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1489,9 +1486,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\carctrl.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\cheat.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\commands.h">

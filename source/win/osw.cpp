@@ -29,7 +29,6 @@
 #include "../Text/text.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
-#include "../Control/cheat.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Renderer/PostEffects.h"

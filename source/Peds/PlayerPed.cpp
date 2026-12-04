@@ -35,7 +35,6 @@
 #include "../Task/Task.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
-#include "../Control/cheat.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"

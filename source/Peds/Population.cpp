@@ -11,7 +11,6 @@
 #include "../Collision/Collision.h"
 #include "../Animation/AnimManager.h"
 #include "../Collision/ColStore.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/script.h"
 #include "../Control/pathfind.h"

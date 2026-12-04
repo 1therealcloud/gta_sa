@@ -1,7 +1,6 @@
 #include "Clock.h"
 #include "Stats.h"
 #include "Timer.h"
-#include "../Control/cheat.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84d7a0-84d840, #383)
 #include "Camera.h"
 #include "../Vehicles/handlingMgr.h"

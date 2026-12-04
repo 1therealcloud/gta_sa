@@ -10,7 +10,6 @@
 #include "../Core/Camera.h"
 #include "pathfind.h"
 #include "pickups.h"
-#include "cheat.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"

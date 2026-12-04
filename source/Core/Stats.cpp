@@ -10,7 +10,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
-#include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
 #include "FileMgr.h"

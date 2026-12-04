@@ -10,7 +10,6 @@
 #include "Timer.h"
 #include "player.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Maths/Maths.h"

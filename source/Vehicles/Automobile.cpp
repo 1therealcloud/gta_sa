@@ -21,7 +21,6 @@
 #include "../Control/carctrl.h"
 #include "../Control/record.h"
 #include "../Control/carai.h"
-#include "../Control/cheat.h"
 #include "../Core/Crime.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"

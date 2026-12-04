@@ -16,7 +16,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
 #include "../Collision/ColPoint.h"
-#include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/script.h"
 #include "../Core/Camera.h"

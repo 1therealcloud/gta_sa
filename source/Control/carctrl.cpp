@@ -15,7 +15,6 @@
 #include "../Core/Pools.h"
 #include "carctrl.h"
 #include "carai.h"
-#include "cheat.h"
 #include "gamelogic.h"
 #include "curves.h"
 #include "garages.h"

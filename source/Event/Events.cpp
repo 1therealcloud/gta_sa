@@ -18,7 +18,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/cheat.h"
 #include "../Control/script.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"

@@ -62,7 +62,6 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"

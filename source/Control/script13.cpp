@@ -51,7 +51,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "cheat.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"

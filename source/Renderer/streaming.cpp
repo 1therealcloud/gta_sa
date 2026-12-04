@@ -85,7 +85,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/Renderer.h"  // 407360-407380 CRenderer's
 #include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
-#include "../Control/cheat.h"  // 407400-407410 CCheat's
 #include "../Animation/AnimManager.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"

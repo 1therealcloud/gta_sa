@@ -99,7 +99,6 @@
 #include "../Core/localisation.h"
 #include "../Core/SurfaceTable.h"
 #include "../Control/gamelogic.h"
-#include "../Control/cheat.h"
 #include "../Core/World.h"
 #include "../Core/Game.h"
 #include "../Effects/fxSystem.h"

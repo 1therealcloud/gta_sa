@@ -38,7 +38,7 @@ void EmptyStreamingFunction0() // real name unknown: an empty function nothing c
 // fitted to the original's layout, cen13, #4475)
 #include "../Control/carctrl.h"
 #include "../Core/Entity.h"  // 406fa0-407020 CEntity's
-#include "../Control/script.h"  // 407060 CStreamedScripts::GetNumUsersOfStreamedScript
+#include "../Scripts/ScriptState.h"
 // Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
 // maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
 // text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
@@ -303,7 +303,6 @@ void CStreaming::Shutdown()
 // original). The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ReInit()
 {
-    CTheScripts::StreamedScripts.ReInitialise();
     FlushRequestList();
     DeleteAllRwObjects();
     RemoveAllUnusedModels();
@@ -834,11 +833,6 @@ void CStreaming::RemoveModel(int32 index)
             ThePaths.UnLoadPathFindData(index - RESOURCE_ID_DAT);
         else if (index < RESOURCE_ID_RRR)
             CAnimManager::RemoveAnimBlock(index - RESOURCE_ID_IFP);
-        else if (index < RESOURCE_ID_SCM)
-        {
-        }
-        else
-            CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(index - RESOURCE_ID_SCM);
 
         ms_memoryUsed -= ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
@@ -879,8 +873,6 @@ void CStreaming::RemoveModel(int32 index)
             CIplStore::RemoveIpl(index - RESOURCE_ID_IPL);
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
             CAnimManager::RemoveAnimBlock(index - RESOURCE_ID_IFP);
-        else if (index >= RESOURCE_ID_SCM)
-            CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(index - RESOURCE_ID_SCM);
     }
 
     ms_aInfoForModel[index].SetStatus(STRINFO_NOTLOADED);
@@ -1085,10 +1077,6 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     else if (index >= RESOURCE_ID_RRR && index < RESOURCE_ID_SCM)
     {
         CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size * CDSTREAM_SECTOR_SIZE);
-    }
-    else if (index >= RESOURCE_ID_SCM)
-    {
-        CTheScripts::StreamedScripts.LoadStreamedScript(pStream, index - RESOURCE_ID_SCM);
     }
 
     RwStreamClose(pStream, &memInfo);
@@ -2332,15 +2320,6 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
                 return true;
             }
         }
-        else if (index >= RESOURCE_ID_SCM)
-        {
-            index -= RESOURCE_ID_SCM;
-            if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
-            {
-                RemoveScript(index);
-                return true;
-            }
-        }
         pToDelete = pToDelete->GetPrev();
     }
 
@@ -2672,7 +2651,7 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
                     if (pPed->IsPlayer() == false)
                     {
                         if (pPed->CanBeDeletedEvenInVehicle())
-                            CTheScripts::RemoveThisPed(pPed);
+                            CScriptState::RemoveThisPed(pPed);
                     }
                 }
             }

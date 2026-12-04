@@ -3,7 +3,7 @@
 #include "InteriorManager.h"
 #include "../Animation/AnimManager.h"
 #include "../Control/pathfind.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Clock.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"

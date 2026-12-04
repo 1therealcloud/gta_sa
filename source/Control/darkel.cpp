@@ -565,8 +565,6 @@ void CDarkel::Update()
 
 void CDarkel::ResetOnPlayerDeath()
 {
-    CHud::SetHelpMessage(NULL, true, false, false);
-
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         Status = DARKSTAT_FRENZYFAILED;

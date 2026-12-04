@@ -3,7 +3,7 @@
 #include "../../Audio/AudioEngine.h"
 #include "../../Collision/ColModel.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -174,12 +174,12 @@ static void CheckBetAffordable(int32 CoinValue)
 // fetch_next_card
 static int32 FetchNextCard()
 {
-    if (CTheScripts::CardStack[CTheScripts::CardStackPosition] == 0)
-        CTheScripts::CardStackPosition = 0;
-    const int32 Card = CTheScripts::CardStack[CTheScripts::CardStackPosition];
-    CTheScripts::CardStackPosition++;
-    if (CTheScripts::CardStackPosition == NUM_CARDS_IN_STACK)
-        CTheScripts::CardStackPosition = 0;
+    if (CScriptState::CardStack[CScriptState::CardStackPosition] == 0)
+        CScriptState::CardStackPosition = 0;
+    const int32 Card = CScriptState::CardStack[CScriptState::CardStackPosition];
+    CScriptState::CardStackPosition++;
+    if (CScriptState::CardStackPosition == NUM_CARDS_IN_STACK)
+        CScriptState::CardStackPosition = 0;
     return Card;
 }
 
@@ -188,7 +188,7 @@ static void ShuffleCardDecks(int NumDecks)
 {
     static int16 Addresses[NUM_CARDS_IN_STACK];
     for (int i = 0; i < NUM_CARDS_IN_STACK; i++)
-        CTheScripts::CardStack[i] = 0;
+        CScriptState::CardStack[i] = 0;
     for (int i = 0; i < NUM_CARDS_IN_STACK; i++)
         Addresses[i] = i;
     int16 SpacesAvailable = NumDecks * NUM_CARDS_IN_DECK;
@@ -197,7 +197,7 @@ static void ShuffleCardDecks(int NumDecks)
         for (int n = 0; n < NumDecks; n++)
         {
             const int32 Index = CGeneral::GetRandomNumberInRange(0, SpacesAvailable);
-            CTheScripts::CardStack[Addresses[Index]] = i;
+            CScriptState::CardStack[Addresses[Index]] = i;
             for (int j = Index; j < SpacesAvailable; j++)
             {
                 if (j > NUM_CARDS_IN_STACK - 2)
@@ -208,7 +208,7 @@ static void ShuffleCardDecks(int NumDecks)
             SpacesAvailable--;
         }
     }
-    CTheScripts::CardStackPosition = 0;
+    CScriptState::CardStackPosition = 0;
 }
 
 // L33378 and L33526
@@ -247,7 +247,7 @@ CObjectBrain *CVideoPoker::Create(CObject *pObject)
 }
 
 CVideoPoker::CVideoPoker(CObject *pObject)
-    : CObjectBrain(pObject), m_Stage(STAGE_INIT), m_Step(0), m_CoinValue(0), m_bHelpShown(false), m_bQuit(false),
+    : CObjectBrain(pObject), m_Stage(STAGE_INIT), m_Step(0), m_CoinValue(0), m_bQuit(false),
       m_Payout(0), m_Timer(0), m_bStarted(false)
 {
     // the coin, rolled once from the player's money
@@ -281,8 +281,6 @@ CVideoPoker::~CVideoPoker()
             Quit();
         pActiveMachine = NULL;
     }
-    if (m_bHelpShown)
-        CScriptDraw::ClearHelp();
 }
 
 static bool IsCharOnFootInBox(CPed *pPed, const CVector &Pos, float rx, float ry, float rz)
@@ -325,14 +323,7 @@ bool CVideoPoker::Process()
         if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL ||
             pPlayerPed->m_nPedFlags.bInVehicle || CharPos.x < ObjPos.x - 5.0f || CharPos.x > ObjPos.x + 5.0f ||
             CharPos.y < ObjPos.y - 5.0f || CharPos.y > ObjPos.y + 5.0f)
-        {
-            if (m_bHelpShown)
-            {
-                CScriptDraw::ClearHelp();
-                m_bHelpShown = false;
-            }
             return true;
-        }
 
         if (IsPlayerAtMachine(pPlayerPed))
         {
@@ -340,28 +331,13 @@ bool CVideoPoker::Process()
             {
                 if (IsButtonPressed(15))
                 {
-                    if (m_bHelpShown)
-                    {
-                        CScriptDraw::ClearHelp();
-                        m_bHelpShown = false;
-                    }
                     m_Stage = STAGE_INIT;
                     m_Step = 0;
                     pActiveMachine = this;
                 }
-                else if (!m_bHelpShown)
-                {
-                    CScriptDraw::PrintHelp("VP01", true);
-                    m_bHelpShown = true;
-                }
             }
             else if (!IsButtonPressed(15))
                 bTriangleHeld = false;
-        }
-        else if (m_bHelpShown)
-        {
-            CScriptDraw::ClearHelp();
-            m_bHelpShown = false;
         }
     }
     else if (pActiveMachine == this && Player.PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING && pPlayerPed)
@@ -406,20 +382,18 @@ void CVideoPoker::Play()
 // L35037
 void CVideoPoker::Quit()
 {
-    CTheScripts::bMiniGameInProgress = FALSE;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+    CScriptState::bMiniGameInProgress = FALSE;
     m_Stage = STAGE_INIT;
     m_Step = 0;
     m_bQuit = false;
     m_bStarted = false;
     // terminate_all_scripts_with_this_name CASHWIN has nothing to end: no script starts it
     CMessages::ClearMessages(false);
-    CScriptDraw::ClearHelp();
     AudioEngine.ClearMissionAudio(VIDPOK_AUDIO_SLOT);
     CScriptDraw::RemoveTextureDictionary();
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CWorld::Players[0].MakePlayerSafe(false, 10.0f);
-    CTheScripts::bDisplayHud = TRUE;
+    CScriptState::bDisplayHud = TRUE;
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
     TheCamera.RestoreWithJumpCut();
 }
@@ -430,15 +404,14 @@ void CVideoPoker::ProcessInit()
 
     if (m_Step == 0)
     {
-        CTheScripts::bMiniGameInProgress = TRUE;
-        CTheScripts::bDisplayNonMiniGameHelpMessages = FALSE;
+        CScriptState::bMiniGameInProgress = TRUE;
         const float fHeading = GetHeading();
         CWorld::Players[0].MakePlayerSafe(true, 10.0f);
         GivePedTask(pPlayerPed,
                     new CTaskSimpleAchieveHeading(DEGTORAD(fHeading), CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                   CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                     COMMAND_TASK_ACHIEVE_HEADING);
-        CTheScripts::bDisplayHud = FALSE;
+        CScriptState::bDisplayHud = FALSE;
         m_Step++;
     }
     if (m_Step == 1)
@@ -459,7 +432,7 @@ void CVideoPoker::ProcessInit()
             "CD1S", "CD2S", "CD3S", "CD4S", "CD5S", "CD6S", "CD7S", "CD8S", "CD9S", "CD10S", "CD11S", "CD12S", "CD13S",
             "CD1H", "CD2H", "CD3H", "CD4H", "CD5H", "CD6H", "CD7H", "CD8H", "CD9H", "CD10H", "CD11H", "CD12H", "CD13H",
             "CDBACK", "ADDCOIN"};
-        CTheScripts::UseTextCommands = 2;
+        CScriptState::UseTextCommands = 2;
         CScriptDraw::LoadTextureDictionary("LD_POKE");
         for (int i = 0; i < (int)(sizeof(SpriteNames) / sizeof(SpriteNames[0])); i++)
             CScriptDraw::LoadSprite(i + 1, SpriteNames[i]);

@@ -21,7 +21,6 @@ class CVideoPoker : public CObjectBrain
     // 1@, the stake of one coin
     int32 m_CoinValue;
     // 2@, VP01 is showing
-    bool m_bHelpShown;
     // 7@
     bool m_bQuit;
     // 14@

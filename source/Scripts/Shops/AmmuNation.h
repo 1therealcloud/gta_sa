@@ -100,8 +100,8 @@ class CAmmuNation : public CBrain
     void PickUpGun();
     void DropGun();
     int CreateMenu(float x, float y, float ColumnSize, int NumColumns, bool bInput);
-    void DeleteMenu(int &Menu, bool &bShown, bool bClearHelp);
-    void DeleteMenus(bool bClearHelpForBought);
+    void DeleteMenu(int &Menu, bool &bShown);
+    void DeleteMenus();
 
     // the gosubs
     void ShowBuyMenu();          // L7252

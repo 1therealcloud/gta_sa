@@ -2,7 +2,7 @@
 #include "ColStore.h"
 #include "ColAccel.h"
 #include "ColModel.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/FileLoader.h"
@@ -287,35 +287,6 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
 
     if (gCheckCollisionPosn)
         SetCollisionRequired(gCollisionPosn, CGame::currArea);
-
-    cleanup_entity_struct *pMissionEntities = CTheScripts::MissionCleanUp.GetMissionEntities();
-
-    for (int32 j = 0; j < 75; j++)
-    {
-        cleanup_entity_struct *pMissionEntity = &pMissionEntities[j];
-        CPhysical *pEntity = NULL;
-        if (pMissionEntity->Type == CLEANUP_CAR)
-        {
-            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
-            if (pEntity && pEntity->GetStatus() == STATUS_WRECKED)
-                continue;
-        }
-        else if (pMissionEntity->Type == CLEANUP_CHAR)
-        {
-            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntity->Id);
-            if (pPed && (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD))
-                continue;
-            pEntity = pPed;
-        }
-        else
-            continue;
-
-        if (pEntity && !pEntity->m_nPhysicalFlags.bCoorsFrozenByScript && !pEntity->m_nPhysicalFlags.bDontLoadCollision)
-        {
-            entityAreaCode = pEntity->GetAreaCode();
-            ms_pQuadTree->ForAllMatching(CVector2D(pEntity->GetPosition()), SetIfCollisionIsRequiredReducedBB);
-        }
-    }
 
     for (int32 i = 1; i < NUM_COL_SLOTS; i++)
     {

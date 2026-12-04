@@ -10,7 +10,7 @@
 #include "../Core/Camera.h"
 #include "gamelogic.h"
 #include "darkel.h"
-#include "script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/AudioEngine.h"
 #include "../FrontEnd/Radar.h"
@@ -676,20 +676,6 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                         if (!CPad::GetPad(0)->GetTarget() && CPickups::DisplayHelpMessage &&
                                             !bHelpMessageDisplayed)
                                         {
-                                            switch (CPad::GetPad(0)->Mode)
-                                            {
-                                            case 0:
-                                            case 1:
-                                                CHud::SetHelpMessage(TheText.Get("PU_CF1"), false, false, false);
-                                                break;
-                                            case 2:
-                                                CHud::SetHelpMessage(TheText.Get("PU_CF3"), false, false, false);
-                                                break;
-                                            case 3:
-                                                CHud::SetHelpMessage(TheText.Get("PU_CF4"), false, false, false);
-                                                break;
-                                            }
-
                                             if (CPickups::DisplayHelpMessage > 0)
                                                 CPickups::DisplayHelpMessage--;
                                             bHelpMessageDisplayed = true;
@@ -731,11 +717,11 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                          pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
                         pObject->GetModelIndex() == MI_PICKUP_BRIBE ||
                         (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY &&
-                         (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() ||
+                         (CScriptState::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() ||
                           !CLocalisation::KillFrenzy())) ||
                         (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
                         (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f) ||
-                        (Type == PICKUP_2P && CTheScripts::IsPlayerOnAMission())))
+                        (Type == PICKUP_2P && CScriptState::IsPlayerOnAMission())))
                     {
                         if (pObject->GetModelIndex() != MI_PICKUP_PROPERTY &&
                             pObject->GetModelIndex() != MI_PICKUP_PROPERTY_FORSALE && Type != PICKUP_2P)
@@ -840,7 +826,6 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
 
                                 if (pObject->GetModelIndex() != MI_PICKUP_SAVEGAME)
                                 {
-                                    CHud::SetHelpMessage(NULL, true, false, false);
                                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON,
                                                                          0.0f, 1.0f);
                                 }
@@ -865,42 +850,18 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                             if (!bHelpMessageDisplayed)
                             {
                                 bHelpMessageDisplayed = true;
-                                CHud::SetHelpMessage(TheText.Get(FindStringForTextIndex(TextIndex)),
-                                                     false, false, false);
                             }
                             break;
                         case PICKUP_PROPERTY_FORSALE:
-                        {
-                            char txtLabel[8];
-                            strcpy(txtLabel, FindStringForTextIndex(TextIndex));
-                            ModifyStringLabelForControlSetting(txtLabel);
-                            CMessages::InsertNumberInString(TheText.Get(txtLabel), MonetaryValue, 0, 0, 0, 0, 0,
-                                                            gGxtString);
-                            if (!CHud::HelpMessageShown())
-                                CHud::SetHelpMessage(gGxtString, false, false, false);
-
                             // ME (#3296): libGTASA's vecOut is mobile's touch test here (Android's IsReleased of the
                             // purchase widget); PC tests the button buffer alone (rvn, 2026-11-21)
-                            if (CollectPickupBuffer)
+                            if (CollectPickupBuffer && CWorld::Players[CWorld::PlayerInFocus].Score >= MonetaryValue)
                             {
-                                if (CTheScripts::IsPlayerOnAMission())
-                                {
-                                    CHud::SetHelpMessage(TheText.Get("PROP_2"), true, false, false);
-                                }
-                                else if (CWorld::Players[CWorld::PlayerInFocus].Score >= MonetaryValue)
-                                {
-                                    CWorld::Players[CWorld::PlayerInFocus].Score -= MonetaryValue;
-                                    CHud::SetHelpMessage(NULL, true, false, false);
-                                    ReturnValue = true;
-                                    Remove();
-                                }
-                                else
-                                {
-                                    CHud::SetHelpMessage(TheText.Get("PROP_1"), true, false, false);
-                                }
+                                CWorld::Players[CWorld::PlayerInFocus].Score -= MonetaryValue;
+                                ReturnValue = true;
+                                Remove();
                             }
                             break;
-                        }
                         case PICKUP_2P:
                             if (CPad::GetPad(1)->InputHowLongAgo() < 500)
                             {
@@ -908,12 +869,10 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_MONEY, 0.0f, 1.0f);
                                 ReturnValue = true;
                                 Remove();
-                                CHud::SetHelpMessage(NULL, true, false, false);
                             }
                             else if (!bHelpMessageDisplayed)
                             {
                                 bHelpMessageDisplayed = true;
-                                CHud::SetHelpMessage(TheText.Get("PU_2PLN"), true, false, true);
                             }
                             break;
                         }
@@ -1025,7 +984,7 @@ bool CPickup::PickUpShouldBeInvisible()
 {
     if (MI == MI_PICKUP_KILLFRENZY)
     {
-        if (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CLocalisation::KillFrenzy())
+        if (CScriptState::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CLocalisation::KillFrenzy())
             return true;
     }
 

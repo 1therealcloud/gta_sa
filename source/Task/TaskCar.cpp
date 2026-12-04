@@ -21,7 +21,7 @@
 #include "../Control/autopilot.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/General.h"
 #include "../Core/World.h"
 #include "../Core/Timer.h"
@@ -392,7 +392,6 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
         if (pPed && pPed->IsPlayer() && !CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText)
         {
             CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = true;
-            CHud::SetHelpMessage(TheText.Get("JCK_HLP"), false, false, false);
         }
         pSubTask = new CTaskSimpleCarSlowDragPedOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar,
                                                     m_bQuitAfterDraggingPedOut);
@@ -2778,7 +2777,7 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(CPed *pPed)
 {
-    if (CTheScripts::IsPlayerOnAMission())
+    if (CScriptState::IsPlayerOnAMission())
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
     else
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
@@ -2826,7 +2825,7 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
         pSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE:
-        if (CTheScripts::IsPlayerOnAMission())
+        if (CScriptState::IsPlayerOnAMission())
             pSubTask = new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_pTargetVehicle->GetPosition(), 0, 0, false);
         else
         {
@@ -3031,7 +3030,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
     }
 
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-    if (CTheScripts::UpsideDownCars.IsCarUpsideDown(m_pTargetVehicle))
+    if (CUpsideDownCarCheck().IsCarUpsideDown(m_pTargetVehicle))
     {
         if (pPed != FindPlayerPed() && FindPlayerPed()->m_nPedFlags.bInVehicle &&
             FindPlayerPed()->m_pMyVehicle == m_pTargetVehicle)

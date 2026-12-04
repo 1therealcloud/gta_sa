@@ -29,7 +29,7 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Game.h"
 #include "../Event/Events.h"
 #include "../Peds/PedGroup.h"

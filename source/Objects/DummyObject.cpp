@@ -1,7 +1,7 @@
 #include "DummyObject.h"
 #include "Object.h"
 #include "../Buildings/IplStore.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Scripts/Brains.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84faa0-84fb40, #383)
 #include "../Core/Camera.h"
@@ -38,9 +38,8 @@ CObject *CDummyObject::CreateObject()
     if (pObject == NULL)
         return NULL;
 
-    // brain type 1: an object's script brain. a native brain takes priority
-    if (!CBrains::CheckIfNewObjectNeedsBrain(pObject))
-        CTheScripts::ScriptsForBrains.CheckIfNewEntityNeedsScript(pObject, 1, NULL);
+    // an object's native brain
+    CBrains::CheckIfNewObjectNeedsBrain(pObject);
 
     m_nFlags.bIsVisible = false;
     m_nFlags.bUsesCollision = false;

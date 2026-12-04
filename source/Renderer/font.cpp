@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include "sprite2d.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../FrontEnd/hud_colour.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
@@ -170,10 +170,10 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     int8 edge;
     bool8 proportional;
 
-    proportional = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
-    scale = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
-    edge = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
-    switch (CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
+    proportional = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
+    scale = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
+    edge = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
+    switch (CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
     {
     case FO_FONT_STYLE_HEADING:
         new_font = FO_FONT_STYLE_STANDARD;
@@ -184,7 +184,7 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
         extrafont = SUBFONT_LETTERS_ONLY;
         break;
     default:
-        new_font = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
+        new_font = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
         extrafont = SUBFONT_NOT_USED;
         break;
     }

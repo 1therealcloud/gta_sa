@@ -6,7 +6,7 @@
 #include "World.h"
 #include "player.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Collision/ColPoint.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxUtils.h"
@@ -655,7 +655,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
         pNewFire->CreateFxSysForStrength((RwV3d *)&Coors, NULL);
 
     FireIndex = (Int32)(pNewFire - m_Fires);
-    UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
+    UniqueID = CScriptState::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
 
     return UniqueID;
 }

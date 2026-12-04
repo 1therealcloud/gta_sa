@@ -1,6 +1,6 @@
 #include "AttractorPed.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/General.h"
 #include "../../Event/Events.h"
 #include "../../Peds/Ped.h"
@@ -80,7 +80,7 @@ bool CAttractorPed::Process()
         const int Handle = m_Gate == GATE_OTB ? ms_iShopDecisionMaker : CASINO_DECISION_MAKER;
         int iDecisionMakerIndex = -1;
         if (Handle != -1)
-            iDecisionMakerIndex = CTheScripts::GetActualScriptThingIndex(Handle, SCRIPT_THING_DECISION_MAKER);
+            iDecisionMakerIndex = CScriptState::GetActualScriptThingIndex(Handle, SCRIPT_THING_DECISION_MAKER);
         pPed->GetPedIntelligence()->SetPedDecisionMakerType(iDecisionMakerIndex);
         m_State = STATE_DUCKING;
         return true;

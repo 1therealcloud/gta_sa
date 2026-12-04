@@ -6,7 +6,7 @@
 #include "../../Control/carctrl.h"
 #include "../../Control/entryexits.h"
 #include "../../Control/garages.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Control/shopping.h"
 #include "../../Core/Camera.h"
 #include "../../Core/Game.h"
@@ -164,14 +164,14 @@ static bool LocateCharInCar(CPed *pPed, float x, float y, float z, float dx, flo
     const CVector CharPos = pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition()
                                                                                : pPed->GetPosition();
     bool bResult = false;
-    if (!bStopped || CTheScripts::IsPedStopped(pPed))
+    if (!bStopped || CScriptState::IsPedStopped(pPed))
     {
         if (CharPos.x >= x - dx && CharPos.x <= x + dx && CharPos.y >= y - dy && CharPos.y <= y + dy &&
             CharPos.z >= z - dz && CharPos.z <= z + dz)
             bResult = pPed->m_nPedFlags.bInVehicle != 0;
     }
     if (HighlightID)
-        CTheScripts::HighlightImportantArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
+        CScriptState::HighlightImportantArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
     return bResult;
 }
 
@@ -383,8 +383,7 @@ static void SetAreaVisible(CPed *pPlayerPed, CVehicle *pVehicle, int32 Area)
 
 static void SetMinigameInProgress(bool bOn)
 {
-    CTheScripts::bMiniGameInProgress = bOn;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = !bOn;
+    CScriptState::bMiniGameInProgress = bOn;
 }
 
 static void SetPlayerControl(bool bOn)
@@ -402,16 +401,6 @@ static void ReportAudioEvent(int Event)
     // the script's position globals 69-71 are never set
     CVector Pos(0.0f, 0.0f, 0.0f);
     AudioEngine.ReportMissionAudioEvent(Event, Pos);
-}
-
-// print_help_forever from the mini game script itself, which the mini game doesn't silence
-static void PrintHelpForever(const char *pKey)
-{
-    char *pString = TheText.Get(pKey);
-    CHud::SetHelpMessage(pString, false, true, false);
-    if (CTheScripts::bAddNextMessageToPreviousBriefs)
-        CMessages::AddToPreviousBriefArray(pString, -1, -1, -1, -1, -1, -1, NULL);
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
 }
 
 static void ClearThisPrint(const char *pKey)
@@ -480,7 +469,6 @@ static void DeleteMenu(uint8 &Menu, bool &bFlag)
     if (bFlag)
     {
         CMenuSystem::SwitchOffMenu(Menu);
-        CScriptDraw::ClearHelp();
         bFlag = false;
     }
 }
@@ -741,7 +729,6 @@ void CCarMod::CreateMainMenu()
 {
     if (m_bMainMenu)
         return;
-    PrintHelpForever("MODH1");
     m_MainMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 1;
     CMenuSystem::SetColumnOrientation(m_MainMenu, 0, 1);
@@ -757,7 +744,6 @@ void CCarMod::CreateItemMenu()
 {
     if (m_bItemMenu)
         return;
-    PrintHelpForever("MODH3");
     m_ItemMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 2;
     CMenuSystem::SetColumnOrientation(m_ItemMenu, 0, 1);
@@ -785,7 +771,6 @@ void CCarMod::CreateColourGrid()
 {
     if (m_bGridMenu)
         return;
-    PrintHelpForever("MODH6");
     m_GridMenu = CreateMenu(MENU_TYPE_GRID, "CARM1", 29.0f, m_Language == 2 ? 155.0f : 145.0f, 25.7f, 8, true, true, 1);
     m_bGridMenu = true;
 }
@@ -796,7 +781,6 @@ void CCarMod::CreateColourSlotMenu()
     if (m_bSlotMenu)
         return;
     const char *pSlot2 = m_NumColourSlots == 1 ? "DUMMY" : "CARCOL2";
-    PrintHelpForever("MODH5");
     m_SlotMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, true, true, 1);
     m_LastMenuType = 3;
     CMenuSystem::SetColumnOrientation(m_SlotMenu, 0, 1);
@@ -818,7 +802,6 @@ void CCarMod::CreateBuyMenu()
 {
     if (!m_bBuyMenu)
     {
-        PrintHelpForever("MODH2");
         m_BuyMenu =
             CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, false, true, 1);
         m_LastMenuType = 4;
@@ -872,8 +855,6 @@ void CCarMod::CleanUp()
 {
     DeleteMenu(m_MainMenu, m_bMainMenu);
     DeleteShopMenus();
-    if (m_Stage >= 1)
-        CScriptDraw::ClearHelp();
     m_bSlot1 = m_bSlot2 = false;
     m_bRefusalShown = false;
     m_bAlreadyOwnedShown = false;
@@ -882,12 +863,11 @@ void CCarMod::CleanUp()
     m_Garage = 0;
     m_Stage = 0;
     m_Step = 0;
-    CTheScripts::bPlayerIsOffTheMap = false;
+    CScriptState::bPlayerIsOffTheMap = false;
     CStats::bShowUpdateStats = TRUE;
     SetMinigameInProgress(false);
     if (NitroHelpState == 1)
     {
-        CScriptDraw::PrintHelp("NITROH1");
         NitroHelpState = 2;
     }
     CPed *pPlayerPed = CWorld::Players[0].pPed;
@@ -1203,7 +1183,6 @@ bool CCarMod::Process()
     // the script's 2332 is never set by sa-mp's main.scm
     if (m_Stage > 0 && FrontEndMenuManager.HasLanguageChanged())
     {
-        CScriptDraw::ClearHelp();
         if (m_bMainMenu)
             CMenuSystem::SwitchOffMenu(m_MainMenu);
         if (m_bItemMenu)
@@ -1258,7 +1237,7 @@ bool CCarMod::Process()
         }
         if (m_Step == 2 && !TheCamera.GetFading())
         {
-            CTheScripts::bPlayerIsOffTheMap = true;
+            CScriptState::bPlayerIsOffTheMap = true;
             m_Step = 0;
             m_Stage = 3;
         }
@@ -1345,7 +1324,7 @@ bool CCarMod::Process()
             SetMinigameInProgress(false);
             m_pCar->SetCarDoorLocks((eCarLockState)m_DoorLockState);
             CHud::bScriptDontDisplayRadar = FALSE;
-            CTheScripts::bPlayerIsOffTheMap = false;
+            CScriptState::bPlayerIsOffTheMap = false;
             m_Step = 4;
         }
         if (m_Step == 4 && !LocateCharInCar(pPlayerPed, m_ExitPos.x, m_ExitPos.y, m_ExitPos.z, 4.0f, 4.0f, 4.0f,

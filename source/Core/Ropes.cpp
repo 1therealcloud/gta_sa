@@ -18,7 +18,7 @@
 #include "../Peds/copped.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
 #include "ModelIds.h"
@@ -600,14 +600,14 @@ void CRope::Update()
                     RopeType == ROPETYPE_RCHELI)
                 {
                     int16 PadPosition = CPad::GetPad(0)->GetCarGunUpDown();
-                    if ((PadPosition < 0 && CTheScripts::bEnableCraneRaise) ||
-                        (PadPosition > 0 && CTheScripts::bEnableCraneLower))
+                    if ((PadPosition < 0 && CScriptState::bEnableCraneRaise) ||
+                        (PadPosition > 0 && CScriptState::bEnableCraneLower))
                         m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f;
                     m_fWinchHeight = CMaths::Min(0.84f, m_fWinchHeight);
                 }
                 else
                 {
-                    if (CTheScripts::bEnableCraneRaise)
+                    if (CScriptState::bEnableCraneRaise)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonSquare() * 0.00001f;
                         if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
@@ -620,7 +620,7 @@ void CRope::Update()
                         }
                         m_fWinchHeight += fMoveDistance;
                     }
-                    if (CTheScripts::bEnableCraneLower)
+                    if (CScriptState::bEnableCraneLower)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonCross() * 0.00001f;
                         if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
@@ -716,7 +716,7 @@ void CRope::Update()
 
             if (m_pWinchCarriedObject)
             {
-                if (DoControlsApply() && CTheScripts::bEnableCraneRelease && CPad::GetPad(0)->CarGunJustDown())
+                if (DoControlsApply() && CScriptState::bEnableCraneRelease && CPad::GetPad(0)->CarGunJustDown())
                     ReleasePickedUpObject();
                 if (m_pWinchCarriedObject && m_pWinchCarriedObject->m_nPhysicalFlags.bRenderScorched)
                     ReleasePickedUpObject();

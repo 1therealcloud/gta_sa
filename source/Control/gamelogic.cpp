@@ -35,7 +35,7 @@
 #include "garages.h"
 #include "shopping.h"
 #include "../FrontEnd/hud.h"
-#include "script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Automobile.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -222,7 +222,6 @@ void CGameLogic::Update()
             }
 
             CMessages::ClearMessages(false);
-            CHud::SetHelpMessage(NULL, true, false, false);
             CCarCtrl::ClearInterestingVehicleList();
             CGarages::CloseHideOutGaragesBeforeSave();
             CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
@@ -404,7 +403,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;
     pPlayerPed->SetHeading(DEGTORAD(NewHeading));
 
-    CTheScripts::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
+    CScriptState::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
     CWorld::ClearExcitingStuffFromArea(NewCoors, RESTART_CLEAR_AREA_RANGE, true);
     pPlayerPed->RestoreHeadingRate();
 

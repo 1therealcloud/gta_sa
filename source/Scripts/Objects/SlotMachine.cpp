@@ -2,7 +2,7 @@
 #include "../ScriptDraw.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
 #include "../../Core/Pools.h"
@@ -126,7 +126,6 @@ void CSlotMachine::CleanUp()
     {
         if (m_State > STATE_WAIT_FOR_PLAYER)
         {
-            CScriptDraw::ClearHelp();
             CPad::GetPad(0)->bDisablePlayerEnterCar = FALSE;
         }
         if (m_State > STATE_IN_POSITION)
@@ -141,8 +140,8 @@ void CSlotMachine::CleanUp()
 static void SetBeforeFade()
 {
     // set_sprites_draw_before_fade 1 marks the next rectangle
-    if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
-        CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectBeforeFade = true;
+    if (CScriptState::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+        CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame].ScriptRectBeforeFade = true;
 }
 
 // the script's draw gosub
@@ -250,8 +249,7 @@ static void PlayMissionAudioEvent(int Event)
 
 static void SetMiniGameInProgress(bool bInProgress)
 {
-    CTheScripts::bMiniGameInProgress = bInProgress;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = !bInProgress;
+    CScriptState::bMiniGameInProgress = bInProgress;
 }
 
 bool CSlotMachine::Process()
@@ -302,7 +300,7 @@ bool CSlotMachine::Process()
                 pReel->SetOrientation(0.0f, 0.0f, 0.0f);
                 pReel->UpdateRwMatrix();
                 pReel->UpdateRwFrame();
-                CTheScripts::ClearSpaceForMissionEntity(Pos, pReel);
+                CScriptState::ClearSpaceForMissionEntity(Pos, pReel);
                 CWorld::Add(pReel);
                 CWorld::Remove(pReel);
                 pReel->SetHeading(DEGTORAD(fHeading));
@@ -345,7 +343,7 @@ bool CSlotMachine::Process()
             {
                 if (IsPlayerOnFootAt(pPlayerPed, StandPos))
                 {
-                    if (!IsRandomCharInArea(StandPos) && !CTheScripts::bMiniGameInProgress)
+                    if (!IsRandomCharInArea(StandPos) && !CScriptState::bMiniGameInProgress)
                     {
                         DrawReels();
                         if (pPad->GetButtonTriangle() && !pPad->JustOutOfFrontEnd)
@@ -372,7 +370,6 @@ bool CSlotMachine::Process()
                                 const float fSpent = (float)m_Stake * 0.001f;
                                 CStats::IncrementStat(SLOT_STAT_SPENT_THOUSANDS, fSpent);
                                 CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_SPENT_THOUSANDS, fSpent);
-                                CScriptDraw::ClearHelp();
                                 SetMiniGameInProgress(true);
                                 m_Timer = CTimer::GetTimeInMilliseconds() + 750;
                                 m_State++;
@@ -388,7 +385,6 @@ bool CSlotMachine::Process()
                 else
                 {
                     RemoveTextures();
-                    CScriptDraw::ClearHelp();
                     pPad->bDisablePlayerEnterCar = FALSE;
                     m_State = STATE_WAIT_FOR_PLAYER;
                 }
@@ -397,7 +393,6 @@ bool CSlotMachine::Process()
         else
         {
             RemoveTextures();
-            CScriptDraw::ClearHelp();
             pPad->bDisablePlayerEnterCar = FALSE;
             m_State = STATE_WAIT_FOR_PLAYER;
         }
@@ -411,7 +406,7 @@ bool CSlotMachine::Process()
             PlayMissionAudioEvent(SLOT_SOUND_LEVER);
             pPad->bDisablePlayerEnterCar = FALSE;
             // use_text_commands 1
-            CTheScripts::UseTextCommands = 2;
+            CScriptState::UseTextCommands = 2;
             if (!m_bTexturesLoaded)
             {
                 CScriptDraw::LoadTextureDictionary("LD_SLOT");

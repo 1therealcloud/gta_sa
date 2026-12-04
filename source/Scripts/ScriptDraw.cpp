@@ -1,6 +1,6 @@
 #include <string.h>
 #include "ScriptDraw.h"
-#include "../Control/script.h"
+#include "ScriptState.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Core/General.h"
 #include "../FrontEnd/hud.h"
@@ -11,35 +11,12 @@
 #include "../skeleton/skeleton.h"
 
 // for now the lines and rectangles go through the interpreter's per-frame arrays, which CHud::DrawScriptText draws
-// and CTheScripts::Process clears while UseTextCommands is set
+// and CScriptState::Process clears while UseTextCommands is set
 
 static void UseTextCommands()
 {
-    if (CTheScripts::UseTextCommands == 0)
-        CTheScripts::UseTextCommands = 1;
-}
-
-static bool CanShowHelp()
-{
-    // a brain is never a mini game script
-    return CTheScripts::bDisplayNonMiniGameHelpMessages || !CTheScripts::bMiniGameInProgress;
-}
-
-void CScriptDraw::PrintHelp(const char *pKey, bool bForever)
-{
-    char *pString = TheText.Get(pKey);
-    if (CanShowHelp())
-    {
-        CHud::SetHelpMessage(pString, false, bForever, false);
-        if (CTheScripts::bAddNextMessageToPreviousBriefs)
-            CMessages::AddToPreviousBriefArray(pString, -1, -1, -1, -1, -1, -1, NULL);
-    }
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
-}
-
-void CScriptDraw::ClearHelp()
-{
-    CHud::SetHelpMessage(NULL, true, false, false);
+    if (CScriptState::UseTextCommands == 0)
+        CScriptState::UseTextCommands = 1;
 }
 
 void CScriptDraw::PrintNow(const char *pKey, int Time, int Flag)
@@ -48,8 +25,8 @@ void CScriptDraw::PrintNow(const char *pKey, int Time, int Flag)
     // "~z~" lines are subtitles
     if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' ||
         FrontEndMenuManager.m_PrefsShowSubtitles)
-        CMessages::AddMessageJumpQ(pString, Time, Flag, CTheScripts::bAddNextMessageToPreviousBriefs != FALSE);
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        CMessages::AddMessageJumpQ(pString, Time, Flag, CScriptState::bAddNextMessageToPreviousBriefs != FALSE);
+    CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
 void CScriptDraw::PrintBig(const char *pKey, int Time, int Style)
@@ -61,14 +38,14 @@ intro_text_line &CScriptDraw::TextStyle()
 {
     static intro_text_line Overflow;
     UseTextCommands();
-    if (CTheScripts::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
+    if (CScriptState::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
         return Overflow;
-    return CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame];
+    return CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame];
 }
 
 void CScriptDraw::Text(float x, float y, const char *pKey, int Number1, int Number2)
 {
-    if (CTheScripts::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
+    if (CScriptState::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
         return;
     intro_text_line &Line = TextStyle();
     Line.ScriptTextAtX = x;
@@ -76,7 +53,7 @@ void CScriptDraw::Text(float x, float y, const char *pKey, int Number1, int Numb
     strncpy(Line.ScriptTextLabel, pKey, SCRIPT_TEXT_LABEL_LENGTH);
     Line.NumberToInsert1 = Number1;
     Line.NumberToInsert2 = Number2;
-    CTheScripts::NumberOfIntroTextLinesThisFrame++;
+    CScriptState::NumberOfIntroTextLinesThisFrame++;
 }
 
 void CScriptDraw::LoadTextureDictionary(const char *pName)
@@ -102,21 +79,21 @@ void CScriptDraw::LoadSprite(int Slot, const char *pName)
 
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("script"));
-    CTheScripts::ScriptSprites[Slot - 1].SetTexture(FileName);
+    CScriptState::ScriptSprites[Slot - 1].SetTexture(FileName);
     CTxdStore::PopCurrentTxd();
 }
 
 void CScriptDraw::RemoveTextureDictionary()
 {
-    CTheScripts::RemoveScriptTextureDictionary();
+    CScriptState::RemoveScriptTextureDictionary();
 }
 
 static intro_script_rectangle *NextRectangle(float MinX, float MinY, float MaxX, float MaxY)
 {
-    if (CTheScripts::NumberOfIntroRectanglesThisFrame >= NUM_INTRO_RECTANGLES)
+    if (CScriptState::NumberOfIntroRectanglesThisFrame >= NUM_INTRO_RECTANGLES)
         return NULL;
     UseTextCommands();
-    intro_script_rectangle *pRect = &CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++];
+    intro_script_rectangle *pRect = &CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame++];
     pRect->ScriptRectMinX = MinX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
     pRect->ScriptRectMinY = MinY * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
     pRect->ScriptRectMaxX = MaxX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));

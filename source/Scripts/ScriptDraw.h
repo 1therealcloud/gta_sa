@@ -9,8 +9,6 @@ class CScriptDraw
 {
 public:
     // print_help, print_help_forever and clear_help
-    static void PrintHelp(const char *pKey, bool bForever = false);
-    static void ClearHelp();
     // print_now and print_big
     static void PrintNow(const char *pKey, int Time, int Flag = 1);
     static void PrintBig(const char *pKey, int Time, int Style);

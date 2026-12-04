@@ -18,7 +18,7 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pathfind.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Clothes/clothes.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/menusystem.h"
@@ -457,7 +457,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
 
             if (!message_displayed)
             {
-                CHud::SetHelpMessage(TheText.Get("NOTEAT"), true, false, true);
                 message_displayed = true;
             }
             else

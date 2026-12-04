@@ -42,7 +42,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "pedplacement.h"
 #include "population.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Event/EventTypes.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Core/ModelIndices.h"
@@ -2979,21 +2979,21 @@ void CPedGroups::Process()
     int iDecisionMakerType = CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES;
     // random gangs turn passive while the player is on a mission, until the player has killed 8 peds in it, and go
     // back to their default decision maker after it
-    if (CTheScripts::IsPlayerOnAMission() && !ms_bIsPlayerOnAMission)
+    if (CScriptState::IsPlayerOnAMission() && !ms_bIsPlayerOnAMission)
     {
         ms_iNoOfPlayerKills = 0;
         iDecisionMakerType = CDecisionMakerTypes::DECISION_MAKER_GROUP_RANDOM_PASSIVE;
     }
-    else if (!CTheScripts::IsPlayerOnAMission() && ms_bIsPlayerOnAMission)
+    else if (!CScriptState::IsPlayerOnAMission() && ms_bIsPlayerOnAMission)
     {
         ms_iNoOfPlayerKills = 0;
         iDecisionMakerType = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
     }
-    else if (CTheScripts::IsPlayerOnAMission() && ms_iNoOfPlayerKills == 8)
+    else if (CScriptState::IsPlayerOnAMission() && ms_iNoOfPlayerKills == 8)
     {
         iDecisionMakerType = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
     }
-    else if (CTheScripts::IsPlayerOnAMission())
+    else if (CScriptState::IsPlayerOnAMission())
     {
         iDecisionMakerType = CDecisionMakerTypes::DECISION_MAKER_GROUP_RANDOM_PASSIVE;
     }
@@ -3010,7 +3010,7 @@ void CPedGroups::Process()
         }
     }
 
-    ms_bIsPlayerOnAMission = CTheScripts::IsPlayerOnAMission();
+    ms_bIsPlayerOnAMission = CScriptState::IsPlayerOnAMission();
     if (!ms_bIsPlayerOnAMission)
     {
         ms_iNoOfPlayerKills = 0;

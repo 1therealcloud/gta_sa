@@ -8,7 +8,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColStore.h"
 #include "../Control/pathfind.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Fire.h"
 #include "../Core/TimeCycle.h"
 #include "../Effects/fx.h"
@@ -122,15 +122,6 @@ void *CObject::operator new(size_t nSize)
 
 CObject::~CObject()
 {
-    if (m_nObjectFlags.ScriptBrainStatus != OBJECT_DOESNT_USE_SCRIPT_BRAIN)
-    {
-        CStreaming::SetMissionDoesntRequireScript(
-            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
-        m_nObjectFlags.ScriptBrainStatus = OBJECT_DOESNT_USE_SCRIPT_BRAIN;
-        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
-        StreamedScriptBrainToLoad = -1;
-    }
-
     if (m_nObjectFlags.bReferencedCollision)
     {
         CColModel &colModel = CModelInfo::GetColModel(m_nModelIndex);

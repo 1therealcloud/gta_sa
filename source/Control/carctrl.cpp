@@ -18,7 +18,7 @@
 #include "gamelogic.h"
 #include "curves.h"
 #include "garages.h"
-#include "script.h"
+#include "../Scripts/ScriptState.h"
 #include "trafficlights.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -289,7 +289,6 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 {
     CBoat *pNewBoat;
     CVehicle *pNewVehicle;
-    Int32 VehicleIndex;
 
     if (CModelInfo::IsBoatModel(ModelIndex))
     {
@@ -304,7 +303,7 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 
         pNewBoat->SetPosition(vecPosition);
 
-        CTheScripts::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
+        CScriptState::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
 
         pNewBoat->SetStatus(STATUS_ABANDONED);
         pNewBoat->m_nVehicleFlags.bIsLocked = true;
@@ -322,12 +321,6 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
         pNewBoat->AutoPilot.bWaitForValidNodes = true;
 
         CWorld::Add(pNewBoat);
-
-        if (bAddToMissionCleanup)
-        {
-            VehicleIndex = CPools::GetVehiclePool().GetIndex(pNewBoat);
-            CTheScripts::MissionCleanUp.AddEntityToList(VehicleIndex, CLEANUP_CAR);
-        }
 
         return pNewBoat;
     }
@@ -364,7 +357,7 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
             ((CTrain *)pNewVehicle)->m_nTrainFlags.bDerailed = true;
         }
 
-        CTheScripts::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
+        CScriptState::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
 
         pNewVehicle->SetStatus(STATUS_ABANDONED);
         pNewVehicle->m_nVehicleFlags.bIsLocked = true;
@@ -386,12 +379,6 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 
         CWorld::Add(pNewVehicle);
 
-        if (bAddToMissionCleanup)
-        {
-            VehicleIndex = CPools::GetVehiclePool().GetIndex(pNewVehicle);
-            CTheScripts::MissionCleanUp.AddEntityToList(VehicleIndex, CLEANUP_CAR);
-        }
-
         if (pNewVehicle->GetVehicleType() != VEHICLE_TYPE_HELI && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
             pNewVehicle->GetVehicleType() != VEHICLE_TYPE_TRAIN)
         {
@@ -405,10 +392,6 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                     Bool8 bAddOffset)
 {
-    Int32 VehicleIndex;
-
-    VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
-
     if (NewZ <= SCRIPT_FIND_GROUND_Z)
     {
         NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
@@ -421,13 +404,11 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 
     pVehicle->SetIsStatic(false);
 
-    CTheScripts::StuckCars.ClearStuckFlagForCar(VehicleIndex);
-
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
     {
         pVehicle->Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
 
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+        CScriptState::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
     }
     else
     {
@@ -448,7 +429,7 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
             break;
         }
 
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+        CScriptState::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
 
         JoinCarWithRoadAccordingToMission(pVehicle);
     }

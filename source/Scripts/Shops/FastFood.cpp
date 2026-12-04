@@ -8,7 +8,7 @@
 #include "../../Control/commands.h"
 #include "../../Control/darkel.h"
 #include "../../Control/entryexits.h"
-#include "../../Control/script.h"
+#include "../ScriptState.h"
 #include "../../Control/shopping.h"
 #include "../../Core/Camera.h"
 #include "../../Core/Pad.h"
@@ -178,7 +178,7 @@ void CFastFood::Update()
         {
             if (Area != 0 && pPlayer->m_pLastEntryExit && pPlayer->m_pLastEntryExit->cTitle[0] != '\0')
             {
-                if (!CTheScripts::IsPlayerOnAMission())
+                if (!CScriptState::IsPlayerOnAMission())
                     ms_bRobbed = false;
 
                 const char *pTitle = pPlayer->m_pLastEntryExit->cTitle;
@@ -312,7 +312,7 @@ bool CFastFood::IsPlayerAtCounter(bool bStopped, bool bSphere)
     CPed *pPed = CWorld::Players[0].pPed;
     const CVector &Pos = m_CounterPos;
     bool bResult = false;
-    if (!bStopped || CTheScripts::IsPedStopped(pPed))
+    if (!bStopped || CScriptState::IsPedStopped(pPed))
     {
         const CVector CharPos =
             pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -321,7 +321,7 @@ bool CFastFood::IsPlayerAtCounter(bool bStopped, bool bSphere)
                   CharPos.z <= Pos.z + 4.0f;
     }
     if (bSphere)
-        CTheScripts::HighlightImportantArea((u_native)this + (bStopped ? 1 : 2), Pos.x - 1.0f, Pos.y - 1.0f,
+        CScriptState::HighlightImportantArea((u_native)this + (bStopped ? 1 : 2), Pos.x - 1.0f, Pos.y - 1.0f,
                                             Pos.x + 1.0f, Pos.y + 1.0f, Pos.z);
     return bResult;
 }
@@ -381,7 +381,7 @@ void CFastFood::CreateItem()
         m_pItem->UpdateRwFrame();
         if (pModel->AsLodAtomicModelInfoPtr())
             m_pItem->SetupBigBuilding();
-        CTheScripts::ClearSpaceForMissionEntity(Pos, m_pItem);
+        CScriptState::ClearSpaceForMissionEntity(Pos, m_pItem);
         CWorld::Add(m_pItem);
         REGISTER_REFERENCE(m_pItem, (CEntity **)&m_pItem);
     }
@@ -409,7 +409,6 @@ void CFastFood::DeleteMealMenu()
     if (m_bMenu)
     {
         CMenuSystem::SwitchOffMenu(m_Menu);
-        CScriptDraw::ClearHelp();
         m_bMenu = false;
     }
 }
@@ -420,7 +419,6 @@ void CFastFood::DeleteMenus()
     if (m_bBoughtMenu)
     {
         CMenuSystem::SwitchOffMenu(m_BoughtMenu);
-        CScriptDraw::ClearHelp();
         m_bBoughtMenu = false;
     }
 }
@@ -465,13 +463,6 @@ void CFastFood::ShowMenu()
 {
     if (m_bMenu)
         return;
-
-    // print_help_forever from the mini game script itself
-    char *pString = TheText.Get("FOOD_H");
-    CHud::SetHelpMessage(pString, false, true, false);
-    if (CTheScripts::bAddNextMessageToPreviousBriefs)
-        CMessages::AddToPreviousBriefArray(pString, -1, -1, -1, -1, -1, -1, NULL);
-    CTheScripts::bAddNextMessageToPreviousBriefs = true;
 
     // german takes more room
     m_Menu = CreateMenu(FrontEndMenuManager.m_PrefsLanguage == 2 ? 165.0f : 145.0f);
@@ -526,8 +517,6 @@ void CFastFood::ResetCounter()
     m_Stage = 2;
     m_bNoMoneyShown = false;
     ReleaseModels();
-    if (m_bKeeperCreated)
-        CScriptDraw::ClearHelp();
 }
 
 // 9870: terminate_this_script
@@ -536,8 +525,6 @@ void CFastFood::Terminate()
     m_bTerminated = true;
     CMessages::ClearThisPrint(TheText.Get("SHOPNO"));
     CMessages::ClearThisPrint(TheText.Get("FOOD1"));
-    if (m_bKeeperCreated)
-        CScriptDraw::ClearHelp();
     DeleteMenus();
     m_bKeeperCreated = false;
     m_ItemIndex = 0;
@@ -559,14 +546,13 @@ void CFastFood::Terminate()
         CPed *pKeeper = m_pKeeper;
         CLEAR_REFERENCE(m_pKeeper);
         m_pKeeper = NULL;
-        CTheScripts::RemoveThisPed(pKeeper);
+        CScriptState::RemoveThisPed(pKeeper);
     }
     ReleaseModel(m_KeeperModel);
     ReleaseModels();
-    CTheScripts::UseTextCommands = 1;
+    CScriptState::UseTextCommands = 1;
     CStats::bShowUpdateStats = TRUE;
-    CTheScripts::bMiniGameInProgress = FALSE;
-    CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+    CScriptState::bMiniGameInProgress = FALSE;
     AudioEngine.ClearMissionAudio(FOOD_AUDIO_SLOT);
 }
 
@@ -628,7 +614,7 @@ bool CFastFood::MissionFade()
         CPed *pKeeper = m_pKeeper;
         CLEAR_REFERENCE(m_pKeeper);
         m_pKeeper = NULL;
-        CTheScripts::RemoveThisPed(pKeeper);
+        CScriptState::RemoveThisPed(pKeeper);
     }
     ms_MissionStage = 3;
     m_bMenu = false;
@@ -726,7 +712,6 @@ bool CFastFood::Process()
 
             if (m_Stage > 0 && FrontEndMenuManager.HasLanguageChanged())
             {
-                CScriptDraw::ClearHelp();
                 if (m_bMenu)
                     CMenuSystem::SwitchOffMenu(m_Menu);
                 if (m_bBoughtMenu)
@@ -761,7 +746,7 @@ bool CFastFood::Process()
 
             if (m_Stage == 1)
             {
-                CTheScripts::UseTextCommands = 2;
+                CScriptState::UseTextCommands = 2;
                 CStats::bShowUpdateStats = FALSE;
                 m_KeeperPos[0] = 374.0f + m_Offset[0];
                 m_KeeperPos[1] = -117.141f + m_Offset[1];
@@ -788,7 +773,7 @@ bool CFastFood::Process()
                     const CVector Pos(m_KeeperPos[0], m_KeeperPos[1], m_KeeperPos[2] + 1.0f);
                     pPed->SetPosition(Pos);
                     pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-                    CTheScripts::ClearSpaceForMissionEntity(Pos, pPed);
+                    CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
                     CWorld::Add(pPed);
                     CPopulation::ms_nTotalMissionPeds++;
                     m_pKeeper = pPed;
@@ -807,7 +792,7 @@ bool CFastFood::Process()
                     pPed->UpdateRwMatrix();
                     pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = true;
                     pPed->GetPedIntelligence()->SetPedDecisionMakerType(
-                        CTheScripts::GetActualScriptThingIndex(KEEPER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+                        CScriptState::GetActualScriptThingIndex(KEEPER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
                     pPed->m_nHealth = 500.0f;
                     if (pPed->m_nMaxHealth == 100.0f)
                         pPed->m_nMaxHealth = 500.0f;
@@ -872,10 +857,9 @@ bool CFastFood::Process()
         case STEP_ENTER:
         {
             CWorld::Players[0].MakePlayerSafe(true, 10.0f);
-            CTheScripts::bMiniGameInProgress = TRUE;
-            CTheScripts::bDisplayNonMiniGameHelpMessages = FALSE;
+            CScriptState::bMiniGameInProgress = TRUE;
             // set_char_coordinates_dont_warp_gang_no_offset
-            CTheScripts::ClearSpaceForMissionEntity(m_CounterPos, pPlayer);
+            CScriptState::ClearSpaceForMissionEntity(m_CounterPos, pPlayer);
             pPlayer->Teleport(m_CounterPos, false);
             m_PlayerPos = pPlayer->GetPosition();
             // set_char_heading $3 $10055, which is always 0
@@ -895,7 +879,7 @@ bool CFastFood::Process()
                 // set_char_coordinates and set_char_heading
                 const CVector Pos(m_KeeperPos[0], m_KeeperPos[1],
                                   m_KeeperPos[2] + m_pKeeper->GetDistanceFromCentreOfMassToBaseOfModel());
-                CTheScripts::ClearSpaceForMissionEntity(Pos, m_pKeeper);
+                CScriptState::ClearSpaceForMissionEntity(Pos, m_pKeeper);
                 m_pKeeper->Teleport(Pos, false);
                 const float fHeading = DEGTORAD(m_KeeperPos[3]);
                 m_pKeeper->m_fCurrentHeading = fHeading;
@@ -1210,8 +1194,7 @@ bool CFastFood::Process()
         // 9227
         case STEP_VOMIT_RELEASE:
             CWorld::Players[0].MakePlayerSafe(false, 10.0f);
-            CTheScripts::bMiniGameInProgress = FALSE;
-            CTheScripts::bDisplayNonMiniGameHelpMessages = TRUE;
+            CScriptState::bMiniGameInProgress = FALSE;
             TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
             TheCamera.RestoreWithJumpCut();
             m_bLeaveSphere = false;
@@ -1287,8 +1270,6 @@ bool CFastFood::Process()
             // the script leaves the mini game flag set until it ends
             CWorld::Players[0].MakePlayerSafe(false, 10.0f);
             TheCamera.RestoreWithJumpCut();
-            if (m_bKeeperCreated)
-                CScriptDraw::ClearHelp();
             DeleteItem();
             if (IsKeeperDead())
                 return Abort();

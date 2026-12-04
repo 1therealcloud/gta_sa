@@ -2,7 +2,7 @@
 #include "Brains.h"
 #include "../Animation/AnimManager.h"
 #include "../Control/commands.h"
-#include "../Control/script.h"
+#include "ScriptState.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
 #include "../Core/Timer.h"

@@ -202,19 +202,6 @@
     <ClCompile Include="Control\record.cpp" />
     <ClCompile Include="Control\restart.cpp" />
     <ClCompile Include="Control\Route.cpp" />
-    <ClCompile Include="Control\script.cpp" />
-    <ClCompile Include="Control\script10.cpp" />
-    <ClCompile Include="Control\script11.cpp" />
-    <ClCompile Include="Control\script12.cpp" />
-    <ClCompile Include="Control\script13.cpp" />
-    <ClCompile Include="Control\script2.cpp" />
-    <ClCompile Include="Control\script3.cpp" />
-    <ClCompile Include="Control\script4.cpp" />
-    <ClCompile Include="Control\script5.cpp" />
-    <ClCompile Include="Control\script6.cpp" />
-    <ClCompile Include="Control\script7.cpp" />
-    <ClCompile Include="Control\script8.cpp" />
-    <ClCompile Include="Control\script9.cpp" />
     <ClCompile Include="Control\shopping.cpp" />
     <ClCompile Include="Control\stunts.cpp" />
     <ClCompile Include="Scripts\World.cpp">
@@ -318,6 +305,7 @@
     <ClCompile Include="Objects\BreakObject.cpp" />
     <ClCompile Include="Scripts\Brains.cpp" />
     <ClCompile Include="Scripts\ScriptDraw.cpp" />
+    <ClCompile Include="Scripts\ScriptState.cpp" />
     <ClCompile Include="Scripts\Objects\Blackjack.cpp" />
     <ClCompile Include="Scripts\Objects\Roulette.cpp" />
     <ClCompile Include="Scripts\Objects\SlotMachine.cpp" />
@@ -607,7 +595,6 @@
     <ClInclude Include="Control\record.h" />
     <ClInclude Include="Control\restart.h" />
     <ClInclude Include="Control\Route.h" />
-    <ClInclude Include="Control\script.h" />
     <ClInclude Include="Control\shopping.h" />
     <ClInclude Include="Control\trafficlights.h" />
     <ClInclude Include="Core\Accident.h" />
@@ -708,6 +695,7 @@
     <ClInclude Include="Objects\DummyObject.h" />
     <ClInclude Include="Scripts\Brains.h" />
     <ClInclude Include="Scripts\ScriptDraw.h" />
+    <ClInclude Include="Scripts\ScriptState.h" />
     <ClInclude Include="Scripts\Objects\Blackjack.h" />
     <ClInclude Include="Scripts\Objects\Roulette.h" />
     <ClInclude Include="Scripts\Objects\SlotMachine.h" />

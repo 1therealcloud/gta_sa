@@ -2,7 +2,7 @@
 #include "PlayerPed.h"
 #include "population.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -294,7 +294,7 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
     const float fMinWeatherMultiplier = 0.2f;
     float fWeatherMultiplier = 1.0f - (1.0f - fMinWeatherMultiplier) * CMaths::Sqrt(CWeather::Rain);
 
-    if (CTheScripts::IsPlayerOnAMission())
+    if (CScriptState::IsPlayerOnAMission())
     {
         CPlayerPed *pPlayer = FindPlayerPed();
         if (pPlayer)

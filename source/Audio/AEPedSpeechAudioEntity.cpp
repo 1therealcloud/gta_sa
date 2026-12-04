@@ -22,7 +22,7 @@
 #include "PC/SpeechContexts.h"
 #include "../Clothes/clothes.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Stats.h"
@@ -1471,18 +1471,18 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
            CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
 
     {
-        if (CTheScripts::LastMissionPassedTime != 0xffffffff)
+        if (CScriptState::LastMissionPassedTime != 0xffffffff)
         {
-            if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
+            if (nCurrentTime >= CScriptState::LastMissionPassedTime)
             {
-                if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
+                if (nCurrentTime < CScriptState::LastMissionPassedTime + 180000)
                     nBaseMood = MOOD_WR;
                 else
                     nBaseMood = MOOD_CR;
             }
             else
             {
-                CTheScripts::LastMissionPassedTime = nCurrentTime;
+                CScriptState::LastMissionPassedTime = nCurrentTime;
                 nBaseMood = MOOD_CR;
             }
         }

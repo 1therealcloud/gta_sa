@@ -37,7 +37,6 @@ class CBlackjack : public CObjectBrain
     bool IsDealerDead() const;
     void DealerSay(int Phrase);
     void DealerFacialTalk(int Time);
-    void PrintHelpForever(const char *pKey);
     void PlayerCash(int32 &Cash) const;
 
     void ProcessIdle();
@@ -57,7 +56,6 @@ class CBlackjack : public CObjectBrain
     bool HasDealerDealt() const;
     void AnnounceHand();
     void SayNoMoney();
-    void ClearHelpUnlessStats();
     void UpdateChips();
     void DrawBetWindow();
     void DrawGameWindow();

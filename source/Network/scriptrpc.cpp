@@ -30,6 +30,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Text/messages.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/ScriptState.h"
 
 #include <string.h>
 
@@ -446,7 +447,7 @@ static void ScrEnableStuntBonus(RPCParameters *rpcParams)
     SCRIPT_BS;
     bool bEnable;
     bsData.Read(bEnable);
-    // todo: stunt bonus toggle (CStats unique jump/stunt reward)
+    CScriptState::bStuntBonusEnabled = bEnable ? 1 : 0;
 }
 
 static void ScrSetPlayerWidescreen(RPCParameters *rpcParams)

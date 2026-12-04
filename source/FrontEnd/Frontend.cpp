@@ -19,7 +19,7 @@
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/zones.h"
 #include "../Core/user.h"
 #include "../Effects/fx.h"
@@ -1570,7 +1570,7 @@ void CMenuManager::PrintMap()
     if (status || !InOptionsMenu)
     {
         NetDrawGangZones(true); // sa-mp: gang zones on the full map
-        if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
+        if (!CScriptState::HideAllFrontEndMapBlips && !CScriptState::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }
 
@@ -2165,7 +2165,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                     (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['t'] &&
                      !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['t']))
                 {
-                    if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
+                    if (!CScriptState::HideAllFrontEndMapBlips && !CScriptState::bPlayerIsOffTheMap)
                     {
                         if (m_field2c)
                         {

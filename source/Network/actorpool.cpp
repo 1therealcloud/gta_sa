@@ -85,7 +85,7 @@ bool CActorPool::Delete(WORD wActorID)
     if (wActorID >= MAX_ACTORS || !m_bActorSlotState[wActorID])
         return false;
 
-    // CTheScripts::RemoveThisPed, actors never sit in vehicles
+    // CScriptState::RemoveThisPed, actors never sit in vehicles
     CPed *pPed = m_Actors[wActorID].pPed;
     if (pPed)
     {

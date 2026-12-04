@@ -764,78 +764,6 @@ void CGarage::Update(Int32 MyIndex)
             {
                 if (Type != GARAGE_BOMBSHOP3 || CStreaming::HasModelLoaded(MODEL_BOMB))
                 {
-                    switch (Type)
-                    {
-                    case GARAGE_BOMBSHOP1:
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_FIT_BOMB_TIMED, 0.0f, 1.0f);
-                        break;
-                    case GARAGE_BOMBSHOP2:
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_FIT_BOMB_BOOBY_TRAPPED, 0.0f,
-                                                             1.0f);
-                        break;
-                    case GARAGE_BOMBSHOP3:
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_FIT_BOMB_REMOTE_CONTROLLED, 0.0f,
-                                                             1.0f);
-                        break;
-                    }
-
-                    SetState(GSTATE_OPENING);
-
-                    if (!CGarages::BombsAreFree)
-                    {
-                        if (CWorld::Players[CWorld::PlayerInFocus].Score > 0)
-                        {
-                            CWorld::Players[CWorld::PlayerInFocus].Score =
-                                MAX(0, CWorld::Players[CWorld::PlayerInFocus].Score - BOMB_COST);
-                        }
-                    }
-
-                    if (FindPlayerVehicle() &&
-                        (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-                         FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
-                    {
-                        // GARAGE_BOMBSHOP1..3 fit bombs 1..3: timed, booby-trapped (on ignition), remote-controlled
-                        FindPlayerVehicle()->BombOnBoard = Type - 1;
-                        FindPlayerVehicle()->pBombOwner = FindPlayerPed();
-
-                        if (Type == GARAGE_BOMBSHOP3)
-                            CGarages::GivePlayerDetonator();
-
-                        CStats::IncrementStat(EXPLOSIVES_USED, BOMB_EXPLOSIVES_STAT);
-                    }
-
-                    switch (Type)
-                    {
-                    case GARAGE_BOMBSHOP1:
-                        switch (CPad::GetPad(0)->Mode)
-                        {
-                        case 0:
-                        case 1:
-                        case 2:
-                            CHud::SetHelpMessage(TheText.Get("GA_6"), false, false, true);
-                            break;
-                        case 3:
-                            CHud::SetHelpMessage(TheText.Get("GA_6B"), false, false, true);
-                            break;
-                        }
-                        break;
-                    case GARAGE_BOMBSHOP2:
-                        switch (CPad::GetPad(0)->Mode)
-                        {
-                        case 0:
-                        case 1:
-                        case 2:
-                            CHud::SetHelpMessage(TheText.Get("GA_7"), false, false, true);
-                            break;
-                        case 3:
-                            CHud::SetHelpMessage(TheText.Get("GA_7B"), false, false, true);
-                            break;
-                        }
-                        break;
-                    case GARAGE_BOMBSHOP3:
-                        CHud::SetHelpMessage(TheText.Get("GA_8"), false, false, true);
-                        break;
-                    }
                 }
                 else
                 {
@@ -1182,7 +1110,6 @@ void CGarage::Update(Int32 MyIndex)
                                     if (FindPlayerVehicle()->GetVehicleAppearance() != APR_HELI &&
                                         FindPlayerVehicle()->GetVehicleAppearance() != APR_PLANE)
                                     {
-                                        CHud::SetHelpMessage(TheText.Get("GA_21"), false, false, true);
                                         CGarages::LastTimeHelpMessage = CTimer::GetTimeInMilliseconds();
                                     }
                                 }

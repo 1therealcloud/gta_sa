@@ -7,7 +7,7 @@
 #include "../Core/Placeable.h"
 #include "gamelogic.h"
 #include "garages.h"
-#include "script.h"
+#include "../Scripts/ScriptState.h"
 #include "shopping.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
@@ -888,7 +888,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
 
     TheCamera.Fade(ENTRYEXIT_FADE_TIME, CCamera::FADE_IN);
 
-    CTheScripts::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
+    CScriptState::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
 
     if (ms_spawnPoint->flags & EEFLAG_LEAVE_SHOP)
     {
@@ -904,7 +904,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
 
     CPopulation::ManageAllPopulation();
 
-    CTheScripts::Process();
+    CScriptState::Process();
 
     if (ms_spawnPoint->flags & EEFLAG_WARP_GANG)
         WarpGangWithPlayer(pPed);

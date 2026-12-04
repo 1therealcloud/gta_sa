@@ -69,7 +69,7 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Control/shopping.h"
 #include "../Effects/fx.h"
 #include "../Event/Events.h"
@@ -489,9 +489,9 @@ bool CGame::Init2(const char *pDatFile)
     CGlass::Init();
     CGarages::Init_AfterRestart();
 
-    LoadingScreen("Loading the Game", "Load scripts", NULL);
+    LoadingScreen("Loading the Game", "Init script state", NULL);
 
-    CTheScripts::Init();
+    CScriptState::Init();
 
     CGangs::Initialise();
 

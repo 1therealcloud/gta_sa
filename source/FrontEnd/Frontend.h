@@ -334,7 +334,7 @@ public:
     UInt32 ReloadImageTime;  // 0x1c
     bool8 m_PrefsUseVibration;  // 0x20
     // libGTASA's DWARF name (0x19 there), the member after m_PrefsUseVibration as here: MENUOPT_HUD_MODE
-    // toggles it and CHud::Draw tests it with CTheScripts::bDisplayHud, as Android's do (was m_field21)
+    // toggles it and CHud::Draw tests it with CScriptState::bDisplayHud, as Android's do (was m_field21)
     bool8 m_PrefsDisplayHud;  // 0x21: saved with the settings
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet

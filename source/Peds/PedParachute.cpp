@@ -10,7 +10,7 @@
 #include "../Audio/ScriptAudioEvents.h"
 #include "../Control/commands.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/ScriptState.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
@@ -219,7 +219,7 @@ static CObject *CreateParachuteObject(int32 model, const CVector &pos)
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CTheScripts::ClearSpaceForMissionEntity(posn, pObject);
+    CScriptState::ClearSpaceForMissionEntity(posn, pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -234,7 +234,7 @@ static void MoveObjectWithVelocity(CObject *pObj, const CVector &pos)
     pObj->SetMoveSpeed(speed);
     MarkSurroundingEntitiesForCollisionWithTrain(pos, 25.0f, pObj, false);
     pObj->Teleport(pos, false);
-    CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
+    CScriptState::ClearSpaceForMissionEntity(pos, pObj);
 }
 
 // SET_CHAR_HEADING
@@ -394,7 +394,7 @@ void CPedParachute::DeleteObjects()
     {
         if (m_pChute->m_pAttachToEntity)
             m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
-        CTheScripts::CleanUpThisObject(m_pChute);
+        CScriptState::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
             RpClumpForAllAtomics((RpClump *)m_pChute->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB,
                                  (void *)CVisibilityPlugins::RenderFadingClumpCB);
@@ -574,11 +574,11 @@ void CPedParachute::ProcessSkydive(CPad *pPad)
         PlayPedAnim(pPed, "FALL_SKYDIVE", "PED", 1.0f, true, false, false, false, -1);
 
     float height = GetHeightAboveGround(pPed);
-    if (100.0f > height && height > 60.0f && HaveParachuteAnimsLoaded() && !CTheScripts::IsPlayerOnAMission() &&
+    if (100.0f > height && height > 60.0f && HaveParachuteAnimsLoaded() && !CScriptState::IsPlayerOnAMission() &&
         pPed->IsPlayer())
     {
-        CMessages::AddMessageJumpQ(TheText.Get("PARA_01"), 1000, 1, CTheScripts::bAddNextMessageToPreviousBriefs != FALSE);
-        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        CMessages::AddMessageJumpQ(TheText.Get("PARA_01"), 1000, 1, CScriptState::bAddNextMessageToPreviousBriefs != FALSE);
+        CScriptState::bAddNextMessageToPreviousBriefs = true;
     }
 
     int32 stickX = pPad ? pPad->NewState.LeftStickX : 0;
@@ -888,7 +888,7 @@ void CPedParachute::ProcessLand()
             CVector pos = pPed->GetPosition();
             pos.z -= 1.0f;
             pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-            CTheScripts::ClearSpaceForMissionEntity(pos, pPed);
+            CScriptState::ClearSpaceForMissionEntity(pos, pPed);
             CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
             if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
                 pPedGroup->Teleport(pos);

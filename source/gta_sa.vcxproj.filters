@@ -385,45 +385,6 @@
     <ClCompile Include="Control\Route.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\script.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script10.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script11.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script12.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script13.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script2.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script3.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script4.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script5.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script6.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script7.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script8.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\script9.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\shopping.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -725,6 +686,9 @@
       <Filter>Scripts</Filter>
     </ClCompile>
     <ClCompile Include="Scripts\ScriptDraw.cpp">
+      <Filter>Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\ScriptState.cpp">
       <Filter>Scripts</Filter>
     </ClCompile>
     <ClCompile Include="Scripts\Objects\Roulette.cpp">
@@ -1573,9 +1537,6 @@
     <ClInclude Include="Control\Route.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\script.h">
-      <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\shopping.h">
       <Filter>Control</Filter>
     </ClInclude>
@@ -1874,6 +1835,9 @@
       <Filter>Scripts</Filter>
     </ClInclude>
     <ClInclude Include="Scripts\ScriptDraw.h">
+      <Filter>Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\ScriptState.h">
       <Filter>Scripts</Filter>
     </ClInclude>
     <ClInclude Include="Scripts\Objects\Roulette.h">

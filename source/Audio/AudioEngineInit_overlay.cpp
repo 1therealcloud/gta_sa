@@ -303,9 +303,7 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     s_pConversationPed2 = NULL;
     s_pConversationPedSlot1 = -1;
     s_pConversationPedSlot2 = -1;
-    s_pPlayerConversationPed = NULL;
     s_bPedConversationHappening = false;
-    s_bPlayerConversationHappening = false;
     for (i = 0; i < 4; i++)
     {
         s_Conversation[i][0] = -1;

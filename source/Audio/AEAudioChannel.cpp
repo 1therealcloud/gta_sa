@@ -1,10 +1,19 @@
+// The DirectX 9.0b SDK's dsound.h: its 52 GUIDs, as <initguid.h> makes them (selectany). <windows.h> comes in ahead
+// of <initguid.h>, or its own headers' GUIDs would be made too
+#ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
+#include <windows.h>
+#include <initguid.h>
+#include <dsound.h>
+// GUID_NULL (dsound.h's DS3DALG_DEFAULT): no DirectX 9.0b, Platform or WMF SDK header defines it as data
+DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+#endif
 #include "AEAudioChannel.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESmoothFadeThread.h"
 #include "../Maths/Vector.h"
 #include <stdlib.h>
-// The EAX 4.0 SDK's eax.h (deps/eax40) under <initguid.h>, as dsound.h's GUIDs are in conversations.cpp: its 22 GUIDs
+// The EAX 4.0 SDK's eax.h (deps/eax40) under <initguid.h>, as dsound.h's GUIDs are above: its 22 GUIDs
 // (85eedc-85f03c), selectany, which cl writes last defined first, ahead of this file's vtable. This file is the first in
 // link order of the two that read them (AEAudioHardwarePC.cpp sets EAXPROPERTYID_EAX40_Context's property 2 to
 // EAXPROPERTYID_EAX40_FXSlot0). The asm's labels were unk_85ef9c (EAXPROPERTYID_EAX40_Source), unk_85efdc

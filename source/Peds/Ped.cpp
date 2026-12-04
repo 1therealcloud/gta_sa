@@ -83,7 +83,6 @@
 #include "../Control/script.h"
 #include "population.h"
 #include "../Core/Fire.h"
-#include "../Control/conversations.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
@@ -423,7 +422,6 @@ CPed::~CPed()
 
     CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
 
-    CConversations::RemoveConversationForPed(this);
 
     if (m_pMyVehicle)
         m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);

@@ -2,7 +2,6 @@
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "conversations.h"
 #include "entryexits.h"
 #include "gamelogic.h"
 #include "gangwars.h"
@@ -259,7 +258,6 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
 
         CollectParameters(1);
-        CConversations::SetUpConversationNode(ThisNode, NULL, NULL, -ScriptParams[0], 0, 0);
     }
         return 0;
     case COMMAND_ACTIVATE_PIMP_CHEAT:
@@ -375,7 +373,6 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_FINISH_SETTING_UP_CONVERSATION_NO_SUBTITLES:
-        CConversations::DoneSettingUpConversation(true);
         return 0;
     case COMMAND_ALLOW_PAUSE_IN_WIDESCREEN:
         CollectParameters(1);
@@ -1064,9 +1061,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         ReadTextLabelFromScript(NoNode, SCRIPT_TEXT_LABEL_LENGTH);
 
         CollectParameters(3);
-
-        CConversations::SetUpConversationNode(ThisNode, YesNode, NoNode, -ScriptParams[0], -ScriptParams[1],
-                                              -ScriptParams[2]);
     }
         return 0;
     case COMMAND_SET_AREA_NAME:

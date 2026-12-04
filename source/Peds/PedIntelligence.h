@@ -81,9 +81,6 @@ public:
     CObject *GetClosestObjectInRange() const;
 };
 
-// the entries CInterestingEvents keeps (m_Events). Real name unknown: Android has the literal
-#define NUM_INTERESTING_EVENTS 8  // real name unknown
-
 class CAttractorScanner
 {
     friend class CPedIntelligence;
@@ -405,86 +402,6 @@ public:
     void SetHitByCar() { m_bAlreadyHitByCar = true; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
-
-struct TInterestingEvent
-{
-    uint32 m_eType;  // 0x00
-    uint32 m_iStartTime;  // 0x04
-    CEntity *m_pEntity;  // 0x08
-};
-
-// 0x158 bytes
-class CInterestingEvents
-{
-public:
-    enum EType
-    {
-        ENone,
-        EPedsChatting,
-        EPedSunbathing,
-        EPedUsingAttractor,
-        EProzzyNearby,
-        ECopNearby,
-        ECriminalNearby,
-        EGangMemberNearby,
-        ESexyCar,
-        ESexyPed,
-        EPlaneFlyby,
-        EPedRevived,
-        EEmergencyServicesArrived,
-        EPanickedPed,
-        EMadDriver,
-        EPedRunOver,
-        EPedKnockedOffBike,
-        ECarCrash,
-        ERoadRage,
-        EFistFight,
-        ECarJacking,
-        EHelicopterOverhead,
-        EGunshotFired,
-        EGangAttackingPed,
-        EGangFight,
-        ECopKillingCriminal,
-        ESwatTeamAbseiling,
-        EExplosion,
-        EPedGotKilled,
-        ENumCategories,
-    };
-private:
-    TInterestingEvent m_Events[NUM_INTERESTING_EVENTS];  // 0x000
-    uint8 m_EventPriorities[ENumCategories];  // 0x060
-    uint16 m_EventDurations[ENumCategories];  // 0x07e
-    uint32 m_NextTimeToAcceptEvents[ENumCategories];  // 0x0b8
-    uint8 m_bIsActive : 1;  // 0x12c
-private:
-    uint8 m_bIgnoreEventsBehindPlayer : 1;
-    uint8 m_bWaitForEventDurationToComplete : 1;
-    uint8 m_bUseTimeDelayBeforeAddingSimilarEvent : 1;
-    uint32 m_iCurrentFrameCounter;  // 0x130
-    uint32 m_iLastScanTime;  // 0x134
-    float m_fEventRadius;  // 0x138
-    CVector m_ScanOrigin;  // 0x13c
-    CVector m_ViewVec;  // 0x148
-    int8 m_iLookingAtEvent;  // 0x154
-public:
-    CInterestingEvents();
-    ~CInterestingEvents();
-    void ScanForNearbyEntities();
-    const TInterestingEvent *GetInterestingEvent();
-    void InvalidateEvent(const TInterestingEvent *pInvalidEvent);
-    void InvalidateNonVisibleEvents();
-    void Add(CInterestingEvents::EType eType, CEntity *pEntity);
-    bool IsActive() { return m_bIsActive; }
-    void SetActive(bool b) { m_bIsActive = b; }
-    // libGTASA's DWARF also declares GetIgnoreEventsBehindPlayer, SetIgnoreEventsBehindPlayer and SetEventRadius
-    // (:1979-1984), and no libGTASA unit defines one; PC has no function for any of them and nothing calls one. They're
-    // left out as the count payment (5 symbols) for CDecisionMakerTypes' Init and Flush bodies (PedGroup.cpp 5f8180)
-    float GetEventRadius();
-private:
-    static const uint32 ms_iScanFrequency;
-};
-
-extern CInterestingEvents g_InterestingEvents;
 
 class CDecision
 {

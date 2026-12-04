@@ -702,9 +702,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
         break;
     }
 
-    if (pExplodingEntity)
-        g_InterestingEvents.Add(CInterestingEvents::EExplosion, pExplodingEntity);
-
     if (!bExplosionFumbled)
     {
         Int32 NumFiresToBeCreated = 0;

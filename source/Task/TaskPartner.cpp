@@ -770,8 +770,6 @@ CTask *CTaskComplexChat::CreateFirstSubTask(CPed *pPed)
             pPed->Say(m_GlobalSpeechContext, 0, 1.0f, false, false, false);
         }
 
-        g_InterestingEvents.Add(CInterestingEvents::EPedsChatting, pPed);
-
         switch (m_GlobalSpeechContext)
         {
         case CONTEXT_GLOBAL_PCONV_DISMISS:

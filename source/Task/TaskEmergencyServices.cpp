@@ -67,7 +67,6 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed *pPed) const
         m_pAccident->m_bHealed = true;
         if (!pInjuredPed->m_nPedFlags.bRemoveHead)
         {
-            g_InterestingEvents.Add(CInterestingEvents::EPedRevived, pInjuredPed);
             CEventRevived event;
             pInjuredPed->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -264,7 +263,6 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        g_InterestingEvents.Add(CInterestingEvents::EEmergencyServicesArrived, pPed);
         if (m_bIsDriver)
         {
             if (m_pAccident->m_pInjuredPed && m_pAccident->m_bBeingDealtWith)

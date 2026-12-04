@@ -367,8 +367,6 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
                 pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangFight, membership.GetLeader());
     }
     else
     {
@@ -385,8 +383,6 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
                 pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangAttackingPed, membership.GetLeader());
     }
 }
 
@@ -434,8 +430,6 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
                 }
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangFight, membership.GetLeader());
     }
     else
     {
@@ -460,8 +454,6 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
                 }
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangAttackingPed, membership.GetLeader());
     }
 }
 
@@ -653,8 +645,6 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 }
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangFight, membership.GetLeader());
     }
     else
     {
@@ -683,7 +673,5 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 }
             }
         }
-
-        g_InterestingEvents.Add(CInterestingEvents::EGangAttackingPed, membership.GetLeader());
     }
 }

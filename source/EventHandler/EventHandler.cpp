@@ -2282,11 +2282,6 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
     bool bTumble = false;
     int iFallDir = 0;
 
-    if (eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR)
-    {
-        g_InterestingEvents.Add(CInterestingEvents::EPedRunOver, m_pPed);
-    }
-
     if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&
         (m_pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
          m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
@@ -2405,8 +2400,6 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
         m_pTaskEventResponse = new CTaskComplexDie(eWeaponUsed, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(),
                                                    pEventDamage->GetAnimBlend(), pEventDamage->GetAnimSpeed(),
                                                    bBeingKilledByStealth, bFallToDeath, iFallDir, bOverRailing);
-
-        g_InterestingEvents.Add(CInterestingEvents::EPedGotKilled, m_pPed);
 
         if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse())
         {
@@ -2947,8 +2940,6 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
         return;
     }
 
-    g_InterestingEvents.Add(CInterestingEvents::ECarJacking, pVehicle);
-
     const int iTargetDoor = pEventPedEnteredVehicle->GetTargetDoor();
     const int iDelayTime = CGeneral::GetRandomNumberInRange(300, 600);
 
@@ -3078,7 +3069,6 @@ void CEventHandler::ComputeSexyVehicleResponse(CEvent *pEvent, CTask *pTaskActiv
     CVehicle *pSexyVehicle = pEventSexyVehicle->GetSexyVehicle();
     if (pSexyVehicle)
     {
-        g_InterestingEvents.Add(CInterestingEvents::ESexyCar, pSexyVehicle);
         m_pTaskEventResponse = new CTaskSimpleStandStill(5000, false, false, 8.0f);
         g_ikChainMan.LookAt("CompSexyVhclResp", m_pPed, pSexyVehicle, 5000, -1, NULL, true, LOOK_AT_DEFAULT_SPEED,
                             LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
@@ -3652,8 +3642,6 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent *pEvent, CTask *pTaskActi
     {
         return;
     }
-
-    g_InterestingEvents.Add(CInterestingEvents::EPedKnockedOffBike, m_pPed);
 
     if (pEventKnockOffBike->SetPedSafePosition(m_pPed))
     {

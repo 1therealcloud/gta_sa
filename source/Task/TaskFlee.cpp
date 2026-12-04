@@ -263,7 +263,6 @@ CTask *CTaskComplexFleeEntity::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
 {
-    g_InterestingEvents.Add(CInterestingEvents::EPanickedPed, pPed);
     if (!g_ikChainMan.IsLooking(pPed))
     {
         if (m_pFleeEntity->GetIsTypePed())
@@ -576,7 +575,6 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
     CTask *pTask; // unused: libGTASA's DWARF declares it here (L855) with no location
     if (m_pFleeEntity == NULL)
         return NULL;
-    g_InterestingEvents.Add(CInterestingEvents::EPanickedPed, pPed);
     if (!pPed->m_nPedFlags.bInVehicle)
     {
         if (!g_ikChainMan.IsLooking(pPed))

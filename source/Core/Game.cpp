@@ -530,9 +530,6 @@ void CGame::Process()
         CTimeCycle::Update();
         CPopCycle::Update();
 
-        if (g_InterestingEvents.IsActive())
-            g_InterestingEvents.ScanForNearbyEntities();
-
         if (replayNotInProgress())
             TheCamera.Process();
         else

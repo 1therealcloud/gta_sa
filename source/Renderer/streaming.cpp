@@ -1713,12 +1713,8 @@ void CStreaming::FlushRequestList()
 void CStreaming::LoadScene(const CVector &posn)
 {
     eLevelName level = CTheZones::GetLevelFromPosition(&posn);
-    CVector playerCoors(0.0f, 0.0f, 0.0f);
 
     bLoadingScene = true;
-
-    if (CWorld::Players[0].pPed)
-        playerCoors = FindPlayerCoors();
 
     CStreamingInfo *pToDelete, *pPrev;
     int32 index;
@@ -1745,12 +1741,6 @@ void CStreaming::LoadScene(const CVector &posn)
 
     if (CGame::currArea == AREA_MAIN_MAP)
     {
-        if (bLoadVehiclesWhenLoadingScene &&
-            CTheZones::GetZoneInfo(&posn, NULL) != CTheZones::GetZoneInfo(&playerCoors, NULL))
-        {
-            for (int32 i = 0; i < 5; i++)
-                LoadZoneVehicle(posn);
-        }
         StreamCopModels(level);
     }
 
@@ -3421,99 +3411,6 @@ void CStreaming::LoadInitialVehicles()
 {
 }
 
-void CStreaming::LoadZoneVehicle(const CVector &posn)
-{
-    if (CPopCycle::m_pCurrZoneInfo == NULL)
-        return;
-    CZoneInfo *pCurrZoneInfo;
-    int32 CarModel;
-
-    pCurrZoneInfo = CTheZones::GetZoneInfo(&posn, NULL);
-    CarModel = CCarCtrl::ChooseCarModelToLoad(CPopCycle::PickARandomGroupOfOtherPeds());
-    if (CarModel >= 0)
-    {
-        RequestModel(CarModel, STRFLAG_FORCE_LOAD);
-    }
-}
-
-// Equivalent: only the encoding of one instruction differs, which no source gives: the original's cmp cl, al at 40b5b0 is 38 c1,
-// where cl emits 3a c8. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-void CStreaming::StreamOneNewCar()
-{
-    Int32 MI = -1;
-
-    if (!CPopCycle::m_pCurrZoneInfo)
-        return;
-
-    if (CCheat::IsCheatActive(CCheat::BEACHPARTY_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(POPCYCLE_GROUP_BEACHFOLK);
-    else if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(POPCYCLE_GROUP_FARMERS);
-    else if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(30);
-    else if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(31);
-    else if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(32);
-    else if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(33);
-    else
-    {
-        if (m_bBoatsNeeded)
-        {
-            if (CPopulation::m_LoadedBoats.CountMembers() < 2 ||
-                (CPopulation::m_LoadedBoats.CountMembers() <= 2 && (CGeneral::GetRandomNumber() & 7) == 3))
-            {
-                // car group 29: the boats (unnamed)
-                MI = CCarCtrl::ChooseCarModelToLoad(29);
-            }
-        }
-
-        if (MI < 0)
-        {
-            static UInt32 LastLoadedTaxi;
-            Int32 TaxiToLoad = -1;
-
-            // the taxis (models 420 and 438, unnamed)
-            if (!HasModelLoaded(MODEL_TAXI) && !HasModelLoaded(MODEL_CABBIE))
-            {
-                if (LastLoadedTaxi == 420)
-                {
-                    if (IsCarModelNeededInCurrentZone(438))
-                        TaxiToLoad = 438;
-                    else if (IsCarModelNeededInCurrentZone(420))
-                        TaxiToLoad = 420;
-                }
-                else
-                {
-                    if (IsCarModelNeededInCurrentZone(420))
-                        TaxiToLoad = 420;
-                    else if (IsCarModelNeededInCurrentZone(438))
-                        TaxiToLoad = 438;
-                }
-
-                if (TaxiToLoad != -1)
-                {
-                    MI = TaxiToLoad;
-                    LastLoadedTaxi = TaxiToLoad;
-                }
-            }
-
-            if (MI < 0)
-            {
-                Int32 Group = CPopCycle::PickARandomGroupOfOtherPeds();
-                MI = CCarCtrl::ChooseCarModelToLoad(Group);
-            }
-        }
-    }
-
-    if (MI >= 0)
-    {
-        RequestModel(MI, STRFLAG_FORCE_LOAD);
-        CPopulation::LoadSpecificDriverModelsForCar(MI);
-    }
-}
-
 bool CStreaming::PlayerIsFlyingFast()
 {
     CVehicle *pVeh = FindPlayerVehicle();
@@ -3532,12 +3429,6 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
     if (PlayerIsFlyingFast())
         return;
 
-    if (!(CTimer::m_FrameCounter & 63))
-    {
-        if (CPopulation::m_AppropriateLoadedCars.CountMembers() < 3)
-            StreamOneNewCar();
-    }
-
     StreamZoneModels_Gangs(posn);
 
     static Int32 LoadCarPopType;
@@ -3550,7 +3441,6 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
 
 void CStreaming::StreamVehiclesAndPeds()
 {
-    static int32 timeBeforeNextLoad;
     // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
     static int32 modelQualityClass;
     int32 time;
@@ -3644,17 +3534,6 @@ void CStreaming::StreamVehiclesAndPeds()
             SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
         }
     }
-
-    if (timeBeforeNextLoad < 0)
-    {
-        if (ms_vehiclesLoaded.CountMembers() <= desiredNumVehiclesLoaded && CPopCycle::m_pCurrZoneInfo)
-        {
-            StreamOneNewCar();
-            timeBeforeNextLoad = 350;
-        }
-    }
-    else
-        timeBeforeNextLoad--;
 
     if (m_bStreamHarvesterModelsThisFrame)
     {

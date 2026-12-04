@@ -906,16 +906,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_EMERGENCY_SERVICES_CAR:
         CollectParameters(4);
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        TempVec = CVector(NewX, NewY, NewZ);
-        LatestCmpFlagResult = FALSE;
-        if (CCarCtrl::ScriptGenerateOneEmergencyServicesCar(ScriptParams[0], TempVec))
-        {
-            LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_TASK_KINDA_STAY_IN_SAME_PLACE:
     {

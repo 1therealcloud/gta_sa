@@ -25,11 +25,10 @@ struct HeliSearchLight
 // a new heli's lowest flight height, desired height and least height above the terrain. Real name unknown: Android
 // has the literal
 #define HELI_DEFAULT_FLIGHT_HEIGHT 10.0f  // real name unknown
-// the random police and news helis (pHelis), the search lights a frame draws, a police heli's SWAT (one to each rope,
+// the search lights a frame draws, a police heli's SWAT (one to each rope,
 // a rope hanging HELI_SWAT_ROPE_TIME frames after its man goes down it and living HELI_SWAT_ROPE_LIFE_TIME ms), and the
 // search light's history of its target's place, sampled every HELI_SEARCHLIGHT_SAMPLE_TIME ms. Real names unknown:
 // Android has the literals
-#define NUM_RANDOM_HELIS 2  // real name unknown
 #define MAX_HELI_SEARCHLIGHTS 4  // real name unknown
 #define NUM_HELI_SWAT_ROPES 4  // real name unknown
 #define HELI_SWAT_ROPE_TIME 170  // real name unknown
@@ -58,8 +57,8 @@ struct HeliSearchLight
 #define HELI_GUN_FIRE_INTERVAL 150  // real name unknown
 // the rotor's speed (m_aWheelAngularVelocity[1]): it spins up to HELI_ROTOR_MAX_SPEED by HELI_ROTOR_SPIN_UP a frame (an
 // RC heli's by HELI_RC_ROTOR_SPIN_UP), flies from HELI_ROTOR_FLYING_SPEED, slows by HELI_ROTOR_SPIN_DOWN a time step with
-// no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX. A generated heli
-// starts at HELI_GENERATED_ROTOR_SPEED. Real names unknown: Android has the literals
+// no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX. Real names
+// unknown: Android has the literals
 #define HELI_ROTOR_MAX_SPEED 0.22f  // real name unknown
 #define HELI_ROTOR_SPIN_UP 0.001f  // real name unknown
 #define HELI_RC_ROTOR_SPIN_UP 0.003f  // real name unknown
@@ -67,41 +66,13 @@ struct HeliSearchLight
 #define HELI_ROTOR_SPIN_DOWN 0.00055f  // real name unknown
 #define HELI_ROTOR_WOOOP_MIN 0.0044f  // real name unknown
 #define HELI_ROTOR_WOOOP_MAX 0.154f  // real name unknown
-#define HELI_GENERATED_ROTOR_SPEED 0.165f  // real name unknown
-// UpdateHelis and GenerateHeli: a new random heli is tried every HELI_NEW_RANDOM_HELI_TIME ms; it starts
-// HELI_GENERATE_DISTANCE from its target and HELI_GENERATE_HEIGHT above, at least HELI_GENERATE_GROUND_CLEARANCE above
-// the ground, and near Mount Chiliad (within HELI_CHILIAD_RADIUS of HELI_CHILIAD_X, HELI_CHILIAD_Y) HELI_CHILIAD_HEIGHT
-// above its target and at least at HELI_CHILIAD_MIN_Z. One that flies away is removed past HELI_REMOVE_DISTANCE from the
-// player, and one sent away flies at HELI_FLY_AWAY_HEIGHT. Real names unknown: Android has the literals
-#define HELI_NEW_RANDOM_HELI_TIME 15000  // real name unknown
-#define HELI_GENERATE_DISTANCE 250.0f  // real name unknown
-#define HELI_GENERATE_HEIGHT 50.0f  // real name unknown
-#define HELI_GENERATE_GROUND_CLEARANCE 20.0f  // real name unknown
-#define HELI_CHILIAD_X (-2322.0f)  // real name unknown
-#define HELI_CHILIAD_Y (-1653.0f)  // real name unknown
-#define HELI_CHILIAD_RADIUS 350.0f  // real name unknown
-#define HELI_CHILIAD_HEIGHT 200.0f  // real name unknown
-#define HELI_CHILIAD_MIN_Z 560.0f  // real name unknown
-#define HELI_REMOVE_DISTANCE 170.0f  // real name unknown
-#define HELI_FLY_AWAY_HEIGHT 100.0f  // real name unknown
-// a generated heli's cruise speed and its lowest flight height and least height above the terrain, the police heli's
-// and the news heli's. Real names unknown: Android has the literals
-#define HELI_POLICE_CRUISE_SPEED 70  // real name unknown
-#define HELI_NEWS_CRUISE_SPEED 35  // real name unknown
-#define HELI_POLICE_LOWEST_FLIGHT_HEIGHT 20.0f  // real name unknown
-#define HELI_POLICE_MIN_HEIGHT_ABOVE_TERRAIN 12.0f  // real name unknown
-#define HELI_NEWS_LOWEST_FLIGHT_HEIGHT 30.0f  // real name unknown
-#define HELI_NEWS_MIN_HEIGHT_ABOVE_TERRAIN 27.0f  // real name unknown
 
 // 0xa18 bytes, the vehicle pool's stride: the vehicle pool's storage is sized by CHeli (Pools.h)
 class CHeli : public CAutomobile
 {
 public:
-    static CHeli *pHelis[NUM_RANDOM_HELIS];
     static HeliSearchLight HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
     static UInt32 NumberOfSearchLights;
-    static UInt32 TestForNewRandomHelisTimer;
-    static bool bPoliceHelisAllowed;
     static bool bHeliControlsCheat;
     struct CHeliFlags
     {
@@ -167,9 +138,6 @@ public:
     static void RenderAllHeliSearchLights();
     // libGTASA's DWARF declares this (Heli.h:122); no libGTASA unit defines it. Android's header has this body
     static UInt32 GetNumberOfHeliSearchLights() { return NumberOfSearchLights; }
-    static CHeli *GenerateHeli(CPed *pTargetPed, bool bNewsHeli);
-    static bool TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors);
-    static void SwitchPoliceHelis(bool bSwitch);
     // Android has no such function, only PC's label names it. Static: CRenderer::PreRender calls it with nothing in ecx
     static void SpecialHeliPreRender();
 };

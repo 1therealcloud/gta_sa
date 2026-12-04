@@ -204,7 +204,6 @@ public:
     static void StreamPedsIntoRandomSlots(Int32 *pMI);
     static void RemoveDodgyPedsFromRandomSlots();
     static void LoadInitialVehicles();
-    static void LoadZoneVehicle(const CVector &posn);
     static bool CarIsCandateForRemoval(Int32 MI);
     static bool RemoveLoadedVehicle();
     static void RemoveCarModel(Int32 modelId);
@@ -286,7 +285,6 @@ public:
     static bool ConvertBufferToObject(char *pBuffer, int32 index, int32 ch);
     static bool FinishLoadingLargeFile(char *pBuffer, int32 index);
     static void RetryLoadFile(int32 ch);
-    static void StreamOneNewCar();
     static bool PlayerIsFlyingFast();
     static void StreamVehiclesAndPeds_Always(const CVector &posn);
     static void StreamVehiclesAndPeds();

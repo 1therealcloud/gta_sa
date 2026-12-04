@@ -752,6 +752,30 @@
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Peds\AttractorPed.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\OtbSlip.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\OtbTill.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\OtbWatch.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\PedCard.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\PedRoulette.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\PedSlot.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Peds\Ticket.cpp">
+      <Filter>Scripts\Peds</Filter>
+    </ClCompile>
     <ClCompile Include="Objects\DummyObject.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
@@ -1836,6 +1860,30 @@
     </ClInclude>
     <ClInclude Include="Scripts\Objects\VendingMachine.h">
       <Filter>Scripts\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\AttractorPed.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\OtbSlip.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\OtbTill.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\OtbWatch.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\PedCard.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\PedRoulette.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\PedSlot.h">
+      <Filter>Scripts\Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Peds\Ticket.h">
+      <Filter>Scripts\Peds</Filter>
     </ClInclude>
     <ClInclude Include="Objects\DummyObject.h">
       <Filter>Objects</Filter>

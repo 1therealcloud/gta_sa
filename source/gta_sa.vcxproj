@@ -309,6 +309,7 @@
     <ClCompile Include="Scripts\Brains.cpp" />
     <ClCompile Include="Scripts\ScriptDraw.cpp" />
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp" />
+    <ClCompile Include="Scripts\Shops\FastFood.cpp" />
     <ClCompile Include="Objects\DummyObject.cpp" />
     <ClCompile Include="Objects\HandObject.cpp" />
     <ClCompile Include="Objects\Object.cpp" />
@@ -676,6 +677,7 @@
     <ClInclude Include="Scripts\Brains.h" />
     <ClInclude Include="Scripts\ScriptDraw.h" />
     <ClInclude Include="Scripts\Objects\VendingMachine.h" />
+    <ClInclude Include="Scripts\Shops\FastFood.h" />
     <ClInclude Include="Objects\HandObject.h" />
     <ClInclude Include="Objects\Object.h" />
     <ClInclude Include="Objects\ObjectData.h" />

@@ -18,6 +18,7 @@
 #include "../Task/TaskSecondary.h"
 
 #include "Objects/VendingMachine.h"
+#include "Shops/FastFood.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
 #define MAX_PED_BRAIN_DEFS 16
@@ -303,6 +304,7 @@ void CBrains::Init()
 
 void CBrains::Shutdown()
 {
+    CFastFood::Shutdown();
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
     {
         delete ObjectSlots[i].pBrain;
@@ -450,4 +452,6 @@ void CBrains::Process()
             PedBrains[i] = NULL;
         }
     }
+
+    CFastFood::Update();
 }

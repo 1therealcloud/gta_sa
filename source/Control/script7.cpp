@@ -10,7 +10,6 @@
 #include "../Core/Camera.h"
 #include "pathfind.h"
 #include "pickups.h"
-#include "roadblocks.h"
 #include "setpieces.h"
 #include "cheat.h"
 #include "../Animation/AnimManager.h"
@@ -244,23 +243,9 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     case COMMAND_GET_HAVOC_CAUSED_BY_PLAYER:
         return 0;
     case COMMAND_CREATE_SCRIPT_ROADBLOCK:
-    {
         CollectParameters(7);
-        FirstX = *(float *)&ScriptParams[0];
-        FirstY = *(float *)&ScriptParams[1];
-        FirstZ = *(float *)&ScriptParams[2];
-
-        SecondX = *(float *)&ScriptParams[3];
-        SecondY = *(float *)&ScriptParams[4];
-        SecondZ = *(float *)&ScriptParams[5];
-
-        bool bGangRoadBlock = ScriptParams[6] != 0;
-        CRoadBlocks::RegisterScriptRoadBlock(CVector(FirstX, FirstY, FirstZ), CVector(SecondX, SecondY, SecondZ),
-                                             bGangRoadBlock);
         return 0;
-    }
     case COMMAND_CLEAR_ALL_SCRIPT_ROADBLOCKS:
-        CRoadBlocks::ClearScriptRoadBlocks();
         return 0;
     case COMMAND_GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS:
         CollectParameters(4);

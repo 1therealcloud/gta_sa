@@ -90,8 +90,7 @@ public:
             return m_pMat->GetUp();
         return m_transform.GetUp();
     }
-    // inline, defined after the class: cheat.cpp emits PC's copy (439a80), which every caller but
-    // CRoadBlocks::GenerateRoadBlockPedsForCar calls
+    // inline, defined after the class: cheat.cpp emits PC's copy (439a80)
     void SetOrientation(float ax, float ay, float az);
     // libGTASA's DWARF declares this (Placeable.h:79); no libGTASA or PC unit defines or calls it
     void SetOrientation(const CVector &);

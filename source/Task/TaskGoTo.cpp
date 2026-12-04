@@ -3027,8 +3027,6 @@ CTask *CTaskComplexWanderCop::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->GetPedType() != PEDTYPE_COP)
         return CTaskComplexWander::CreateFirstSubTask(pPed);
-    else if (((CCopPed *)pPed)->m_bRoadBlockCop)
-        return new CTaskSimpleStandStill(WANDER_COP_ROADBLOCK_STAND_TIME, true, false, 8.0f);
     else if (ShouldPursuePlayer(pPed))
         return new CTaskComplexPolicePursuit;
     else if (m_pTaskToPerform)
@@ -3041,8 +3039,6 @@ CTask *CTaskComplexWanderCop::CreateNextSubTask(CPed *pPed)
 {
     if (pPed->GetPedType() != PEDTYPE_COP)
         return CTaskComplexWander::CreateNextSubTask(pPed);
-    if (((CCopPed *)pPed)->m_bRoadBlockCop)
-        return NULL;
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
     {
         m_pursuitWaitTimer.Set(CTimer::GetTimeInMilliseconds(), WANDER_COP_PURSUIT_WAIT_TIME);

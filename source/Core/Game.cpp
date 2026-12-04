@@ -57,7 +57,6 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Control/restart.h"
-#include "../Control/roadblocks.h"
 #include "../Control/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Control/setpieces.h"
@@ -296,7 +295,6 @@ void CGame::ReInitGameObjectVariables()
     CStats::Init();
 
     CGarages::Init_AfterRestart();
-    CRoadBlocks::Init();
     CStreaming::DisableCopBikes(false);
 
     CSpecialFX::Init();
@@ -553,10 +551,7 @@ void CGame::Process()
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
-        CRoadBlocks::GenerateRoadBlocks();
-        CCarCtrl::RemoveDistantCars();
-        CCarCtrl::RemoveCarsIfThePoolGetsFull();
-
+        CCarCtrl::RemoveDistantCars();\n        CCarCtrl::RemoveCarsIfThePoolGetsFull();\n
         g_fx.Update(TheCamera.m_pRwCamera, CTimer::GetTimeStepInSeconds());
 
         g_breakMan.Update(CTimer::ms_fTimeStep);

@@ -305,6 +305,7 @@
     <ClCompile Include="Objects\BreakObject.cpp" />
     <ClCompile Include="Scripts\Brains.cpp" />
     <ClCompile Include="Scripts\ScriptDraw.cpp" />
+    <ClCompile Include="Scripts\Objects\Blackjack.cpp" />
     <ClCompile Include="Scripts\Objects\Roulette.cpp" />
     <ClCompile Include="Scripts\Objects\SlotMachine.cpp" />
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp" />
@@ -678,6 +679,7 @@
     <ClInclude Include="Objects\DummyObject.h" />
     <ClInclude Include="Scripts\Brains.h" />
     <ClInclude Include="Scripts\ScriptDraw.h" />
+    <ClInclude Include="Scripts\Objects\Blackjack.h" />
     <ClInclude Include="Scripts\Objects\Roulette.h" />
     <ClInclude Include="Scripts\Objects\SlotMachine.h" />
     <ClInclude Include="Scripts\Objects\VendingMachine.h" />

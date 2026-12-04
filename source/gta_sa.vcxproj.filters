@@ -1200,6 +1200,9 @@
     <ClCompile Include="Scripts\Shops\FastFood.cpp">
       <Filter>Scripts\Shops</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Objects\Blackjack.cpp">
+      <Filter>Scripts\Objects</Filter>
+    </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -2312,6 +2315,9 @@
     </ClInclude>
     <ClInclude Include="Scripts\Shops\FastFood.h">
       <Filter>Scripts\Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Objects\Blackjack.h">
+      <Filter>Scripts\Objects</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

@@ -2782,8 +2782,6 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
         return false;
     if (m_pVehicle == FindPlayerPed()->m_pMyVehicle)
     {
-        if (CScriptState::IsPlayerOnAMission())
-            return false;
         if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
             return false;
     }

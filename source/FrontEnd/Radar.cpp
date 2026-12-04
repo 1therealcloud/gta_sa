@@ -1555,20 +1555,17 @@ void CRadar::Draw3dMarkers()
             switch (ms_RadarTrace[nTrace].BlipType)
             {
             case BLIPTYPE_CONTACT:
-                if (!CScriptState::IsPlayerOnAMission())
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
                 {
-                    if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
-                        ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                    if (FindPlayerPed() &&
+                        ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP) ||
+                         (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)))
                     {
-                        if (FindPlayerPed() &&
-                            ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP) ||
-                             (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)))
-                        {
-                            C3dMarkers::PlaceMarkerSet(
-                                nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << BLIP_REFERENCE_SHIFT),
-                                MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, COLMISSIONMARKER.red,
-                                COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 228, 2048, 0.2f, 0);
-                        }
+                        C3dMarkers::PlaceMarkerSet(
+                            nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << BLIP_REFERENCE_SHIFT),
+                            MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, COLMISSIONMARKER.red,
+                            COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 228, 2048, 0.2f, 0);
                     }
                 }
                 break;
@@ -1906,9 +1903,6 @@ void CRadar::DrawMap()
 void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     sRadarTrace *p_RadarTrace = &ms_RadarTrace[BlipIndex];
-
-    if (p_RadarTrace->BlipType == BLIPTYPE_CONTACT && CScriptState::IsPlayerOnAMission())
-        return;
 
     UInt32 BlipColour;
     if (p_RadarTrace->nCoordBlipAppearance == COORD_BLIP_APPEARANCE_NORMAL)

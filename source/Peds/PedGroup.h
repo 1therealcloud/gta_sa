@@ -348,15 +348,12 @@ public:
     static UInt16 ScriptReferenceIndex[MAX_NUM_GROUPS];
     static bool ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
-    static bool ms_bIsPlayerOnAMission;
-    static int ms_iNoOfPlayerKills;
     CPedGroups();
     ~CPedGroups();
     static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
     static void RemoveAllFollowersFromGroup(const int iGroupID);
-    static void RegisterKillByPlayer();
     static void CleanUpForShutDown();
     static bool IsGroupLeader(CPed *pPed);
     static int32 GetGroupId(CPedGroup *pPedGroup);

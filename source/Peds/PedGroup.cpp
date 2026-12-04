@@ -2896,14 +2896,10 @@ float CPedGroup::FindDistanceToNearestMember(CPed **ppNearestPed)
 }
 
 // Android's definitions in Android's order. The original's .bss is the plain ones reversed (ScriptReferenceIndex at
-// c098d0, ms_activeGroups), then ms_bIsPlayerOnAMission and ms_iNoOfPlayerKills in definition order, then the header
-// constants and ms_groups. Those two's zero initialisers stand for that: under /Yu, a zero-initialised global comes
-// after the plain ones (docs/symptoms/2026-11-20-1342-*). Android's have none (K, #3296).
+// c098d0, ms_activeGroups), then the header constants and ms_groups
 CPedGroup CPedGroups::ms_groups[MAX_NUM_GROUPS];
 bool CPedGroups::ms_activeGroups[MAX_NUM_GROUPS];
 UInt16 CPedGroups::ScriptReferenceIndex[MAX_NUM_GROUPS];
-bool CPedGroups::ms_bIsPlayerOnAMission = false;
-int CPedGroups::ms_iNoOfPlayerKills = 0;
 
 int32 CPedGroups::AddGroup()
 {
@@ -2972,56 +2968,6 @@ void CPedGroups::Process()
                 RemoveGroup(i);
             }
         }
-    }
-
-    // the compiler threads the sentinel away; the DWARF gives its value (iDecisionMakerType's location list and the
-    // inlined SetGroupDecisionMakerType's iDecisionMaker: 20, MAX_NUM_DECISION_MAKER_TYPES)
-    int iDecisionMakerType = CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES;
-    // random gangs turn passive while the player is on a mission, until the player has killed 8 peds in it, and go
-    // back to their default decision maker after it
-    if (CScriptState::IsPlayerOnAMission() && !ms_bIsPlayerOnAMission)
-    {
-        ms_iNoOfPlayerKills = 0;
-        iDecisionMakerType = CDecisionMakerTypes::DECISION_MAKER_GROUP_RANDOM_PASSIVE;
-    }
-    else if (!CScriptState::IsPlayerOnAMission() && ms_bIsPlayerOnAMission)
-    {
-        ms_iNoOfPlayerKills = 0;
-        iDecisionMakerType = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
-    }
-    else if (CScriptState::IsPlayerOnAMission() && ms_iNoOfPlayerKills == 8)
-    {
-        iDecisionMakerType = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
-    }
-    else if (CScriptState::IsPlayerOnAMission())
-    {
-        iDecisionMakerType = CDecisionMakerTypes::DECISION_MAKER_GROUP_RANDOM_PASSIVE;
-    }
-
-    if (iDecisionMakerType != CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES)
-    {
-        for (i = 0; i < MAX_NUM_GROUPS; i++)
-        {
-            if (ms_activeGroups[i] && ms_groups[i].GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP)
-            {
-                CPedGroup &r = ms_groups[i];
-                r.GetGroupIntelligence()->SetGroupDecisionMakerType(iDecisionMakerType);
-            }
-        }
-    }
-
-    ms_bIsPlayerOnAMission = CScriptState::IsPlayerOnAMission();
-    if (!ms_bIsPlayerOnAMission)
-    {
-        ms_iNoOfPlayerKills = 0;
-    }
-}
-
-void CPedGroups::RegisterKillByPlayer()
-{
-    if (ms_bIsPlayerOnAMission)
-    {
-        ms_iNoOfPlayerKills++;
     }
 }
 

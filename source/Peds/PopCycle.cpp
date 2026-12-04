@@ -294,20 +294,6 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
     const float fMinWeatherMultiplier = 0.2f;
     float fWeatherMultiplier = 1.0f - (1.0f - fMinWeatherMultiplier) * CMaths::Sqrt(CWeather::Rain);
 
-    if (CScriptState::IsPlayerOnAMission())
-    {
-        CPlayerPed *pPlayer = FindPlayerPed();
-        if (pPlayer)
-        {
-            if (pPlayer->m_nPedFlags.bInVehicle && pPlayer->m_pMyVehicle)
-            {
-                const int iModelID = pPlayer->m_pMyVehicle->GetModelIndex();
-                if (iModelID == MI_TAXI || iModelID == MI_CABBIE)
-                    fWeatherMultiplier = 1.0f;
-            }
-        }
-    }
-
     if (CDarkel::FrenzyOnGoing())
         fWeatherMultiplier = 1.0f;
 

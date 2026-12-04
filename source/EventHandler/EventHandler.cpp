@@ -2563,7 +2563,6 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
             CDarkel::RegisterKillByPlayer(pPed, eWeaponUsed, bHeadShot, ((CPed *)pInflictor)->GetPedType());
-            CPedGroups::RegisterKillByPlayer();
         }
         else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle())
         {
@@ -2940,15 +2939,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
         m_pTaskEventResponse = new CTaskComplexLeaveCarAndWander(pVehicle, iTargetDoor, iDelayTime, false);
         return;
     case CTaskTypes::TASK_COMPLEX_SCREAM_IN_CAR_THEN_LEAVE:
-        if (pPedThatEnteredVehicle->IsPlayer() && CScriptState::IsPlayerOnAMission())
-        {
-            m_pTaskEventResponse =
-                new CTaskComplexLeaveCarAndFlee(pVehicle, pVehicle->GetPosition(), iTargetDoor, iDelayTime, false);
-        }
-        else
-        {
-            m_pTaskEventResponse = new CTaskComplexScreamInCarThenLeave(pVehicle, iTargetDoor);
-        }
+        m_pTaskEventResponse = new CTaskComplexScreamInCarThenLeave(pVehicle, iTargetDoor);
         return;
     case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
         m_pTaskEventResponse = new CTaskComplexDestroyCar(pVehicle, 0, 0, 0);
@@ -4276,16 +4267,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
             if (pInflictor &&
                 (pInflictor->GetType() == ENTITY_TYPE_PED || pInflictor->GetType() == ENTITY_TYPE_VEHICLE))
             {
-                // PC has no mobile settings test here
-                if (FindPlayerPed() == pEvent->GetSourceEntity() && CScriptState::IsPlayerOnAMission() &&
-                    m_pPed->GetCharCreatedBy() == RANDOM_CHAR && pEventVD->GetWeaponUsed() == WEAPONTYPE_RAMMEDBYCAR)
-                {
-                    m_pTaskEventResponse = new CTaskComplexCarDriveMissionFleeScene(m_pPed->m_pMyVehicle);
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexCarDriveMissionKillPed(m_pPed->m_pMyVehicle, pInflictor);
-                }
+                m_pTaskEventResponse = new CTaskComplexCarDriveMissionKillPed(m_pPed->m_pMyVehicle, pInflictor);
             }
             return;
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:

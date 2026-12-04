@@ -574,8 +574,7 @@ void CPedParachute::ProcessSkydive(CPad *pPad)
         PlayPedAnim(pPed, "FALL_SKYDIVE", "PED", 1.0f, true, false, false, false, -1);
 
     float height = GetHeightAboveGround(pPed);
-    if (100.0f > height && height > 60.0f && HaveParachuteAnimsLoaded() && !CScriptState::IsPlayerOnAMission() &&
-        pPed->IsPlayer())
+    if (100.0f > height && height > 60.0f && HaveParachuteAnimsLoaded() && pPed->IsPlayer())
     {
         CMessages::AddMessageJumpQ(TheText.Get("PARA_01"), 1000, 1, CScriptState::bAddNextMessageToPreviousBriefs != FALSE);
         CScriptState::bAddNextMessageToPreviousBriefs = true;

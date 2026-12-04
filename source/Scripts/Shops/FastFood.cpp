@@ -178,8 +178,7 @@ void CFastFood::Update()
         {
             if (Area != 0 && pPlayer->m_pLastEntryExit && pPlayer->m_pLastEntryExit->cTitle[0] != '\0')
             {
-                if (!CScriptState::IsPlayerOnAMission())
-                    ms_bRobbed = false;
+                ms_bRobbed = false;
 
                 const char *pTitle = pPlayer->m_pLastEntryExit->cTitle;
                 if (IsFastFoodShop(pTitle))

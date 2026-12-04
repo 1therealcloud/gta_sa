@@ -2777,10 +2777,7 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(CPed *pPed)
 {
-    if (CScriptState::IsPlayerOnAMission())
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
-    else
-        return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
 }
 
 CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
@@ -2825,17 +2822,10 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
         pSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE:
-        if (CScriptState::IsPlayerOnAMission())
+        if ((CGeneral::GetRandomNumber() & 1023) > 512)
             pSubTask = new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_pTargetVehicle->GetPosition(), 0, 0, false);
         else
-        {
-            if ((CGeneral::GetRandomNumber() & 1023) > 512)
-                pSubTask =
-                    new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_pTargetVehicle->GetPosition(), 0, 0, false);
-            else
-                pSubTask =
-                    new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_pTargetVehicle->GetPosition(), 0, 0, true);
-        }
+            pSubTask = new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_pTargetVehicle->GetPosition(), 0, 0, true);
         break;
     }
     return pSubTask;

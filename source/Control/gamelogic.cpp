@@ -11,7 +11,6 @@
 // in the batch
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
-#include "cheat.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Core/references.h"

@@ -44,7 +44,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
@@ -248,8 +247,6 @@ void CGame::Process()
         CSprite2d::InitPerFrame();
         CFont::InitPerFrame();
 
-        // SA-MP removes the native keyboard cheat-code parser.
-#pragma todo("patched by SA-MP: native keyboard cheat-code parser removed")
         CClock::Update();
 
         CWeather::Update();

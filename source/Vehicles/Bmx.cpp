@@ -7,7 +7,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"

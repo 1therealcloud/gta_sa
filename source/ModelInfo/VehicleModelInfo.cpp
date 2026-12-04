@@ -2,7 +2,6 @@
 #include "VehicleModelInfo.h"
 #include "ModelInfo.h"
 #include "../Animation/AnimManager.h"
-#include "../Control/cheat.h"
 #include "../Core/General.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Timer.h"

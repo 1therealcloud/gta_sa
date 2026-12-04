@@ -51,7 +51,6 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Audio/AudioEngine.h"
-#include "../Control/cheat.h"
 #include "../Core/ModelIndices.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"

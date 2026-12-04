@@ -28,7 +28,6 @@
 #include "../Clothes/clothes.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Camera.h"

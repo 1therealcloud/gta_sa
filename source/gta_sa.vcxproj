@@ -172,7 +172,6 @@
     <ClCompile Include="Control\autopilot.cpp" />
     <ClCompile Include="Control\carai.cpp" />
     <ClCompile Include="Control\carctrl.cpp" />
-    <ClCompile Include="Control\cheat.cpp" />
     <ClCompile Include="Control\curves.cpp" />
     <ClCompile Include="Control\darkel.cpp" />
     <ClCompile Include="Control\entryexits.cpp" />
@@ -557,7 +556,6 @@
     <ClInclude Include="Control\autopilot.h" />
     <ClInclude Include="Control\carai.h" />
     <ClInclude Include="Control\carctrl.h" />
-    <ClInclude Include="Control\cheat.h" />
     <ClInclude Include="Control\commands.h" />
     <ClInclude Include="Control\curves.h" />
     <ClInclude Include="Control\darkel.h" />

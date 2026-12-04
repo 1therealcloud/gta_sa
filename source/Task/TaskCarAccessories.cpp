@@ -20,7 +20,6 @@
 #include "../Control/Route.h"
 #include "../Control/garages.h"
 #include "../Control/script.h"
-#include "../Control/cheat.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"

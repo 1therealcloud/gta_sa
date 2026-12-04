@@ -22,7 +22,6 @@
 #include "Planes.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"

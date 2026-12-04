@@ -37,7 +37,6 @@
 #include "player.h"
 #include "Stats.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/pickups.h"
 #include "../Renderer/glass.h"
 #include "../Effects/fx.h"

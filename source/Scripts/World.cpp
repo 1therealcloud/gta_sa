@@ -3,7 +3,6 @@
 #include "../Buildings/IplStore.h"
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/entryexits.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"

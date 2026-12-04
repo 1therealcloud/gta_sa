@@ -25,7 +25,6 @@
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
 #include "../Vehicles/WaterLevel.h"
-#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Core/General.h"
 #include "../Core/Stats.h"

@@ -9,7 +9,6 @@
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
-#include "../Control/cheat.h"
 #include "../Control/record.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"

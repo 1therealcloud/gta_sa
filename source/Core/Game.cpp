@@ -50,7 +50,6 @@
 #include "../Control/bridge.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
-#include "../Control/conversations.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
@@ -371,8 +370,6 @@ void CGame::ShutDownForRestart()
 
     CSetPieces::Init();
 
-    CConversations::Clear();
-    CPedToPlayerConversations::Clear();
 
     CPedType::Shutdown();
     CSpecialFX::Shutdown();
@@ -546,8 +543,6 @@ void CGame::Process()
             CGangWars::Update();
         }
 
-        CConversations::Update();
-        CPedToPlayerConversations::Update();
 
         CBridge::Update();
 

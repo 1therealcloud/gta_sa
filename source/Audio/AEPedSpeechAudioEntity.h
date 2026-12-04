@@ -46,7 +46,6 @@ class CAEPedSpeechSlot
     Int16 m_PedType;
     Bool8 m_bForceAudible;
     Bool8 m_ReservedForPedConversation;
-    Bool8 m_ReservedForPlayerConversation;
 public:
     CAEPedSpeechSlot() {}
     ~CAEPedSpeechSlot() {}
@@ -61,7 +60,6 @@ public:
         m_GlobalSpeechContext = -1;
         m_PedType = -1;
         m_ReservedForPedConversation = false;
-        m_ReservedForPlayerConversation = false;
         m_bForceAudible = false;
     }
     Int16 GetInUse() { return m_InUse; }
@@ -84,8 +82,6 @@ public:
     void SetForceAudible(Bool8 fa) { m_bForceAudible = fa; }
     Int16 GetReservedForPedConversation() { return m_ReservedForPedConversation; }
     void SetReservedForPedConversation(Bool8 c) { m_ReservedForPedConversation = c; }
-    Int16 GetReservedForPlayerConversation() { return m_ReservedForPlayerConversation; }
-    void SetReservedForPlayerConversation(Bool8 c) { m_ReservedForPlayerConversation = c; }
 };
 
 // 0x100 bytes: CPed has it at 0x294 and m_PedWeaponAudioEntity at 0x394 (CPed's constructor)
@@ -103,9 +99,7 @@ public:
     static CPed *s_pConversationPed2;
     static Int16 s_pConversationPedSlot1;
     static Int16 s_pConversationPedSlot2;
-    static CPed *s_pPlayerConversationPed;
     static Bool8 s_bPedConversationHappening;
-    static Bool8 s_bPlayerConversationHappening;
     static Bool8 s_bAllSpeechDisabled;
     static Bool8 s_bAPlayerSpeaking;
     static UInt32 s_nCJMoodOverrideTime;
@@ -144,9 +138,6 @@ public:
     static void ReleasePedConversation();
     static Bool8 ReservePedConversationSpeechSlots();
     static void SetUpConversation();
-    static Bool8 RequestPlayerConversation(CPed *pPed);
-    static void ReleasePlayerConversation();
-    static Bool8 ReservePlayerConversationSpeechSlot();
     static Int16 GetAudioPedType(char *pString);
     static Int16 GetVoice(char *pString, Int16 AudioPedType);
     static void DisableAllPedSpeech();

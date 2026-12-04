@@ -6,7 +6,6 @@
 #include "script.h"
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "conversations.h"
 #include "record.h"
 #include "remote.h"
 #include "replay.h"
@@ -930,23 +929,17 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     }
     case COMMAND_START_SETTING_UP_CONVERSATION:
         CollectParameters(1);
-        CConversations::StartSettingUpConversation(CPools::GetPedPool().GetAt(ScriptParams[0]));
         return 0;
     case COMMAND_SET_UP_CONVERSATION_NODE:
         return 0;
     case COMMAND_FINISH_SETTING_UP_CONVERSATION:
-        CConversations::DoneSettingUpConversation(false);
         return 0;
     case COMMAND_IS_CONVERSATION_AT_NODE:
     {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         char TestNode[8];
         ReadTextLabelFromScript(TestNode, SCRIPT_TEXT_LABEL_LENGTH);
-        LatestCmpFlagResult = FALSE;
-        if (CConversations::IsConversationAtNode(TestNode, pPed))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     }
     case COMMAND_CLEAR_ALL_CONVERSATIONS:

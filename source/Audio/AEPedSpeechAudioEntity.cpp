@@ -57,9 +57,7 @@ CPed *CAEPedSpeechAudioEntity::s_pConversationPed1;
 CPed *CAEPedSpeechAudioEntity::s_pConversationPed2;
 Int16 CAEPedSpeechAudioEntity::s_pConversationPedSlot1;
 Int16 CAEPedSpeechAudioEntity::s_pConversationPedSlot2;
-CPed *CAEPedSpeechAudioEntity::s_pPlayerConversationPed;
 Bool8 CAEPedSpeechAudioEntity::s_bPedConversationHappening;
-Bool8 CAEPedSpeechAudioEntity::s_bPlayerConversationHappening;
 Int16 CAEPedSpeechAudioEntity::s_Conversation[4][2];
 Int16 CAEPedSpeechAudioEntity::s_ConversationLength;
 Bool8 CAEPedSpeechAudioEntity::s_bAllSpeechDisabled;
@@ -128,7 +126,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
         return -1;
 
     if (GlobalSpeechContext == CONTEXT_GLOBAL_CHAT &&
-        (CTimer::m_FrameCounter & 63 || s_bPedConversationHappening || s_bPlayerConversationHappening))
+        (CTimer::m_FrameCounter & 63 || s_bPedConversationHappening))
         return -1;
 
     if (GlobalSpeechContext == CONTEXT_GLOBAL_PAIN_CJ_DROWNING && CWeather::UnderWaterness < 0.5f)
@@ -268,14 +266,6 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
             }
         }
-        else if (s_bPlayerConversationHappening)
-        {
-            if (this == &s_pPlayerConversationPed->m_PedSpeechAudioEntity &&
-                s_pConversationPedSlot1 == m_PedSpeechSlotID)
-            {
-                s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
-            }
-        }
 
         m_PedSpeechSlotID = -1;
         m_bForceAudible = false;
@@ -381,94 +371,6 @@ Bool8 CAEPedSpeechAudioEntity::ReservePedConversationSpeechSlots()
     s_pConversationPedSlot1 = FirstFreeSlot;
     s_pConversationPedSlot2 = SecondFreeSlot;
     return true;
-}
-
-Bool8 CAEPedSpeechAudioEntity::ReservePlayerConversationSpeechSlot()
-{
-    int16 i;
-    Int16 FreeSlot = -1;
-
-    for (i = 0; i < 5; i++)
-    {
-        if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_FREE)
-        {
-            FreeSlot = i;
-            break;
-        }
-    }
-
-    if (FreeSlot == -1)
-        return false;
-
-    s_PedSpeechSlots[FreeSlot].SetReservedForPlayerConversation(true);
-    s_PedSpeechSlots[FreeSlot].SetInUse(SPEECH_SLOT_RESERVED);
-    s_pConversationPedSlot1 = FreeSlot;
-    return true;
-}
-
-Bool8 CAEPedSpeechAudioEntity::RequestPlayerConversation(CPed *pPed)
-{
-    if (s_bAllSpeechDisabled)
-        return false;
-
-    if (pPed->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
-        return false;
-
-    if (pPed->m_PedSpeechAudioEntity.IsSpeechDisabled())
-        return false;
-
-    if (!FindPlayerPed())
-        return false;
-
-    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabled())
-        return false;
-
-    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
-        return false;
-
-    if (s_bPedConversationHappening)
-        return false;
-
-    if (s_bPlayerConversationHappening)
-        return false;
-
-    if (pPed->GetPedTalking())
-        return false;
-
-    if (!ReservePlayerConversationSpeechSlot())
-        return false;
-
-    s_bPlayerConversationHappening = true;
-    s_pPlayerConversationPed = pPed;
-    return true;
-}
-
-void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
-{
-    Int16 i = 0;  // unused, as in the original
-
-    if (!s_bPlayerConversationHappening)
-        return;
-
-    if (s_pConversationPedSlot1 < 0)
-    {
-        s_bPlayerConversationHappening = false;
-        return;
-    }
-
-    switch (s_PedSpeechSlots[s_pConversationPedSlot1].GetInUse())
-    {
-    case SPEECH_SLOT_FREE:
-    case SPEECH_SLOT_RESERVED:
-        s_PedSpeechSlots[s_pConversationPedSlot1].Initialise();
-        break;
-    }
-
-    s_PedSpeechSlots[s_pConversationPedSlot1].SetReservedForPlayerConversation(false);
-
-    s_bPlayerConversationHappening = false;
-    s_pPlayerConversationPed = NULL;
-    s_pConversationPedSlot1 = -1;
 }
 
 // The ped-type tests are CPedType::IsFemaleType, its bool result tested by an if with a store in each arm: Android's
@@ -741,12 +643,6 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech()
     {
         s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
         s_PedSpeechSlots[m_PedSpeechSlotID].SetReservedForPedConversation(true);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
-    }
-    else if (s_PedSpeechSlots[m_PedSpeechSlotID].GetReservedForPlayerConversation())
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetReservedForPlayerConversation(true);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
     }
     else
@@ -1435,9 +1331,6 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     if (s_bPedConversationHappening)
         return false;
 
-    if (s_bPlayerConversationHappening)
-        return false;
-
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2335).
     // a reference to pPed1's speech entity makes cl call its GetAllocatedVoice before pPed2's, as
     // the original does (written straight into the ==, either side round, cl calls pPed2's first). A pointer local
@@ -2029,20 +1922,6 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
             FreeSlot = s_pConversationPedSlot1;
         else if (this == &s_pConversationPed2->m_PedSpeechAudioEntity)
             FreeSlot = s_pConversationPedSlot2;
-
-        if (FreeSlot != -1)
-        {
-            if (s_PedSpeechSlots[FreeSlot].GetInUse() != SPEECH_SLOT_RESERVED)
-                return -1;
-            return FreeSlot;
-        }
-    }
-
-    if (s_bPlayerConversationHappening && !IsGlobalContextImportantForInterupting(GlobalSpeechContext) &&
-        !IsGlobalContextPain(GlobalSpeechContext))
-    {
-        if (this == &s_pPlayerConversationPed->m_PedSpeechAudioEntity)
-            FreeSlot = s_pConversationPedSlot1;
 
         if (FreeSlot != -1)
         {

@@ -550,8 +550,6 @@ public:
     CEntity *GetEntityThatThisPedIsHolding();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
-    Bool8 PedIsInvolvedInConversation();
-    Bool8 PedIsReadyForConversation(bool bRandomConversation);
     bool PedCanPickUpPickUp();
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     CWanted *GetPlayerWanted() const;  // defined after the class: needs CPlayerPedData

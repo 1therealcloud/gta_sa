@@ -4,7 +4,6 @@
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "conversations.h"
 #include "darkel.h"
 #include "entryexits.h"
 #include "gamelogic.h"
@@ -218,17 +217,10 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_PLAYER_IN_POSITION_FOR_CONVERSATION:
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = CConversations::IsPlayerInPositionForConversation(pPed, false);
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_ENABLE_CONVERSATION:
         CollectParameters(2);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (ScriptParams[1])
-            CConversations::EnableConversation(pPed, true);
-        else
-            CConversations::EnableConversation(pPed, false);
         return 0;
     case COMMAND_GET_CONVERSATION_STATUS:
         return 0;
@@ -909,9 +901,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_CLEAR_CONVERSATION_FOR_CHAR:
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (pPed)
-            CConversations::RemoveConversationForPed(pPed);
         return 0;
     case COMMAND_SET_MENU_ITEM_WITH_NUMBER:
     case COMMAND_SET_MENU_ITEM_WITH_2_NUMBERS:
@@ -2572,8 +2561,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         ReadTextLabelFromScript(YesNode, SCRIPT_TEXT_LABEL_LENGTH);
         ReadTextLabelFromScript(NoNode, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(3);
-        CConversations::SetUpConversationNode(ThisNode, YesNode, NoNode, ScriptParams[0], ScriptParams[1],
-                                              ScriptParams[2]);
     }
         return 0;
     case COMMAND_SET_CCTV_EFFECT:
@@ -2614,7 +2601,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     case COMMAND_SET_UP_CONVERSATION_END_NODE_WITH_SPEECH:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
-        CConversations::SetUpConversationNode(TextLabel, NULL, NULL, ScriptParams[0], 0, 0);
         return 0;
     case COMMAND_RANDOM_PASSENGER_SAY:
         CollectParameters(2);

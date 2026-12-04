@@ -77,29 +77,6 @@ bool CPedClothesDesc::HasVisibleNewHairCut(int nType)
     return true;
 }
 
-bool CPedClothesDesc::HasVisibleTattoo()
-{
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS1] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS2] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS3] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS4] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS5] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS6] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS7] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS8] != 0)
-        return true;
-    if (texturesKeyArray[CLOTHES_TEX_TATTOOS9] != 0)
-        return true;
-    return false;
-}
-
 int32 GetClothesModelFromName(const char *pName)
 {
     if (!strcmp(pName, "torso"))

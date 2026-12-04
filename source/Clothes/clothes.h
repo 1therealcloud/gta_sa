@@ -86,7 +86,6 @@ public:
     float GetStrengthStat() const { return m_strengthStat; }
     bool GetIsWearingBalaclava();
     bool HasVisibleNewHairCut(int nType);
-    bool HasVisibleTattoo();
     bool operator!=(const CPedClothesDesc &) const;
 };
 

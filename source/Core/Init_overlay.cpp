@@ -65,7 +65,6 @@
 #include "../Control/bridge.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
-#include "../Control/conversations.h"
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
@@ -335,8 +334,6 @@ bool CGame::Init1(const char *pDatFile)
 
     CGameLogic::InitAtStartOfGame();
     CGangWars::InitAtStartOfGame();
-    CConversations::Clear();
-    CPedToPlayerConversations::Clear();
 
     CQuadTreeNode::InitPool();
 

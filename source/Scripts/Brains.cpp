@@ -18,6 +18,7 @@
 #include "../Task/TaskSecondary.h"
 
 #include "Objects/VendingMachine.h"
+#include "Shops/AmmuNation.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
 #define MAX_PED_BRAIN_DEFS 16
@@ -303,6 +304,7 @@ void CBrains::Init()
 
 void CBrains::Shutdown()
 {
+    CAmmuNation::Shutdown();
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
     {
         delete ObjectSlots[i].pBrain;
@@ -412,6 +414,8 @@ bool CBrains::StartPedBrain(const char *pScriptName, CPed *pPed, bool bCreatedAt
 
 void CBrains::Process()
 {
+    CAmmuNation::Update();
+
     // ProcessWaitingForScriptBrainArray and is_object_within_brain_activation_range
     CVector PlayerPos;
     const bool bHavePlayer = CWorld::Players[CWorld::PlayerInFocus].pPed != NULL;

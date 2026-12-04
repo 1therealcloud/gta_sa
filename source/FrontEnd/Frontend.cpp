@@ -165,7 +165,6 @@ void CMenuManager::Initialise()
     }
     CentreMousePointer();
     DisplayTheMouse = false;
-    BriefDisplay = NUM_BRIEFS_SHOWN - 1;
     NEW_MAP_SCALE = MAP_MAX_SCALE;
 
     float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
@@ -351,11 +350,7 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
     {
         bFrontEnd_ReloadObrTxtGxt = false;
         CTimer::Stop();
-        Char MissionTextToReload[8];
-        TheText.GetNameOfLoadedMissionText(MissionTextToReload);
         TheText.Load(false);
-        if (MissionTextToReload[0])
-            TheText.LoadMissionText(MissionTextToReload);
         CTimer::Update();
 
         if (m_SystemLanguage != LANGUAGE_FRENCH && m_SystemLanguage != LANGUAGE_GERMAN)
@@ -856,12 +851,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 break;
             case MENUOPT_HUD_MODE:
                 if (m_PrefsDisplayHud)
-                    pExtraString = TheText.Get("FEM_ON");
-                else
-                    pExtraString = TheText.Get("FEM_OFF");
-                break;
-            case MENUOPT_ONOFF_GALLERY:
-                if (m_PrefsSavePhotosToGallery)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");

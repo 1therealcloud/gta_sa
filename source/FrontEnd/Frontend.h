@@ -51,7 +51,6 @@ enum
     HELPER_ORIGINAL,
     HELPER_SCAN_FAILED,
     HELPER_SCAN_SUCCESS,
-    HELPER_SAVED_STATS,
 };
 
 // RedefiningControls: which controls the redefine screen edits (Android's)
@@ -219,13 +218,6 @@ enum
 #define GAMMA_DEFAULT 0.5f  // real name unknown
 #define LOD_DEFAULT 1.2f  // real name unknown
 #define MOUSE_ACCEL_DEFAULT 0.0025f  // real name unknown
-
-// the brief screen: BriefDisplay is the newest of the NUM_BRIEFS_SHOWN briefs shown, from NUM_BRIEFS_SHOWN - 1 to
-// BRIEF_DISPLAY_MAX (CMessages::PreviousBriefs's last)
-#define NUM_BRIEFS_SHOWN 4  // real name unknown
-#define BRIEF_DISPLAY_MAX 19  // real name unknown
-// the brief screen's arrows blink on and off every this many ms
-#define BRIEF_ARROW_FLASH_TIME 700  // real name unknown
 
 // the map's legend groups (m_field45), which the legend's menu on the map switches on and off
 #define NUM_MAP_LEGEND_GROUPS 5  // real name unknown

@@ -23,6 +23,7 @@
 #include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
+#include "Shops/FastFood.h"
 #include "Shops/CarMod.h"
 #include "Objects/WheelOfFortune.h"
 #include "Shops/AmmuNation.h"
@@ -404,6 +405,7 @@ void CBrains::Init()
 
 void CBrains::Shutdown()
 {
+    CFastFood::Shutdown();
     CCarMod::Shutdown();
     CAmmuNation::Shutdown();
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
@@ -557,5 +559,6 @@ void CBrains::Process()
         }
     }
 
+    CFastFood::Update();
     ProcessCashWins();
 }

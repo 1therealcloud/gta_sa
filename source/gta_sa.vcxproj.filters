@@ -70,6 +70,9 @@
     <Filter Include="Scripts\Peds">
       <UniqueIdentifier>{8b30f6d8-0456-4b3c-936e-6c6557ed0514}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Scripts\Shops">
+      <UniqueIdentifier>{5f0c3a8e-6d21-4b7e-9a4c-1e2f7b9d3c51}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Objects">
       <UniqueIdentifier>{04fc123a-d33d-4fc8-88fc-1942e6aae413}</UniqueIdentifier>
     </Filter>
@@ -1194,6 +1197,9 @@
     <ClCompile Include="Scripts\Shops\CarMod.cpp">
       <Filter>Scripts\Shops</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Shops\FastFood.cpp">
+      <Filter>Scripts\Shops</Filter>
+    </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -2302,6 +2308,9 @@
       <Filter>win</Filter>
     </ClInclude>
     <ClInclude Include="Scripts\Shops\CarMod.h">
+      <Filter>Scripts\Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Shops\FastFood.h">
       <Filter>Scripts\Shops</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />

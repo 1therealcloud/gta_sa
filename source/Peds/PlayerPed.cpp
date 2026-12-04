@@ -472,23 +472,7 @@ void CPlayerPed::ProcessControl()
     }
 
     {
-        if (pPad && pPad->WeaponJustDown(this))
-        {
-            eWeaponType WepType = GetWeapon()->GetWeaponType();
-
-            if ((!TheCamera.Using1stPersonWeaponMode() || GetWeapon()->m_eState == WEAPONSTATE_OUT_OF_AMMO) &&
-                !GetPedIntelligence()->GetTaskSwim())
-            {
-                if (WepType == WEAPONTYPE_SNIPERRIFLE)
-                {
-                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_FIRE_FAIL_SNIPERRIFFLE, 0.0f, 1.0f);
-                }
-                else if (WepType == WEAPONTYPE_ROCKETLAUNCHER || WepType == WEAPONTYPE_ROCKETLAUNCHER_HS)
-                {
-                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_FIRE_FAIL_ROCKET, 0.0f, 1.0f);
-                }
-            }
-        }
+        // samp: no sniper/rocket dry-fire clicks
 
         if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE &&
             CWorld::Players[CWorld::FindPlayerSlotWithPedPointer(this)].pRemoteVehicle == NULL)

@@ -1,5 +1,6 @@
 #include <math.h>
 #include "Events.h"
+#include "../Network/nethooks.h"
 // right after Events.h, in the order of the original's copies: Events.h's (4abc30-4abd10), then EventHandler.h's
 // (4abd20), EventGroup.h's (4abd30), TaskAnims.h's (4abd40), TaskGoTo.h's (4abd50-4abd70), TaskAttack.h's
 // (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00). So Events.h didn't bring TaskAttack.h or PedIntelligence.h
@@ -1100,6 +1101,9 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
     damageResponse.m_bInstantKill = false;
     damageResponse.m_bDamageCalculated = true;
     damageResponse.m_bAffectsPed = true;
+    // sa-mp: damage is reported to / decided by the server
+    if (NetHook_PedDamage(pVictim, (CEntity *)m_pInflictor, m_eWeaponUsed, m_fRawDamage, m_eHitZone))
+        return;
     AccountForPedDamageStats(pVictim, damageResponse);
     AccountForPedArmour(pVictim, damageResponse);
     ComputeWillKillPed(pVictim, damageResponse, bTriggerPainAudio);

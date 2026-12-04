@@ -33,6 +33,7 @@ public:
 
     CPlayerPed *GetPed();
     bool IsActive() { return m_bIsActive; }
+    void SetActive(bool bActive) { m_bIsActive = bActive; }
     bool IsWasted() { return m_bIsWasted; }
     void SetWasted(bool bWasted) { m_bIsWasted = bWasted; }
 
@@ -98,6 +99,11 @@ public:
     // engine notifications (see nethooks.h)
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);
     void OnExitVehicle(CVehicle *pVehicle);
+    bool OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
+    void OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon);
+
+    // sa-mp's own key bitmask from the pad (KEY_* in the server includes)
+    static WORD GetKeys(WORD *pLR, WORD *pUD);
 
     PLAYER_SPAWN_INFO m_SpawnInfo;
     bool m_bHasSpawnInfo;
@@ -109,7 +115,7 @@ public:
     DWORD m_dwInitialSelectionTick;
     bool m_bIsSpectating;
     BYTE m_byteSpectateMode;
-    BYTE m_byteSpectateType; // 0 none, 1 vehicle, 2 player
+    BYTE m_byteSpectateType; // 0 none, 1 player, 2 vehicle
     DWORD m_dwSpectateID;
     bool m_bSpectateProcessed;
     WORD m_wLastVehicleID;
@@ -157,6 +163,26 @@ private:
     DWORD m_dwLastDoorDamage;
     BYTE m_byteLastLightDamage;
     BYTE m_byteLastTireDamage;
+
+    // added by the port
+    bool HasDataChanged(const void *pNew, void *pOld, int iSize, DWORD *pLastTick);
+    void ProcessPassengerEntry();
+    void ProcessVehicleWorldBounds(CVehicle *pVehicle);
+    void ProcessOnFootWorldBounds();
+    void ApplySurfingPhysics();
+    BYTE GetPassengerSeat(CVehicle *pVehicle);
+
+    BYTE m_byteSpecialAction;
+    DWORD m_dwPlayerColor;
+    bool m_bFirstSpawn;
+    DWORD m_dwLastSurfTick;
+    BYTE m_byteSurfMode; // 1 vehicle, 2 object
+    DWORD m_dwTrainCamTick;
+    DWORD m_dwLastCameraTargetTick;
+    WORD m_wCameraTarget[4];
+    DWORD m_dwZoneDisplayTick;
+    DWORD m_dwLastPassengerEntryTick;
+    BYTE m_byteLastSpecWeapon;
 };
 
 // send rates in ms, changed by InitGame

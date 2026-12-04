@@ -35,6 +35,7 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Network/nethooks.h"
 #include "../Renderer/PlayerSkin.h"
 #include "../Renderer/Streaming.h"
 #include "../skeleton/skeleton.h"
@@ -1232,6 +1233,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
                 if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                 {
+                    // sa-mp: exit notification
+                    NetHook_LocalPlayerExitVehicle(pPed->m_pMyVehicle);
                     if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                     {
                         pPed->GetPedIntelligence()->AddTaskPrimary(
@@ -1305,7 +1308,9 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
                     // ME (#3296): libGTASA's pWidgetButtonEnterCar and vecVehicle are mobile's enter-car widget for the
                     // jet pack here (Android's text); PC drops it once a drivable car is found (rvn2, 2026-11-21)
-                    if (pTargetVehicle && pTargetVehicle->CanBeDriven())
+                    // sa-mp: server may refuse the entry (locked etc.)
+                    if (pTargetVehicle && pTargetVehicle->CanBeDriven() &&
+                        NetHook_LocalPlayerEnterVehicle(pTargetVehicle, false))
                     {
                         if (pPed->GetPedIntelligence()->GetTaskJetPack())
                             pPed->GetPedIntelligence()->GetTaskJetPack()->DropJetPack(pPed);

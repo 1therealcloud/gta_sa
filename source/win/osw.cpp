@@ -34,6 +34,7 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Renderer/PostEffects.h"
+#include "../Network/gui/gui.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
@@ -3067,6 +3068,10 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 {
     // a static of the function's, as the original has it after the file's .bss (c9246c)
     static RwBool bWindowResized; // real name unknown: named from its use in WM_SIZE (was unk_c9246c)
+
+    // samp: chat, dialogs and other gui elements take keyboard input first
+    if (GuiWndProc(window, message, wParam, lParam))
+        return 0;
 
     switch (message)
     {

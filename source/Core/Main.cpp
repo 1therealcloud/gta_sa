@@ -28,6 +28,7 @@
 #include "../Renderer/weather.h"
 
 #include "../Renderer/2DEffect.h"
+#include "../Network/gui/gui.h"
 #include "../Renderer/birds.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/clouds.h"
@@ -762,6 +763,9 @@ void Render2dStuff()
     CDarkel::DrawMessages();
     CGarages::PrintMessages();
     RenderFontBuffer();
+
+    // samp: gui overlay on top of the hud
+    GuiRender();
 }
 
 void drawMenu()
@@ -914,6 +918,9 @@ void Idle(void *param)
         g_realTimeShadowMan.Update();
 
         CMirrors::BeforeMainRender();
+
+        // samp: textdraw model previews render to texture before the main camera update
+        GuiPreRender();
 
         if (CWeather::LightningFlash)
         {

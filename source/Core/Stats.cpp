@@ -12,7 +12,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
 #include "../Control/cheat.h"
-#include "../Control/gangwars.h"
 #include "../Control/tag.h"
 #include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
@@ -789,9 +788,6 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                                              PedsKilledOfThisType[PEDTYPE_GANG9],
                                          NUMBER_IS_INT);
                         break;
-                    case TERRITORY_UNDER_CONTROL:
-                        STAT_NUMBER_LINE(float, CGangWars::TerritoryUnderControlPercentage * 100.0f, NUMBER_IS_PERCENT);
-                        break;
                     case CRIMINALS_WASTED:
                         STAT_NUMBER_LINE(int32, PedsKilledOfThisType[PEDTYPE_CRIMINAL], NUMBER_IS_INT);
                         break;
@@ -1030,38 +1026,6 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                             Index++;
                         }
                         break;
-                    case STRONGEST_GANG_1:
-                    case STRONGEST_GANG_2:
-                    case STRONGEST_GANG_3:
-                    {
-                        Int32 Gang = stat_num - 331;
-                        Int32 GangStrength = CGangWars::GangRatingStrength[Gang];
-                        if (CGangWars::GangRatings[Gang] >= 0)
-                        {
-                            sprintf(gString2, "ST_GNG%d", CGangWars::GangRatings[Gang]);
-                            sprintf(gString, "ST_LAB%d", Gang);
-                            {
-                                char *LabelString = TheText.Get(gString);
-                                if (Index == LineID)
-                                {
-                                    GxtCharStrcpy(gGxtString, LabelString);
-                                    GxtCharStrcpy(gGxtString2, TheText.Get(gString2));
-                                    return 0;
-                                }
-                                Index++;
-                                sprintf(gString, "%d", GangStrength);
-                                AsciiToGxtChar(gString, gGxtString2);
-                                if (Index == LineID)
-                                {
-                                    gGxtString[0] = 0;
-                                    GxtCharStrcpy(gGxtString2, gGxtString2);
-                                    return 0;
-                                }
-                                Index++;
-                            }
-                        }
-                        break;
-                    }
                     }
                 }
             }
@@ -1531,9 +1495,6 @@ void CStats::UpdateRespectStat(bool8 reset)
 
     float Added_Girlfriend = GetStatValue(RESPECT_GIRLFRIEND);
     Respect_Total += Added_Girlfriend * 0.03f;
-
-    float Added_Territory = CMaths::Max(0.0f, CGangWars::GetTerritoryUnderControlPercentage() - 0.2f) * 1000.0f / 0.8f;
-    Respect_Total += Added_Territory * 0.05f;
 
     float Added_Money = 1000.0f * CMaths::Min(1.0f, CWorld::Players[CWorld::PlayerInFocus].Score / 10000000.0f);
     Respect_Total += Added_Money * 0.05f;

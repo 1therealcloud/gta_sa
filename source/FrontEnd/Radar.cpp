@@ -12,7 +12,6 @@
 #include "../Core/zones.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/script.h"
 #include "../Control/pickups.h"
 #include "../Core/Pools.h"
@@ -1814,66 +1813,6 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
     }
 }
 
-void CRadar::DrawRadarGangOverlay(bool bFullMap)
-{
-    static CRect rect;
-
-    if (!CGangWars::bGangWarsActive)
-        return;
-
-    if (!FrontEndMenuManager.m_field45[4])
-        return;
-
-    for (Int32 C = 0; C < CTheZones::TotalNumberOfNavigationZones; C++)
-    {
-        UInt16 ZoneInfoI = CTheZones::NavigationZoneArray[C].ZoneInfoIndex;
-        if (ZoneInfoI)
-        {
-            if (CTheZones::ZoneInfoArray[ZoneInfoI].RadarMode &&
-                CGangWars::CanPlayerStartAGangWarHere(&CTheZones::ZoneInfoArray[ZoneInfoI]))
-            {
-                rect.left = CTheZones::NavigationZoneArray[C].x1;
-                rect.right = CTheZones::NavigationZoneArray[C].x2;
-                rect.top = CTheZones::NavigationZoneArray[C].y2;
-                rect.bottom = CTheZones::NavigationZoneArray[C].y1;
-
-                switch (CTheZones::ZoneInfoArray[ZoneInfoI].RadarMode)
-                {
-                case RADARMODE_ON:
-                    DrawAreaOnRadar(rect,
-                                    CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
-                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarGreen,
-                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarBlue,
-                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha),
-                                    bFullMap);
-                    break;
-                case RADARMODE_FLASHING:
-                {
-                    UInt8 FlashingAlpha;
-                    if (!FrontEndMenuManager.DisplayingMap)
-                    {
-                        FlashingAlpha =
-                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha * ((CMaths::Sin((CTimer::m_snTimeInMilliseconds & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
-                    }
-                    else
-                    {
-                        FlashingAlpha =
-                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha *
-                            ((CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
-                    }
-                    DrawAreaOnRadar(rect,
-                                    CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
-                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarGreen,
-                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarBlue, FlashingAlpha),
-                                    bFullMap);
-                    break;
-                }
-                }
-            }
-        }
-    }
-}
-
 void CRadar::DrawRadarMap()
 {
     DrawRadarMask();
@@ -1908,8 +1847,6 @@ void CRadar::DrawRadarMap()
     DrawRadarSection(tileX - 1, tileY + 1);
     DrawRadarSection(tileX, tileY + 1);
     DrawRadarSection(tileX + 1, tileY + 1);
-
-    DrawRadarGangOverlay(false);
 
     if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
         FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)

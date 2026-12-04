@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include "darkel.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "replay.h"
@@ -711,9 +710,6 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (bHeadShot)
         CStats::IncrementStat(HEADS_POPPED, 1.0f);
     CStats::IncrementStat(KILLS_SINCE_LAST_CHECKPOINT, 1.0f);
-
-    if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
-        CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
 
     if (pKilledPed->GetPedType() >= PEDTYPE_DEALER)
         CPopCycle::PlayerKilledADealer();

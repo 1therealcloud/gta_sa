@@ -6,7 +6,6 @@
 #include "../Audio/AudioEngine.h"
 #include "carctrl.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "garages.h"
 #include "pathfind.h"
 #include "pickups.h"
@@ -214,16 +213,9 @@ void CMissionCleanup::Process()
 
     CPopulation::PedDensityMultiplier = 1.0f;
     CCarCtrl::CarDensityMultiplier = 1.0f;
-    if (CGangWars::bTrainingMission)
-    {
-        CGangWars::bTrainingMission = false;
-        CTheZones::FillZonesWithGangColours(!CGangWars::bGangWarsActive);
-    }
 
     CPopulation::m_AllRandomPedsThisType = -1;
 
-    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
-    CGangWars::ClearSpecificZonesToTriggerGangWar();
     CPopulation::m_bDontCreateRandomGangMembers = false;
     CPopulation::m_bOnlyCreateRandomGangMembers = false;
     CPopulation::m_bDontCreateRandomCops = false;

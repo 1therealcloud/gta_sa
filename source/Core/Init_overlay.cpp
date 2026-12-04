@@ -69,7 +69,6 @@
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
@@ -334,7 +333,6 @@ bool CGame::Init1(const char *pDatFile)
     CTxdStore::SetCurrentTxd(gameTxdSlot);
 
     CGameLogic::InitAtStartOfGame();
-    CGangWars::InitAtStartOfGame();
     CConversations::Clear();
     CPedToPlayerConversations::Clear();
 

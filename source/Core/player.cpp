@@ -19,7 +19,6 @@
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/remote.h"
 #include "../Control/replay.h"
 #include "../Control/bridge.h"
@@ -495,7 +494,6 @@ void CPlayerInfo::KillPlayer()
     pText = TheText.Get("DEAD");
     CMessages::AddBigMessage(pText, 4000, 2);
     CStats::IncrementStat(TIMES_DIED, 1.0f);
-    CGangWars::EndGangWar(false);
 }
 
 void CPlayerInfo::ArrestPlayer()
@@ -507,7 +505,6 @@ void CPlayerInfo::ArrestPlayer()
     m_nBustedAudioStatus = 0;
     CDarkel::ResetOnPlayerDeath();
     CStats::IncrementStat(TIMES_ARRESTED, 1.0f);
-    CGangWars::EndGangWar(false);
 }
 
 // PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health

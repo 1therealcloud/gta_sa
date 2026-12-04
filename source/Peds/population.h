@@ -70,7 +70,6 @@ enum
 // the literals
 #define POP_DEAD_PED_FADE_TIME 30000  // real name unknown
 #define POP_DEAD_PED_FADE_TIME_FRENZY 15000  // real name unknown
-#define POP_DEAD_PED_FADE_TIME_GANG_WAR 8000  // real name unknown
 // ManageAllPopulation's batches of the object and dummy pools (one a frame), and the free ped slots below which
 // RemovePedsIfThePoolGetsFull removes one. Real names unknown: Android has the literals
 #define POP_NUM_MANAGE_BATCHES 32  // real name unknown

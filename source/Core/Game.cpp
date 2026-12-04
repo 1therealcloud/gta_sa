@@ -53,7 +53,6 @@
 #include "../Control/conversations.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Control/record.h"
@@ -232,7 +231,6 @@ void CGame::ReInitGameObjectVariables()
     TheCamera.Init();
 
     CGameLogic::InitAtStartOfGame();
-    CGangWars::InitAtStartOfGame();
 
     CWanted::InitialiseStaticVariables();
 
@@ -541,10 +539,7 @@ void CGame::Process()
         CCullZones::Update();
 
         if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-        {
             CGameLogic::Update();
-            CGangWars::Update();
-        }
 
         CConversations::Update();
         CPedToPlayerConversations::Update();

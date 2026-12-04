@@ -1,7 +1,6 @@
 #include "zones.h"
 #include "Game.h"
 #include "Timer.h"
-#include "../Control/gangwars.h"
 #include "../Control/script.h"
 #include "player.h"
 #include "../Maths/Maths.h"
@@ -156,45 +155,6 @@ CZoneInfo *CTheZones::GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn)
     if (ppZoneReturn)
         *ppZoneReturn = &NavigationZoneArray[0];
     return &ZoneInfoArray[0];
-}
-
-void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
-{
-    CZone *pSmallestZone;
-    Int32 I;
-
-    for (I = 0; I < TotalNumberOfZoneInfos; I++)
-    {
-        Int32 ResultR = 0, ResultG = 0, ResultB = 0;
-        Int32 TotalGangStrength = 0;
-
-        for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
-        {
-            // only the first three gangs (PEDTYPE_GANG1-3: the Ballas, the Families and the Vagos) colour the map
-            if (Gang == 0 || Gang == 1 || Gang == 2)
-            {
-                Int32 StrengthOfThisGang = ZoneInfoArray[I].aGangStrengths[Gang];
-
-                TotalGangStrength += StrengthOfThisGang;
-                ResultR += StrengthOfThisGang * gaGangColoursR[Gang];
-                ResultG += StrengthOfThisGang * gaGangColoursG[Gang];
-                ResultB += StrengthOfThisGang * gaGangColoursB[Gang];
-            }
-        }
-
-        if (TotalGangStrength != 0 && !bSwitchOff && CGangWars::CanPlayerStartAGangWarHere(&ZoneInfoArray[I]))
-            ZoneInfoArray[I].RadarMode = RADARMODE_ON;
-        else
-            ZoneInfoArray[I].RadarMode = RADARMODE_OFF;
-
-        ZoneInfoArray[I].RadarAlpha = MIN(120, TotalGangStrength * 3);
-        if (TotalGangStrength)
-            ZoneInfoArray[I].RadarAlpha = MAX(ZoneInfoArray[I].RadarAlpha, 55);
-        TotalGangStrength = MAX(TotalGangStrength, 1);
-        ZoneInfoArray[I].RadarRed = ResultR / TotalGangStrength;
-        ZoneInfoArray[I].RadarGreen = ResultG / TotalGangStrength;
-        ZoneInfoArray[I].RadarBlue = ResultB / TotalGangStrength;
-    }
 }
 
 CZone *CTheZones::GetNavigationZone(const UInt16 Index)

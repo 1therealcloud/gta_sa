@@ -3,7 +3,6 @@
 #include "population.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/script.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
@@ -61,9 +60,6 @@ enum
 
 #include "../Core/Globals.h"
 
-static float aDealerIncreaseOdds[POPCYCLE_MAX_DEALER_STRENGTH] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f,
-                                              0.65f, 0.7f, 0.7f, 0.7f,  0.7f, 0.7f, 0.7f};
-
 void CPopCycle::Update()
 {
     switch (CClock::CurrentDay)
@@ -104,7 +100,6 @@ void CPopCycle::Update()
     }
 
     UpdatePercentages();
-    UpdateDealerStrengths();
     UpdateAreaDodgyness();
     UpdateIsGangArea();
 }
@@ -165,8 +160,6 @@ bool CPopCycle::FindNewPedType(ePedType *pNewPedType, Int32 *pNewPedMI, bool bNo
         GangShortage = -10.0f;
 
     float CopShortage = m_NumCops_Peds - CPopulation::ms_nNumCop;
-    if (CGangWars::GangWarFightingGoingOn())
-        CopShortage = -10.0f;
     if (CPopulation::m_bDontCreateRandomCops || bNoCops)
         CopShortage = -10.0f;
     if (m_pCurrZoneInfo && m_pCurrZoneInfo->bNoCops)
@@ -509,33 +502,6 @@ void CPopCycle::PlayerKilledADealer()
     {
         if (m_pCurrZoneInfo->DealerStrength > 0)
             m_pCurrZoneInfo->DealerStrength--;
-    }
-}
-
-void CPopCycle::UpdateDealerStrengths()
-{
-    if (CGangWars::bGangWarsActive)
-    {
-        if (CTimer::GetTimeInMilliseconds() / 60000 != CTimer::GetPreviousTimeInMilliseconds() / 60000)
-        {
-            for (Int32 Zone = 0; Zone < CTheZones::TotalNumberOfZoneInfos; Zone++)
-            {
-                if (CTheZones::ZoneInfoArray[Zone].aGangStrengths[1] > 10 ||
-                    CTheZones::ZoneInfoArray[Zone].aGangStrengths[0] > 10 ||
-                    CTheZones::ZoneInfoArray[Zone].aGangStrengths[2] > 10)
-                {
-                    if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) <
-                            aDealerIncreaseOdds[CTheZones::ZoneInfoArray[Zone].DealerStrength <
-                                                        POPCYCLE_MAX_DEALER_STRENGTH - 1
-                                                    ? CTheZones::ZoneInfoArray[Zone].DealerStrength
-                                                    : POPCYCLE_MAX_DEALER_STRENGTH - 1] &&
-                        CTheZones::ZoneInfoArray[Zone].DealerStrength < POPCYCLE_MAX_DEALER_STRENGTH)
-                    {
-                        CTheZones::ZoneInfoArray[Zone].DealerStrength++;
-                    }
-                }
-            }
-        }
     }
 }
 

@@ -21,7 +21,6 @@
 #include "../Core/Pad.h"
 #include "../Control/gamelogic.h"
 #include "../Control/entryexits.h"
-#include "../Control/gangwars.h"
 
 // Was FAKEMATCH #2917; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
 // IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
@@ -846,12 +845,7 @@ void CHud::DrawAreaName()
                 CFont::SetDropColor(CRGBA(0, 0, 0, ZoneTextAlpha));
                 CFont::SetFontStyle(FO_FONT_STYLE_BANK);
 
-                if (CGangWars::bGangWarsActive && CPopCycle::m_pCurrZoneInfo && CPopCycle::m_pCurrZoneInfo->RadarRed &&
-                    CPopCycle::m_pCurrZoneInfo->RadarGreen && CPopCycle::m_pCurrZoneInfo->RadarBlue)
-                    CFont::SetColor(CRGBA(CPopCycle::m_pCurrZoneInfo->RadarRed, CPopCycle::m_pCurrZoneInfo->RadarGreen,
-                                          CPopCycle::m_pCurrZoneInfo->RadarBlue, ZoneTextAlpha));
-                else
-                    CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_LIGHTBLUE, ZoneTextAlpha));
+                CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_LIGHTBLUE, ZoneTextAlpha));
 
                 CFont::PrintStringFromBottom(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f),
                                              RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f), m_ZoneToPrint);

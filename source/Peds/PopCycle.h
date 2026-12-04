@@ -67,8 +67,6 @@ enum
 #define POPCYCLE_TIMESLOTS 12  // real name unknown
 // ShouldDealerBeStreamedIn's least share of dealers. Real name unknown: Android has the literal
 #define POPCYCLE_MIN_DEALERS_TO_STREAM 0.03f  // real name unknown
-// the highest dealer strength a zone gets to (aDealerIncreaseOdds' entries). Real name unknown: Android has the literal
-#define POPCYCLE_MAX_DEALER_STRENGTH 15  // real name unknown
 
 class CPopCycle
 {
@@ -119,7 +117,6 @@ public:
     static Int32 GetCurrentPercTypeGroup(Int32 TypeGroup);
     static Int32 PickARandomGroupOfOtherPeds();
     static void PlayerKilledADealer();
-    static void UpdateDealerStrengths();
     static void UpdateAreaDodgyness();
     static void UpdateIsGangArea();
     static bool PedIsAcceptableInCurrentZone(Int32 MI);

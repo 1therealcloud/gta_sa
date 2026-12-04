@@ -93,7 +93,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
-#include "../Control/gangwars.h"
 #include "../Control/pathfind.h"
 #include "../Control/record.h"
 #include "../Core/Clock.h"
@@ -3146,8 +3145,6 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 
     if (CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
         requiredGangs |= 0xff;
-
-    CGangWars::TellStreamingWhichGangsAreNeeded(&requiredGangs);
 
     requiredGangCars = requiredGangs;
 

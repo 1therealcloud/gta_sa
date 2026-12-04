@@ -17,7 +17,6 @@
 #include "carai.h"
 #include "cheat.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "curves.h"
 #include "garages.h"
 #include "roadblocks.h"
@@ -846,7 +845,7 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
              float(CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars + CPopCycle::m_NumCops_Cars) / Total)
     {
         // The cops' cars
-        if (!CGangWars::GangWarFightingGoingOn() && !CPopulation::m_bDontCreateRandomCops)
+        if (!CPopulation::m_bDontCreateRandomCops)
         {
             *CarRating = CARRATING_COPS;
             return ChoosePoliceCarModel(false);

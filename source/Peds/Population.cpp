@@ -15,7 +15,6 @@
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/script.h"
-#include "../Control/gangwars.h"
 #include "../Control/pathfind.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -353,8 +352,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
             int32 timeSinceDead = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
             if (pPed->GetPedState() == PED_DEAD &&
                 (timeSinceDead > POP_DEAD_PED_FADE_TIME ||
-                 ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > POP_DEAD_PED_FADE_TIME_FRENZY) ||
-                 (timeSinceDead > POP_DEAD_PED_FADE_TIME_GANG_WAR && CGangWars::GangWarFightingGoingOn())))
+                 ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > POP_DEAD_PED_FADE_TIME_FRENZY)))
             {
                 pPed->m_nPedFlags.bFadeOut = true;
             }
@@ -787,8 +785,6 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
     bool bMorePedsNeeded = false;  // the DWARF has const_value 0 for both flags
 
-    if (CGangWars::DontCreateCivilians())
-        return false;
     if (CCheat::IsCheatActive(CCheat::WASTELAND_CHEAT))
         return false;
 
@@ -797,7 +793,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
     CVector vecPedSpawnOrigin, vecPedSpawnLookahead;
 
     if (pPlayer->pPed->GetPlayerWanted()->GetWantedLevel() > 2 &&
-        ms_nNumCop < pPlayer->pPed->GetPlayerWanted()->m_nMaxCopsInPursuit && !CGangWars::GangWarFightingGoingOn() &&
+        ms_nNumCop < pPlayer->pPed->GetPlayerWanted()->m_nMaxCopsInPursuit &&
         !pPlayer->pPed->m_nPedFlags.bInVehicle &&
         (CCarCtrl::NumLawEnforcerCars >= pPlayer->pPed->GetPlayerWanted()->m_nMaxCopCarsInPursuit ||
          CCarCtrl::NumRandomCars >=

@@ -13,7 +13,6 @@
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"

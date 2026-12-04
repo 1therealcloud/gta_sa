@@ -542,7 +542,8 @@ void CGame::Process()
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
-        CCarCtrl::RemoveDistantCars();\n        CCarCtrl::RemoveCarsIfThePoolGetsFull();\n
+        CCarCtrl::RemoveDistantCars();
+        CCarCtrl::RemoveCarsIfThePoolGetsFull();
         g_fx.Update(TheCamera.m_pRwCamera, CTimer::GetTimeStepInSeconds());
 
         g_breakMan.Update(CTimer::ms_fTimeStep);

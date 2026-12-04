@@ -42,7 +42,7 @@ Int32 CReferences::ListSize(CReference *pListHead)
 
 void CEntity::RegisterReference(CEntity **ppAddress)
 {
-    if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_nFlags.bIsProcObject && !m_iplIndex)
+    if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_iplIndex)
         return;
 
     CReference *pRef, *pNewRef;

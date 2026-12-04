@@ -691,7 +691,7 @@ bool RenderStencilShadows() // real name unknown: named from what it does (PC on
     RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
     CSprite2d::InitPerFrame();
 
-    CRGBA colour(0, 0, 0, 50);
+    CRGBA colour(0, 0, 0, 80); // samp: darker shadows
 
     colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
     CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
@@ -1008,7 +1008,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
                             CEntity *pEntity = (CEntity *)pNode->GetPtr();
                             pNode = pNode->GetNextPtr();
 
-                            if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
+                            if (IsStencilShadowCasterHidden(pEntity))
                                 continue;
                             CColModel *pColModel = &pEntity->GetColModel();
                             if (!pColModel || !pColModel->GetCollisionData() ||
@@ -1040,7 +1040,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
                             CEntity *pEntity = (CEntity *)pNode->GetPtr();
                             pNode = pNode->GetNextPtr();
 
-                            if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
+                            if (IsStencilShadowCasterHidden(pEntity))
                                 continue;
                             CColModel *pColModel = &pEntity->GetColModel();
                             if (!pColModel || !pColModel->GetCollisionData() ||

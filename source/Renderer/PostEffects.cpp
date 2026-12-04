@@ -673,17 +673,12 @@ void CPostEffects::Render()
     if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
     {
         CVehicle *pVehicle = FindPlayerVehicle();
-        bool bUseSpeedFX = true;
 
         if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
         {
             if (pVehicle)
             {
-                Int32 vehicleType = pVehicle->GetVehicleType();
-                if (vehicleType == VEHICLE_TYPE_PLANE || vehicleType == VEHICLE_TYPE_HELI ||
-                    vehicleType == VEHICLE_TYPE_BOAT || vehicleType == VEHICLE_TYPE_TRAIN)
-                    bUseSpeedFX = false;
-                else if (vehicleType == VEHICLE_TYPE_CAR)
+                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     CAutomobile *pCar = (CAutomobile *)pVehicle;
                     if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0)
@@ -700,10 +695,7 @@ void CPostEffects::Render()
                     }
                 }
             }
-            else
-                bUseSpeedFX = false;
-            if (bUseSpeedFX)
-                SpeedFX(FindPlayerSpeed().Magnitude());
+            // samp: no high-speed blur (nos blur stays)
         }
         else
         {

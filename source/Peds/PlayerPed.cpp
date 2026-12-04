@@ -51,6 +51,7 @@
 
 #include "../Task/TaskBasic.h"
 #include "Gangs.h"
+#include "PedParachute.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
 // nothing in the original refers to c0bc14, between playerIdlesAnimBlock and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:
@@ -136,6 +137,7 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex)
 
 CPlayerPed::~CPlayerPed()
 {
+    CPedParachute::Remove(this);
     if (GetPlayerData()->m_MeleeWeaponAnimReferenced)
     {
         CAnimBlock *pAnimBlock =
@@ -285,6 +287,10 @@ Bool8 CPlayerPed::CanPlayerStartMission()
 
 void CPlayerPed::ProcessControl()
 {
+    // native PLAYER_PARACHUTE, ahead of the physics as the script ran; only peds with a pad (remote peds have none)
+    if (GetPadFromPlayer())
+        CPedParachute::Update(this, GetPadFromPlayer());
+
     if (GetPlayerData()->m_nCarDangerCounter > 0)
         GetPlayerData()->m_nCarDangerCounter--;
 

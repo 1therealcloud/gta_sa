@@ -1922,7 +1922,8 @@ void CBlackjack::StageResult()
         int32 Net = Game.Payout - Game.Stake;
         IncrementIntStat(STAT_GAMBLING_NET, Net);
         Player.Score += Game.Payout;
-        // the script starts main.scm's CASHWIN here with the net, 3000 and 69: not in the disassembly, so not ported
+        // 69 shows BJ_PUSH for a push
+        CBrains::StartCashWin(Net, 3000, 69);
         CStats::bShowUpdateStats = FALSE;
         if (Net > 0)
         {

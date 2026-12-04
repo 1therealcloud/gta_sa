@@ -86,12 +86,6 @@ static CWheelOfFortune *pActiveWheel;
 // $9450
 static int32 NumWheels;
 
-// the cashwin script that start_new_script runs: the result in the middle of the screen
-static bool bCashWinActive;
-static int32 CashWinAmount;
-static UInt32 CashWinEndTime;
-static UInt32 CashWinFrame;
-
 // was main.scm's global 9325
 static int32 s_WinStreak;
 
@@ -261,51 +255,6 @@ static intro_text_line &SetTextStyle()
     return Line;
 }
 
-static void StartCashWin(int32 Amount, UInt32 Time)
-{
-    bCashWinActive = true;
-    CashWinAmount = Amount;
-    CashWinEndTime = CTimer::GetTimeInMilliseconds() + Time;
-}
-
-// the cashwin script's frame, once a frame whichever wheel draws it
-static void DrawCashWin()
-{
-    if (!bCashWinActive || CashWinFrame == CTimer::m_FrameCounter)
-        return;
-    CashWinFrame = CTimer::m_FrameCounter;
-    if (!IsPlayerPlaying() || CTimer::GetTimeInMilliseconds() > CashWinEndTime)
-    {
-        bCashWinActive = false;
-        return;
-    }
-
-    intro_text_line &Line = CScriptDraw::TextStyle();
-    Line.ScriptTextRightJustify = false;
-    Line.ScriptTextJustify = false;
-    Line.ScriptTextWrapX = 640.0f;
-    Line.ScriptTextProportional = true;
-    Line.ScriptTextBackgrnd = false;
-    Line.ScriptTextXScale = 1.3f;
-    Line.ScriptTextYScale = 3.36f;
-    Line.ScriptTextCentre = true;
-    Line.ScriptTextEdge = 2;
-    Line.ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
-    Line.ScriptTextFontStyle = 3;
-    CRGBA Colour = HudColour.GetRGBA(6);
-    Line.ScriptTextColor = CRGBA(Colour.red, Colour.green, Colour.blue, 255);
-
-    if (CashWinAmount == 0)
-    {
-        Line.ScriptTextColor = CRGBA(180, 180, 180, 255);
-        CScriptDraw::Text(320.0f, 180.333f, "NOWIN");
-    }
-    else if (CashWinAmount > 0)
-        CScriptDraw::Text(320.0f, 155.333f, "WINNER", CashWinAmount);
-    else
-        CScriptDraw::Text(320.0f, 155.333f, "LOSER", -CashWinAmount);
-}
-
 void CWheelOfFortune::Register()
 {
     // main.scm's 0929: 100%, range 70
@@ -318,7 +267,6 @@ void CWheelOfFortune::Register()
     }
     pActiveWheel = NULL;
     NumWheels = 0;
-    bCashWinActive = false;
 }
 
 CObjectBrain *CWheelOfFortune::Create(CObject *pObject)
@@ -528,8 +476,6 @@ void CWheelOfFortune::CleanUp()
 
 bool CWheelOfFortune::Process()
 {
-    DrawCashWin();
-
     const UInt32 TimeStep = CTimer::GetTimeElapsedInMillisecondsNonClipped();
     m_TimerA += TimeStep;
     m_TimerB += TimeStep;
@@ -1317,7 +1263,7 @@ void CWheelOfFortune::Payout()
             CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_MONEY_WON, (float)Winnings);
         }
 
-        StartCashWin(Winnings, 3000);
+        CBrains::StartCashWin(Winnings, 3000);
         CStats::bShowUpdateStats = FALSE;
         if (Winnings > 0)
         {
@@ -1467,7 +1413,6 @@ void CWheelOfFortune::EndGame()
         CroupierSay(CGeneral::GetRandomNumberInRange(0, 2) == 0 ? 43653 : 43654);
     if (IsPlayerPlaying())
         Player.MakePlayerSafe(false, 10.0f);
-    bCashWinActive = false;
     CScriptState::UseTextCommands = 1;
     CHud::bScriptDontDisplayRadar = false;
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();

@@ -4,7 +4,6 @@
 #include "commands.h"
 #include "entryexits.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "garages.h"
 #include "pickups.h"
 #include "restart.h"
@@ -916,10 +915,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_IS_GANG_WAR_FIGHTING_GOING_ON:
-        LatestCmpFlagResult = FALSE;
-        if (CGangWars::GangWarFightingGoingOn())
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SET_VEHICLE_FIRING_RATE_MULTIPLIER:
         return 0;

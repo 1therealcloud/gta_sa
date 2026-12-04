@@ -43,10 +43,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "gangwars.h"
-// CutsceneMgr.h and tag.h after gangwars.h: the unit parses them itself (build.SHORT_PCH_UNITS), and the original's
-// copy run ends with CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (4746f0, 474700), after
-// CGangWars::GetTerritoryUnderControlPercentage (4746e0) (includes fitted to the original's layout, #3751 fpa)
 #include "../Animation/CutsceneMgr.h"
 #include "tag.h"
 #include "../FrontEnd/Radar.h"
@@ -155,7 +151,7 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
 }
 
 // Compiled as it is what emits this file's copies of CPedClothesDesc::GetTexture, CObject::SetObjectScale,
-// CPedModelInfo::GetFlag, CGangWars::GetTerritoryUnderControlPercentage, CCutsceneMgr::GetCutsceneOffset and
+// CPedModelInfo::GetFlag, CCutsceneMgr::GetCutsceneOffset and
 // CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
 // Android's, with PC's differences: 2203, 2215, 2219, 2256, 2297 and 2298 go through LatestCmpFlagResult (2219, 2297
 // and 2298 clear it first, 2256 sets it with if/else); 2206 and 2277 copy the difference into VecDiff before
@@ -361,8 +357,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_CAN_TRIGGER_GANG_WAR_WHEN_ON_A_MISSION:
-        CollectParameters(1);
-        CGangWars::bCanTriggerGangWarWhenOnAMission = ScriptParams[0];
         return 0;
     case COMMAND_CONTROL_MOVABLE_VEHICLE_PART:
         CollectParameters(2);
@@ -426,8 +420,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SET_GANG_WARS_TRAINING_MISSION:
-        CollectParameters(1);
-        CGangWars::bTrainingMission = ScriptParams[0];
         return 0;
     case COMMAND_SET_CHAR_HAS_USED_ENTRY_EXIT:
         CollectParameters(4);
@@ -493,11 +485,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_ZONE_FOR_GANG_WARS_TRAINING:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        {
-            int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
-            CGangWars::ZoneInfoForTraining = CTheZones::NavigationZoneArray[index].ZoneInfoIndex;
-        }
         return 0;
     case COMMAND_IS_GLOBAL_VAR_BIT_SET_CONST:
     case COMMAND_IS_GLOBAL_VAR_BIT_SET_VAR:
@@ -785,8 +772,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_GET_TERRITORY_UNDER_CONTROL_PERCENTAGE:
-        ScriptParams[0] = CGangWars::GetTerritoryUnderControlPercentage() * 100.0f;
-        StoreParameters(1);
         return 0;
     case COMMAND_IS_OBJECT_IN_ANGLED_AREA_2D:
     case COMMAND_IS_OBJECT_IN_ANGLED_AREA_3D:
@@ -1148,14 +1133,8 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case COMMAND_TRIGGER_PED_BOUNCE:
         return 0;
     case COMMAND_SET_SPECIFIC_ZONE_TO_TRIGGER_GANG_WAR:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        {
-            int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
-            CGangWars::SetSpecificZoneToTriggerGangWar(index);
-        }
         return 0;
     case COMMAND_CLEAR_SPECIFIC_ZONES_TO_TRIGGER_GANG_WAR:
-        CGangWars::ClearSpecificZonesToTriggerGangWar();
         return 0;
     case COMMAND_SET_ACTIVE_MENU_ITEM:
         CollectParameters(2);

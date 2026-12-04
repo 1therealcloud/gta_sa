@@ -1572,7 +1572,6 @@ void CMenuManager::PrintMap()
 
     if (status || !InOptionsMenu)
     {
-        CRadar::DrawRadarGangOverlay(true);
         if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }

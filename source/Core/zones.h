@@ -119,7 +119,6 @@ public:
     static CZone *GetMapZone(const UInt16 Index);
     static bool Save();
     static bool Load();
-    static void FillZonesWithGangColours(bool bSwitchOff);
     static float PickZoneToAttack();
     static float Calc2DDistanceBetween2Zones(CZone *pZone1, CZone *pZone2);
 };

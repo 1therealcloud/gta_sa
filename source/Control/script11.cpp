@@ -7,7 +7,6 @@
 #include "darkel.h"
 #include "entryexits.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "onsctime.h"
 #include "record.h"
 #include "shopping.h"
@@ -1183,23 +1182,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         pVehicle->SetBodyDirtLevel(*(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_SET_GANG_WARS_ACTIVE:
-        CollectParameters(1);
-        if (ScriptParams[0])
-        {
-            CGangWars::SetGangWarsActive(true);
-        }
-        else
-        {
-            CGangWars::SetGangWarsActive(false);
-        }
         return 0;
     case COMMAND_IS_GANG_WAR_GOING_ON:
-        LatestCmpFlagResult = FALSE;
-        if (CGangWars::GangWarGoingOn())
-        {
-            LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_GIVE_PLAYER_CLOTHES_OUTSIDE_SHOP:
         CollectParameters(1);

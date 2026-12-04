@@ -51,7 +51,6 @@
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
-#include "../Control/gangwars.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Control/record.h"
@@ -229,7 +228,6 @@ void CGame::ReInitGameObjectVariables()
     TheCamera.Init();
 
     CGameLogic::InitAtStartOfGame();
-    CGangWars::InitAtStartOfGame();
 
     CWanted::InitialiseStaticVariables();
 
@@ -524,9 +522,7 @@ void CGame::Process()
 
         CCullZones::Update();
 
-        CGameLogic::Update();
-        CGangWars::Update();
-
+        CGameLogic::Update();\n
 
         CBridge::Update();
 

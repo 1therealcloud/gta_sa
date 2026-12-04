@@ -360,9 +360,6 @@
     <ClCompile Include="Control\gamelogic.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\gangwars.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\garages.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1491,9 +1488,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\gamelogic.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\gangwars.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\garages.h">

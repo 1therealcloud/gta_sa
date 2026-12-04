@@ -182,7 +182,6 @@
     <ClCompile Include="Control\darkel.cpp" />
     <ClCompile Include="Control\entryexits.cpp" />
     <ClCompile Include="Control\gamelogic.cpp" />
-    <ClCompile Include="Control\gangwars.cpp" />
     <ClCompile Include="Control\garages.cpp" />
     <ClCompile Include="Control\onsctime.cpp" />
     <ClCompile Include="Control\pathfind.cpp" />
@@ -564,7 +563,6 @@
     <ClInclude Include="Control\darkel.h" />
     <ClInclude Include="Control\entryexits.h" />
     <ClInclude Include="Control\gamelogic.h" />
-    <ClInclude Include="Control\gangwars.h" />
     <ClInclude Include="Control\garages.h" />
     <ClInclude Include="Control\onsctime.h" />
     <ClInclude Include="Control\pathfind.h" />

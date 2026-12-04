@@ -294,7 +294,6 @@ public:
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);
     static void DrawRadarMap();
-    static void DrawRadarGangOverlay(bool bFullMap);
     static void ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale);
     // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
     static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);

@@ -1401,37 +1401,6 @@ bool CPopulation::IsSunbather(const Int32 iModelID)
     return false;
 }
 
-void CPopulation::LoadSpecificDriverModelsForCar(Int32 CarMI)
-{
-    // the DWARF has no names for the model indices: these are the IDE files' (Core/ModelIds.h)
-    switch (CarMI)
-    {
-    case MODEL_BMX:
-        CStreaming::RequestModel(MODEL_WMYBMX, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_PIZZABOY:
-        CStreaming::RequestModel(MODEL_WMYPIZZ, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_TAXI:
-    case MODEL_CABBIE:
-        CStreaming::RequestModel(CStreaming::GetDefaultCabDriverModel(), STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_FREEWAY:
-        CStreaming::RequestModel(MODEL_BIKERA, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        CStreaming::RequestModel(MODEL_BIKERB, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_STRETCH:
-        CStreaming::RequestModel(MODEL_WMYCH, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_MRWHOOP:
-        CStreaming::RequestModel(MODEL_WMOICE, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    case MODEL_SECURICA:
-        CStreaming::RequestModel(MODEL_WMYSGRD, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-        break;
-    }
-}
-
 Int32 CPopulation::FindSpecificDriverModelForCar_ToUse(Int32 CarMI)
 {
     switch (CarMI)

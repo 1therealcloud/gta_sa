@@ -55,13 +55,10 @@
 // initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
 bool CHeli::bHeliControlsCheat = false;
 UInt32 CHeli::NumberOfSearchLights;
-CHeli *CHeli::pHelis[NUM_RANDOM_HELIS];
-UInt32 CHeli::TestForNewRandomHelisTimer;
 HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
 // Android's, here (its Heli.cpp:59). cl folds its constructor into a value, and a file's folded objects come after
-// its plain .data: bPoliceHelisAllowed, fRotRamp, then this (8d3394)
+// its plain .data: fRotRamp, then this (8d3394)
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
-bool CHeli::bPoliceHelisAllowed = true;
 
 CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
@@ -795,12 +792,6 @@ void CHeli::InitHelis()
 {
     int32 C;
 
-    // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
-    // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
-    // one loop the stores take the lights' zero (same constants and allocator lines either way)
-    for (C = 0; C < NUM_RANDOM_HELIS; C++)
-        pHelis[C] = NULL;
-
     for (C = 0; C < 2; C++)
     {
         HeliSearchLights[C].vecSourcePosition.Set(0.0f, 0.0f, 0.0f);
@@ -810,111 +801,15 @@ void CHeli::InitHelis()
     }
 
     NumberOfSearchLights = 0;
-    bPoliceHelisAllowed = true;
 }
 
 // Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)
 float fRotRamp = 1.03f;
 
+// random police/news helis removed, only the per-frame search light reset is left
 void CHeli::UpdateHelis()
 {
-    Int32 NumRandomHelis = 0, ReqNumHelis, Allowed;
-    CHeli *pNewHeli;
-    bool bWeHaveAPoliceHeli = false;
-
     NumberOfSearchLights = 0;
-
-    ReqNumHelis = FindPlayerWanted()->NumOfHelisRequired();
-
-    for (Int32 C = 0; C < NUM_RANDOM_HELIS; C++)
-    {
-        if (pHelis[C])
-        {
-            NumRandomHelis++;
-            if (pHelis[C]->GetModelIndex() == MODEL_POLMAV && !pHelis[C]->m_nPhysicalFlags.bRenderScorched &&
-                !pHelis[C]->m_nVehicleFlags.bIsDrowning)
-            {
-                bWeHaveAPoliceHeli = true;
-            }
-        }
-    }
-
-    if (CCullZones::PlayerNoRain() || CGame::currArea != AREA_MAIN_MAP)
-        ReqNumHelis = 0;
-
-    if (!bPoliceHelisAllowed)
-        ReqNumHelis = 0;
-
-    if (IsSandStorm(CWeather::OldWeatherType) || IsSandStorm(CWeather::NewWeatherType))
-        ReqNumHelis = 0;
-
-    bool bCreateNewsHeli = bWeHaveAPoliceHeli;
-    for (Int32 C = 0; C < NUM_RANDOM_HELIS; C++)
-    {
-        if (pHelis[C] && pHelis[C]->GetModelIndex() == MODEL_VCNMAV)
-            bCreateNewsHeli = false;
-    }
-
-    if (!CWanted::bUseNewsHeliInAdditionToPolice)
-        bCreateNewsHeli = false;
-
-    if (((bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_VCNMAV)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_POLMAV))) &&
-        CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
-    {
-        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + HELI_NEW_RANDOM_HELI_TIME;
-
-        if (NumRandomHelis < ReqNumHelis)
-        {
-            pNewHeli = GenerateHeli(FindPlayerPed(), bCreateNewsHeli);
-
-            if (pHelis[0] == NULL)
-            {
-                pHelis[0] = pNewHeli;
-                pHelis[0]->RegisterReference((CEntity **)&pHelis[0]);
-            }
-            else if (pHelis[1] == NULL)
-            {
-                pHelis[1] = pNewHeli;
-                pHelis[1]->RegisterReference((CEntity **)&pHelis[1]);
-            }
-        }
-    }
-
-    for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
-    {
-        if (pHelis[C])
-        {
-            if (pHelis[C]->m_nPhysicalFlags.bRenderScorched || pHelis[C]->m_nVehicleFlags.bIsDrowning)
-            {
-                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
-                pHelis[C] = NULL;
-            }
-            else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
-                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > HELI_REMOVE_DISTANCE)
-            {
-                CWorld::Remove(pHelis[C]);
-                delete pHelis[C];
-                pHelis[C] = NULL;
-            }
-        }
-    }
-
-    Allowed = ReqNumHelis;
-    for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
-    {
-        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER)
-        {
-            if (Allowed > 0)
-            {
-                Allowed--;
-            }
-            else
-            {
-                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
-                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = HELI_FLY_AWAY_HEIGHT;
-            }
-        }
-    }
 }
 
 void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
@@ -1133,121 +1028,6 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
     }
 }
 
-CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
-{
-    CHeli *pNewHeli;
-    CVector Coors;
-    float Angle;
-    Int8 PotentialHeliNumber;  // unused
-
-    if (bNewsHeli)
-        pNewHeli = new CHeli(MODEL_VCNMAV, PERMANENT_VEHICLE);
-    else
-        pNewHeli = new CHeli(MODEL_POLMAV, PERMANENT_VEHICLE);
-
-    Coors = pTargetPed->GetPosition();
-
-    Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
-    Coors.x += HELI_GENERATE_DISTANCE * CMaths::Cos(Angle);
-    Coors.y += HELI_GENERATE_DISTANCE * CMaths::Sin(Angle);
-
-    if (Coors.x < -3000.0f || Coors.x > 3000.0f || Coors.y < -3000.0f || Coors.y > 3000.0f)
-    {
-        Angle += PI;
-        Coors = pTargetPed->GetPosition();
-        Coors.x += HELI_GENERATE_DISTANCE * CMaths::Cos(Angle);
-        Coors.y += HELI_GENERATE_DISTANCE * CMaths::Sin(Angle);
-    }
-
-    Coors.z += HELI_GENERATE_HEIGHT;
-
-    if ((Coors - CVector(HELI_CHILIAD_X, HELI_CHILIAD_Y, 0.0f)).Magnitude2D() < HELI_CHILIAD_RADIUS)
-    {
-        Coors = pTargetPed->GetPosition();
-        // the original's rows have the add on a line of its own (1567, at the column of a `+=`) and the Max on the next
-        Coors.z += HELI_CHILIAD_HEIGHT;
-        Coors.z = CMaths::Max(Coors.z, HELI_CHILIAD_MIN_Z);
-    }
-
-    // as Android has it: the DWARF has this Max inlined at 1577, FindGroundZForCoord at 1577:33 and the + at :79, and
-    // GetMatrix and SetTranslate(const CVector &) at 1579
-    Coors.z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + HELI_GENERATE_GROUND_CLEARANCE);
-    pNewHeli->GetMatrix().SetTranslate(Coors);
-
-    pNewHeli->SetStatus(STATUS_PHYSICS);
-    pNewHeli->m_nVehicleFlags.bIsLocked = true;
-
-    for (PotentialHeliNumber = 0; PotentialHeliNumber < NUM_RANDOM_HELIS; PotentialHeliNumber++)
-    {
-        if (pHelis[PotentialHeliNumber] == NULL)
-            break;
-    }
-
-    if (bNewsHeli)
-    {
-        pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR;
-        pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed();
-        pNewHeli->AutoPilot.CruiseSpeed = HELI_NEWS_CRUISE_SPEED;
-    }
-    else
-    {
-        pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR;
-        pNewHeli->AutoPilot.CruiseSpeed = HELI_POLICE_CRUISE_SPEED;
-    }
-
-    pNewHeli->m_LowestFlightHeight = HELI_POLICE_LOWEST_FLIGHT_HEIGHT;
-    pNewHeli->m_MinHeightAboveTerrain = HELI_POLICE_MIN_HEIGHT_ABOVE_TERRAIN;
-    pNewHeli->AutoPilot.pTargetEntity = pTargetPed;
-
-    if (bNewsHeli)
-    {
-        pNewHeli->m_LowestFlightHeight = HELI_NEWS_LOWEST_FLIGHT_HEIGHT;
-        pNewHeli->m_MinHeightAboveTerrain = HELI_NEWS_MIN_HEIGHT_ABOVE_TERRAIN;
-    }
-
-    pNewHeli->m_aWheelAngularVelocity[1] = HELI_GENERATED_ROTOR_SPEED;
-
-    pNewHeli->SetMatrixForOrientation(Angle + PI);
-
-    CWorld::Add(pNewHeli);
-    pNewHeli->SetUpDriver(-1, false, false);
-
-    return pNewHeli;
-}
-
-bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
-{
-    float DistZ, LineDist;
-    bool bRetVal = false;
-
-    LineDist = (*pEndCoors - *pStartCoors).Magnitude();
-    DistZ = pEndCoors->z - pStartCoors->z;
-
-    if (DistZ < LineDist * 0.5f)
-    {
-        for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
-        {
-            if (pHelis[C] && !pHelis[C]->m_nPhysicalFlags.bNotDamagedByBullets)
-            {
-                CVector Pos = pHelis[C]->GetMatrix() * CVector(-0.43f, 1.49f, 1.5f);
-
-                if (CCollision::DistToLine(pStartCoors, pEndCoors, &Pos) < 0.8f)
-                {
-                    // the constant first, as libGTASA.so's line table has it (Heli.cpp:1656: the add at column 37, the
-                    // call's conversion at 39, the store at 28); Android's `GetRandomTrueFalse() * 0.1f - 0.05f` loads
-                    // pHelis[C] before the setl here
-                    pHelis[C]->ZRotSpeed = -0.05f + CGeneral::GetRandomTrueFalse() * 0.1f;
-                    pHelis[C]->BlowUpCar(FindPlayerPed(), false);
-                    pHelis[C]->m_nSwatOnBoard = 0;
-                    bRetVal = true;
-                }
-            }
-        }
-    }
-
-    return bRetVal;
-}
-
 void CHeli::Pre_SearchLightCone()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -1461,9 +1241,4 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_TINY, GetPosition(), 0, true, -1.0f, false);
     else
         CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_HELI, GetPosition(), 0, true, -1.0f, false);
-}
-
-void CHeli::SwitchPoliceHelis(bool bSwitch)
-{
-    bPoliceHelisAllowed = bSwitch;
 }

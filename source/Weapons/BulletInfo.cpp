@@ -286,7 +286,6 @@ void CBulletInfo::Update()
         {
             PlayerSniperBulletStart = pBullet->m_vecPosition;
             PlayerSniperBulletEnd = vecEndCoord;
-            CHeli::TestSniperCollision(&PlayerSniperBulletStart, &PlayerSniperBulletEnd);
         }
 
         pBullet->m_vecPosition = vecEndCoord;

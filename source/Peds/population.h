@@ -104,7 +104,6 @@ public:
     static bool IsSkateable(const CVector &vPos);
     static float PedCreationDistMultiplier();
     static bool IsSunbather(const Int32 iModelID);
-    static void LoadSpecificDriverModelsForCar(Int32 CarMI);
     static Int32 FindSpecificDriverModelForCar_ToUse(Int32 CarMI);
     static void RemoveSpecificDriverModelsForCar(Int32 CarMI);
     static void RemoveAllRandomPeds();

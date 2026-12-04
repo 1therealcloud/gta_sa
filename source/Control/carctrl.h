@@ -11,7 +11,7 @@
 
 #define LANE_WIDTH 5.4f
 
-// A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
+// A random car's rating: Android's names, which are its own
 #define CARRATING_NORMAL 0
 #define CARRATING_POORFAMILY 1
 #define CARRATING_RICHFAMILY 2  // Android's
@@ -41,81 +41,13 @@
 #define MAD_DRIVER_CHASE_RIOT_MIN_TIME 240.0f  // real name unknown
 #define MAD_DRIVER_CHASE_RIOT_MAX_TIME 480.0f  // real name unknown
 
-// GenerateCarCreationCoors2: when the two nearest nodes are found again (moved this far, or after this many ms), the
-// distance a link counts as a big road's, the closest water node search, the walk along the roads and the sphere that
-// has to be (or not be) on screen
-#define CAR_CREATION_NODES_UPDATE_DIST 10.0f  // real name unknown
-#define CAR_CREATION_NODES_UPDATE_TIME 5000  // real name unknown
-#define CAR_CREATION_BIG_ROAD_DIST 40.0f  // real name unknown
-#define CAR_CREATION_WATER_SEARCH_DIST 50.0f  // real name unknown
-#define CAR_CREATION_WATER_DIST_MULT 1.5f  // real name unknown: the on-screen distance's, for a boat
-#define CAR_CREATION_MAX_NODES 30  // real name unknown
-#define CAR_CREATION_MAX_ROAD_DIST 230.0f  // real name unknown
-#define CAR_CREATION_VISIBLE_RADIUS 5.0f  // real name unknown
-
-// The emergency-vehicle timer, vehicle creation distances and the cop cars' creation intervals (ms), the riots' chance
-// of a cop car (in 128) and the direction tests
-#define EMERGENCY_GEN_INTERVAL 4096  // real name unknown
-#define CAR_GEN_ONSCREEN_DIST 160.0f  // real name unknown: times the camera's GenerationDistMultiplier
-#define CAR_GEN_OFFSCREEN_DIST 38.0f  // real name unknown
-#define CAR_GEN_FEWER_CARS_MULT 0.6f  // real name unknown: the density in a cull zone with fewer cars
-#define COP_CAR_GEN_INTERVAL_HIGH_WANTED 5000  // real name unknown: from three stars
-#define COP_CAR_GEN_INTERVAL 8000  // real name unknown
-#define RIOT_COP_CAR_CHANCE 55  // real name unknown
+// a top-down camera's forward z, and the extended removal range's cap
 #define TOP_DOWN_CAM_FORWARD_Z 0.9f  // real name unknown: a camera looking down steeper than this is top-down
-#define CAR_GEN_NARROW_DOT 0.85f  // real name unknown
-#define CAR_GEN_WIDE_DOT 0.707f  // real name unknown: 45 degrees
-#define CAR_GEN_PLAYER_FAST_SPEED 0.4f  // real name unknown
-#define CAR_GEN_PLAYER_MOVING_SPEED 0.1f  // real name unknown
-#define CAR_GEN_BOAT_CLEAR_RADIUS 40.0f  // real name unknown
-#define CAR_GEN_CLEAR_RADIUS 8.0f  // real name unknown
-#define CAR_GEN_MAX_GROUND_Z_DIFF 7.0f  // real name unknown
-#define CAR_GEN_MIN_ONSCREEN_DIST 150.0f  // real name unknown: times GenerationDistMultiplier
-#define CAR_GEN_MIN_CAMERA_DIST 120.0f  // real name unknown: times GenerationDistMultiplier
-#define CAR_GROUND_PROBE_HEIGHT 1000.0f  // real name unknown: the vertical lines up and down for the road's height
 #define CAR_MAX_EXTENDED_REMOVAL_RANGE 255  // real name unknown
-#define CAR_GROUP_DEALERS 28  // real name unknown: the car group after the type groups and the ten gangs'
-#define GANG_CAR_PICK_TRIES 10  // real name unknown
-#define CAR_MODEL_TO_LOAD_TRIES 16  // real name unknown
 
-// The random cars' cruise speeds by rating and kind
-#define COP_CAR_CRUISE_SPEED_MIN 18.0f  // real name unknown
-#define COP_CAR_CRUISE_SPEED_MAX 24.0f  // real name unknown
-#define POLICE_BOAT_CRUISE_SPEED_MIN 14.0f  // real name unknown
-#define POLICE_BOAT_CRUISE_SPEED_MAX 18.0f  // real name unknown
-#define CAR_CRUISE_SPEED_MIN 13.0f  // real name unknown
-#define CAR_CRUISE_SPEED_MAX 21.0f  // real name unknown
-#define EXECUTIVE_CRUISE_SPEED_MIN 18.0f  // real name unknown
-#define EXECUTIVE_CRUISE_SPEED_MAX 27.0f  // real name unknown
-#define POORFAMILY_CRUISE_SPEED_MIN 10.0f  // real name unknown
-#define POORFAMILY_CRUISE_SPEED_MAX 15.0f  // real name unknown
-#define FAST_BOAT_CRUISE_SPEED_MIN 25.0f  // real name unknown: the Squalo's, Speeder's and Jetmax's
-#define FAST_BOAT_CRUISE_SPEED_MAX 35.0f  // real name unknown
-#define BOAT_CRUISE_SPEED_MIN 15.0f  // real name unknown
-#define BOAT_CRUISE_SPEED_MAX 24.0f  // real name unknown
-#define LONG_CAR_LENGTH 10.0f  // real name unknown: a car this long goes at three quarters of its speed
+// the scripted boats' and cars' cruise speeds
 #define SCRIPT_BOAT_CRUISE_SPEED 20  // real name unknown
 #define SCRIPT_CAR_CRUISE_SPEED 13  // real name unknown
-
-// One in this many random cars is a mad driver (in the riots, a bike's, a boat's, any other's), the chances (one in
-// this many) of random damage and of a convoy, and the mad drivers' extra cruise speed
-#define MAD_DRIVER_FRACTION_RIOTS 80  // real name unknown
-#define MAD_DRIVER_FRACTION_BIKE 50  // real name unknown
-#define MAD_DRIVER_FRACTION_BOAT 10  // real name unknown
-#define MAD_DRIVER_FRACTION 200  // real name unknown
-#define CAR_RANDOM_DAMAGE_CHANCE 20  // real name unknown
-#define GANG_CAR_RANDOM_DAMAGE_CHANCE 8  // real name unknown
-#define CONVOY_CHANCE 7  // real name unknown
-#define MAD_DRIVER_EXTRA_CRUISE_SPEED 10.0f  // real name unknown
-#define POLICE_CHASE_NON_GANG_CHANCE 4  // real name unknown: a chase after a car that isn't a gang's, when gangs drive
-#define CHASE_WANDER_CRUISE_SPEED 10.0f  // real name unknown: the chasing cop car's and the convoy's wander task's
-#define CONVOY_MIN_CARS 2  // real name unknown
-#define CONVOY_MAX_CARS 3  // real name unknown
-#define CONVOY_GAP 2.5f  // real name unknown
-
-// SetUpDriverAndPassengersForVehicle: no passenger limit beyond the car's, and each free seat's chance of a passenger
-#define CAR_PASSENGERS_NO_LIMIT 99  // real name unknown
-#define CAR_EXTRA_PASSENGER_CHANCE 0.125f  // real name unknown
 
 // A BMX rides this far (in lanes) to the side of its lane
 #define BMX_LANE_OFFSET 0.27f  // real name unknown
@@ -376,20 +308,10 @@ public:
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void InitSequence(Int32 NumElements);
     static Int32 FindSequenceElement(Int32 Element);
-    static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
-    static int32 ChooseModel(Int32 *CarRating);
-    static bool CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddress FromNode);
-    static bool CreateConvoy(CVehicle *pLeader, Int32 CarRating);
     static CVehicle *CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
     static void SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                      Bool8 bAddOffset);
-    static bool GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
-                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
-                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
-                                          float *pFraction, bool bIgnoreSwitchedOff, bool bNoWater);
-    static CAutomobile *GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
-    static bool ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
     static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
                                         CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                         bool bGoingDownOneWayStreet);
@@ -422,11 +344,6 @@ public:
                                                                   CVector *pHisFront);
     static void SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
                                              float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
-    static int32 ChooseBoatModel();
-    // libGTASA's DWARF declares this (carctrl.h:364); no libGTASA unit defines it: a payment (#3499)
-    static int32 ChooseBoatGroup();
-    static int32 ChoosePoliceCarModel(Bool bNoBikes);
-    static int32 ChooseGangCarModel(int32 gang);
     static void RegisterVehicleOfInterest(CVehicle *pVeh);
     static UInt8 IsThisVehicleInteresting(CVehicle *pVeh);
     static void ClearInterestingVehicleList();
@@ -434,7 +351,6 @@ public:
     static UInt8 IsThisVehicleOnRadar(CVehicle *pVeh, int32 *pColourCode);
     static bool ThisRoadObjectCouldMove(UInt32 ModelIndex);
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
-    static bool BoatWithTallMast(UInt32 MI);
     static float FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes);
     static bool ThisVehicleShouldTryNotToTurn(CVehicle *pVehicle);
     static UInt8 FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode,
@@ -447,8 +363,6 @@ public:
     static void FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
                                        float Center2Y, float Dir2X, float Dir2Y, float *pResultX, float *pResultY);
     static float FindMaxSteerAngle(CVehicle *pVehicle);
-    static void SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 CarRating, Int32 MinPassengers,
-                                                   bool bMustBeMale, bool bCriminal, Int32 MaxPassengers);
     static bool IsAnyoneParking();
     static bool IsPoliceVehicleInPursuit(Int32 Range);
     static void RemoveDistantCars();

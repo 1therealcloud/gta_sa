@@ -1994,7 +1994,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         return 0;
     case COMMAND_SWITCH_POLICE_HELIS:
         CollectParameters(1);
-        CHeli::SwitchPoliceHelis(ScriptParams[0]);
         return 0;
     case COMMAND_STORE_CAR_MOD_STATE:
         CShopping::StoreVehicleMods();

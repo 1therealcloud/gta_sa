@@ -3544,7 +3544,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             TranslateMessage(&message);
             DispatchMessageA(&message);
         }
-        else if (ForegroundApp)
+        // sa-mp: keep simulating (and the netcode with it) while alt-tabbed
+        else if (ForegroundApp || gGameState == GS_PLAYING_GAME)
         {
             switch (gGameState)
             {

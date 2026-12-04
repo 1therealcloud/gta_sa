@@ -49,13 +49,16 @@ struct NetVehicle
     DWORD dwLastUnoccupiedSync;
     bool bEngineOn;
     bool bLightsOn;
+    int iEngineState;  // -1 auto, 0 off, 1 on (SetVehicleParamsEx)
+    int iLightsState;  // -1 auto, 0 off, 1 on
+    DWORD dwWastedTick;
 };
 
-class CVehiclePool
+class CNetVehiclePool
 {
 public:
-    CVehiclePool();
-    ~CVehiclePool();
+    CNetVehiclePool();
+    ~CNetVehiclePool();
 
     void Process();
 
@@ -82,6 +85,11 @@ public:
 
 private:
     void UpdateLastVehicleId();
+    bool Create(NEW_VEHICLE *pNew);
+    void SendDestroyNotification(WORD VehicleID);
+    void ProcessMarkers(WORD VehicleID);
+    void ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
+    CVehicle *m_pLastTrain;  // cursor for carriages 569/570
 
     NetVehicle m_Vehicles[MAX_VEHICLES];
     bool m_bVehicleSlotState[MAX_VEHICLES];

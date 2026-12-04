@@ -50,11 +50,11 @@ struct NetObject
     NetObjectMaterial Materials[MAX_OBJECT_MATERIALS];
 };
 
-class CObjectPool
+class CNetObjectPool
 {
 public:
-    CObjectPool();
-    ~CObjectPool();
+    CNetObjectPool();
+    ~CNetObjectPool();
 
     void Process();
 
@@ -84,6 +84,7 @@ private:
 
     NetObject m_Objects[MAX_OBJECTS];
     bool m_bObjectSlotState[MAX_OBJECTS];
+    CVector m_vecMoveStart[MAX_OBJECTS];
     int m_iLastObjectId;
     DWORD m_dwLastProcessTick;
 };

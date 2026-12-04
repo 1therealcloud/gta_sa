@@ -31,7 +31,6 @@
 #include "AETwinLoopSoundManager.h"
 #include "AEWeaponAudioEntity.h"
 #include "AEWeatherAudioEntity.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 
@@ -78,8 +77,6 @@ void CAudioEngine::Service()
         SetEffectsFaderScalingFactor(1.0f);
         SetNonStreamFaderScalingFactor(1.0f);
     }
-    else if (CCutsceneMgr::IsCutsceneRunning())
-        SetNonStreamFaderScalingFactor(0.0f);
     else
         SetNonStreamFaderScalingFactor(1.0f);
 
@@ -415,39 +412,6 @@ Bool8 CAudioEngine::IsVehicleRadioActive()
 
 void CAudioEngine::PlayRadioAnnouncement(UInt32 AnnouncementID)
 {
-}
-
-void CAudioEngine::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitForPreload)
-{
-    if (IsRadioOn())
-    {
-        m_nActiveRadioStationBeforeCutscene = AERadioTrackManager.GetCurrentRadioStationID();
-        AERadioTrackManager.StopRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio(), true);
-        ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
-
-        while (IsRadioOn())
-        {
-            AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-    }
-    else if (IsAmbienceTrackActive())
-    {
-        StopAmbienceTrack(true);
-    }
-    else
-    {
-        if (AECutsceneTrackManager.IsCutsceneTrackActive())
-            AECutsceneTrackManager.StopCutsceneTrack();
-
-        while (AECutsceneTrackManager.IsCutsceneTrackActive())
-        {
-            AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-    }
-
-    AECutsceneTrackManager.PreloadCutsceneTrack(TrackID, bWaitForPreload);
 }
 
 void CAudioEngine::PlayPreloadedCutsceneTrack()

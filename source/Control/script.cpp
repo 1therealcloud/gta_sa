@@ -2,7 +2,6 @@
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "carctrl.h"
 #include "gamelogic.h"
@@ -32,7 +31,6 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedTaskRecord.h"
@@ -3868,17 +3866,6 @@ Int8 CRunningScript::ProcessOneCommand()
 
 Bool8 CRunningScript::Process()
 {
-    if (EndOfScriptedCutscenePC)
-    {
-        if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
-        {
-            CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = 0;
-            UpdatePC(EndOfScriptedCutscenePC);
-            EndOfScriptedCutscenePC = 0;
-            ActivateTime = 0;
-        }
-    }
-
     if (IsThisAMissionScript)
         DoDeatharrestCheck();
 

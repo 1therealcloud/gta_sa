@@ -52,10 +52,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
-// CutsceneMgr.h last: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run ends with
-// CCutsceneMgr::IsCutsceneLoaded (454a60), after CWeaponModelInfo::GetWeaponInfo (454a50) and ahead of the file's own
-// functions (an include fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
 
 typedef struct
 {
@@ -1028,9 +1024,6 @@ void CPickup::GetRidOfObjects()
 
 bool CPickup::PickUpShouldBeInvisible()
 {
-    if (CCutsceneMgr::IsCutsceneRunning())
-        return true;
-
     if (MI == MI_PICKUP_KILLFRENZY)
     {
         if (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CLocalisation::KillFrenzy())
@@ -1713,9 +1706,6 @@ void CPickup::GiveUsAPickUpObject(CObject **ppObject, Int32 ForcedObjectIndex)
     *ppObject = NULL;
 
     int16 MI2 = -1;
-
-    if (CCutsceneMgr::IsCutsceneLoaded())
-        return;
 
     if (CModelInfo::GetModelInfo(MI)->GetModelType() == MI_TYPE_WEAPON)
     {

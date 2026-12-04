@@ -1,5 +1,4 @@
 #include "hud.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/garages.h"
 #include "../Core/Debug.h"
@@ -298,8 +297,7 @@ void CHud::SetZoneName(char *pZoneName, bool8 forced)
 
 void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
-        CCutsceneMgr::IsCutsceneRunning())
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0])
         return;
 
     memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
@@ -339,8 +337,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
-        CCutsceneMgr::IsCutsceneProcessing())
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0])
         return;
 
     memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
@@ -369,8 +366,7 @@ void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPerm
 {
     char String[800];
 
-    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] ||
-        CCutsceneMgr::IsCutsceneProcessing())
+    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0])
         return;
 
     CMessages::InsertNumberInString(pText, Number, -1, -1, -1, -1, -1, String);
@@ -1216,9 +1212,6 @@ void CHud::DrawHelpText()
             break;
         }
 
-        if (CCutsceneMgr::IsCutsceneRunning())
-            return;
-
         m_HelpMessageQuick += CTimer::GetTimeElapsedInMilliseconds();
         CFont::SetAlphaFade(fAlpha);
         CFont::SetProportional(true);
@@ -1398,15 +1391,12 @@ void CHud::DrawSubtitles()
         {
             AreWeInCutScene = true;
 
-            if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
-            {
-                CFont::SetCentreSize(RsGlobal.screenWidth - SCREEN_SCALE_X(60.0f));
-                // the scale spelled out as Android's hud.cpp writes every screen scale (it has no SCREEN_SCALE_X/SCREEN_SCALE_Y):
-                // the macros' outer brackets would each add a scheduler node here (#2268)
-                CFont::SetScale(0.58f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                1.2f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
-                CFont::PrintString(RsGlobal.screenWidth / 2, RsGlobal.screenHeight - SCREEN_SCALE_Y(80.0f), m_Message);
-            }
+            CFont::SetCentreSize(RsGlobal.screenWidth - SCREEN_SCALE_X(60.0f));
+            // the scale spelled out as Android's hud.cpp writes every screen scale (it has no SCREEN_SCALE_X/SCREEN_SCALE_Y):
+            // the macros' outer brackets would each add a scheduler node here (#2268)
+            CFont::SetScale(0.58f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
+                            1.2f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
+            CFont::PrintString(RsGlobal.screenWidth / 2, RsGlobal.screenHeight - SCREEN_SCALE_Y(80.0f), m_Message);
         }
         else
         {
@@ -1826,7 +1816,7 @@ void CHud::DrawAfterFade()
 
     if ((!FindPlayerVehicle() || (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE &&
                                            FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
-        !CCutsceneMgr::IsCutsceneProcessing() && !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn &&
+        !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn &&
         !bScriptDontDisplayAreaName)
         DrawAreaName();
 

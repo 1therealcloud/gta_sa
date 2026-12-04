@@ -43,7 +43,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/hud_colour.h"
@@ -53,7 +52,6 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
@@ -150,8 +148,7 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
 }
 
 // Compiled as it is what emits this file's copies of CPedClothesDesc::GetTexture, CObject::SetObjectScale,
-// CPedModelInfo::GetFlag, CCutsceneMgr::GetCutsceneOffset and
-// CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
+// CPedModelInfo::GetFlag and CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
 // Android's, with PC's differences: 2203, 2215, 2219, 2256, 2297 and 2298 go through LatestCmpFlagResult (2219, 2297
 // and 2298 clear it first, 2256 sets it with if/else); 2206 and 2277 copy the difference into VecDiff before
 // Magnitude; 2208 declares the nearest effect and entity at the top of the case, before CollectParameters, and sets
@@ -590,17 +587,10 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
     case COMMAND_STORE_CAR_IN_NEAREST_IMPOUNDING_GARAGE:
         return 0;
     case COMMAND_IS_SKIP_CUTSCENE_BUTTON_PRESSED:
-        if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
-            LatestCmpFlagResult = TRUE;
-        else
-            LatestCmpFlagResult = FALSE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_GET_CUTSCENE_OFFSET:
-        TempVec = CCutsceneMgr::GetCutsceneOffset();
-        ScriptParams[0] = *(Int32 *)&TempVec.x;
-        ScriptParams[1] = *(Int32 *)&TempVec.y;
-        ScriptParams[2] = *(Int32 *)&TempVec.z;
+        ScriptParams[0] = ScriptParams[1] = ScriptParams[2] = 0;
         StoreParameters(3);
         return 0;
     case COMMAND_SET_OBJECT_SCALE:
@@ -911,7 +901,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
     case COMMAND_APPEND_TO_NEXT_CUTSCENE:
         ReadTextLabelFromScript(ModelName, SCRIPT_TEXT_LABEL_LENGTH);
         ReadTextLabelFromScript(AnimName, SCRIPT_TEXT_LABEL_LENGTH);
-        CCutsceneMgr::AppendToNextCutscene(ModelName, AnimName);
         return 0;
     case COMMAND_GET_NAME_OF_INFO_ZONE:
         CollectParameters(3);

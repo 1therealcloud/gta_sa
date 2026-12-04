@@ -65,7 +65,6 @@ void EmptyStreamingFunction1() // real name unknown: an empty function nothing c
 // EmptyStreamingFunction1 and ahead of CGeneral's copies, as the original's run has it. This include order is
 // fitted to the original's layout (cen13, #4475)
 #include "../Core/zones.h"  // 407150 CTheZones::GetLevelPlayerIsIn
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Core/General.h"  // 407160-407180 CGeneral's
 #include "../ModelInfo/ClumpModelInfo.h"  // 4071c0 CClumpModelInfo::SetHasComplexHierarchy
@@ -84,7 +83,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 {
 }
 #include "../Core/Renderer.h"  // 407360-407380 CRenderer's
-#include "../Animation/CutsceneMgr.h"  // 407390 CCutsceneMgr::IsCutsceneProcessing
 #include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
 #include "../Control/cheat.h"  // 407400-407410 CCheat's
@@ -379,7 +377,7 @@ void CStreaming::Update()
             m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(TheCamera.GetPosition(), 80.0f);
     }
 
-    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == AREA_MAIN_MAP &&
+    if (!ms_disableStreaming && CGame::currArea == AREA_MAIN_MAP &&
         height < 50.0f)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors());
@@ -1324,7 +1322,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
         {
             // model 7: its anims wait for it (unnamed)
-            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
+            if (ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
             {
                 pRequest = pNextRequest;
                 continue;
@@ -1509,7 +1507,7 @@ void CStreaming::RequestModelStream(int32 ch)
         }
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
         {
-            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
+            if (ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
                 break;
         }
         else if (bIsLoadingLargeFile && size > 200)

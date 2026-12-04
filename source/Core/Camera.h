@@ -12,7 +12,7 @@ class CEntity;
 class CPed;
 class CVector;
 
-// One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
+// One of the removed cutscene camera's splines, kept for CCamera's layout
 class CCamPathSplines
 {
 public:
@@ -20,8 +20,8 @@ public:
     CCamPathSplines() { m_arr_PathData = NULL; }
     ~CCamPathSplines() {}
 };
-// CCamera::m_arrPathArray's splines: the field of view, the roll (up), the camera's position and the point it looks at
-// (cutscenecamera.cpp's SPLINE_* enum). Real name unknown: Android has the literal
+// CCamera::m_arrPathArray's splines: the field of view, the roll (up), the camera's position and the point it looks at.
+// Real name unknown: Android has the literal
 #define NUM_CAM_PATH_SPLINES 4  // real name unknown
 
 enum CarZoomLevel
@@ -399,7 +399,6 @@ public:
                                       float *targetAngVel, class CColSphere *sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
     void CacheLastSettingsDWCineyCam();
-    void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                               float SpeedVarDesired, bool bScriptSetAngles);
     void Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
@@ -761,8 +760,6 @@ public:
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
-    void DeleteCutSceneCamDataMemory();
-    void LoadPathSplines(s_native fid);
     void Restore();
     void RestoreWithJumpCut();
     Bool8 GetFading();
@@ -806,7 +803,6 @@ public:
     void StopCooperativeCamMode();
     void AllowShootingWith2PlayersInCar(bool bArg);
     void UpdateAimingCoors(const CVector &NewAimingCoors);
-    void SetPercentAlongCutScene(float Percentage);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp emits for
@@ -880,16 +876,12 @@ public:
         FADE_OUT,
         FADE_IN,
     };
-    UInt32 GetCutSceneFinishTime();
     float GetPositionAlongSpline();
     void SetNearClipScript(float NearClipValue);
-    void FinishCutscene();
     void SetWideScreenOn();
     void SetWideScreenOff();
-    void SetCamCutSceneOffSet(const CVector &CamCutSceneOffset);
     void TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntity, CVector &vecOffset, CVector &vecLookAt,
                                    float fTilt, Int16 CamSwitchStyle, int WhoIsTakingControl);
-    void TakeControlWithSpline(Int16 CamSwitchStyle);
     bool ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
                                   float *pDist);
     bool CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords);

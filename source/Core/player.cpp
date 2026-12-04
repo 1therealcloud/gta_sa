@@ -12,7 +12,6 @@
 #include "Game.h"
 #include "Renderer.h"
 #include "Wanted.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
@@ -517,7 +516,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
     static uint8 time_start_muscle_dec = 0;
 
     if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn ||
-        CCutsceneMgr::IsCutsceneRunning() || CGameLogic::IsCoopGameGoingOn() || pRemoteVehicle || pPed == NULL ||
+        CGameLogic::IsCoopGameGoingOn() || pRemoteVehicle || pPed == NULL ||
         pPed->m_pAttachToEntity)
         return;
 

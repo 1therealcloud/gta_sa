@@ -28,7 +28,6 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Control/gamelogic.h"
 #include "../Control/script.h"
 #include "../Core/Game.h"

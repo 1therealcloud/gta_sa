@@ -14,7 +14,6 @@ float ReturnFloat(float f) // real name unknown: named from what it does; nothin
 #include "Camera.h"
 #include "Clock.h"
 #include "Timer.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/Coronas.h"
@@ -800,7 +799,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     if (TheCamera.m_cameraMatrix.GetForward().z < -0.9f ||
         (!CWeather::bScriptsForceRain &&
-         (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsCutsceneRunning())))
+         (CCullZones::PlayerNoRain() || CCullZones::CamNoRain())))
     {
         m_FogReduction = MIN(m_FogReduction + 1, 64);
     }

@@ -9,7 +9,6 @@
 #include "garages.h"
 #include "script.h"
 #include "shopping.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/ColStore.h"
@@ -121,7 +120,7 @@ void CEntryExitManager::Shutdown()
 
 void CEntryExitManager::Update()
 {
-    bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
+    bool bDisabled = CPad::GetPad(0)->IsDisabled() ||
                      CGameLogic::IsCoopGameGoingOn() || ms_bDisabled;
 
     if (ms_exitEnterState == EE_DOING_NOTHING)

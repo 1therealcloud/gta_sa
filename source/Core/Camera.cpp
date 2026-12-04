@@ -43,9 +43,8 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
-// Renderer.h and CutsceneMgr.h aren't in the unit's precompiled header (precompiled_mfirst.h): their lines are where
-// the original's copy run has their copies, CRenderer::GetLodDistanceScale after CInterestingEvents::SetActive
-// (5099b0) and CCutsceneMgr::UsesLodMultiplier after CPostEffects::SpeedFXDisableForThisFrame (5099f0)
+// Renderer.h isn't in the unit's precompiled header (precompiled_mfirst.h): its line is where the original's copy run
+// has CRenderer::GetLodDistanceScale, after CInterestingEvents::SetActive (5099b0)
 #include "Renderer.h"
 #include "../Vehicles/Automobile.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -54,7 +53,6 @@
 #include "../Peds/copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/PostEffects.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/color.h"
 #include "../Renderer/mblur.h"
@@ -4715,13 +4713,6 @@ void CCamera::Fade(float FadeOutTime, Int16 OutOrIn)
     }
 }
 
-void CCamera::FinishCutscene()
-{
-    SetPercentAlongCutScene(100.0f);
-    m_fPositionAlongSpline = 1.0f;
-    m_bcutsceneFinished = true;
-}
-
 float CCamera::FindCamFOV()
 {
     return Cams[ActiveCam].FOV;
@@ -4768,17 +4759,6 @@ float CCamera::Find3rdPersonQuickAimPitch()
 
     float fPitch = Cams[ActiveCam].Alpha + CMaths::ATan(fUpMult);
     return -fPitch;
-}
-
-UInt32 CCamera::GetCutSceneFinishTime()
-{
-    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
-        return Cams[ActiveCam].m_uiFinishTime;
-
-    if (Cams[(ActiveCam + 1) % 2].Mode == CCam::MODE_FLYBY)
-        return Cams[(ActiveCam + 1) % 2].m_uiFinishTime;
-
-    return 0;
 }
 
 Bool8 CCamera::GetFading()
@@ -5413,11 +5393,6 @@ void CCamera::RestoreWithJumpCut()
     m_bUseScriptZoomValueCar = false;
 }
 
-void CCamera::SetCamCutSceneOffSet(const CVector &CamCutSceneOffset)
-{
-    m_vecCutSceneOffset = CamCutSceneOffset;
-}
-
 // sets this camera's flag, where Android's calls TheCamera.SetCamDirectlyBehind
 void CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString()
 {
@@ -5545,18 +5520,6 @@ void CCamera::SetParametersForScriptInterpolation(float PercentageInterToStopMov
     m_fScriptPercentageInterToCatchUp = PercentageInterToCatchUp / 100.0f;
     m_fScriptTimeForInterPolation = TimeForInterPolation;
     m_bScriptParametersSetForInterPol = true;
-}
-
-void CCamera::SetPercentAlongCutScene(float Percentage)
-{
-    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
-    {
-        Cams[ActiveCam].m_fTimeElapsedFloat = Cams[ActiveCam].m_uiFinishTime * (Percentage / 100.0f);
-    }
-    else if (Cams[(ActiveCam + 1) % 2].Mode == CCam::MODE_FLYBY)
-    {
-        Cams[(ActiveCam + 1) % 2].m_fTimeElapsedFloat = Cams[(ActiveCam + 1) % 2].m_uiFinishTime * (Percentage / 100.0f);
-    }
 }
 
 void CCamera::SetRwCamera(RwCamera *pRwCamera)
@@ -6243,16 +6206,6 @@ void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntit
             CPlayerPed *pPlayer = FindPlayerPed();
         }
     }
-}
-
-void CCamera::TakeControlWithSpline(Int16 CamSwitchStyle)
-{
-    m_iModeToGoTo = CCam::MODE_FLYBY;
-    m_bLookingAtPlayer = false;
-    m_bLookingAtVector = false;
-    m_bcutsceneFinished = false;
-    m_iTypeOfSwitch = CamSwitchStyle;
-    m_bStartInterScript = true;
 }
 
 void CCamera::UpdateAimingCoors(const CVector &NewAimingCoors)
@@ -10164,9 +10117,6 @@ void CCam::Process()
         break;
     case MODE_1STPERSON:
         Process_1stPerson(ThisCamsTarget, TargetOrientation, SpeedVar, SpeedVarDesired);
-        break;
-    case MODE_FLYBY:
-        Process_FlyBy(ThisCamsTarget, TargetOrientation, SpeedVar, SpeedVarDesired);
         break;
     case MODE_PED_DEAD_BABY:
         ProcessPedsDeadBaby();
@@ -14378,7 +14328,7 @@ void CCamera::CamControl()
         REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     }
 
-    if( Cams[ActiveCam].Mode==CCam::MODE_FLYBY || ( pTargetEntity->GetIsTypePed() &&
+    if( ( pTargetEntity->GetIsTypePed() &&
     (  Cams[ActiveCam].Mode==CCam::MODE_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_SNIPER
     || Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_CAMERA
     || Cams[ActiveCam].Mode==CCam::MODE_HELICANNON_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER || Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_HS
@@ -14822,10 +14772,7 @@ void CCamera::Process()
 
     UpdateSoundDistances();
 
-    if (CCutsceneMgr::IsCutsceneRunning() && !CCutsceneMgr::UsesLodMultiplier())
-        LODDistMultiplier = 1.0f;
-    else
-        LODDistMultiplier = DEFAULT_FOV / CDraw::GetFOV();
+    LODDistMultiplier = DEFAULT_FOV / CDraw::GetFOV();
     GenerationDistMultiplier = LODDistMultiplier;
     LODDistMultiplier *= CRenderer::GetLodDistanceScale();
 

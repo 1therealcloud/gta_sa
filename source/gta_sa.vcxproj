@@ -110,8 +110,6 @@
     <ClCompile Include="Animation\AnimManager.cpp" />
     <ClCompile Include="Animation\AnimManagerData.cpp" />
     <ClCompile Include="Animation\AnimManagerData_overlay.cpp" />
-    <ClCompile Include="Animation\CutsceneMgr.cpp" />
-    <ClCompile Include="Animation\CutsceneMgr_overlay.cpp" />
     <ClCompile Include="Animation\MemoryHeap.cpp" />
     <ClCompile Include="Animation\RpAnimBlend.cpp" />
     <ClCompile Include="Animation\RpAnimBlendClump.cpp" />
@@ -215,7 +213,6 @@
     <ClCompile Include="Core\Clock.cpp" />
     <ClCompile Include="Core\ControllerConfig.cpp" />
     <ClCompile Include="Core\Crime.cpp" />
-    <ClCompile Include="Core\cutscenecamera.cpp" />
     <ClCompile Include="Core\Debug.cpp" />
     <ClCompile Include="Core\Directory.cpp" />
     <ClCompile Include="Core\Dummy.cpp" />
@@ -309,7 +306,6 @@
     <ClCompile Include="ModelInfo\VehicleModelInfo.cpp" />
     <ClCompile Include="ModelInfo\WeaponModelInfo.cpp" />
     <ClCompile Include="Objects\BreakObject.cpp" />
-    <ClCompile Include="Objects\CutsceneObject.cpp" />
     <ClCompile Include="Objects\DummyObject.cpp" />
     <ClCompile Include="Objects\HandObject.cpp" />
     <ClCompile Include="Objects\Object.cpp" />
@@ -465,7 +461,6 @@
     <ClInclude Include="Animation\AnimBlendSequence.h" />
     <ClInclude Include="Animation\AnimManager.h" />
     <ClInclude Include="Animation\AnimManagerData.h" />
-    <ClInclude Include="Animation\CutsceneMgr.h" />
     <ClInclude Include="Animation\List.h" />
     <ClInclude Include="Animation\MemoryHeap.h" />
     <ClInclude Include="Animation\RpAnimBlend.h" />
@@ -673,7 +668,6 @@
     <ClInclude Include="ModelInfo\VehicleModelInfo.h" />
     <ClInclude Include="ModelInfo\WeaponModelInfo.h" />
     <ClInclude Include="Objects\BreakObject.h" />
-    <ClInclude Include="Objects\CutsceneObject.h" />
     <ClInclude Include="Objects\DummyObject.h" />
     <ClInclude Include="Objects\HandObject.h" />
     <ClInclude Include="Objects\Object.h" />

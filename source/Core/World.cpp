@@ -36,7 +36,6 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Effects/fx.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -46,10 +45,6 @@
 #include "../Peds/population.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Task/TaskAttack.h"
-// CutsceneMgr.h after TaskAttack.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
-// CCutsceneMgr::GetCutsceneObject (563120) after CTaskComplexDestroyCar::GetTargetVehicle (563110) and ahead of
-// ~CSector (563130) (an include fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
@@ -1608,25 +1603,6 @@ void CWorld::Process()
     // Every 64 frames
     if ((CTimer::m_FrameCounter & 63) == 0)
         CReferences::PruneAllReferencesInWorld();
-
-    // Only the cutscene's objects run, those in the world (on a sector's list)
-    if (bProcessCutsceneOnly && CCutsceneMgr::IsCutsceneRunning())
-    {
-        CObject *pObject;
-        for (int32 i = 0; i < 50; i++)
-        {
-            pObject = CCutsceneMgr::GetCutsceneObject(i);
-            if (pObject && pObject->m_listEntryInfo.GetHeadPtr())
-            {
-                pObject->UpdateAnim();
-                pObject->ProcessControl();
-                pObject->ProcessCollision();
-                pObject->UpdateRwMatrix();
-                pObject->UpdateRwFrame();
-            }
-        }
-        return;
-    }
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)

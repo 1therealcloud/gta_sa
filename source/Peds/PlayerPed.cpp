@@ -27,7 +27,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
 #include "../Renderer/Sprite.h"

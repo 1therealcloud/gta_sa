@@ -32,7 +32,6 @@
 #include "../Control/cheat.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/PostEffects.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
@@ -3241,11 +3240,6 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
                 OutputDebugStringA("About to check CD drive...");
 
                 CTimer::m_CodePause = true;
-
-                if (CCutsceneMgr::IsCutsceneRunning() == true)
-                {
-                    CCutsceneMgr::SkipCutscene();
-                }
 
                 FrontEndMenuManager.DisplayNoCDScreen();
 

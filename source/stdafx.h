@@ -34,7 +34,6 @@
 #include "RwStuff/TxdStore.h"
 #include "Animation/AnimManager.h"
 #include "Core/Renderer.h"
-#include "Animation/CutsceneMgr.h"
 #include "Renderer/specialfx.h"
 #include "Renderer/pointlights.h"
 #include "Renderer/weather.h"

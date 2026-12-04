@@ -16,7 +16,6 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854c90-854d30, #383)
 #include "../Vehicles/handlingMgr.h"

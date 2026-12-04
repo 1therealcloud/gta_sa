@@ -58,7 +58,6 @@
 #include "user.h"
 #include "Renderer.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
@@ -358,7 +357,6 @@ bool CGame::Init1(const char *pDatFile)
     CWorld::Initialise();
 
     CAnimManager::Initialise();
-    CCutsceneMgr::Initialise();
 
     CCarCtrl::Init();
 

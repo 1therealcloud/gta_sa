@@ -105,8 +105,7 @@ enum
 #define TRAINCROSSING_BARRIER_SPEED 0.005f  // real name unknown
 #define TRAINCROSSING_BARRIER_OPEN_ANGLE 1.3508849f  // real name unknown
 
-// 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c, and CCutsceneObject's
-// own members start at 0x17c (CCutsceneObject::CCutsceneObject)
+// 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c
 class CObject : public CPhysical
 {
 public:
@@ -249,6 +248,14 @@ public:
                                                   bool &bDoPreCheckAtHalfSpeed);  // vtable 16
     virtual void SetIsStatic(bool bIsStatic);  // vtable 4
     virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+};
+
+// the object pool's slot, 0x19c bytes: CObject plus the removed CCutsceneObject's members, kept for the pool's stride
+class CObjectPoolSlot : public CObject
+{
+    void *m_pad17c;  // 0x17c
+    void *m_pad180;  // 0x180
+    float m_pad184[6];  // 0x184
 };
 
 bool IsObjectPointerValid(CObject *pObject);

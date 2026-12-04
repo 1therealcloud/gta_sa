@@ -19,7 +19,6 @@
 #include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Templates/Pool.h"
 #include "../Vehicles/Vehicle.h"

@@ -673,8 +673,7 @@ static RsEventStatus HandlePadButtonUp(RwInt32 *pPadID)
     if (CPad::m_bMapPadOneToPadTwo)
         UsingDebugPad = true;
 
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY ||
-        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED)
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED)
         InCutScene = true;
 
     ControlsManager.UpdateJoyButtonState(PadID);

@@ -23,7 +23,6 @@
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/General.h"
 #include "../Weapons/WeaponEffects.h"
 #include "restart.h"
@@ -168,9 +167,6 @@ void CGameLogic::Update()
 
     CStats::UpdateRespectStat(0);
     CStats::UpdateSexAppealStat();
-
-    if (CCutsceneMgr::IsCutsceneProcessing())
-        return;
 
     if (!IsCoopGameGoingOn())
     {

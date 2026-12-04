@@ -38,7 +38,6 @@
 #include "../Renderer/Sprite.h"
 #include "../Control/pickups.h"
 #include "../Objects/Object.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/ObjectData.h"
 #include "../Renderer/glass.h"
 #include "../Peds/PedGroup.h"

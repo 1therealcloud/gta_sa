@@ -11,7 +11,6 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../Collision/ColModel.h"
 #include "../Objects/Object.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Heli.h"

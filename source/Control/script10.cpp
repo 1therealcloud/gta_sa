@@ -1,4 +1,3 @@
-#include "../Objects/CutsceneObject.h"
 #include "../Vehicles/Automobile.h"
 #include <stdlib.h>
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first

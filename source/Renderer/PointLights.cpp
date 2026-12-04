@@ -7,7 +7,6 @@
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../RwStuff/setup.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Timer.h"
 #include "Sprite.h"
 #include "clouds.h"
@@ -259,9 +258,6 @@ void CPointLights::RenderFogEffect()
     CEntity *TestEntity;
     uint32 decreaseFogTexBanding = 0;
     float EFFECTSIZERADIUS;
-
-    if (CCutsceneMgr::IsCutsceneRunning())
-        return;
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);

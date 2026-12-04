@@ -9,7 +9,6 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Maths/Maths.h"

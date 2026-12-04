@@ -22,7 +22,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Objects/Projectile.h"
 #include "../Peds/Ped.h"

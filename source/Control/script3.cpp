@@ -1,5 +1,5 @@
 // ColPoint.h first: the original's layout places it there, as its script3.obj has CColPoint::GetSurfaceTypeB's copy
-// (47e050) first, ahead of CAnimManager's and CCutsceneMgr's (47e060, 47e070). The headers below bring it in later
+// (47e050) first, ahead of CAnimManager's (47e060). The headers below bring it in later
 #include "../Collision/ColPoint.h"
 #include "script.h"
 #include "commands.h"
@@ -10,7 +10,6 @@
 #include "pickups.h"
 #include "restart.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -25,7 +24,6 @@
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Peds/Gangs.h"
@@ -409,8 +407,6 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_CUTSCENE_OFFSET:
         CollectParameters(3);
-        CCutsceneMgr::SetCutsceneOffset(
-            CVector(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]));
         return 0;
     case COMMAND_SET_ANIM_GROUP_FOR_CHAR:
     {
@@ -1061,27 +1057,20 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         return 0;
     case COMMAND_LOAD_CUTSCENE:
         ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
-        CCutsceneMgr::LoadCutsceneData(FileName);
         return 0;
     case COMMAND_CREATE_CUTSCENE_OBJECT:
     case COMMAND_SET_CUTSCENE_ANIM:
         return 0;
     case COMMAND_START_CUTSCENE:
-        CCutsceneMgr::StartCutscene();
         return 0;
     case COMMAND_GET_CUTSCENE_TIME:
-        ScriptParams[0] = CCutsceneMgr::GetCutsceneTimeInMilleseconds();
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_HAS_CUTSCENE_FINISHED:
-        if (CCutsceneMgr::HasCutsceneFinished())
-            LatestCmpFlagResult = TRUE;
-        else
-            LatestCmpFlagResult = FALSE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(TRUE);
         return 0;
     case COMMAND_CLEAR_CUTSCENE:
-        CCutsceneMgr::DeleteCutsceneData();
         return 0;
     case COMMAND_RESTORE_CAMERA_JUMPCUT:
         TheCamera.RestoreWithJumpCut();

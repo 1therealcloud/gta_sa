@@ -6,7 +6,6 @@
 class CBuilding;
 class CColModel;
 class CCopPed;
-class CCutsceneObject;
 class CDummy;
 class CEntryInfoNode;
 class CEvent;
@@ -14,6 +13,7 @@ class CHeli;
 class CPlane;
 class CNodeRoute;
 class CObject;
+class CObjectPoolSlot;
 class CPatrolRoute;
 class CPed;
 class CPedAttractor;
@@ -91,7 +91,7 @@ typedef class CPool<CVehicle, char[VEHICLE_POOL_SLOT_SIZE_64]> CVehiclePool;
 
 typedef class CPool<CBuilding, CBuilding> CBuildingPool;
 
-typedef class CPool<CObject, CCutsceneObject> CObjectPool;
+typedef class CPool<CObject, CObjectPoolSlot> CObjectPool;
 
 typedef class CPool<CDummy, CDummy> CDummyPool;
 

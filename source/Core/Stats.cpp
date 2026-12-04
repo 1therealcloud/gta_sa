@@ -26,7 +26,6 @@
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
 #include "Pad.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
 #include "../Renderer/font.h"
@@ -1338,7 +1337,7 @@ void CStats::DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, fl
 // doesn't re-arm the messages with the opposite condition either
 void CStats::CheckForStatsMessage()
 {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || TheCamera.m_WideScreenOn || CCutsceneMgr::IsCutsceneProcessing() ||
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || TheCamera.m_WideScreenOn ||
         CHud::HelpMessageShown() || CMenuSystem::NumMenusInUse())
         return;
 

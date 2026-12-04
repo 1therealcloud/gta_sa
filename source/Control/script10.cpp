@@ -8,7 +8,6 @@
 #include "commands.h"
 #include "record.h"
 #include "remote.h"
-#include "tag.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -1691,7 +1690,6 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     CVehicle *pVehicle, *pTrailer, *pSecondVehicle;
     CObject *pObj;
     CEntity *pTargetEntity;
-    CEntity *pTagEntity;
     CPhysical *pPhysical;
     CBaseModelInfo *pModelInfo;
     CVehicleModelInfo *pVehicleModelInfo;
@@ -2123,30 +2121,12 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     }
     case COMMAND_GET_NEAREST_TAG_POSITION:
         CollectParameters(3);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-
-        pTagEntity = CTagManager::GetNearestTag(CVector(NewX, NewY, NewZ));
-
-        if (pTagEntity)
-        {
-            TempCoors = pTagEntity->GetPosition();
-            ScriptParams[0] = *(Int32 *)&TempCoors.x;
-            ScriptParams[1] = *(Int32 *)&TempCoors.y;
-            ScriptParams[2] = *(Int32 *)&TempCoors.z;
-            StoreParameters(3);
-            return 0;
-        }
-        else
-        {
-            tempfloat = -4000.0f;
-            ScriptParams[0] = *(Int32 *)&tempfloat;
-            ScriptParams[1] = *(Int32 *)&tempfloat;
-            ScriptParams[2] = *(Int32 *)&tempfloat;
-            StoreParameters(3);
-            return 0;
-        }
+        tempfloat = -4000.0f;
+        ScriptParams[0] = *(Int32 *)&tempfloat;
+        ScriptParams[1] = *(Int32 *)&tempfloat;
+        ScriptParams[2] = *(Int32 *)&tempfloat;
+        StoreParameters(3);
+        return 0;
     case COMMAND_TASK_JETPACK:
     {
         CollectParameters(1);

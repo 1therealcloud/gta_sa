@@ -3,7 +3,6 @@
 #include "pickups.h"
 #include "carctrl.h"
 #include "record.h"
-#include "tag.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
@@ -2051,7 +2050,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     CTrain *pTrainEngine, *pTrainCaboose;
 
     CNodeAddress ResultNode;
-    CRect TempRect;
 
     Int32 TempID;
 
@@ -3222,63 +3220,11 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_GET_PERCENTAGE_TAGGED_IN_AREA:
         CollectParameters(4);
-
-        MinX = *(float *)&ScriptParams[0];
-        MinY = *(float *)&ScriptParams[1];
-        MaxX = *(float *)&ScriptParams[2];
-        MaxY = *(float *)&ScriptParams[3];
-
-        if (MinX > MaxX)
-        {
-            temp_float = MinX;
-            MinX = MaxX;
-            MaxX = temp_float;
-        }
-
-        if (MinY > MaxY)
-        {
-            temp_float = MinY;
-            MinY = MaxY;
-            MaxY = temp_float;
-        }
-
-        TempRect = CRect(MinX, MinY, MaxX, MaxY);
-
-        ScriptParams[0] = CTagManager::GetPercentageTaggedInArea(TempRect);
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_TAG_STATUS_IN_AREA:
         CollectParameters(5);
-
-        MinX = *(float *)&ScriptParams[0];
-        MinY = *(float *)&ScriptParams[1];
-        MaxX = *(float *)&ScriptParams[2];
-        MaxY = *(float *)&ScriptParams[3];
-
-        if (MinX > MaxX)
-        {
-            temp_float = MinX;
-            MinX = MaxX;
-            MaxX = temp_float;
-        }
-
-        if (MinY > MaxY)
-        {
-            temp_float = MinY;
-            MinY = MaxY;
-            MaxY = temp_float;
-        }
-
-        TempRect = CRect(MinX, MinY, MaxX, MaxY);
-
-        if (ScriptParams[4])
-        {
-            CTagManager::SetAlphaInArea(TempRect, 255);
-        }
-        else
-        {
-            CTagManager::SetAlphaInArea(TempRect, 0);
-        }
         return 0;
     case COMMAND_CAR_GOTO_COORDINATES_RACING:
         CollectParameters(4);

@@ -12,7 +12,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
 #include "../Control/cheat.h"
-#include "../Control/tag.h"
 #include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
@@ -686,9 +685,6 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                     case PROGRESS_MADE:
                         STAT_NUMBER_LINE(float, GetPercentageProgress(), NUMBER_IS_PERCENT);
                         break;
-                    case NUMBER_TAGS:
-                        STAT_TWO_NUMBER_LINE(CTagManager::GetNumTagged(), CTagManager::GetNumTags(), 0);
-                        break;
                     case VEHICLES_EXPORTED:
                         STAT_TWO_NUMBER_LINE(GetStatValue(VEHICLES_EXPORTED), 30, 0);
                         break;
@@ -698,21 +694,12 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                     case VALET_CARS_PARKED:
                         STAT_TWO_NUMBER_LINE(GetStatValue(VALET_CARS_PARKED), 25, 0);
                         break;
-                    case SNAPSHOTS_TAKEN:
-                        STAT_TWO_NUMBER_LINE(GetStatValue(SNAPSHOTS_TAKEN), GetStatValue(TOTAL_SNAPSHOTS), 0);
-                        break;
-                    case OYSTERS_COLLECTED:
-                        STAT_TWO_NUMBER_LINE(GetStatValue(OYSTERS_COLLECTED), GetStatValue(TOTAL_OYSTERS), 0);
-                        break;
                     case UNIQUE_JUMPS_FOUND:
                         STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_FOUND), CStuntJumpManager::GetNumStuntJumps(),
                                              0);
                         break;
                     case UNIQUE_JUMPS_DONE:
                         STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_DONE), CStuntJumpManager::GetNumStuntJumps(), 0);
-                        break;
-                    case HORSESHOES_COLLECTED:
-                        STAT_TWO_NUMBER_LINE(GetStatValue(HORSESHOES_COLLECTED), GetStatValue(TOTAL_HORSESHOES), 0);
                         break;
                     case PLAYING_TIME:
                     {
@@ -1504,9 +1491,6 @@ void CStats::UpdateRespectStat(bool8 reset)
 
     float Added_Clothes = GetStatValue(RESPECT_CLOTHES);
     Respect_Total += Added_Clothes * 0.03f;
-
-    float Added_Tags = 10 * CTagManager::GetPercentageTagged();
-    Respect_Total += Added_Tags * 0.05f;
 
     if (Respect_Total < 0.0f)
         Respect_Total = 0.0f;

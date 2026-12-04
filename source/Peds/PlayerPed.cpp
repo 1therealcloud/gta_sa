@@ -12,7 +12,6 @@
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
-#include "../Control/tag.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
@@ -1700,10 +1699,6 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
                          ->GetTargetRange())
         return true;
 
-    if (pWeapon->GetWeaponType() == WEAPONTYPE_SPRAYCAN && pTargetEnt->GetIsTypeBuilding() &&
-        CTagManager::IsTag(pTargetEnt) && CTagManager::GetAlpha(pTargetEnt) == 255)
-        return true;
-
     if (!CanIKReachThisTarget(pTargetEnt->GetPosition(), pWeapon, false))
         return true;
 
@@ -2173,8 +2168,6 @@ void CPlayerPed::PlayerWantsToAttack()
                 }
                 else
                 {
-                    if (CTagManager::IsTag(pTargetEnt))
-                        return;
                     if (pTargetEnt->GetIsTypeObject() && ((CObject *)pTargetEnt)->CanBeTargetted())
                         return;
                     pTargetPed = FindPedToAttack();

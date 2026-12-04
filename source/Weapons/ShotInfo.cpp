@@ -171,23 +171,9 @@ void CShotInfo::Update()
             }
         }
 
+        // spray paint used to only mark tags, keep it out of the fire branch
         if (pShotInfo->m_eShotType == WEAPONTYPE_SPRAYCAN)
         {
-            if (!pShotInfo->m_bSprayPaintDone)
-            {
-                CVector vecHitNormal;
-                int SprayResult =
-                    CWorld::SprayPaintWorld(pShotInfo->m_vecShotPosition, vecHitNormal, pShotInfo->m_fShotRadius, true);
-                if (SprayResult)
-                {
-                    pShotInfo->m_bSprayPaintDone = true;
-                    float fVelTowardTag = DotProduct(pShotInfo->m_vecShotVelocity, vecHitNormal);
-                    pShotInfo->m_vecShotVelocity -= fVelTowardTag * vecHitNormal;
-                    pShotInfo->m_vecShotVelocity *= 2.0f;
-                    if (SprayResult == 2 && (CPlayerPed *)pShotInfo->m_pEntShotOwner == FindPlayerPed())
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
-                }
-            }
         }
         else if (pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
         {

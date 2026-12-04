@@ -51,7 +51,6 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "General.h"
 #include "ModelIndices.h"
 #include "Timer.h"
-#include "../Control/tag.h"
 #include "../Control/trafficlights.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -149,10 +148,6 @@ void CEntity::SetModelIndexNoCreate(uint32 index)
 
     if (!pModelInfo->GetIsBackFaceCulled())
         m_nFlags.bBackfaceCulled = false;
-
-    if (pModelInfo->AsAtomicModelInfoPtr() && !pModelInfo->AsAtomicModelInfoPtr()->GetIsUpgrade() &&
-        pModelInfo->AsAtomicModelInfoPtr()->GetIsTag())
-        CTagManager::AddTag(this);
 }
 
 float WindTabel[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f};
@@ -356,8 +351,6 @@ void CEntity::CreateRwObject()
 
         if (RwObjectGetType(m_pRwObject) == rpATOMIC)
         {
-            if (CTagManager::IsTag(this))
-                CTagManager::ResetAlpha(this);
             if (m_pRwObject)
                 UpdateAtomicDNColours((RpAtomic *)m_pRwObject, true);
         }
@@ -917,15 +910,6 @@ void CEntity::Render()
 {
     if (!m_pRwObject)
         return;
-
-    if (RwObjectGetType(m_pRwObject) == rpATOMIC)
-    {
-        if (CTagManager::IsTag(this))
-        {
-            CTagManager::RenderTagForPC((RpAtomic *)m_pRwObject);
-            return;
-        }
-    }
 
     uint32 currAlphaRef = 0;
     if (GetModelIndex() == MI_JELLYFISH || GetModelIndex() == MI_JELLYFISH01)

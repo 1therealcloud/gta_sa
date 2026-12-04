@@ -35,7 +35,6 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/Streaming.h"
 #include "../Control/stuntjump.h"
-#include "../Control/tag.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
 #include "FileLoader.h"
@@ -379,7 +378,6 @@ void CGame::ShutDownForRestart()
 
     CEntryExitManager::ShutdownForRestart();
     CShopping::ShutdownForRestart();
-    CTagManager::ShutdownForRestart();
     CStuntJumpManager::ShutdownForRestart();
 
     TidyUpMemory(false, false);

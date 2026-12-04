@@ -1688,16 +1688,6 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_OYSTER)
-    {
-        PickedUpOyster();
-        return true;
-    }
-    else if (MI == MI_HORSESHOE)
-    {
-        PickedUpHorseShoe();
-        return true;
-    }
 
     return false;
 }
@@ -1833,94 +1823,6 @@ int32 CPickups::GetActualPickupIndex(int32 Index)
         return -1;
 
     return ArrayIndex;
-}
-
-void CPickups::PictureTaken()
-{
-    Int32 PickUpToBeRemoved = -1;
-    float ToBeRemovedDist = 999999.9f, Dist;
-
-    for (Int32 Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
-    {
-        if (aPickUps[Pickup].Type == PICKUP_SNAPSHOT)
-        {
-            Dist = (aPickUps[Pickup].GetCoors() - TheCamera.GetPosition()).Magnitude();
-            if (Dist < 90.0f / TheCamera.FindCamFOV() * 20.0f)
-            {
-                if (TheCamera.IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f))
-                    if (Dist < ToBeRemovedDist)
-                    {
-                        PickUpToBeRemoved = Pickup;
-                        ToBeRemovedDist = Dist;
-                    }
-            }
-        }
-    }
-
-    if (PickUpToBeRemoved >= 0)
-    {
-        aPickUps[PickUpToBeRemoved].Remove();
-
-        CWorld::Players[0].Score += 100;
-
-        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
-
-        // stats 231 SNAPSHOTS_TAKEN and 232 TOTAL_SNAPSHOTS
-        CStats::IncrementStat(SNAPSHOTS_TAKEN, 1.0f);
-
-        if (CStats::GetStatValue(SNAPSHOTS_TAKEN) == CStats::GetStatValue(TOTAL_SNAPSHOTS))
-        {
-            CGarages::TriggerMessage("SN_ALL", -1, 5000, -1);
-            CWorld::Players[CWorld::PlayerInFocus].Score += 100000;
-        }
-        else
-        {
-            CGarages::TriggerMessage("SN_ONE", CStats::GetStatValue(SNAPSHOTS_TAKEN), 5000, CStats::GetStatValue(TOTAL_SNAPSHOTS));
-        }
-    }
-}
-
-void CPickups::PickedUpOyster()
-{
-    // stats 243 OYSTERS_COLLECTED and 244 TOTAL_OYSTERS
-    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
-
-    CStats::IncrementStat(OYSTERS_COLLECTED, 1.0f);
-
-    CWorld::Players[0].Score += 100;
-
-    if (CStats::GetStatValue(OYSTERS_COLLECTED) == CStats::GetStatValue(TOTAL_OYSTERS))
-    {
-        CGarages::TriggerMessage("OY_ALL", -1, 5000, -1);
-        CWorld::Players[0].Score += 100000;
-    }
-    else
-    {
-        CGarages::TriggerMessage("OY_ONE", CStats::GetStatValue(OYSTERS_COLLECTED), 5000,
-                                 CStats::GetStatValue(TOTAL_OYSTERS));
-    }
-}
-
-void CPickups::PickedUpHorseShoe()
-{
-    // stats 241 HORSESHOES_COLLECTED, 242 TOTAL_HORSESHOES and 233 LUCK
-    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
-
-    CStats::IncrementStat(HORSESHOES_COLLECTED, 1.0f);
-    CStats::IncrementStat(LUCK, 1000.0f / CStats::GetStatValue(TOTAL_HORSESHOES));
-
-    CWorld::Players[0].Score += 100;
-
-    if (CStats::GetStatValue(HORSESHOES_COLLECTED) == CStats::GetStatValue(TOTAL_HORSESHOES))
-    {
-        CGarages::TriggerMessage("HO_ALL", -1, 5000, -1);
-        CWorld::Players[0].Score += 100000;
-    }
-    else
-    {
-        CGarages::TriggerMessage("HO_ONE", CStats::GetStatValue(HORSESHOES_COLLECTED), 5000,
-                                 CStats::GetStatValue(TOTAL_HORSESHOES));
-    }
 }
 
 void CPickups::RemovePickupObjects()

@@ -44,7 +44,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Animation/CutsceneMgr.h"
-#include "tag.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/hud_colour.h"
@@ -768,7 +767,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         CRestart::ExtraPoliceStationRestartHeading = fHeading;
         return 0;
     case COMMAND_FIND_NUMBER_TAGS_TAGGED:
-        ScriptParams[0] = CTagManager::GetNumTagged();
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_GET_TERRITORY_UNDER_CONTROL_PERCENTAGE:
@@ -1711,37 +1710,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case COMMAND_CREATE_HORSESHOE_PICKUP:
     case COMMAND_CREATE_OYSTER_PICKUP:
         CollectParameters(3);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        {
-            Int32 PickUpType;
-            switch (CurrCommand)
-            {
-            case COMMAND_CREATE_SNAPSHOT_PICKUP:
-                ModelIndex = MI_PICKUP_CAMERA;
-                PickUpType = PICKUP_SNAPSHOT;
-                CStats::IncrementStat(TOTAL_SNAPSHOTS, 1.0f);
-                break;
-            case COMMAND_CREATE_HORSESHOE_PICKUP:
-                ModelIndex = MI_HORSESHOE;
-                PickUpType = PICKUP_ONCE;
-                CStats::IncrementStat(TOTAL_HORSESHOES, 1.0f);
-                break;
-            default:
-                ModelIndex = MI_OYSTER;
-                PickUpType = PICKUP_ONCE;
-                CStats::IncrementStat(TOTAL_OYSTERS, 1.0f);
-                break;
-            }
-
-            if (NewZ <= SCRIPT_FIND_GROUND_Z)
-                NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
-
-            int32 PickupIndex =
-                CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), ModelIndex, PickUpType, 0, 0, false, NULL);
-            ScriptParams[0] = PickupIndex;
-        }
+        ScriptParams[0] = -1;
         StoreParameters(1);
         return 0;
     case COMMAND_HAS_OBJECT_BEEN_UPROOTED:

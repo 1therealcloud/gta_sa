@@ -22,6 +22,7 @@
 
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
+#include "Objects/VideoPoker.h"
 #include "Peds/OtbSlip.h"
 #include "Peds/OtbTill.h"
 #include "Peds/OtbWatch.h"
@@ -303,6 +304,7 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CVideoPoker::Register();
     COtbSlip::Register();
     COtbTill::Register();
     COtbWatch::Register();

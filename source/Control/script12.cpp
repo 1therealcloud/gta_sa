@@ -411,7 +411,8 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         CollectParameters(1);
         ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
         LatestCmpFlagResult = FALSE;
-        if (CStreaming::HasScriptLoaded(ScriptParams[0]))
+        // carmod1 is native CCarMod
+        if (CStreaming::HasScriptLoaded(ScriptParams[0]) && strcasecmp(CTheScripts::StreamedScripts.GetStreamedScriptFilename(ScriptParams[0]), "carmod1"))
             LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;

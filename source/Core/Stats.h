@@ -472,6 +472,7 @@ public:
     // no stat gain in mp; kept for script callers
     static void IncrementStat(UInt16 index, float amount) {}
     static void DecrementStat(UInt16 index, float amount) {}
+    static void SetNewRecordStat(UInt16 index, float value) {}
     static void SetStatValue(UInt16 index, float NewValue);
     static bool8 PopulateFavoriteRadioStationList();
     static float GetFavoriteRadioStationList(Int32 station);

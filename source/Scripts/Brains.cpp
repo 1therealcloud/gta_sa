@@ -23,6 +23,7 @@
 #include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
+#include "Shops/CarMod.h"
 #include "Objects/WheelOfFortune.h"
 #include "Shops/AmmuNation.h"
 #include "Objects/VideoPoker.h"
@@ -403,6 +404,7 @@ void CBrains::Init()
 
 void CBrains::Shutdown()
 {
+    CCarMod::Shutdown();
     CAmmuNation::Shutdown();
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
     {
@@ -513,6 +515,7 @@ bool CBrains::StartPedBrain(const char *pScriptName, CPed *pPed, bool bCreatedAt
 
 void CBrains::Process()
 {
+    CCarMod::Update();
     CAmmuNation::Update();
 
     // ProcessWaitingForScriptBrainArray and is_object_within_brain_activation_range

@@ -382,7 +382,6 @@
       <Filter>Control</Filter>
     </ClCompile>
       <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\restart.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -433,7 +432,6 @@
     </ClCompile>
     <ClCompile Include="Scripts\World.cpp">
       <Filter>Scripts</Filter>
-    </ClCompile>
     </ClCompile>
     <ClCompile Include="Control\stunts.cpp">
       <Filter>Control</Filter>
@@ -748,7 +746,6 @@
     </ClCompile>
     <ClCompile Include="Scripts\Objects\WheelOfFortune.cpp">
       <Filter>Scripts\Objects</Filter>
-    </ClCompile>
     </ClCompile>
     <ClCompile Include="Scripts\Shops\AmmuNation.cpp">
       <Filter>Scripts\Shops</Filter>
@@ -1194,6 +1191,9 @@
     <ClCompile Include="win\protCheck.cpp">
       <Filter>win</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Shops\CarMod.cpp">
+      <Filter>Scripts\Shops</Filter>
+    </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -1525,7 +1525,6 @@
       <Filter>Control</Filter>
     </ClInclude>
       <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\restart.h">
       <Filter>Control</Filter>
     </ClInclude>
@@ -1848,7 +1847,6 @@
     </ClInclude>
     <ClInclude Include="Scripts\Objects\WheelOfFortune.h">
       <Filter>Scripts\Objects</Filter>
-    </ClInclude>
     </ClInclude>
     <ClInclude Include="Scripts\Objects\VideoPoker.h">
       <Filter>Scripts\Objects</Filter>
@@ -2302,6 +2300,9 @@
     </ClInclude>
     <ClInclude Include="win\win.h">
       <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Shops\CarMod.h">
+      <Filter>Scripts\Shops</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

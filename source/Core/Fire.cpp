@@ -1,6 +1,5 @@
 #include "Fire.h"
 #include "Camera.h"
-#include "Crime.h"
 #include "General.h"
 #include "Pools.h"
 #include "Timer.h"
@@ -259,20 +258,11 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
             {
             }
 
-            if (pStartedFireEntity)
-            {
-                if (pBurningPed->m_nPedType == PEDTYPE_COP)
-                    CCrime::ReportCrime(CRIME_COP_SET_ON_FIRE, pBurningPed, (CPed *)pStartedFireEntity);
-                else
-                    CCrime::ReportCrime(CRIME_PED_SET_ON_FIRE, pBurningPed, (CPed *)pStartedFireEntity);
-            }
         }
         else if (pBurningEntity->GetIsTypeVehicle())
         {
             CVehicle *pVehicle = (CVehicle *)pBurningEntity;
             pVehicle->m_pFire = pNewFire;
-            if (pStartedFireEntity)
-                CCrime::ReportCrime(CRIME_CAR_SET_ON_FIRE, pVehicle, (CPed *)pStartedFireEntity);
         }
         else if (pBurningEntity->GetType() == ENTITY_TYPE_OBJECT)
         {

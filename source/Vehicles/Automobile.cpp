@@ -22,7 +22,6 @@
 #include "../Control/record.h"
 #include "../Control/carai.h"
 #include "../Control/cheat.h"
-#include "../Core/Crime.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/PtrList.h"
@@ -51,7 +50,6 @@
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Core/Fire.h"
-#include "../Core/Wanted.h"
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
 #include "../Objects/DummyObject.h"
@@ -3643,8 +3641,7 @@ void CAutomobile::ProcessControl()
     }
 }
 
-/* PC's: the wanted level is > WANTED_LEVEL3, the four ram and block missions are tested one by one (2, 4, 3, 5), the
-   mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
+/* PC's: the mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
    driver's state and the models come in another order; the crime scan's status tests start with ABANDONED and
    WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on `!(right.z > 0.0f)` (`je`, where
    `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the stat in the else, then by the Min
@@ -3663,23 +3660,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
         return false;
 
-    if (FindPlayerVehicle() && this != FindPlayerVehicle() &&
-        FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL3 &&
-        (AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
-         AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
-         AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
-         AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE) &&
-        FindPlayerSpeed().Magnitude() > 0.3f)
-    {
-        nProcContFlags |= PROCCONT_EXTRA_GRIP;
-
-        if ((FindPlayerSpeed().Magnitude() > 0.4f && m_vecMoveSpeed.Magnitude() < 0.3f) ||
-            (GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
-        {
-            nProcContFlags |= PROCCONT_MORE_GRIP;
-        }
-    }
-    else if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
+    if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
     {
         nProcContFlags |= PROCCONT_EXTRA_GRIP;
     }
@@ -5919,11 +5900,6 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
-    if (GetModelIndex() == MODEL_VCNMAV)
-    {
-        CWanted::bUseNewsHeliInAdditionToPolice = false;
-    }
-
     m_vecMoveSpeed.z += 0.13f;
 
     SetStatus(STATUS_WRECKED);
@@ -6037,11 +6013,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
             AutoPilot.Mission = CAutoPilot::MISSION_PLANE_CRASH_AND_BURN;
             return;
         }
-    }
-
-    if (GetModelIndex() == MODEL_VCNMAV)
-    {
-        CWanted::bUseNewsHeliInAdditionToPolice = false;
     }
 
     if (!bNoExplosion)
@@ -7033,13 +7004,7 @@ void CAutomobile::BlowUpCarsInPath()
                     if (m_aCollisionRecordPtrs[Collision]->GetModelIndex() != MODEL_RHINO)
                     {
                         if (!((CVehicle *)m_aCollisionRecordPtrs[Collision])->m_nPhysicalFlags.bRenderScorched)
-                        {
-                            if (this == FindPlayerVehicle())
-                                CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, m_aCollisionRecordPtrs[Collision],
-                                                    FindPlayerPed());
-
                             ((CVehicle *)m_aCollisionRecordPtrs[Collision])->BlowUpCar(this, false);
-                        }
                     }
                 }
             }

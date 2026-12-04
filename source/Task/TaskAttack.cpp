@@ -13,13 +13,11 @@
 #include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
-#include "../Core/Crime.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
@@ -908,7 +906,6 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         pHitCar->VehicleDamage(FIGHT_CAR_DAMAGE_MULT * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType,
                                pPed, &vecHitPoint,
                                &vecDelta, weaponType);
-    CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)
     {
         CEventVehicleDamageWeapon eventVehicleDamage(pHitCar, pPed, WEAPONTYPE_BASEBALLBAT);
@@ -1279,23 +1276,7 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
         nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
     float fRandAttack = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
     if (fRandAttack > FIGHT_PLAYER_ATTACK_3_ROLL && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_3))
-    {
-        // an attack 3 that knocks down isn't used on a wanted player with health left
-        if (nCurrentComboFlags & (MCOMBO_FLAG_HIT_FALL << MATTACK_3))
-        {
-            // RV (#3296): libGTASA has no pTargetPed and one wrapped test (rows 1666-1668, Android's text), but that
-            // form gives other bytes: cl reloads m_pTargetEntity after the out-of-line GetWantedLevel (spl, 2026-11-21)
-            CPed *pTargetPed = (CPed *)m_pTargetEntity;
-            if (pTargetPed && pTargetPed->GetIsTypePed() && pTargetPed->GetPlayerData() &&
-                pTargetPed->GetWantedLevel() > 0 && pTargetPed->m_nHealth > FIGHT_KNOCKDOWN_MIN_TARGET_HEALTH)
-            {
-                if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
-                    return MATTACK_2;
-                return MATTACK_1;
-            }
-        }
         return MATTACK_3;
-    }
     else if (FindTargetOnGround(pPed) && (nCurrentComboFlags & MCOMBO_FLAG_GROUND_ATTACK))
         return MATTACK_GROUND;
     if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
@@ -5449,18 +5430,9 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPe
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
             {
-                if (FindPlayerWanted()->m_nCopsInPursuit > 1)
-                {
-                    if (pPed->Say(CONTEXT_GLOBAL_CHASE_FOOT, 0, 1.0f, false, false, false) >= 0)
-                        m_pTargetPed->Say(CONTEXT_GLOBAL_CHASED, KILL_PED_ARMED_CHASED_SAY_DELAY, 1.0f, false, false,
-                                          false);
-                }
-                else
-                {
-                    if (pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false) >= 0)
-                        m_pTargetPed->Say(CONTEXT_GLOBAL_CHASED, KILL_PED_ARMED_CHASED_SAY_DELAY, 1.0f, false, false,
-                                          false);
-                }
+                if (pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false) >= 0)
+                    m_pTargetPed->Say(CONTEXT_GLOBAL_CHASED, KILL_PED_ARMED_CHASED_SAY_DELAY, 1.0f, false, false,
+                                      false);
             }
             else if (CPedGroups::GetPedsGroup(pPed))
                 pPed->Say(CONTEXT_GLOBAL_CHASE_FOOT, 0, 1.0f, false, false, false);
@@ -7216,14 +7188,8 @@ CPed *CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(const CPed &p
             const float fDist2 = vDiff.MagnitudeSqr();
             if (fDist2 < fMinDist2)
             {
-                bool bCanPursue = true;
-                if (pMember->IsPlayer() && pMember->GetPlayerWanted()->m_nCopsInPursuit > 0)
-                    bCanPursue = ped.GetPedType() == PEDTYPE_COP || ped.GetCharCreatedBy() != RANDOM_CHAR;
-                if (bCanPursue)
-                {
-                    fMinDist2 = fDist2;
-                    pNearestLiving = pMember;
-                }
+                fMinDist2 = fDist2;
+                pNearestLiving = pMember;
             }
         }
     }
@@ -7397,11 +7363,6 @@ CTask *CTaskComplexKillPedFromBoat::ControlSubTask(CPed *pPed)
     switch (pReturnTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetPed && m_pTargetPed->IsPlayer() &&
-            FindPlayerWanted()->m_WantedLevel != WANTED_CLEAN &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            pReturnTask = new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, CTaskComplexKillPedOnFoot::NO_DUCKING, 0, 0,
-                                                        CTaskComplexKillPedOnFoot::COMPETENCE_AVERAGE);
         break;
     case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
         if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetPed && m_pTargetPed->IsPlayer())
@@ -7417,7 +7378,6 @@ CTask *CTaskComplexKillPedFromBoat::ControlSubTask(CPed *pPed)
                                        false, false);
         }
         if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetPed && m_pTargetPed->IsPlayer() &&
-            FindPlayerWanted()->m_WantedLevel == WANTED_CLEAN &&
             m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             pReturnTask = new CTaskSimpleStandStill(0, true, false, 8.0f);
         break;

@@ -43,7 +43,6 @@ public:
     void MakeChangesForNewWeapon(int weaponSlot);
     static bool PedCanBeTargettedVehicleWise(CPed *pPed);
     void Clear3rdPersonMouseTarget();
-    void Busted();
     bool CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw);
     CPlayerInfo *GetPlayerInfoForThisPlayerPed();
     void DoStuffToGoOnFire();
@@ -93,12 +92,10 @@ public:
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();
     Bool8 CanPlayerStartMission();
-    void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType NewWeaponType);
     void ClearWeaponTarget();
     void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
     void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }
-    Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }
     // libGTASA's DWARF declares this (PlayerPed.h:127); no libGTASA unit defines it: a payment (#3499)
     void DebugMarkVisiblePeds();
 };

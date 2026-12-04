@@ -209,12 +209,10 @@ public:
     CVector GetSpeed();
     CVector GetPos();
     Bool8 IsRestartingAfterDeath();
-    Bool8 IsRestartingAfterArrest();
     Bool8 IsRestartingAfterMissionFailed();
     bool Save();
     bool Load();
     void KillPlayer();
-    void ArrestPlayer();
     void WorkOutEnergyFromHunger();
     void PlayerFailedCriticalMission();
     void CancelPlayerEnteringCars(CVehicle *pSpecificCar);

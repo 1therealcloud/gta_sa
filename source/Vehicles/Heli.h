@@ -44,11 +44,7 @@ struct HeliSearchLight
 #define HELI_SEARCHLIGHT_ON_HOUR 19  // real name unknown
 #define HELI_SEARCHLIGHT_OFF_HOUR 6  // real name unknown
 #define HELI_SEARCHLIGHT_SHOOT_RANGE 7.0f  // real name unknown
-#define HELI_FIRE_WAIT_NEVER 999999  // real name unknown: wanted levels 0 to 2
-#define HELI_FIRE_WAIT_WANTED_3 10000  // real name unknown
-#define HELI_FIRE_WAIT_WANTED_4 5000  // real name unknown
-#define HELI_FIRE_WAIT_WANTED_5 3500  // real name unknown
-#define HELI_FIRE_WAIT_WANTED_6 2000  // real name unknown
+#define HELI_FIRE_WAIT_NEVER 999999  // real name unknown
 #define HELI_FIRE_WAIT_NOT_PLAYER 5000  // real name unknown: a target other than the player
 // the gun's damage per round, and its time (ms) to the next round: a pause now and then, otherwise the firing interval.
 // Real names unknown: Android has the literals
@@ -122,7 +118,6 @@ public:
     virtual void Fix();  // vtable 50
     virtual void SetupDamageAfterLoad();  // vtable 51
     virtual void ProcessFlyingCarStuff();  // vtable 68
-    bool SendDownSwat();
     CVector FindSwatPositionRelativeToHeli(Int32 SwatNumber);
     static void InitHelis();
     static void UpdateHelis();

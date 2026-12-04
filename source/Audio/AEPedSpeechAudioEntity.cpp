@@ -1470,15 +1470,6 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     bFat = CStats::GetStatValue(FAT) >= AE_FAT &&
            CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
 
-    if (pPlayerPed->GetWantedLevel() > 3)
-    {
-        nBaseMood = MOOD_PR;
-    }
-    else if (pPlayerPed->GetWantedLevel() > 1)
-    {
-        nBaseMood = MOOD_AR;
-    }
-    else
     {
         if (CTheScripts::LastMissionPassedTime != 0xffffffff)
         {

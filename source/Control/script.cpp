@@ -219,7 +219,6 @@ void CMissionCleanup::Process()
     CGarages::AllRespraysCloseOrOpen(true);
     CCullZones::bMilitaryZonesDisabled = false;
 
-    FindPlayerWanted()->m_fMultiplier = 1.0f;
     CPickups::RemoveMissionPickUps();
 
     CStreaming::DisableCopBikes(false);
@@ -347,11 +346,6 @@ void CMissionCleanup::Process()
     CVehicle::bDisableRemoteDetonation = false;
     CVehicle::bDisableRemoteDetonationOnContact = false;
 
-    if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
-        FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)
-    {
-        CRestart::ClearRespawnPointForDurationOfMission();
-    }
 
     CTheScripts::RiotIntensity = 0;
 
@@ -383,7 +377,6 @@ void CMissionCleanup::Process()
         {
             TheCamera.Restore();
         }
-        CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
         CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
 
         CWorld::Players[0].MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
@@ -1564,8 +1557,7 @@ void CMissionCleanup::DoFadeScrewUpCheck()
         CTheScripts::bScriptHasFadedOut = false;
 
         pPlayer = &CWorld::Players[0];
-        if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASBEENARRESTED &&
-            pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASDIED)
+        if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASDIED)
         {
             TheCamera.Fade(0.5f, CCamera::FADE_IN);
             CPad::GetPad(0)->EnableControlsScript();
@@ -3693,11 +3685,7 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_WANTED_LEVEL_GREATER:
         CollectParameters(2);
-        if (FindPlayerWanted(ScriptParams[0])->m_WantedLevel > ScriptParams[1])
-            LatestCmpFlagResult = TRUE;
-        else
-            LatestCmpFlagResult = FALSE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_SET_DEATHARREST_STATE:
         CollectParameters(1);

@@ -727,8 +727,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                          pPlayerPed->m_nArmour > CWorld::Players[PlayerNum].MaxArmour - 0.2f) ||
                         (pObject->GetModelIndex() == MI_PICKUP_HEALTH &&
                          pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
-                        (pObject->GetModelIndex() == MI_PICKUP_BRIBE &&
-                         FindPlayerPed(0)->GetPlayerWanted()->m_WantedLevel == WANTED_CLEAN) ||
+                        pObject->GetModelIndex() == MI_PICKUP_BRIBE ||
                         (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY &&
                          (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() ||
                           !CLocalisation::KillFrenzy())) ||

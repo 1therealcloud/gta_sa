@@ -10,7 +10,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
-#include "../Core/Crime.h"
 #include "../Core/Fire.h"
 #include "../Core/World.h"
 #include "../Core/localisation.h"
@@ -134,11 +133,6 @@ void CBulletInfo::Update()
                     CWeapon::GenerateDamageEvent(pHitPed, pBullet->m_pEntBulletOwner, pBullet->m_eBulletType,
                                                  pBullet->m_nBulletDamage, (ePedPieceTypes)colPoint.GetPieceTypeB(),
                                                  nDirn);
-
-                    if (pHitPed->m_nPedType == PEDTYPE_COP)
-                        CCrime::ReportCrime(CRIME_SHOOT_COP, pHitEntity, (CPed *)pBullet->m_pEntBulletOwner);
-                    else
-                        CCrime::ReportCrime(CRIME_SHOOT_PED, pHitEntity, (CPed *)pBullet->m_pEntBulletOwner);
 
                     vecEndCoord = colPoint.GetPosition();
                 }

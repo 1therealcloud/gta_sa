@@ -21,7 +21,6 @@
 #include "../Core/Game.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/General.h"
 #include "../Weapons/WeaponEffects.h"
@@ -92,7 +91,6 @@ UInt8 CGameLogic::ActivePlayers;
 UInt8 CGameLogic::GameState;
 UInt32 CGameLogic::TimeOfLastEvent;
 bool CGameLogic::bPenaltyForDeathApplies = true;
-bool CGameLogic::bPenaltyForArrestApplies = true;
 Int32 CGameLogic::NumAfterDeathStartPoints;
 CVector CGameLogic::AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
 float CGameLogic::AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
@@ -153,14 +151,6 @@ void CGameLogic::Update()
                 pPlayerInfo->pPed->ClearAdrenaline();
                 pPlayerInfo->KillPlayer();
                 GameState = GAMESTATE_DEATH;
-                TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-            }
-            if (pPlayerInfo->pPed->GetPedState() == PED_ARRESTED)
-            {
-                pPlayerInfo->pPed->ClearAdrenaline();
-                pPlayerInfo->ArrestPlayer();
-                pPlayerInfo->pPed->Say(CONTEXT_GLOBAL_ARRESTED, ARRESTED_SPEECH_DELAY, 1.0f, true, true, true);
-                GameState = GAMESTATE_ARREST;
                 TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
             }
         }
@@ -261,149 +251,8 @@ void CGameLogic::Update()
 
             CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
 
-            if (CRestart::bFadeInAfterNextDeath)
-            {
-                TheCamera.SetFadeColour(0, 0, 0);
-                TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
-            }
-            else
-            {
-                CRestart::bFadeInAfterNextDeath = true;
-            }
-        }
-        break;
-    }
-    case GAMESTATE_ARREST:
-    {
-        CWeaponEffects::ClearCrossHairs();
-
-        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
-
-        if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && OldTimeSinceEvent <= RESTART_WAIT_BEFORE_FADE)
-        {
             TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(RESTART_FADE_OUT_TIME, CCamera::FADE_OUT);
-        }
-
-        // once per arrest off a mission: one time in four, status 1 and the next of the 28 bust messages (1-28),
-        // else status 2
-        if (!CTheScripts::IsPlayerOnAMission() && !pPlayerInfo->m_nBustedAudioStatus)
-        {
-            Int32 RandomInt;
-
-            RandomInt = CGeneral::GetRandomNumberInRange(0, BUSTED_AUDIO_CHANCE);
-            if (RandomInt == 0)
-            {
-                pPlayerInfo->m_nBustedAudioStatus = 1;
-                pPlayerInfo->m_nLastBustMessageNumber = (pPlayerInfo->m_nLastBustMessageNumber % NUM_BUST_MESSAGES) + 1;
-            }
-            else
-            {
-                pPlayerInfo->m_nBustedAudioStatus = 2;
-            }
-        }
-
-        if (TimeSinceEvent >= RESTART_ARREST_WAIT && !TheCamera.m_bFading)
-        {
-            CVector Temp;
-
-            pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
-            GameState = GAMESTATE_PLAYING;
-
-            Int32 Bribe;
-            switch (pPlayerInfo->PlayerPedData.m_Wanted->m_WantedLevel)
-            {
-            case WANTED_LEVEL2:
-                Bribe = ARREST_BRIBE_LEVEL2;
-                break;
-            case WANTED_LEVEL3:
-                Bribe = ARREST_BRIBE_LEVEL3;
-                break;
-            case WANTED_LEVEL4:
-                Bribe = ARREST_BRIBE_LEVEL4;
-                break;
-            case WANTED_LEVEL5:
-                Bribe = ARREST_BRIBE_LEVEL5;
-                break;
-            case WANTED_LEVEL6:
-                Bribe = ARREST_BRIBE_LEVEL6;
-                break;
-            default:
-                Bribe = ARREST_BRIBE_DEFAULT;
-                break;
-            }
-
-            if (bPenaltyForArrestApplies)
-            {
-                if (pPlayerInfo->bGetOutOfJailFree)
-                {
-                    pPlayerInfo->bGetOutOfJailFree = false;
-                }
-                else
-                {
-                    if (pPlayerInfo->Score > 0)
-                    {
-                        pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - Bribe);
-                    }
-                    pPlayerInfo->pPed->ClearWeapons();
-                }
-            }
-
-            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
-            {
-                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
-                {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
-                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
-
-                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
-                    {
-                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-                    }
-                }
-                else
-                {
-                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
-                }
-            }
-
-            CMessages::ClearMessages(false);
-            CHud::SetHelpMessage(NULL, true, false, false);
-            CCarCtrl::ClearInterestingVehicleList();
-            CGarages::CloseHideOutGaragesBeforeSave();
-            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
-
-            vCurrentPos = pPlayerInfo->pPed->GetPosition();
-            if (pPlayerInfo->pPed->m_pLastEntryExit)
-            {
-                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
-            }
-
-            CRestart::FindClosestPoliceRestartPoint(vCurrentPos, &Temp, &NewHeading);
-
-            PassTime(RESTART_PASS_TIME_MINUTES);
-
-            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
-
-            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
-            TheCamera.ResetCamShakeForce();
-            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-            CPad::GetPad(0)->StopShaking(0);
-
-            CReferences::RemoveReferencesToPlayer();
-
-            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-
-            if (CRestart::bFadeInAfterNextArrest)
-            {
-                TheCamera.SetFadeColour(0, 0, 0);
-                TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
-            }
-            else
-            {
-                CRestart::bFadeInAfterNextArrest = true;
-            }
+            TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
         }
         break;
     }
@@ -455,7 +304,7 @@ void CGameLogic::Update()
                 pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
             }
 
-            CRestart::FindClosestPoliceRestartPoint(vCurrentPos, &Temp, &NewHeading);
+            CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
 
             RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
 
@@ -538,8 +387,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     CLEAR_REFERENCE(pPlayerPed->m_pMyVehicle);
     pPlayerPed->m_pMyVehicle = NULL;
 
-    pPlayerPed->GetPlayerWanted()->Reset();
-
     pPlayerPed->RestartNonPartialAnims();
 
     pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
@@ -601,7 +448,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
         CClothes::RebuildPlayerIfNeeded(pPlayerPed);
 
     CAudioZones::Update(true, NewCoors);
-    AudioEngine.StopPoliceScanner(true);
     CWaterLevel::FindNearestWaterAndItsFlow();
     TheCamera.DistanceToWater = 99999.9f;
 }

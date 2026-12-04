@@ -355,33 +355,6 @@ void CBoat::ProcessControl()
             m_fBuoyancyConstant += m_fMass * -0.001f * PHYSICAL_GRAVITY;
     }
 
-    if (FindPlayerPed()->GetWantedLevel() > 0)
-    {
-        if (GetModelIndex() == MODEL_PREDATOR)
-        {
-            CVehicle *pPlayerVehicle = FindPlayerVehicle();
-            if (pPlayerVehicle && pPlayerVehicle->GetVehicleAppearance() == APR_BOAT)
-            {
-                switch (AutoPilot.Mission)
-                {
-                case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
-                case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
-                case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
-                case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
-                case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
-                {
-                    UInt32 timer = CTimer::GetTimeInMilliseconds();
-                    if (timer > m_nNextTalkTimer)
-                        m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
-                    break;
-                }
-                default:
-                    break;
-                }
-            }
-        }
-    }
-
     UpdateClumpAlpha();
 
     ProcessCarAlarm();

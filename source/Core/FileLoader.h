@@ -150,7 +150,6 @@ public:
     static CEntity *LoadObjectInstance(const char *pLine);
     static CEntity *LoadObjectInstance(CFileObjectInstance *pObject, const char *pName);
     static void LoadZone(const char *pLine);
-    static void LoadPickup(const char *pLine);
     static void LoadTimeCyclesModifier(const char *pLine);
 };
 

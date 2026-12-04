@@ -420,25 +420,7 @@ void CTrain::RemoveRandomPassenger()
         CLEAN_UP_REFERENCE(m_pRandomPedForTrain, (CEntity **)&m_pRandomPedForTrain);
         m_pRandomPedForTrain = NULL;
     }
-
-    int iCarRating = CGeneral::GetRandomNumberInRange(0, 12);
-    if (iCarRating == 12)
-        iCarRating = 11;
-    if ((CGeneral::GetRandomNumber() & 0xFFFF) < 100)
-        iCarRating = 25;
-
-    CPed *pPed = CPopulation::AddPedInCar(this, iSide == 0, iCarRating, 0, false, false);
-    if (pPed == NULL)
-        return;
-
-    pPed->m_nPedFlags.bJustGotOffTrain = true;
-    m_NumPassengersOnTrain--;
-    m_pRandomPedForTrain = pPed;
-    REGISTER_REFERENCE(pPed, (CEntity **)&m_pRandomPedForTrain);
-
-    CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
-    CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-    pPedAI->AddTaskPrimary(pTaskLeaveCarAndWander, false);
+    // no random passenger gets off: none are created
 }
 
 void CTrain::RemoveMissionTrains()
@@ -730,13 +712,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 Trai
         CWorld::Add(pTrainsToBeAdded[C]);
     }
 
-    if ((*ppEngine)->GetModelIndex() != MODEL_TRAM)
-    {
-        CPopulation::AddPedInCar(*ppEngine, true, -1, 0, false, false);
-        if (*ppEngine && (*ppEngine)->pDriver)
-            (*ppEngine)->pDriver->GetPedIntelligence()->SetPedDecisionMakerType(
-                CDecisionMakerTypes::DECISION_MAKER_PED_EMPTY);
-    }
 
     bool bPassenger = false;
     CTrain *pHead = *ppEngine;

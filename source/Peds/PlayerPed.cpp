@@ -1648,16 +1648,6 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
 }
 
-void CPlayerPed::Busted()
-{
-    GetPlayerWanted()->m_nWantedLevel = 0;
-}
-
-void CPlayerPed::SetWantedLevel(Int32 NewLevel)
-{
-    GetPlayerWanted()->SetWantedLevel(NewLevel);
-}
-
 // PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_224 is written as a free function with its placeholder name: nothing in the exe refers to
 // it, so its class, name and parameters are unknown, and only its address puts it here.
@@ -1986,12 +1976,8 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         {
             if ((pPed = pool.GetSlot(i)) != NULL && pPed->GetPedType() == PEDTYPE_GANG2)
             {
-                if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() > 0)
-                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
-                                                            CPedType::GetPedFlag(PEDTYPE_COP));
-                else
-                    pPed->m_acquaintances.ClearAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
-                                                              CPedType::GetPedFlag(PEDTYPE_COP));
+                pPed->m_acquaintances.ClearAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                          CPedType::GetPedFlag(PEDTYPE_COP));
             }
         }
     }

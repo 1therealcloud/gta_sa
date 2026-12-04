@@ -67,7 +67,6 @@ class CVehicle;
 #define FIGHT_CLOSE_OBJECTS_RANGE 5.0f  // real name unknown
 #define FIGHT_LONG_STRIKE_STEP 1.5f  // real name unknown: times the move's radius
 #define FIGHT_PLAYER_ATTACK_3_ROLL 0.8f  // real name unknown
-#define FIGHT_KNOCKDOWN_MIN_TARGET_HEALTH 20.0f  // real name unknown: a wanted player above it isn't knocked down
 #define FIGHT_GROUND_TARGET_SIDE_MARGIN 0.2f  // real name unknown
 #define FIGHT_GROUND_TARGET_FWD_MARGIN 0.4f  // real name unknown
 #define FIGHT_GROUND_TARGET_TORSO_DROP 0.2f  // real name unknown: a torso this far below the attacker is on the ground

@@ -13,7 +13,6 @@
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../FrontEnd/Frontend.h"
@@ -861,14 +860,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_RESPAWN_POINT_FOR_DURATION_OF_MISSION:
         CollectParameters(3);
-        {
-            CVector vecDiff;
-            vec.x = *(float *)&ScriptParams[0];
-            vec.y = *(float *)&ScriptParams[1];
-            vec.z = *(float *)&ScriptParams[2];
-
-            CRestart::SetRespawnPointForDurationOfMission(vec);
-        }
         return 0;
     case COMMAND_IS_THIS_MODEL_A_BIKE:
         return 0;

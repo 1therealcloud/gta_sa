@@ -6,7 +6,6 @@
 #include "Debug.h"
 #include "Dummy.h"
 #include "Entity.h"
-#include "Crime.h"
 #include "Fire.h"
 #include "LoadMonitor.h"
 #include "Physical.h"
@@ -15,7 +14,6 @@
 #include "player.h"
 #include "references.h"
 #include "Timer.h"
-#include "Wanted.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -1464,14 +1462,6 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                 else
                                     event.m_pedDamageResponse.SetDamageCalculated();
                                 pPed->GetPedIntelligence()->AddEvent(event, false);
-                            }
-
-                            if (pExplosionOwner && pExplosionOwner->GetIsTypePed())
-                            {
-                                if (pPed->GetPedType() == PEDTYPE_COP)
-                                    CCrime::ReportCrime(CRIME_SHOOT_COP, pPed, (CPed *)pExplosionOwner);
-                                else
-                                    CCrime::ReportCrime(CRIME_SHOOT_PED, pPed, (CPed *)pExplosionOwner);
                             }
                         }
                         else if (pPhysical->GetIsTypeObject())
@@ -3886,9 +3876,6 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
                     {
                         if (pPed->IsAlive())
                         {
-                            if (pPed->GetPedType() == PEDTYPE_COP)
-                                FindPlayerWanted()->RemovePursuitCop((CCopPed *)pPed);
-
                             {
                                 CTaskSimpleStandStill *pTaskStandStill =
                                     new CTaskSimpleStandStill(0, true, false, 8.0f);

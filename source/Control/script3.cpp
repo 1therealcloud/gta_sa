@@ -98,20 +98,9 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_CANCEL_OVERRIDE_RESTART:
-        CRestart::CancelOverrideRestart();
         return 0;
     case COMMAND_SET_POLICE_IGNORE_PLAYER:
         CollectParameters(2);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        if (ScriptParams[1])
-        {
-            pPlayer->pPed->GetPlayerWanted()->m_PoliceBackOff = true;
-            CWorld::StopAllLawEnforcersInTheirTracks();
-        }
-        else
-        {
-            pPlayer->pPed->GetPlayerWanted()->m_PoliceBackOff = false;
-        }
         return 0;
     case COMMAND_START_KILL_FRENZY:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);

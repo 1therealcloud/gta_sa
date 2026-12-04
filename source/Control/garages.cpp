@@ -8,7 +8,6 @@
 #include "../Objects/Object.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
-#include "../Core/Wanted.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -391,7 +390,7 @@ void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelInde
 void CGarage::Update(Int32 MyIndex)
 {
     UInt8 NewCol1, NewCol2, NewCol3, NewCol4;
-    bool bChangedColour, bInHeightRange, bChargeMoney, bDone, bPlayerWasWanted;
+    bool bChangedColour, bInHeightRange, bChargeMoney, bDone;
     float DistanceSqr;
 
     if (Type != GARAGE_CRUSHER)
@@ -519,17 +518,11 @@ void CGarage::Update(Int32 MyIndex)
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_IS_HOT, 0.0f, 1.0f);
                     }
 
-                    FindPlayerWanted()->m_PoliceBackOffGarage = true;
                     CGarages::LastGaragePlayerWasIn = MyIndex;
                 }
                 else if (!IsPlayerOutsideGarage(0.0f))
                 {
-                    FindPlayerWanted()->m_PoliceBackOffGarage = true;
                     CGarages::LastGaragePlayerWasIn = MyIndex;
-                }
-                else if (MyIndex == CGarages::LastGaragePlayerWasIn)
-                {
-                    FindPlayerWanted()->m_PoliceBackOffGarage = false;
                 }
 
                 if (FindPlayerVehicle() &&
@@ -574,13 +567,6 @@ void CGarage::Update(Int32 MyIndex)
                     {
                         SetState(GSTATE_OPENING);
                         bChargeMoney = false;
-
-                        bPlayerWasWanted = FindPlayerWanted()->m_WantedLevel != WANTED_CLEAN;
-
-                        if (bPlayerWasWanted)
-                        {
-                            bChargeMoney = true;
-                        }
 
                         if (FindPlayerVehicle() &&
                             (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
@@ -694,14 +680,7 @@ void CGarage::Update(Int32 MyIndex)
                             }
                             CStats::IncrementStat(SPRAYING_BUDGET, RESPRAY_COST_STAT);
 
-                            if (bPlayerWasWanted)
-                            {
-                                CGarages::TriggerMessage("GA_2", -1, GARAGE_MESSAGE_TIME, -1);
-                            }
-                            else
-                            {
-                                CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
-                            }
+                            CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
                         }
                         else if (bChangedColour)
                         {
@@ -737,7 +716,6 @@ void CGarage::Update(Int32 MyIndex)
                 if (Openness > GARAGE_CONTROLS_BACK_OPENNESS)
                 {
                     CPad::GetPad(0)->EnableControlsGarages();
-                    FindPlayerWanted()->m_PoliceBackOffGarage = false;
                 }
                 break;
 
@@ -767,7 +745,6 @@ void CGarage::Update(Int32 MyIndex)
                     {
                         SetState(GSTATE_CLOSING);
                         CPad::GetPad(0)->DisableControlsGarages();
-                        FindPlayerWanted()->m_PoliceBackOffGarage = true;
                     }
                     else
                     {
@@ -890,7 +867,6 @@ void CGarage::Update(Int32 MyIndex)
             if (Openness > GARAGE_CONTROLS_BACK_OPENNESS)
             {
                 CPad::GetPad(0)->EnableControlsGarages();
-                FindPlayerWanted()->m_PoliceBackOffGarage = false;
             }
             break;
 
@@ -932,7 +908,6 @@ void CGarage::Update(Int32 MyIndex)
                     if (IsEntityEntirelyOutside(pPlayerEnt, GARAGE_PLAYER_OUTSIDE_MARGIN))
                     {
                         CPad::GetPad(0)->DisableControlsGarages();
-                        FindPlayerWanted()->m_PoliceBackOffGarage = true;
                         SetState(GSTATE_CLOSING);
                         Flags.bClosingEmpty = false;
                     }
@@ -962,7 +937,6 @@ void CGarage::Update(Int32 MyIndex)
                         SetState(GSTATE_CLOSED);
                     }
                     CPad::GetPad(0)->EnableControlsGarages();
-                    FindPlayerWanted()->m_PoliceBackOffGarage = false;
                 }
             }
             break;
@@ -1042,7 +1016,6 @@ void CGarage::Update(Int32 MyIndex)
                 if (IsStaticPlayerCarEntirelyInside() && !IsAnyCarBlockingDoor())
                 {
                     CPad::GetPad(0)->DisableControlsGarages();
-                    FindPlayerWanted()->m_PoliceBackOffGarage = true;
                     SetState(GSTATE_CLOSING);
                     Flags.bClosingEmpty = false;
                 }
@@ -1071,7 +1044,6 @@ void CGarage::Update(Int32 MyIndex)
                         SetState(GSTATE_CLOSED);
                     }
                     CPad::GetPad(0)->EnableControlsGarages();
-                    FindPlayerWanted()->m_PoliceBackOffGarage = false;
                 }
             }
             break;

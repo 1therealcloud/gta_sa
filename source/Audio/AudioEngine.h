@@ -122,9 +122,6 @@ public:
     void SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity *pEntityAttachedTo,
                     UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
                     Bool8 bFrontEnd);
-    void DisablePoliceScanner(Bool8 bCurtail, Bool8 bInstantCurtail);
-    void EnablePoliceScanner();
-    void StopPoliceScanner(Bool8 bInstantStop);
     void StartLoadingTune();
     void PauseAllSounds();
     void ResumeAllSounds();

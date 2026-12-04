@@ -23,7 +23,6 @@
 #include "AEDoorAudioEntity.h"
 #include "AEFireAudioEntity.h"
 #include "AEWaterCannonAudioEntity.h"
-#include "AEPoliceScannerAudioEntity.h"
 #include "AEFrontendAudioEntity.h"
 #include "AEScriptAudioEntity.h"
 #include "AECollisionAudioEntity.h"
@@ -393,16 +392,6 @@ void CAECollisionAudioEntity::Initialise()
     m_nLastBulletHitSoundID = -1;
 }
 
-void CAEPoliceScannerAudioEntity::StaticInitialise()
-{
-    s_NextNewScannerDialogueTime = 0;
-    s_bScannerDisabled = false;
-    s_nScannerPlaybackState = 0;
-    s_pPSControlling = NULL;
-    s_pCurrentSlots = NULL;
-    s_fVolumeOffset = 0.0f;
-}
-
 // The handle is an int, as Android has it; AllocateChannels' early return and the cutscene manager's TrackFlags
 // stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
@@ -457,7 +446,6 @@ Bool8 CAudioEngine::Initialise()
     CAEDoorAudioEntity::StaticInitialise();
     CAEFireAudioEntity::StaticInitialise();
     CAEWaterCannonAudioEntity::StaticInitialise();
-    CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
     m_PedlessSpeechAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();

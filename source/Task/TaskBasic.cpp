@@ -41,7 +41,6 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
@@ -1906,13 +1905,6 @@ CTask *CTaskComplexUseEffect::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexUseEffect::ControlSubTask(CPed *pPed)
 {
-    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted()->GetWantedLevel() &&
-        FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed) &&
-        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-    {
-        GetPedAttractorManager()->DeRegisterPed(pPed, m_pAttractor);
-        return NULL;
-    }
     if (m_pAttractor)
         return m_pAttractor->GetTaskForPed(pPed);
     return CreateFirstSubTask(pPed);

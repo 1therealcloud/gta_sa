@@ -377,7 +377,6 @@ void CScriptWorld::Init()
 
 void CScriptWorld::InitMain()
 {
-    CWanted::SetMaximumWantedLevel(0);
     CClock::SetGameClock(1, 0, 0);
     CCarCtrl::CarDensityMultiplier = 0.0f;
     CPopulation::PedDensityMultiplier = 0.0f;
@@ -579,8 +578,6 @@ void CScriptWorld::InitPlayer()
     pPlayer->pPed->m_nHealth = pPlayer->MaxHealth;
     CClothes::RebuildPlayer(pPlayer->pPed);
     CShopping::StoreClothesState();
-
-    FindPlayerWanted(0)->m_fMultiplier = 0.0f;
 }
 
 void CScriptWorld::Process()

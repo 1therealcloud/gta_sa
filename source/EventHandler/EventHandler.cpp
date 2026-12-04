@@ -648,9 +648,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent *pEvent, CTask *pAbortedTask
     case CEventTypes::EVENT_CREATE_PARTNER_TASK:
         ComputeCreatePartnerTaskResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
-    case CEventTypes::EVENT_PLAYER_WANTED_LEVEL:
-        ComputePlayerWantedLevelResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-        break;
     case CEventTypes::EVENT_VEHICLE_ON_FIRE:
         ComputeVehicleOnFireResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
@@ -4156,11 +4153,6 @@ void CEventHandler::ComputeCreatePartnerTaskResponse(CEvent *pEvent, CTask *pTas
             "CompPartnerTaskResp", pPartnerEvent->m_pPartner, pPartnerEvent->m_isLeader, pPartnerEvent->m_meetDist,
             pPartnerEvent->m_type - CTaskComplexPartner::PT_GREET_A, CVector(0.0f, 0.0f, 0.0f));
     }
-}
-
-void CEventHandler::ComputePlayerWantedLevelResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
-{
-    m_pTaskEventResponse = new CTaskComplexPolicePursuit();
 }
 
 void CEventHandler::ComputeVehicleOnFireResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)

@@ -535,10 +535,7 @@ bool CEventEditableResponse::InformRespectedFriends(CPed *pPed) const
             if (pPed->GetPedType() == PEDTYPE_COP)
             {
                 if (pNextPed->GetPedType() == PEDTYPE_COP)
-                {
-                    if (FindPlayerPed(0)->GetWantedLevel() == 0)
-                        informFriends = true;
-                }
+                    informFriends = true;
             }
             else if (pPed->IsPlayer())
             {
@@ -664,11 +661,6 @@ bool CEventGunShot::AffectsPed(CPed *pPed) const
         return false;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
         pPed->m_pMyVehicle->pDriver)
-        return false;
-    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted()->m_WantedLevel > 0 &&
-        (FindPlayerWanted()->IsInPursuit((CCopPed *)pPed) ||
-         FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed)) &&
-        m_pFiringEntity != FindPlayerPed())
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -2726,8 +2718,6 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
         return false;
     if (pPed->GetPedType() == PEDTYPE_COP && GetEventType() == CEventTypes::EVENT_ATTRACTOR)
     {
-        if (FindPlayerWanted()->m_WantedLevel)
-            return false;
         if (m_pEffect->attr.q.m_type != QT_TRIGGER_SCRIPT)
             return false;
         if (!CPopulation::PedMICanBeCreatedAtThisAttractor(pPed->GetModelIndex(), m_pEffect->attr.q.m_scriptName))
@@ -3289,8 +3279,6 @@ bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
         pPed->m_pMyVehicle->pDriver)
         return false;
-    if (pPed->GetPedType() == PEDTYPE_COP)
-        CCrime::ReportCrime(CRIME_TARGET_COP, pPed, FindPlayerPed());
     return true;
 }
 

@@ -117,6 +117,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Network\netcheckpoints.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="Network\actorpool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -1229,6 +1232,9 @@
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Network\netcheckpoints.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="Network\actorpool.h">
       <Filter>Network</Filter>
     </ClInclude>

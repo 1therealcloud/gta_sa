@@ -100,6 +100,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Network\netcheckpoints.cpp" />
     <ClCompile Include="Network\actorpool.cpp" />
     <ClCompile Include="Network\gangzonepool.cpp" />
     <ClCompile Include="Network\gui_stubs.cpp" />
@@ -475,6 +476,7 @@
     <ClCompile Include="win\protCheck.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Network\netcheckpoints.h" />
     <ClInclude Include="Network\actorpool.h" />
     <ClInclude Include="Network\gangzonepool.h" />
     <ClInclude Include="Network\guiinterface.h" />

@@ -1492,9 +1492,6 @@ void CStats::UpdateRespectStat(bool8 reset)
     if (Respect_Total < 0.0f)
         Respect_Total = 0.0f;
 
-    if (CCheat::IsCheatActive(CCheat::RESPECT_CHEAT))
-        Respect_Total = 1000.0f;
-
     if ((Int32)oldRespect_Total != (Int32)Respect_Total)
     {
         SetStatValue(RESPECT_TOTAL, Respect_Total);
@@ -1571,9 +1568,6 @@ void CStats::UpdateSexAppealStat()
     if (Sex_Appeal_Total < 0.0f)
         Sex_Appeal_Total = 0.0f;
     else if (Sex_Appeal_Total > 1000.0f)
-        Sex_Appeal_Total = 1000.0f;
-
-    if (CCheat::IsCheatActive(CCheat::SEXAPPEAL_CHEAT))
         Sex_Appeal_Total = 1000.0f;
 
     SetStatValue(SEX_APPEAL, Sex_Appeal_Total);
@@ -1821,7 +1815,7 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
     int32 nWeaponIndex = nStatIndex - WEAPONTYPE_PISTOL_SKILL;
     float fOldSkill = GetStatValue(nStatIndex);
 
-    if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < 1000.0f)
+    if (fOldSkill < 1000.0f)
     {
         // the skill's STAT_INC_*_SKILL and STAT_TIMELIMIT_*_SKILL rows, by weapon index here where Android counts back
         // from nStatIndex (- 57 and - 23), and the miss first

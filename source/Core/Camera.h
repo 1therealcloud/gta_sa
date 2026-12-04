@@ -374,17 +374,11 @@ public:
                                     float SpeedVarDesired);
     void Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                float SpeedVarDesired);
-    void Process_Cam_TwoPlayer_InCarAndShooting();
     void ProcessPedsDeadBaby();
-    void Process_Cam_TwoPlayer();
-    void Process_Cam_TwoPlayer_Separate_Cars();
-    void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool ProcessDWBustedCam1(class CPed *pHandyCopPointer, bool bIsFirstTime);
     bool GetLookOverShoulderPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     bool GetLookAlongGroundPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
-    bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
-    void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
     bool Process_DW_HeliChaseCam(bool bCheckValid);
     bool Process_DW_BirdyCam(bool bCheckValid);
@@ -403,7 +397,6 @@ public:
                               float SpeedVarDesired, bool bScriptSetAngles);
     void Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                               float SpeedVarDesired, bool bScriptSetAngles);
-    CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
     // Was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
@@ -799,9 +792,6 @@ public:
     void ProcessObbeCinemaCameraPed();
     void StartTransition(Int16 Mode);
     void StartTransitionWhenNotFinishedInter(Int16 Mode);
-    void StartCooperativeCamMode();
-    void StopCooperativeCamMode();
-    void AllowShootingWith2PlayersInCar(bool bArg);
     void UpdateAimingCoors(const CVector &NewAimingCoors);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);

@@ -808,32 +808,11 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     float maxAccel = CTimer::GetTimeStep() * PLAYER_MOVE_BLEND_ACCEL;
     uint32 nBreakOutCommand = 0;
 
-    if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
-    {
-        moveBlendRatio = vec2dStickVector.Magnitude();
-        if (moveBlendRatio > 0.0f)
-        {
-            float fStickAngle =
-                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
-                TheCamera.Orientation;
-            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
-            if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
-            {
-                vec2dStickVector.x =
-                    moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
-                vec2dStickVector.y =
-                    -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
-            }
-            else
-                vec2dStickVector = CVector2D(0.0f, 0.0f);
-        }
-    }
     // PC's mouse aiming where Android tests for a keyboard
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
     // libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1072, no main-file row at the
     // member's column; an r15c splice of the member adds one); with the getter cl 13 is 1151 bytes off from +20
-    else if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
+    if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         moveBlendRatio = vec2dStickVector.Magnitude();
         if (moveBlendRatio > 0.0f)
@@ -996,8 +975,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2dStickVector(0.0f, 0.0f);
-    if (pGunTask->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON) &&
-        !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    if (pGunTask->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
     {
         // Android leaves the stick at 0 here
         if (TheCamera.Using1stPersonWeaponMode())
@@ -1006,42 +984,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
     else
         vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
     vec2dStickVector /= PAD_STICK_RANGE;
-
-    if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
-    {
-        float moveBlendRatio = vec2dStickVector.Magnitude();
-        if (moveBlendRatio > 0.0f)
-        {
-            float fStickAngle =
-                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
-                TheCamera.Orientation;
-            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
-            if (pPlayerPed->GetWeaponLockOnTarget())
-            {
-                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
-                    moveBlendRatio = 0.0f;
-                vec2dStickVector.x =
-                    moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
-                vec2dStickVector.y =
-                    -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
-            }
-            else
-            {
-                pPlayerPed->m_fDesiredHeading = fStickAngle;
-                CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
-                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
-                    moveBlendRatio = 0.0f;
-                vec2dStickVector.x = 0.0f;
-                vec2dStickVector.y = -moveBlendRatio;
-            }
-        }
-        if (pPlayerPed->GetWeaponLockOnTarget())
-        {
-            CVector vecToTarget = pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition();
-            pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
-        }
-    }
 
     float fTempMag = vec2dStickVector.Magnitude();
     if (fTempMag > 1.0f)
@@ -1123,26 +1065,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
     // PC aims only with the target button
     else if (pPad->GetTarget() && !pPlayerPed->GetWeapon()->IsTypeMelee())
     {
-        if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
-        {
-            float fStickAngle =
-                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
-                TheCamera.Orientation;
-            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
-            if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
-                moveBlendRatio = 0.0f;
-            vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
-            vec2dStickVector.y =
-                -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
-            if (pPlayerPed->GetWeaponLockOnTarget())
-            {
-                CVector vecToTarget = pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition();
-                pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
-            }
-            else
-                pPlayerPed->m_fDesiredHeading = fStickAngle;
-        }
         pDuckTask->ControlDuckMove(vec2dStickVector);
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
     }
@@ -1155,9 +1077,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
                 TheCamera.Orientation;
             fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
             pPlayerPed->m_fDesiredHeading = fStickAngle;
-            if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(
-                    pPlayerPed, CVector(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f), 0.0f))
-                moveBlendRatio = 0.0f;
         }
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
         pDuckTask->ControlDuckMove(CVector2D(0.0f, -moveBlendRatio));
@@ -1198,19 +1117,13 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
             CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
         fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
         pPlayerPed->m_fDesiredHeading = fStickAngle;
-        if (CGameLogic::IsPlayerAllowedToGoInThisDirection(
-                pPlayerPed, CVector(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f), 0.0f))
-        {
-            float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
-                pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
-            else if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio < -maxAccel)
-                pPlayerPed->GetPlayerData()->m_moveBlendRatio -= maxAccel;
-            else
-                pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
-        }
+        float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
+        if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
+            pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
+        else if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio < -maxAccel)
+            pPlayerPed->GetPlayerData()->m_moveBlendRatio -= maxAccel;
         else
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+            pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
     }
     else
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
@@ -1608,51 +1521,6 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     case SWIM_BREAST:
     case SWIM_CRAWL:
     {
-        bool b2PlayerControls = false;
-        if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
-        {
-            b2PlayerControls = true;
-            if (moveBlendRatio > 0.0f)
-            {
-                float fStickAngle =
-                    CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2DStickVector.x, vec2DStickVector.y);
-                fStickAngle = fStickAngle - TheCamera.Orientation;
-                fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-                CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
-
-                if (fStickAngle > pPlayerPed->m_fCurrentHeading + PI)
-                    fStickAngle -= TWOPI;
-                else if (fStickAngle < pPlayerPed->m_fCurrentHeading - PI)
-                    fStickAngle += TWOPI;
-
-                fStickAngle -= pPlayerPed->m_fCurrentHeading;
-                if (fStickAngle > 1.0f)
-                    fStickAngle = 1.0f;
-                else if (fStickAngle < -1.0f)
-                    fStickAngle = -1.0f;
-
-                pPlayerPed->m_fDesiredHeading =
-                    pPlayerPed->m_fCurrentHeading + CTimer::GetTimeStep() * SWIM_HEADING_RATE_2PLAYER * fStickAngle;
-                if (pPlayerPed->m_fDesiredHeading > PI)
-                    pPlayerPed->m_fDesiredHeading -= TWOPI;
-                else if (pPlayerPed->m_fDesiredHeading < -PI)
-                    pPlayerPed->m_fDesiredHeading += TWOPI;
-
-                if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
-                {
-                    vec2DStickVector.x =
-                        moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
-                    vec2DStickVector.y =
-                        -moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward());
-                }
-                else
-                {
-                    moveBlendRatio = 0.0f;
-                    vec2DStickVector.x = 0.0f;
-                    vec2DStickVector.y = 0.0f;
-                }
-            }
-        }
 
         if (CCamera::m_bUseMouse3rdPerson)
         {
@@ -1683,22 +1551,19 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         }
         else if (moveBlendRatio > 0.0f)
         {
-            if (!b2PlayerControls)
-            {
-                pPlayerPed->m_fDesiredHeading += CTimer::GetTimeStep() * SWIM_HEADING_RATE * vec2DStickVector.x;
-                if (pPlayerPed->m_fDesiredHeading > PI)
-                    pPlayerPed->m_fDesiredHeading -= TWOPI;
-                else if (pPlayerPed->m_fDesiredHeading < -PI)
-                    pPlayerPed->m_fDesiredHeading += TWOPI;
+            pPlayerPed->m_fDesiredHeading += CTimer::GetTimeStep() * SWIM_HEADING_RATE * vec2DStickVector.x;
+            if (pPlayerPed->m_fDesiredHeading > PI)
+                pPlayerPed->m_fDesiredHeading -= TWOPI;
+            else if (pPlayerPed->m_fDesiredHeading < -PI)
+                pPlayerPed->m_fDesiredHeading += TWOPI;
 
-                if (m_nSwimState == SWIM_IDLE)
-                    moveBlendRatio = -vec2DStickVector.y;
-                else if (vec2DStickVector.y > 0.0f)
-                    moveBlendRatio -= vec2DStickVector.y;
+            if (m_nSwimState == SWIM_IDLE)
+                moveBlendRatio = -vec2DStickVector.y;
+            else if (vec2DStickVector.y > 0.0f)
+                moveBlendRatio -= vec2DStickVector.y;
 
-                if (moveBlendRatio < 0.0f)
-                    moveBlendRatio = 0.0f;
-            }
+            if (moveBlendRatio < 0.0f)
+                moveBlendRatio = 0.0f;
 
             float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
             if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)

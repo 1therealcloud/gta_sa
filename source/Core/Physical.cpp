@@ -2866,17 +2866,6 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                     pPhysical->ApplyFrictionForce(-0.3f * vecForceB, vecOffsetB);
             }
 
-            if (CCheat::IsCheatActive(CCheat::SUPERPOWERCAR_CHEAT))
-            {
-                if (FindPlayerVehicle() == this && pPhysical->GetIsTypeVehicle() &&
-                    ((CVehicle *)pPhysical)->GetVehicleCreatedBy() != MISSION_VEHICLE)
-                    pPhysical->m_nPhysicalFlags.bDoGravity = false;
-
-                if (FindPlayerVehicle() == pPhysical && GetIsTypeVehicle() &&
-                    ((CVehicle *)this)->GetVehicleCreatedBy() != MISSION_VEHICLE)
-                    m_nPhysicalFlags.bDoGravity = false;
-            }
-
             if (!m_nPhysicalFlags.bInfiniteMass)
                 ApplyForce(vecForceA, vecOffsetA, true);
 

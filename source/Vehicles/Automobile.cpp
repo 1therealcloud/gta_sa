@@ -2006,12 +2006,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 }
             }
 
-            if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && GetDamageEntity() &&
-                GetDamageEntity() == FindPlayerVehicle())
-            {
-                BlowUpCar(GetDamageEntity(), false);
-            }
-            else if (m_nHealth <= 0 && OldHealth > 0)
+            if (m_nHealth <= 0 && OldHealth > 0)
             {
                 m_nHealth = 1.0f;
 
@@ -2108,15 +2103,6 @@ void CAutomobile::TellPlaneToGoToCoors(float TargetX, float TargetY, float Targe
 
 void CAutomobile::ProcessFlyingCarStuff()
 {
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
-    {
-        if (CCheat::IsCheatActive(CCheat::FLYINGCARS_CHEAT) && GetMoveSpeed().Magnitude() > 0.0f &&
-            CTimer::GetTimeStep() > 0.0f)
-        {
-            FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
-                          FLYING_CONTROL_FROM_PAD);
-        }
-    }
 }
 
 void CAutomobile::HideAllComps()
@@ -2730,7 +2716,7 @@ void CAutomobile::ProcessBuoyancy()
             m_nPhysicalFlags.bIsInWater = false;
             m_nVehicleFlags.bIsDrowning = false;
         }
-        else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX) &&
+        else if (GetModelIndex() == MODEL_VORTEX &&
                  GetStatus() == STATUS_PLAYER && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
         {
             m_nPhysicalFlags.bIsInWater = false;
@@ -2934,13 +2920,7 @@ void CAutomobile::ProcessControl()
         }
     }
 
-    if (CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT) && GetStatus() == STATUS_PLAYER &&
-        (GetModelIndex() == MODEL_TAXI || GetModelIndex() == MODEL_CABBIE))
-    {
-        nCarFlags += PROCCONT_TAXI_BOOST;  // taxi boost: nitro, boost jump (horn) and no horn
-    }
-
-    if (CCheat::IsCheatActive(CCheat::NITRO_CHEAT) || (nCarFlags & PROCCONT_TAXI_BOOST))
+    if (nCarFlags & PROCCONT_TAXI_BOOST)
     {
         hFlagsLocal |= HF_NOS_INSTALLED;
         m_nNitroBoosts = NITRO_INFINITE_BOOSTS;
@@ -3053,16 +3033,7 @@ void CAutomobile::ProcessControl()
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
         }
-        else if (GetModelIndex() == MODEL_VORTEX ||
-                 CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
-                     ((m_aWheelRatios[FRONT_LEFT_WHEEL] < 1.0f &&
-                       m_aWheelColPoints[FRONT_LEFT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                      (m_aWheelRatios[REAR_LEFT_WHEEL] < 1.0f &&
-                       m_aWheelColPoints[REAR_LEFT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                      (m_aWheelRatios[FRONT_RIGHT_WHEEL] < 1.0f &&
-                       m_aWheelColPoints[FRONT_RIGHT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                      (m_aWheelRatios[REAR_RIGHT_WHEEL] < 1.0f &&
-                       m_aWheelColPoints[REAR_RIGHT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+        else if (GetModelIndex() == MODEL_VORTEX)
         {
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
@@ -3114,7 +3085,7 @@ void CAutomobile::ProcessControl()
         HydraulicControl();
     }
     // PC's: the taxi boost jumps too, and doesn't get hydraulics
-    else if ((CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) || (nCarFlags & PROCCONT_TAXI_BOOST)) &&
+    else if ((nCarFlags & PROCCONT_TAXI_BOOST) &&
              GetStatus() == STATUS_PLAYER && m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
     {
         BoostJumpControl();
@@ -3319,7 +3290,7 @@ void CAutomobile::ProcessControl()
         uint8 nDriveForceCheat = 0;
         if ((hFlagsLocal & HF_NOS_INSTALLED) && m_fTyreTemp < 0.0f)
             nDriveForceCheat = 2;
-        else if ((nCarFlags & PROCCONT_EXTRA_GRIP) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+        else if (nCarFlags & PROCCONT_EXTRA_GRIP)
             nDriveForceCheat = 1;
 
         fDriveForce = 0.0f;
@@ -3347,18 +3318,16 @@ void CAutomobile::ProcessControl()
         fAdhesiveScalar /= nNumWheels;
         fAdhesiveScalar /= m_fMassMultiplier;
 
-        if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
-            fAdhesiveScalar *= 4.0f;
-        else if (GetModelIndex() == MODEL_VORTEX && ((CPlane *)this)->m_fThrottleControl == 0.0)
+        if (GetModelIndex() == MODEL_VORTEX && ((CPlane *)this)->m_fThrottleControl == 0.0)
             fAdhesiveScalar *= 4.0f;
 
         if (this != FindPlayerVehicle())
         {
-            if ((nCarFlags & PROCCONT_EXTRA_GRIP) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+            if (nCarFlags & PROCCONT_EXTRA_GRIP)
             {
                 fAdhesiveScalar *= 1.2f;
                 fDriveForce *= 1.4f;
-                if ((nCarFlags & PROCCONT_MORE_GRIP) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+                if (nCarFlags & PROCCONT_MORE_GRIP)
                 {
                     fAdhesiveScalar *= 1.3f;
                     fDriveForce *= 1.4f;
@@ -3432,8 +3401,7 @@ void CAutomobile::ProcessControl()
 
         if (GetStatus() == STATUS_PLAYER)
         {
-            ProcessSirenAndHorn(!(hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
-                                !CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) && !(nCarFlags & PROCCONT_TAXI_BOOST));
+            ProcessSirenAndHorn(!(hFlagsLocal & HF_HYDRAULICS_INSTALLED) && !(nCarFlags & PROCCONT_TAXI_BOOST));
         }
         else if (!IsAlarmActivated())
         {
@@ -3648,16 +3616,7 @@ void CAutomobile::ProcessControl()
                             m_aRatioHistory[FRONT_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT ||
                             m_aRatioHistory[REAR_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT)
                         {
-                            if (GetModelIndex() == MODEL_VORTEX ||
-                                CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
-                                    ((m_aRatioHistory[FRONT_LEFT_WHEEL] < 1.0f &&
-                                      m_aWheelColPoints[FRONT_LEFT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                     (m_aRatioHistory[REAR_LEFT_WHEEL] < 1.0f &&
-                                      m_aWheelColPoints[REAR_LEFT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                     (m_aRatioHistory[FRONT_RIGHT_WHEEL] < 1.0f &&
-                                      m_aWheelColPoints[FRONT_RIGHT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                     (m_aRatioHistory[REAR_RIGHT_WHEEL] < 1.0f &&
-                                      m_aWheelColPoints[REAR_RIGHT_WHEEL].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+                            if (GetModelIndex() == MODEL_VORTEX)
                             {
                                 m_nNoOfStaticFrames = 0;
                             }
@@ -3732,7 +3691,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         nProcContFlags |= PROCCONT_EXTRA_GRIP;
     }
 
-    if ((nProcContFlags & PROCCONT_EXTRA_GRIP) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+    if (nProcContFlags & PROCCONT_EXTRA_GRIP)
     {
         m_vecCOM.z = -m_fHeightAboveRoad + 0.3f * m_fSuspensionLength[FRONT_LEFT_WHEEL];
     }
@@ -4590,7 +4549,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
             2.0f * CMaths::Abs(posn.y));
         matrix.RotateY(fTiltAngle);
     }
-    else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX) &&
+    else if (GetModelIndex() == MODEL_VORTEX &&
              m_aRatioHistory[nWheelNumber] < BILLS_EXTENSION_LIMIT && !m_nVehicleFlags.bIsDrowning)
     {
         if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_TILT))
@@ -4670,11 +4629,6 @@ void CAutomobile::PreRender()
     UInt8 Red1, Green1, Blue1, Red2, Green2, Blue2;
 
     CVehicle::PreRender();
-
-    if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT))
-    {
-        DoHoverSuspensionRatios();
-    }
 
     CColModel &colModel = GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
@@ -5379,23 +5333,7 @@ void CAutomobile::Render()
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)1);
 
-    if (CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-    {
-        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RR]));
-        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]));
-
-        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RF]));
-        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]));
-
-        if (m_aCarNodes[CAR_WHEEL_RM])
-            RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]));
-        if (m_aCarNodes[CAR_WHEEL_LM])
-            RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]));
-    }
-    else
-    {
-        CVehicle::Render();
-    }
+    CVehicle::Render();
 
     if (GetModelIndex() == MODEL_RHINO)
     {
@@ -5852,17 +5790,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         }
     }
 
-    if (GetGasPedal() > 0.0f && this->pDriver &&
-        !CGameLogic::IsPlayerAllowedToGoInThisDirection((CPlayerPed *)pDriver, GetMatrix().GetForward(), 0.0f))
-    {
-        SetGasPedal(0.0f);
-    }
-    if (GetGasPedal() < 0.0f && this->pDriver &&
-        !CGameLogic::IsPlayerAllowedToGoInThisDirection((CPlayerPed *)pDriver, GetMatrix().GetForward() * -1.0f, 0.0f))
-    {
-        SetGasPedal(0.0f);
-    }
-
     fSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
 
     SetSteerAngle(fSteerSquared * DEGTORAD(pHandling->fSteeringLock));
@@ -5929,7 +5856,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         ComedyControlsState = 0;
     }
 
-    if ((CPad::GetPad(0)->DisablePlayerControls && CGameLogic::SkipState != CGameLogic::SK_FADEOUT) ||
+    if (CPad::GetPad(0)->DisablePlayerControls ||
         CPad::GetPad(0)->bApplyBrakes)
     {
         SetBrakePedal(1.0f);
@@ -7979,7 +7906,7 @@ void CAutomobile::ProcessSuspension()
                     fSusForce *= 1.0f + 0.25f * CMaths::Abs(((CPlane *)this)->m_fThrottleControl);
                 }
 
-                if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX)
+                if (GetModelIndex() == MODEL_VORTEX)
                     ApplySpringCollision(fSusForce, aWheelDirections[i], aWheelOffsets[i], aWheelRatios[i], fSusBias,
                                          aWheelSpringForces[i]);
                 else

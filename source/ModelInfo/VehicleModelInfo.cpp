@@ -1652,21 +1652,12 @@ void CVehicleModelInfo::SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uin
 
 void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
 {
-    if (m_numPossibleColours == 0 || CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT))
+    if (m_numPossibleColours == 0)
     {
         col1 = 0;
         col2 = 0;
         col3 = 0;
         col4 = 0;
-        return;
-    }
-
-    if (CCheat::IsCheatActive(CCheat::PINKCARS_CHEAT))
-    {
-        col1 = VEHICLE_COLOUR_PINK;
-        col2 = VEHICLE_COLOUR_PINK;
-        col3 = VEHICLE_COLOUR_PINK;
-        col4 = VEHICLE_COLOUR_PINK;
         return;
     }
 

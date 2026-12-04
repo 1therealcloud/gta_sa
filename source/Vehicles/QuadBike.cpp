@@ -331,11 +331,6 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                                                                       DEGTORAD(pHandling->fSteeringLock));
 
             DoDriveByShootings();
-
-            if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT))
-            {
-                DoHoverSuspensionRatios();
-            }
         }
     }
 

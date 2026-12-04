@@ -120,8 +120,7 @@ void CEntryExitManager::Shutdown()
 
 void CEntryExitManager::Update()
 {
-    bool bDisabled = CPad::GetPad(0)->IsDisabled() ||
-                     CGameLogic::IsCoopGameGoingOn() || ms_bDisabled;
+    bool bDisabled = CPad::GetPad(0)->IsDisabled() || ms_bDisabled;
 
     if (ms_exitEnterState == EE_DOING_NOTHING)
     {

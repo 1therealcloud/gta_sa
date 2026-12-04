@@ -493,27 +493,6 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
                     MAX(m_fAmbienceFrequencyScalingFactor - 0.25f, fWaterAmbienceFrequencyScalingFactor);
             }
         }
-        else if (CGameLogic::LaRiotsActiveHere() && CGame::currArea == AREA_MAIN_MAP)
-        {
-            if (!IsAmbienceTrackActive())
-            {
-                m_RequestedSettings.TrackID = AUDIO_TRACK_AMBIENCE_RIOT;
-                m_nAmbienceStatus = AMBIENCE_STARTING;
-                m_fAmbienceVolume = -34.0f;
-                m_fAmbienceFrequencyScalingFactor = 1.0f;
-            }
-            else if (m_RequestedSettings.TrackID != AUDIO_TRACK_AMBIENCE_RIOT)
-            {
-                if (m_fAmbienceVolume > -40.0f)
-                    m_fAmbienceVolume -= 0.4f;
-                else
-                    StopAmbienceTrack();
-            }
-            else
-            {
-                m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, -12.0f);
-            }
-        }
         else if (IsAmbienceTrackActive())
         {
             if (m_RequestedSettings.TrackID == AUDIO_TRACK_AMBIENCE_WATER)

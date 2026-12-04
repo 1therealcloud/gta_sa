@@ -99,8 +99,6 @@ public:
     bool IsTypeMelee() const;
     bool IsType2Handed();
     bool IsTypeProjectile();
-    bool CanBeUsedFor2Player();
-    static bool CanBeUsedFor2Player(eWeaponType WeaponType);
     // libGTASA's DWARF declares this (Weapon.h:102); no libGTASA unit defines it
     void SetWeaponState(eWeaponState);
     bool HasWeaponAmmoToBeUsed();

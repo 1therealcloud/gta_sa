@@ -742,19 +742,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
                     else
                         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_GET_IN, pPed);
                 }
-                else if (m_pDraggedPed && m_pDraggedPed->IsPlayer() &&
-                         CGameLogic::SkipState == CGameLogic::SK_FADEOUT)
-                {
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
-                    if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(m_pDraggedPed))
-                    {
-                        CEventLeaderQuitEnteringCarAsDriver *pEventLeaderExitedCarAsDriver =
-                            new CEventLeaderQuitEnteringCarAsDriver;
-                        CEventGroupEvent eventGroupEvent(m_pDraggedPed, pEventLeaderExitedCarAsDriver);
-                        pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                    }
-                }
                 else if (m_pDraggedPed)
                 {
                     pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT, pPed);
@@ -1072,54 +1059,38 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
             if (m_pDraggedPed)
                 REGISTER_REFERENCE(m_pDraggedPed, (CEntity **)&m_pDraggedPed);
 
-            if (m_pDraggedPed && m_pDraggedPed->IsPlayer() && CGameLogic::SkipState == CGameLogic::SK_FADEOUT)
-            {
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
-                if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(m_pDraggedPed))
-                {
-                    CEventLeaderQuitEnteringCarAsDriver *pEventLeaderExitedCarAsDriver =
-                        new CEventLeaderQuitEnteringCarAsDriver;
-                    CEventGroupEvent eventGroupEvent(m_pDraggedPed, pEventLeaderExitedCarAsDriver);
-                    pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                }
-                return pNextSubTask;
-            }
+            // CAR_WINDSCREEN: one more door number bikes have, flagged as the driver's (ComputeDoorFlag). PC tests
+            // both in one condition, where Android has two branches that drag the ped out
+            if (!m_bQuitAfterDraggingPedOut && m_iTargetDoor == CAR_WINDSCREEN)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_GET_IN, pPed);
             else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT, pPed);
+
+            int nExitDoor;
+            if (m_iTargetDoor == CAR_WINDSCREEN && m_pTargetVehicle->pPassengers[0] == NULL)
+                nExitDoor = CAR_DOOR_LR;
+            else
+                nExitDoor = CAR_DOOR_LF;
+            m_pDraggedPed->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
+                new CTaskSimpleBikeJacked(m_pTargetVehicle, nExitDoor, m_iDraggedPedDownTime, pPed, true), true);
+
+            int iDownTimeOffset = ENTER_CAR_BIKE_PASSENGER_JACKED_DELAY;
+
+            if (m_pDraggedPed == m_pTargetVehicle->pDriver && m_pTargetVehicle->pPassengers[0])
             {
-                // CAR_WINDSCREEN: one more door number bikes have, flagged as the driver's (ComputeDoorFlag). PC tests
-                // both in one condition, where Android has two branches that drag the ped out
-                if (!m_bQuitAfterDraggingPedOut && m_iTargetDoor == CAR_WINDSCREEN)
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_GET_IN, pPed);
-                else
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT, pPed);
-
-                int nExitDoor;
-                if (m_iTargetDoor == CAR_WINDSCREEN && m_pTargetVehicle->pPassengers[0] == NULL)
-                    nExitDoor = CAR_DOOR_LR;
-                else
-                    nExitDoor = CAR_DOOR_LF;
-                m_pDraggedPed->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
-                    new CTaskSimpleBikeJacked(m_pTargetVehicle, nExitDoor, m_iDraggedPedDownTime, pPed, true), true);
-
-                int iDownTimeOffset = ENTER_CAR_BIKE_PASSENGER_JACKED_DELAY;
-
-                if (m_pDraggedPed == m_pTargetVehicle->pDriver && m_pTargetVehicle->pPassengers[0])
+                m_pTargetVehicle->pPassengers[0]->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
+                    new CTaskSimpleBikeJacked(m_pTargetVehicle, CAR_DOOR_LR,
+                                              m_iDraggedPedDownTime + iDownTimeOffset, pPed, false),
+                    true);
+                if (m_pTargetVehicle->pDriver == m_pDraggedPed)
                 {
-                    m_pTargetVehicle->pPassengers[0]->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
-                        new CTaskSimpleBikeJacked(m_pTargetVehicle, CAR_DOOR_LR,
-                                                  m_iDraggedPedDownTime + iDownTimeOffset, pPed, false),
-                        true);
-                    if (m_pTargetVehicle->pDriver == m_pDraggedPed)
+                    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
+                    if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(m_pDraggedPed))
                     {
-                        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
-                        if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(m_pDraggedPed))
-                        {
-                            CEventLeaderExitedCarAsDriver *pEventLeaderExitedCarAsDriver =
-                                new CEventLeaderExitedCarAsDriver;
-                            CEventGroupEvent eventGroupEvent(m_pDraggedPed, pEventLeaderExitedCarAsDriver);
-                            pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                        }
+                        CEventLeaderExitedCarAsDriver *pEventLeaderExitedCarAsDriver =
+                            new CEventLeaderExitedCarAsDriver;
+                        CEventGroupEvent eventGroupEvent(m_pDraggedPed, pEventLeaderExitedCarAsDriver);
+                        pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
                     }
                 }
             }
@@ -1162,20 +1133,8 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
         if (m_pDraggedPed)
             REGISTER_REFERENCE(m_pDraggedPed, (CEntity **)&m_pDraggedPed);
 
-        if (m_pDraggedPed && m_pDraggedPed->IsPlayer() && CGameLogic::SkipState == CGameLogic::SK_FADEOUT)
-        {
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
-            if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(m_pDraggedPed))
-            {
-                CEventLeaderQuitEnteringCarAsDriver *pEventLeaderExitedCarAsDriver =
-                    new CEventLeaderQuitEnteringCarAsDriver;
-                CEventGroupEvent eventGroupEvent(m_pDraggedPed, pEventLeaderExitedCarAsDriver);
-                pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-            }
-        }
-        else if (!m_bQuitAfterDraggingPedOut && (!m_pDraggedPed || CPedGroups::AreInSameGroup(m_pDraggedPed, pPed) ||
-                                                 m_pDraggedPed->m_nPedFlags.bDontDragMeOutCar))
+        if (!m_bQuitAfterDraggingPedOut && (!m_pDraggedPed || CPedGroups::AreInSameGroup(m_pDraggedPed, pPed) ||
+                                            m_pDraggedPed->m_nPedFlags.bDontDragMeOutCar))
         {
             if (m_pDraggedPed && m_bAsDriver && m_pTargetVehicle->IsDriver(m_pDraggedPed))
             {
@@ -3113,16 +3072,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
     {
         CPad *pPad = ((CPlayerPed *)pPed)->GetPadFromPlayer();
 
-        if (CCheat::IsCheatActive(CCheat::DRIVEBY_CHEAT) &&
-            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType != WEAPONTYPE_UNARMED &&
-            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed))
-        {
-            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, CAR_DRIVE_GANG_DRIVEBY_ABORT_RANGE,
-                                                      CAR_DRIVE_GANG_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
-            CEventScriptCommand eventScriptCommand(TASK_PRIORITY_PRIMARY, pTask, false);
-            pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
-        }
-
         // 570: the Streak's carriage
         if (pPed->m_pMyVehicle->GetModelIndex() != MODEL_STREAKC &&
             pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
@@ -3187,19 +3136,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
         }
         ProcessBopping(pPed, true);
 
-        if (pPed->IsPlayer() && CGameLogic::IsCoopGameGoingOn() &&
-            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType != WEAPONTYPE_UNARMED &&
-            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed) &&
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-        {
-            bool bRhsSeat = true;
-            if (m_pTargetVehicle->pPassengers[1] == pPed)
-                bRhsSeat = false;
-            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, CAR_DRIVE_GANG_DRIVEBY_ABORT_RANGE,
-                                                      CAR_DRIVE_GANG_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, bRhsSeat);
-            CEventScriptCommand eventScriptCommand(TASK_PRIORITY_PRIMARY, pTask, false);
-            pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
-        }
     }
 
     CEntity *pHoldingEntity = pPed->GetEntityThatThisPedIsHolding();

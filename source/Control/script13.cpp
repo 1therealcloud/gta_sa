@@ -201,20 +201,9 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_UP_SKIP_FOR_VEHICLE_FINISHED_BY_SCRIPT:
         CollectParameters(5);
-        vec.x = *(float *)&ScriptParams[0];
-        vec.y = *(float *)&ScriptParams[1];
-        vec.z = *(float *)&ScriptParams[2];
-        {
-            float fTemp = *(float *)&ScriptParams[3];
-
-            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[4]);
-
-            CGameLogic::SetUpSkip(vec, fTemp, false, pVehicle, true);
-        }
         return 0;
     case COMMAND_IS_SKIP_WAITING_FOR_SCRIPT_TO_FADE_IN:
-        LatestCmpFlagResult = CGameLogic::IsSkipWaitingForScriptToFadeIn();
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_FORCE_ALL_VEHICLE_LIGHTS_OFF:
         CollectParameters(1);
@@ -314,7 +303,6 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_SCRIPT_COOP_GAME:
         CollectParameters(1);
-        CGameLogic::bScriptCoopGameGoingOn = ScriptParams[0];
         return 0;
     case COMMAND_CREATE_USER_3D_MARKER:
         CollectParameters(4);
@@ -635,16 +623,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_UP_SKIP_FOR_SPECIFIC_VEHICLE:
         CollectParameters(5);
-        vec.x = *(float *)&ScriptParams[0];
-        vec.y = *(float *)&ScriptParams[1];
-        vec.z = *(float *)&ScriptParams[2];
-        {
-            float fTemp = *(float *)&ScriptParams[3];
-
-            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[4]);
-
-            CGameLogic::SetUpSkip(vec, fTemp, false, pVehicle, false);
-        }
         return 0;
     case COMMAND_GET_CAR_MODEL_VALUE:
         CollectParameters(1);
@@ -836,7 +814,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_DO_WEAPON_STUFF_AT_START_OF_2P_GAME:
-        CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(true);
         return 0;
     case COMMAND_SET_MENU_HEADER_ORIENTATION:
         return 0;

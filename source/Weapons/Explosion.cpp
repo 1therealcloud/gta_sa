@@ -773,9 +773,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
                 TheCamera.CamShake(fCamShake, vecExplosionPosition.x, vecExplosionPosition.y, vecExplosionPosition.z);
                 CPad::GetPad(0)->StartShake_Distance(300, 128, vecExplosionPosition.x, vecExplosionPosition.y,
                                                      vecExplosionPosition.z);
-                if (CGameLogic::IsCoopGameGoingOn())
-                    CPad::GetPad(1)->StartShake_Distance(300, 128, vecExplosionPosition.x, vecExplosionPosition.y,
-                                                         vecExplosionPosition.z);
             }
         }
 

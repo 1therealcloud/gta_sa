@@ -2586,8 +2586,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     }
     case COMMAND_SET_LA_RIOTS:
         CollectParameters(1);
-
-        gbLARiots = ScriptParams[0];
         return 0;
     case COMMAND_REMOVE_CHAR_FROM_GROUP:
         CollectParameters(1);
@@ -2746,8 +2744,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_TWO_PLAYER_CAMERA_MODE:
         CollectParameters(1);
-
-        TheCamera.StartCooperativeCamMode();
         return 0;
     case COMMAND_TASK_CAR_MISSION:
         CollectParameters(6);
@@ -3065,20 +3061,11 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_LIMIT_TWO_PLAYER_DISTANCE:
         CollectParameters(1);
-
-        CGameLogic::bLimitPlayerDistance = true;
-        CGameLogic::MaxPlayerDistance = *(float *)&ScriptParams[0];
         return 0;
     case COMMAND_RELEASE_TWO_PLAYER_DISTANCE:
-        CGameLogic::bLimitPlayerDistance = false;
         return 0;
     case COMMAND_SET_PLAYER_PLAYER_TARGETTING:
         CollectParameters(1);
-
-        if (ScriptParams[0])
-            CGameLogic::bPlayersCannotTargetEachother = false;
-        else
-            CGameLogic::bPlayersCannotTargetEachother = true;
         return 0;
     case COMMAND_CREATE_SCRIPT_GANG_ROADBLOCK:
         return 0;
@@ -3153,8 +3140,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_PLAYERS_CAN_BE_IN_SEPARATE_CARS:
         CollectParameters(1);
-
-        CGameLogic::bPlayersCanBeInSeparateCars = ScriptParams[0];
         return 0;
     case COMMAND_SWITCH_PLAYER_CROSSHAIR:
         return 0;

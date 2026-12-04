@@ -257,8 +257,6 @@ void CBoat::PreRender()
         if (m_aBoatNodes[BOAT_MOVING])
         {
             SetComponentRotation(m_aBoatNodes[BOAT_MOVING], ROT_AXIS_Z, m_fScan, true);
-            if (CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-                RpAtomicRender((RpAtomic *)GetFirstObject(m_aBoatNodes[BOAT_MOVING]));
         }
         m_fScan += CTimer::GetTimeStep() * 0.02f;
     }
@@ -573,11 +571,6 @@ void CBoat::ProcessControl()
             FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
                           FLYING_CONTROL_FROM_PAD);
     }
-    else if (CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
-    {
-        FlyingControl(FLIGHTMODEL_PLANE_GLIDER, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
-                      FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD);
-    }
 
     if (m_nBoatFlags.bLockedToXY)
     {
@@ -610,8 +603,7 @@ void CBoat::Render()
 {
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
-    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-        CVehicle::Render();
+    CVehicle::Render();
 
     if (GetModelIndex() == MODEL_SKIMMER)
         return;
@@ -704,15 +696,12 @@ void CBoat::Render()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
 
-    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+    RwMatrix TempMat;
+    GetMatrix().UpdateRwMatrix(&TempMat);
+    if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
     {
-        RwMatrix TempMat;
-        GetMatrix().UpdateRwMatrix(&TempMat);
-        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-            RwIm3DEnd();
-        }
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+        RwIm3DEnd();
     }
 
     bool bDoSecondPoly = false;  // unused
@@ -735,15 +724,12 @@ void CBoat::Render()
         RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
         RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
 
-        if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+        RwMatrix TempMat;
+        GetMatrix().UpdateRwMatrix(&TempMat);
+        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
         {
-            RwMatrix TempMat;
-            GetMatrix().UpdateRwMatrix(&TempMat);
-            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
-            {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-                RwIm3DEnd();
-            }
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+            RwIm3DEnd();
         }
     }
 

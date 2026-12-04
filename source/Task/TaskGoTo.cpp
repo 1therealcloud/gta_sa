@@ -2818,7 +2818,7 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed *pPed)
     if ((CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
          pVehicle->GetMoveSpeed().MagnitudeSqr() >
              WANDER_CHAT_MAX_PLAYER_CAR_SPEED * WANDER_CHAT_MAX_PLAYER_CAR_SPEED) ||
-        CStreaming::IsVeryBusy() || CGameLogic::LaRiotsActiveHere())
+        CStreaming::IsVeryBusy())
         return false;
 
     const CVector &vPedPos = pPed->GetPosition();

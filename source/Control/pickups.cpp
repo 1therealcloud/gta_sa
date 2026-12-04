@@ -908,8 +908,6 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                 ReturnValue = true;
                                 Remove();
                                 CHud::SetHelpMessage(NULL, true, false, false);
-                                CGameLogic::vec2PlayerStartLocation = FindPlayerCoors();
-                                CGameLogic::f2PlayerStartHeading = FindPlayerPed()->GetHeading();
                             }
                             else if (!bHelpMessageDisplayed)
                             {
@@ -1043,13 +1041,6 @@ bool CPickup::PickUpShouldBeInvisible()
 
     if (TheCamera.m_WideScreenOn && Type != PICKUP_ASSET_REVENUE && MI != MODEL_FIRE_EX)
         return true;
-
-    if (CGameLogic::IsCoopGameGoingOn())
-    {
-        eWeaponType weaponType = CPickups::WeaponForModel(MI);
-        if (!CWeapon::CanBeUsedFor2Player(weaponType))
-            return true;
-    }
 
     return false;
 }

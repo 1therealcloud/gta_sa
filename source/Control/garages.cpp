@@ -144,9 +144,6 @@ void CGarages::Update()
     Int32 Index;
     static UInt32 GarageToBeTidied = 0;
 
-    if (CGameLogic::IsCoopGameGoingOn())
-        return;
-
     bCamShouldBeOutside = false;
     pOldToGarageWeAreIn = TheCamera.pToGarageWeAreIn;
     TheCamera.pToGarageWeAreIn = NULL;

@@ -1181,15 +1181,8 @@ void CPedDamageResponseCalculator::AccountForPedArmour(CPed *pVictim, CPedDamage
 void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageResponse &damageResponse,
                                                       const bool bTriggerPainAudio)
 {
-    if (pVictim->IsPlayer() && CCheat::IsCheatActive(CCheat::BULLETPROOF_CHEAT) &&
-        m_eWeaponUsed < WEAPONTYPE_LAST_WEAPONTYPE)
-        return;
     float fOldHealth = pVictim->m_nHealth;
     damageResponse.m_bInstantKill = ComputeWillForceDeath(pVictim, damageResponse);
-    if (CCheat::IsCheatActive(CCheat::SUPERPUNCH_CHEAT) &&
-        (m_eWeaponUsed == WEAPONTYPE_UNARMED || m_eWeaponUsed == WEAPONTYPE_BRASSKNUCKLE ||
-         m_eWeaponUsed == WEAPONTYPE_PARACHUTE))
-        m_fRawDamage = pVictim->m_nHealth;
     if (!damageResponse.m_bInstantKill)
     {
         if (m_eWeaponUsed == WEAPONTYPE_FALL && m_bJumpedOutOfMovingCar)
@@ -1917,10 +1910,6 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             break;
         }
     }
-    if (CCheat::IsCheatActive(CCheat::SUPERPUNCH_CHEAT) &&
-        (m_eWeaponUsed == WEAPONTYPE_UNARMED || m_eWeaponUsed == WEAPONTYPE_BRASSKNUCKLE ||
-         m_eWeaponUsed == WEAPONTYPE_PARACHUTE))
-        fKnockDownForce *= 20.0f;
     if (fKnockDownForce > 0.0f && m_pInflictor)
     {
         CVector2D vec2DPedDist(m_pInflictor->GetPosition().x - pPed->GetPosition().x,

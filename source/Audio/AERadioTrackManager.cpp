@@ -2151,12 +2151,6 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
     {
         if (Station == RS_POLICE_BAND)
         {
-            // A plain test (RV): Android has `== true`, but libGTASA's one row 3155:7 and r15c's `cmp r0, #1` are
-            // the same for both, as LaRiotsActiveHere returns bool. cl 13 gives `cmp al, 1` for `== true` (or
-            // `== TRUE` or `== 1`), 3 bytes off at +c3, where PC has `test al, al`. `!= false` and `!= 0` give PC's
-            // bytes too (djb, #3403)
-            if (CGameLogic::LaRiotsActiveHere())
-                return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterTN);
             return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterGN);
         }
 

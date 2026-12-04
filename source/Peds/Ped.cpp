@@ -395,14 +395,6 @@ CPed::CPed(uint32 pedType)
 
     m_nPedFlags.bHasBeenRendered = false;
     m_nPedFlags.bIsDyingStuck = false;
-
-    if (CCheat::IsCheatActive(CCheat::EVERYBODYATTACKSPLAYER_CHEAT) && !IsPlayer())
-    {
-        m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(PEDTYPE_PLAYER1));
-        CEventAcquaintancePedHate event(FindPlayerPed());
-        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        GetPedIntelligence()->AddEvent(event, false);
-    }
 }
 
 // PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
@@ -4933,21 +4925,8 @@ void CPed::GiveWeaponWhenJoiningGang()
 {
     if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED && m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
     {
-        if (CCheat::IsCheatActive(CCheat::RECRUITME_AK47_CHEAT))
-        {
-            GiveDelayedWeapon(WEAPONTYPE_AK47, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_AK47, WEAPONSKILL_STD)->m_nWeaponSlot);
-        }
-        else if (CCheat::IsCheatActive(CCheat::RECRUITME_ROCKET_CHEAT))
-        {
-            GiveDelayedWeapon(WEAPONTYPE_ROCKETLAUNCHER, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_ROCKETLAUNCHER, WEAPONSKILL_STD)->m_nWeaponSlot);
-        }
-        else
-        {
-            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
-        }
+        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 200);
+        SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
     }
 }
 

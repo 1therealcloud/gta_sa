@@ -1659,13 +1659,6 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed *pPed)
             return false;
         }
     }
-    else if (pPed->IsPlayer() &&
-             !CGameLogic::IsPlayerAllowedToGoInThisDirection((CPlayerPed *)pPed, pPed->GetMatrix().GetForward(),
-                                                             JUMP_ALLOWED_DIRECTION_DIST))
-    {
-        pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
-        return false;
-    }
 
     CAnimBlendAssociation *pMoveAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_RUNFAST);
     if (!pMoveAnim || pMoveAnim->GetBlendAmount() < JUMP_MOVE_ANIM_MIN_BLEND)
@@ -1716,9 +1709,6 @@ void CTaskSimpleJump::Launch(CPed *pPed)
         fMinJumpSpeed *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_JUMP_SPEED);
         fJumpUpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_JUMP_SPEED);
     }
-
-    if (CCheat::IsCheatActive(CCheat::HIGHJUMP_CHEAT) && pPed->IsPlayer())
-        fJumpUpForce *= JUMP_HIGHJUMP_CHEAT_MULT;
 
     pPed->ApplyMoveForce(0.0f, 0.0f, fJumpUpForce);
 

@@ -499,7 +499,6 @@ public:
     // libGTASA DWARF: Frontend.cpp:1711 (was PrintRadioIcons, the label's name)
     void PrintRadioStationList();
     void PrintMap();
-    void PrintBrief();
     Int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value,
                         int seg_size);
     void SwitchMenuOnAndOff();
@@ -514,7 +513,6 @@ public:
     void Process();
     void UnloadTextures();
     void MessageScreen(const char *pMsg, bool bClearScreen, bool bLoadingScreen);
-    bool8 CheckMissionPackValidMenu();
     void UserInput();
     void DoSettingsBeforeStartingAGame();
     void AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu);

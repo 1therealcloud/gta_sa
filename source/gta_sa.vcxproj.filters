@@ -339,9 +339,6 @@
     <ClCompile Include="Control\autopilot.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\bridge.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\carai.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -375,16 +372,10 @@
     <ClCompile Include="Control\pedpath.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\phones.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\pickups.cpp">
       <Filter>Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\record.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\remote.cpp">
       <Filter>Control</Filter>
     </ClCompile>
       <Filter>Control</Filter>
@@ -432,12 +423,6 @@
       <Filter>Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\script9.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\scriptdebug.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\setpieces.cpp">
       <Filter>Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\shopping.cpp">
@@ -543,9 +528,6 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\Profile.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Core\ps2keyboard.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\PtrList.cpp">
@@ -896,12 +878,6 @@
     <ClCompile Include="Renderer\Coronas.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
-    <ClCompile Include="Renderer\credits.cpp">
-      <Filter>Renderer</Filter>
-    </ClCompile>
-    <ClCompile Include="Renderer\credits_overlay.cpp">
-      <Filter>Renderer</Filter>
-    </ClCompile>
     <ClCompile Include="Renderer\CustomCarPlateMgr.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
@@ -1119,9 +1095,6 @@
       <Filter>Vehicles</Filter>
     </ClCompile>
     <ClCompile Include="Vehicles\boat.cpp">
-      <Filter>Vehicles</Filter>
-    </ClCompile>
-    <ClCompile Include="Vehicles\cranes.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
     <ClCompile Include="Vehicles\DamageMgr.cpp">
@@ -1484,9 +1457,6 @@
     <ClInclude Include="Control\autopilot.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\bridge.h">
-      <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\carai.h">
       <Filter>Control</Filter>
     </ClInclude>
@@ -1523,16 +1493,10 @@
     <ClInclude Include="Control\pedpath.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\phones.h">
-      <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\pickups.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\record.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\remote.h">
       <Filter>Control</Filter>
     </ClInclude>
       <Filter>Control</Filter>
@@ -1544,9 +1508,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\script.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\setpieces.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\shopping.h">
@@ -1636,9 +1597,6 @@
     <ClInclude Include="Core\ModelIndices.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\MovieTool.h">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="Core\obrstr.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -1658,9 +1616,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\Profile.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\PS2Keyboard.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\PtrList.h">
@@ -1993,9 +1948,6 @@
     <ClInclude Include="Renderer\Coronas.h">
       <Filter>Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="Renderer\credits.h">
-      <Filter>Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="Renderer\CustomCarPlateMgr.h">
       <Filter>Renderer</Filter>
     </ClInclude>
@@ -2231,9 +2183,6 @@
       <Filter>Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="Vehicles\component.h">
-      <Filter>Vehicles</Filter>
-    </ClInclude>
-    <ClInclude Include="Vehicles\cranes.h">
       <Filter>Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="Vehicles\DamageMgr.h">

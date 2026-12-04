@@ -172,7 +172,6 @@
     <ClCompile Include="Collision\ColTriangle.cpp" />
     <ClCompile Include="Collision\TempColModels.cpp" />
     <ClCompile Include="Control\autopilot.cpp" />
-    <ClCompile Include="Control\bridge.cpp" />
     <ClCompile Include="Control\carai.cpp" />
     <ClCompile Include="Control\carctrl.cpp" />
     <ClCompile Include="Control\cheat.cpp" />
@@ -184,10 +183,8 @@
     <ClCompile Include="Control\onsctime.cpp" />
     <ClCompile Include="Control\pathfind.cpp" />
     <ClCompile Include="Control\pedpath.cpp" />
-    <ClCompile Include="Control\phones.cpp" />
     <ClCompile Include="Control\pickups.cpp" />
     <ClCompile Include="Control\record.cpp" />
-    <ClCompile Include="Control\remote.cpp" />
     <ClCompile Include="Control\restart.cpp" />
     <ClCompile Include="Control\Route.cpp" />
     <ClCompile Include="Control\script.cpp" />
@@ -203,8 +200,6 @@
     <ClCompile Include="Control\script7.cpp" />
     <ClCompile Include="Control\script8.cpp" />
     <ClCompile Include="Control\script9.cpp" />
-    <ClCompile Include="Control\scriptdebug.cpp" />
-    <ClCompile Include="Control\setpieces.cpp" />
     <ClCompile Include="Control\shopping.cpp" />
     <ClCompile Include="Control\stunts.cpp" />
     <ClCompile Include="Control\trafficlights.cpp" />
@@ -240,7 +235,6 @@
     <ClCompile Include="Core\player.cpp" />
     <ClCompile Include="Core\Pools.cpp" />
     <ClCompile Include="Core\Profile.cpp" />
-    <ClCompile Include="Core\ps2keyboard.cpp" />
     <ClCompile Include="Core\PtrList.cpp" />
     <ClCompile Include="Core\QuadTree.cpp" />
     <ClCompile Include="Core\Range2D.cpp" />
@@ -357,8 +351,6 @@
     <ClCompile Include="Renderer\clouds.cpp" />
     <ClCompile Include="Renderer\color.cpp" />
     <ClCompile Include="Renderer\Coronas.cpp" />
-    <ClCompile Include="Renderer\credits.cpp" />
-    <ClCompile Include="Renderer\credits_overlay.cpp" />
     <ClCompile Include="Renderer\CustomCarPlateMgr.cpp" />
     <ClCompile Include="Renderer\CustomRoadsignMgr.cpp" />
     <ClCompile Include="Renderer\Draw.cpp" />
@@ -436,7 +428,6 @@
     <ClCompile Include="Vehicles\Bike.cpp" />
     <ClCompile Include="Vehicles\Bmx.cpp" />
     <ClCompile Include="Vehicles\boat.cpp" />
-    <ClCompile Include="Vehicles\cranes.cpp" />
     <ClCompile Include="Vehicles\DamageMgr.cpp" />
     <ClCompile Include="Vehicles\door.cpp" />
     <ClCompile Include="Vehicles\Floater.cpp" />
@@ -558,7 +549,6 @@
     <ClInclude Include="Collision\StoredCollPoly.h" />
     <ClInclude Include="Collision\TempColModels.h" />
     <ClInclude Include="Control\autopilot.h" />
-    <ClInclude Include="Control\bridge.h" />
     <ClInclude Include="Control\carai.h" />
     <ClInclude Include="Control\carctrl.h" />
     <ClInclude Include="Control\cheat.h" />
@@ -571,14 +561,11 @@
     <ClInclude Include="Control\onsctime.h" />
     <ClInclude Include="Control\pathfind.h" />
     <ClInclude Include="Control\pedpath.h" />
-    <ClInclude Include="Control\phones.h" />
     <ClInclude Include="Control\pickups.h" />
     <ClInclude Include="Control\record.h" />
-    <ClInclude Include="Control\remote.h" />
     <ClInclude Include="Control\restart.h" />
     <ClInclude Include="Control\Route.h" />
     <ClInclude Include="Control\script.h" />
-    <ClInclude Include="Control\setpieces.h" />
     <ClInclude Include="Control\shopping.h" />
     <ClInclude Include="Control\trafficlights.h" />
     <ClInclude Include="Core\Accident.h" />
@@ -608,7 +595,6 @@
     <ClInclude Include="Core\Main.h" />
     <ClInclude Include="Core\ModelIds.h" />
     <ClInclude Include="Core\ModelIndices.h" />
-    <ClInclude Include="Core\MovieTool.h" />
     <ClInclude Include="Core\obrstr.h" />
     <ClInclude Include="Core\Pad.h" />
     <ClInclude Include="Core\Physical.h" />
@@ -616,7 +602,6 @@
     <ClInclude Include="Core\player.h" />
     <ClInclude Include="Core\Pools.h" />
     <ClInclude Include="Core\Profile.h" />
-    <ClInclude Include="Core\PS2Keyboard.h" />
     <ClInclude Include="Core\PtrList.h" />
     <ClInclude Include="Core\QuadTree.h" />
     <ClInclude Include="Core\Range2D.h" />
@@ -727,7 +712,6 @@
     <ClInclude Include="Renderer\clouds.h" />
     <ClInclude Include="Renderer\color.h" />
     <ClInclude Include="Renderer\Coronas.h" />
-    <ClInclude Include="Renderer\credits.h" />
     <ClInclude Include="Renderer\CustomCarPlateMgr.h" />
     <ClInclude Include="Renderer\CustomRoadsignMgr.h" />
     <ClInclude Include="Renderer\Draw.h" />
@@ -808,7 +792,6 @@
     <ClInclude Include="Vehicles\Bmx.h" />
     <ClInclude Include="Vehicles\Boat.h" />
     <ClInclude Include="Vehicles\component.h" />
-    <ClInclude Include="Vehicles\cranes.h" />
     <ClInclude Include="Vehicles\DamageMgr.h" />
     <ClInclude Include="Vehicles\door.h" />
     <ClInclude Include="Vehicles\Floater.h" />

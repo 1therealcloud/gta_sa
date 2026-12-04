@@ -353,10 +353,7 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
         CTimer::Stop();
         Char MissionTextToReload[8];
         TheText.GetNameOfLoadedMissionText(MissionTextToReload);
-        if (CGame::bMissionPackGame > 0)
-            TheText.Load(true);
-        else
-            TheText.Load(false);
+        TheText.Load(false);
         if (MissionTextToReload[0])
             TheText.LoadMissionText(MissionTextToReload);
         CTimer::Update();
@@ -1664,63 +1661,6 @@ void CMenuManager::PrintMap()
             DisplayHelperText("FEH_MPH");
     }
     InOptionsMenu = true;
-}
-
-// PC only: Android's is empty. The last four briefs, newest at the top, with arrows when there are more either way
-void CMenuManager::PrintBrief()
-{
-    CFont::SetColor(CRGBA(225, 225, 225, 255));
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    CFont::SetOrientation(FO_LEFT);
-    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-    // 0.7f squared (0x3efae147), one ulp under 0.49f
-    CFont::SetScaleLang(StretchX(0.7f * 0.7f), StretchY(0.7f));
-    CFont::SetWrapx(StretchX(560.0f));
-    CFont::SetDropShadowPosition(1);
-    CFont::SetJustify(false);
-
-    float y = 100.0f;
-    for (Int32 i = BriefDisplay; i >= BriefDisplay - (NUM_BRIEFS_SHOWN - 1); i--)
-    {
-        if (CMessages::PreviousBriefs[i].pMessage)
-        {
-            CMessages::InsertNumberInString(
-                CMessages::PreviousBriefs[i].pMessage, CMessages::PreviousBriefs[i].NumberToInsert,
-                CMessages::PreviousBriefs[i].NumberToInsert2, CMessages::PreviousBriefs[i].NumberToInsert3,
-                CMessages::PreviousBriefs[i].NumberToInsert4, CMessages::PreviousBriefs[i].NumberToInsert5,
-                CMessages::PreviousBriefs[i].NumberToInsert6, gGxtString);
-            CMessages::InsertStringInString(gGxtString, CMessages::PreviousBriefs[i].pShortMessage);
-            CMessages::InsertPlayerControlKeysInString(gGxtString);
-            CFont::PrintString(StretchX(70.0f), StretchY(y), gGxtString);
-            y += 70.0f;
-        }
-    }
-    CFont::SetJustify(false);
-
-    if (InOptionsMenu)
-    {
-        static UInt32 LastFlash;
-        // the brief history's arrows blink: they're drawn while this is set (the asm's label). A static here, as the
-        // original's .data has it between PrintStats's statics and DrawBackground's (8cdff9), not in the file's own
-        // section with FrontEndFilenames
-        static bool8 bBriefHistoryAllowedToUpdate = true;
-        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > BRIEF_ARROW_FLASH_TIME)
-        {
-            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
-            bBriefHistoryAllowedToUpdate = !bBriefHistoryAllowedToUpdate;
-        }
-        if (bBriefHistoryAllowedToUpdate)
-        {
-            if (BriefDisplay < BRIEF_DISPLAY_MAX && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
-                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(100.0f), StretchX(55.0f), StretchY(110.0f),
-                                         StretchX(45.0f), StretchY(110.0f), StretchX(50.0f), StretchY(100.0f),
-                                         CRGBA(225, 225, 225, 255));
-            if (BriefDisplay > NUM_BRIEFS_SHOWN - 1)
-                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(348.0f), StretchX(55.0f), StretchY(338.0f),
-                                         StretchX(45.0f), StretchY(338.0f), StretchX(50.0f), StretchY(348.0f),
-                                         CRGBA(225, 225, 225, 255));
-        }
-    }
 }
 
 Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length,

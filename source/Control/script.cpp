@@ -3222,39 +3222,10 @@ void CTheScripts::Init()
         EntitiesWaitingForScriptBrain[Counter].ScriptBrainIndex = -1;
     }
 
-    if (CGame::bMissionPackGame)
-    {
-        Int32 SizeRead = 0;
-
-        while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
-        {
-            CFileMgr::SetDirMyDocuments();
-
-            sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-            s_native gFileId = CFileMgr::OpenFile(gString, "rb");
-
-            if (gFileId > 0)
-            {
-                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, SIZE_MAIN_SCRIPT);
-                CFileMgr::CloseFile(gFileId);
-            }
-
-            if (SizeRead >= 1)
-            {
-                TheText.Load(false);
-            }
-        }
-
-        CFileMgr::SetDir("");
-    }
-
-    if (!CGame::bMissionPackGame)
-    {
-        CFileMgr::SetDir("data\\script");
-        s_native id = CFileMgr::OpenFile("main.scm", "rb");
-        CFileMgr::Read(id, (char *)ScriptSpace, SIZE_MAIN_SCRIPT);
-        CFileMgr::CloseFile(id);
-    }
+    CFileMgr::SetDir("data\\script");
+    s_native id = CFileMgr::OpenFile("main.scm", "rb");
+    CFileMgr::Read(id, (char *)ScriptSpace, SIZE_MAIN_SCRIPT);
+    CFileMgr::CloseFile(id);
 
     CFileMgr::SetDir("");
 
@@ -3294,10 +3265,7 @@ void CTheScripts::Init()
 
     ReadMultiScriptFileOffsetsFromScript();
 
-    if (!CGame::bMissionPackGame)
-    {
-        StreamedScripts.ReadStreamedScriptData();
-    }
+    StreamedScripts.ReadStreamedScriptData();
 
     FailCurrentMission = 0;
     ScriptPickupCycleIndex = 0;

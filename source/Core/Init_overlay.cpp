@@ -61,7 +61,6 @@
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
-#include "../Control/bridge.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
@@ -72,7 +71,6 @@
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/script.h"
-#include "../Control/setpieces.h"
 #include "../Control/shopping.h"
 #include "../Effects/fx.h"
 #include "../Event/Events.h"
@@ -85,7 +83,6 @@
 #include "../Renderer/birds.h"
 #include "../Renderer/clouds.h"
 #include "../Renderer/Coronas.h"
-#include "../Renderer/credits.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/CustomRoadsignMgr.h"
 #include "../Renderer/Draw.h"
@@ -104,7 +101,6 @@
 #include "../Task/cover.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
-#include "../Vehicles/cranes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterCreatures.h"
 #include "../Vehicles/WaterLevel.h"
@@ -344,7 +340,6 @@ bool CGame::Init1(const char *pDatFile)
     CCollision::Init();
     CBirds::Init();
     CEntryExitManager::Init();
-    CSetPieces::Init();
     CTheZones::Init();
     CUserDisplay::Init();
     CMessages::Init();
@@ -505,7 +500,6 @@ bool CGame::Init2(const char *pDatFile)
 
     CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
     CHeli::InitHelis();
-    CCranes::InitCranes();
 
     LoadingScreen(NULL, NULL, NULL);
 
@@ -525,8 +519,6 @@ bool CGame::Init2(const char *pDatFile)
     CRopes::Init();
     CWaterCannons::Init();
 
-    CBridge::Init();
-
     CPedGroups::Init();
 
     CInformFriendsEventQueue::Init();
@@ -535,7 +527,6 @@ bool CGame::Init2(const char *pDatFile)
 
     LoadingScreen(NULL, NULL, NULL);
 
-    CCredits::Init();
     CShopping::Init();
     LoadingScreen(NULL, NULL, NULL);
 

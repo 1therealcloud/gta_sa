@@ -84,7 +84,6 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
-#include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/ProjectileInfo.h"
@@ -492,7 +491,7 @@ void CCarCtrl::RemoveCarsIfThePoolGetsFull()
                 if (pVehicle)
                 {
                     if (!IsThisVehicleInteresting(pVehicle) && !pVehicle->m_nVehicleFlags.bIsLocked &&
-                        pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle))
+                        pVehicle->CanBeDeleted())
                     {
                         Dist = (TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude();
                         if (Dist < NearestDist)
@@ -533,8 +532,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         return;
     }
 
-    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
-        !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle))
+    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
     {
         if (pVehicle->m_nVehicleFlags.bFadeOut &&
             CVisibilityPlugins::GetClumpAlpha((RpClump *)pVehicle->GetRwObject()) == 0)

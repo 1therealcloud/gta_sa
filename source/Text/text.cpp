@@ -436,112 +436,6 @@ void CText::Load(bool8 bKeepMissionText)
 
     CFileMgr::SetDir("");
 
-    if (!bKeepMissionText && CGame::bMissionPackGame)
-    {
-        while (!bMissionTextIsLoaded && CGame::bMissionPackGame > 0)
-        {
-            if (FrontEndMenuManager.CheckMissionPackValidMenu())
-            {
-                CTimer::Suspend();
-                LoadMissionPackText();
-                CFileMgr::SetDir("");
-                CTimer::Resume();
-            }
-        }
-    }
-}
-
-void CText::LoadMissionPackText()
-{
-    // Found, MissionTextIndexToLoad and ReadTextDataFromMemoryCard are unused: libGTASA's DWARF (1249, 1252, 1257;
-    // const 0, -1, 0)
-    ChunkHeader Head;
-    Bool8 Found = FALSE;
-    Bool8 bReadKeyChunk, bReadTextChunk;
-    Char Filename[50];
-    Int16 MissionTextIndexToLoad = -1;
-    UInt16 IgnoreLoop;
-    UInt32 NumOfCharactersRead;
-    Char CharacterFromFile;
-    bool ReadTextDataFromMemoryCard = false;
-    UInt16 TempUInt16;
-
-    CMessages::ClearAllMessagesDisplayedByGame(true);
-
-    CFileMgr::SetDir("");
-
-    MissionTextKeyArray.Unload();
-    MissionTextData.Unload();
-
-    bMissionTextIsLoaded = false;
-    bReadKeyChunk = false;
-    bReadTextChunk = false;
-    memset(LoadedMissionTextName, 0, sizeof(LoadedMissionTextName));
-
-    CFileMgr::SetDirMyDocuments();
-    sprintf(Filename, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
-    s_native FileId = CFileMgr::OpenFile(Filename, "rb");
-
-    if (FileId <= 0)
-    {
-        bMissionTextIsLoaded = false;
-        return;
-    }
-
-    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != sizeof(UInt16))
-    {
-        bMissionTextIsLoaded = false;
-        return;
-    }
-
-    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != sizeof(UInt16))
-    {
-        bMissionTextIsLoaded = false;
-        return;
-    }
-
-    NumOfCharactersRead = GXT_HEADER_SIZE;
-
-    while (!bReadKeyChunk || !bReadTextChunk)
-    {
-        if (!ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false))
-        {
-            bMissionTextIsLoaded = false;
-            return;
-        }
-
-        if (Head.Size != 0)
-        {
-            if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
-            {
-                MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                bReadKeyChunk = true;
-            }
-            else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
-            {
-                MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                bReadTextChunk = true;
-            }
-            else
-            {
-                for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
-                {
-                    if (CFileMgr::Read(FileId, &CharacterFromFile, 1) != 1)
-                    {
-                        bMissionTextIsLoaded = false;
-                        return;
-                    }
-                    NumOfCharactersRead++;
-                }
-            }
-        }
-    }
-
-    MissionTextKeyArray.Update(MissionTextData.pBuffer);
-
-    strcpy(LoadedMissionTextName, "MPNAME");
-
-    bMissionTextIsLoaded = true;
 }
 
 void CText::GetNameOfLoadedMissionText(char *pStringToFill)
@@ -551,9 +445,6 @@ void CText::GetNameOfLoadedMissionText(char *pStringToFill)
 
 void CText::LoadMissionText(char *pMissionTextStem)
 {
-    if (CGame::bMissionPackGame)
-        return;
-
     ChunkHeader Head;
     UInt16 loop;
     Bool8 Found;
@@ -718,7 +609,7 @@ char *CText::Get(const char *Ident)
     if (Found)
         return pReturnText;
 
-    if ((CGame::bMissionPackGame && bMissionTextIsLoaded) || (bUsesMultipleTextChunks && bMissionTextIsLoaded))
+    if (bUsesMultipleTextChunks && bMissionTextIsLoaded)
     {
         pReturnText = MissionTextKeyArray.Search(Ident, &Found);
         if (Found)

@@ -7,7 +7,6 @@
 #include "weather.h"
 #include "../Core/TimeCycle.h"
 #include "../Collision/ColPoint.h"
-#include "../Control/bridge.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -1069,13 +1068,6 @@ void CEntity::ProcessLightsForEntity()
                         ApplyOnVersion = false;
                     break;
                 case FL_ALARM:
-                    if (CBridge::ShouldLightsBeFlashing())
-                    {
-                        if ((CTimer::GetTimeInMilliseconds() & 511) < 60)
-                        {
-                            ApplyOnVersion = true;
-                        }
-                    }
                     break;
                 case FL_ON_WHEN_RAINING:
                     if (CWeather::Rain > 0.0001f)

@@ -43,7 +43,6 @@
 #include "../Collision/ColAccel.h"
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/bridge.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
@@ -55,7 +54,6 @@
 #include "../Control/script.h"
 #include "../Scripts/Brains.h"
 #include "../Task/TaskAttack.h"
-#include "../Control/setpieces.h"
 #include "../Effects/fx.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
@@ -101,7 +99,6 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/WaterCreatures.h"
 #include "../Vehicles/WaterLevel.h"
-#include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../IOP/cdstream/CdStream.h"
@@ -112,17 +109,15 @@
 #include "../Renderer/StencilShadows.h"
 // MessageLoop
 #include "../win/osw.h"
-#include "MovieTool.h"
 
 class CAutomobile;
 class CBoat;
 
 // The file's .bss (b728e4-b72928), Android's definitions in Android's order. The original has the plain ones reversed
-// (gNumMemMoved to bMissionPackGame), then currArea to m_pWorkingMatrix2 in this order, the way cl lays out globals
+// (gNumMemMoved to currLevel), then currArea to m_pWorkingMatrix2 in this order, the way cl lays out globals
 // with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"); without one, Entity.h's
 // IsInCurrentArea, which reads currArea, would put it last. Android has none on them; the `= 0`s stand for what the PC
 // binary shows and neither binary can spell out. Nothing on PC reads gpCar and gpBoat (b72918, b7291c).
-uint8 CGame::bMissionPackGame;
 eLevelName CGame::currLevel;
 int32 CGame::currArea = 0;
 char CGame::aDatFile[32];
@@ -272,15 +267,11 @@ void CGame::Process()
         CGlass::Update();
         CCreepingFire::Update();
 
-        CSetPieces::Update();
-
         gFireManager.Update();
 
         CPopulation::Update();
 
         CWeapon::UpdateWeapons();
-
-        CCranes::UpdateCranes();
 
         CClouds::Update();
 
@@ -320,8 +311,6 @@ void CGame::Process()
         CCullZones::Update();
 
         CGameLogic::Update();
-
-        CBridge::Update();
 
         CCoronas::DoSunAndMoon();
         CCoronas::Update();

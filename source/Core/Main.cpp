@@ -52,8 +52,6 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/skidmarks.h"
 #include "../Control/script.h"
-// credits.h after script.h: CHeli's and CTheScripts' search-light counts (53d590/a0), then CCredits::Render (53d5b0)
-#include "../Renderer/credits.h"
 #include "user.h"
 #include "../Control/record.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -776,7 +774,6 @@ void Render2dStuffAfterFade()
 
     // Suppress the single-player upper-left brief-message window; big mission messages remain separate.
     RenderFontBuffer();
-    CCredits::Render();
 }
 
 // libGTASA's DWARF declares MultiPlayerMapDatFiles (4739, no location), as Android's text does. With no parameters
@@ -931,7 +928,6 @@ void Idle(void *param)
     DoFade();
 
     Render2dStuffAfterFade();
-    CCredits::Render();
 
     DoRWStuffEndOfFrame();
 }

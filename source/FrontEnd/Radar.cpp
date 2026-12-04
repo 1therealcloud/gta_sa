@@ -1914,26 +1914,7 @@ void CRadar::DrawMap()
             m_radarRange = RADAR_MIN_RANGE;
     }
 
-    if (!CGameLogic::IsCoopGameGoingOn())
-    {
-        vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
-    }
-    else
-    {
-        switch (CGameLogic::n2PlayerPedInFocus)
-        {
-        case 0:
-            vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
-            break;
-        case 1:
-            vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(1));
-            break;
-        default:
-            vec2DRadarOrigin =
-                CVector2D::ConvertTo2D((FindPlayerCentreOfWorldForMap(0) + FindPlayerCentreOfWorldForMap(1)) * 0.5f);
-            break;
-        }
-    }
+    vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
 
     if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_field24 != 1)
         DrawRadarMap();

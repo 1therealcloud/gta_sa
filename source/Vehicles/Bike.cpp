@@ -1302,7 +1302,7 @@ void CBike::ProcessControl()
 
         fDriveForce = pHandling->Transmission.CalculateDriveAcceleration(
             m_fGasPedal, m_nCurrentGear, m_fGearChangeCount, fSpeed, NULL, NULL, m_nDriveWheelsOnGround,
-            CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT));
+            false);
         fDriveForce /= m_fMassMultiplier;
 
         fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
@@ -2730,7 +2730,7 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
             m_fSteerAngle -= 0.03f;
     }
 
-    if (CPad::GetPad(0)->DisablePlayerControls && CGameLogic::SkipState != CGameLogic::SK_FADEOUT)
+    if (CPad::GetPad(0)->DisablePlayerControls)
     {
         SetBrakePedal(1.0f);
         SetIsHandbrakeOn(true);

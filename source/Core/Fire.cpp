@@ -923,50 +923,6 @@ void CFireManager::Update()
             m_Fires[i].ProcessFire();
     }
 
-    if (CGameLogic::LaRiotsActiveHere())
-    {
-        if (CTimer::GetTimeInMilliseconds() / FIRE_RIOT_INTERVAL !=
-            CTimer::GetPreviousTimeInMilliseconds() / FIRE_RIOT_INTERVAL)
-        {
-            float Angle = CGeneral::GetRandomNumberInRange(0.0f, TWOPI);
-            float distAway = CGeneral::GetRandomNumberInRange(FIRE_RIOT_MIN_DIST, FIRE_RIOT_MAX_DIST);
-            CVector Coors(CMaths::Sin(Angle) * distAway, CMaths::Cos(Angle) * distAway, FIRE_RIOT_HEIGHT);
-            Coors += TheCamera.GetPosition();
-
-            bool bGroundFound;
-            CEntity *pEnt;
-            Coors.z = CWorld::FindGroundZFor3DCoord(Coors.x, Coors.y, Coors.z, &bGroundFound, &pEnt);
-
-            CVector camToPt = Coors - TheCamera.GetPosition();
-            camToPt.Normalise();
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-            // contradicted: libGTASA's DWARF inlines DotProduct and CPlaceable::GetForward here
-            // (Fire.cpp:250) and has no Forward local, as Android's DotProduct(camToPt, TheCamera.GetForward()) has
-            // it. That text (either argument order) is 6 bytes off on d86537224: the sum loads y, x where the original
-            // loads z, y. The sum written out (#1261): with members read only inside inlines, C2 splits both vectors
-            // late (symbols $609-$753 in the commute log), z's square wraps the hash and the sum goes y, x, z; read
-            // here, they're split first ($18-$27) and the sum goes z, y, x, as the original's does
-            CVector Forward = TheCamera.GetForward();
-            float dot = camToPt.x * Forward.x + camToPt.y * Forward.y + camToPt.z * Forward.z;
-
-            if (pEnt && pEnt->m_nFlags.bDontCastShadowsOn)
-            {
-                if (bGroundFound && Coors.z > 0.5f)
-                {
-                    if (dot > FIRE_RIOT_SMOKE_DOT || CGeneral::GetRandomTrueFalse())
-                    {
-                        FxSystem_c *pFxSys = g_fxMan.CreateFxSystem("riot_smoke", &Coors, NULL, true);
-                        if (pFxSys)
-                            pFxSys->PlayAndKill();
-                    }
-                    else
-                        StartFire(Coors, CGeneral::GetRandomNumberInRange(FIRE_RIOT_MIN_SIZE, FIRE_RIOT_MAX_SIZE), true,
-                                  NULL, FIRE_RIOT_BURN_TIME, FIRE_RIOT_GENERATIONS, true);
-                }
-            }
-        }
-    }
-
     bool bFireUsed[MAX_NUM_FIRES];
     Int32 FiresLeft = 0;
 

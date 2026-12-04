@@ -481,7 +481,7 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
     int32 nWeaponIndex = nStatIndex - WEAPONTYPE_PISTOL_SKILL;
     float fOldSkill = GetStatValue(nStatIndex);
 
-    if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < 1000.0f)
+    if (fOldSkill < 1000.0f)
     {
         // the skill's STAT_INC_*_SKILL and STAT_TIMELIMIT_*_SKILL rows, by weapon index here where Android counts back
         // from nStatIndex (- 57 and - 23), and the miss first

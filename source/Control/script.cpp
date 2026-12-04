@@ -235,17 +235,12 @@ void CMissionCleanup::Process()
     CVehicleRecording::RemoveAllRecordingsThatArentUsed();
 
     TheCamera.SetWideScreenOff();
-    TheCamera.m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
-    TheCamera.m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
-    TheCamera.m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
-    TheCamera.m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
     TheCamera.m_bDisableFirstPersonInCar = false;
     TheCamera.ForceCinemaCam(false);
     TheCamera.InitialiseScriptableComponents();
     TheCamera.ResetDuckingSystem(NULL);
     gCurDistForCam = 1.0f;
     gAllowScriptedFixedCameraCollision = false;
-    CGameLogic::bScriptCoopGameGoingOn = false;
 
     CTheScripts::bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
     CSpecialFX::bVideoCam = false;
@@ -351,8 +346,6 @@ void CMissionCleanup::Process()
 
     CVehicle::bDisableRemoteDetonation = false;
     CVehicle::bDisableRemoteDetonationOnContact = false;
-
-    CGameLogic::ClearSkip(true);
 
     if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
         FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)

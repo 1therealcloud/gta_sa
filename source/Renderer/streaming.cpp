@@ -2995,9 +2995,6 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     if (!CPopCycle::m_pCurrZoneInfo)
         return;
 
-    if (CCheat::IsPopulationCheatActive())
-        return;
-
     if (CPopCycle::m_pCurrZoneInfo->ZonePopulationType != ms_currentZoneType)
     {
         int32 pedsLoaded = ms_numPedsLoaded;
@@ -3130,9 +3127,6 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
             requiredGangs |= 1 << i;
     }
 
-    if (CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
-        requiredGangs |= 0xff;
-
     requiredGangCars = requiredGangs;
 
     if (requiredGangs != ms_loadedGangs || requiredGangCars != ms_loadedGangCars)
@@ -3260,19 +3254,6 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
     if (!CPopCycle::m_pCurrZoneInfo)
         return false;
 
-    if (CCheat::IsCheatActive(CCheat::BEACHPARTY_CHEAT))
-        return CPopulation::IsCarInCarGroup(POPCYCLE_GROUP_BEACHFOLK, MI);
-    if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
-        return CPopulation::IsCarInCarGroup(POPCYCLE_GROUP_FARMERS, MI);
-    if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
-        return CPopulation::IsCarInCarGroup(30, MI);
-    if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
-        return CPopulation::IsCarInCarGroup(31, MI);
-    if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT))
-        return CPopulation::IsCarInCarGroup(32, MI);
-    if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT))
-        return CPopulation::IsCarInCarGroup(33, MI);
-
     for (Int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
     {
         if (CPopCycle::m_nPercTypeGroup[CPopCycle::m_nCurrentTimeIndex][CPopCycle::m_nCurrentTimeOfWeek]
@@ -3334,9 +3315,6 @@ bool CStreaming::RemoveLoadedZoneModel()
     Int32 i, MI;
 
     if (ms_currentZoneType == -1)
-        return false;
-
-    if (CCheat::IsPopulationCheatActive())
         return false;
 
     for (i = 0; i < 8; i++)

@@ -1963,8 +1963,7 @@ void CVehicle::KillPedsInVehicle()
 {
     if (pDriver)
     {
-        if (!CGameLogic::IsCoopGameGoingOn())
-            CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
+        CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
         CEventVehicleDied event(this);
         pDriver->GetPedIntelligence()->AddEvent(event, false);
     }
@@ -1973,8 +1972,7 @@ void CVehicle::KillPedsInVehicle()
     {
         if (pPassengers[Pass])
         {
-            if (!CGameLogic::IsCoopGameGoingOn())
-                CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
+            CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
             CEventVehicleDied event(this);
             pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -2219,8 +2217,7 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
 
     if (pVehicle->pDriver)
     {
-        if (!CGameLogic::IsCoopGameGoingOn())
-            CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
+        CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
         pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
     }
 
@@ -2228,8 +2225,7 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
     {
         if (pVehicle->pPassengers[Passenger])
         {
-            if (!CGameLogic::IsCoopGameGoingOn())
-                CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
+            CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
             pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
         }
     }

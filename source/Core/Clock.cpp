@@ -105,35 +105,29 @@ bool CClock::GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour)
 
 void CClock::Update()
 {
-    if ((int32)(CTimer::GetTimeInMilliseconds() - ms_nLastClockTick) > (int32)ms_nMillisecondsPerGameMinute ||
-        CCheat::IsCheatActive(CCheat::FASTWEATHER_CHEAT))
+    if ((int32)(CTimer::GetTimeInMilliseconds() - ms_nLastClockTick) > (int32)ms_nMillisecondsPerGameMinute)
     {
-        if (!CCheat::IsCheatActive(CCheat::MIDNIGHT_CHEAT) && !CCheat::IsCheatActive(CCheat::DUSK_CHEAT))
+        ms_nGameClockMinutes++;
+        ms_nLastClockTick += ms_nMillisecondsPerGameMinute;
+        if (ms_nGameClockMinutes >= 60)
         {
-            ms_nGameClockMinutes++;
-            ms_nLastClockTick += ms_nMillisecondsPerGameMinute;
-            if (CCheat::IsCheatActive(CCheat::FASTWEATHER_CHEAT))
-                ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
-            if (ms_nGameClockMinutes >= 60)
+            ms_nGameClockMinutes = 0;
+            ms_nGameClockHours++;
+            if (ms_nGameClockHours >= 24)
             {
-                ms_nGameClockMinutes = 0;
-                ms_nGameClockHours++;
-                if (ms_nGameClockHours >= 24)
+                ms_nGameClockHours = 0;
+                ms_nGameClockDays++;
+                if (CurrentDay == 7)
+                    CurrentDay = 1;
+                else
+                    CurrentDay++;
+                CStats::IncrementStat(STAT_DAYS_PASSED_IN_GAME, 1.0f);
+                if (ms_nGameClockDays >= daysInMonth[ms_nGameClockMonths - 1])
                 {
-                    ms_nGameClockHours = 0;
-                    ms_nGameClockDays++;
-                    if (CurrentDay == 7)
-                        CurrentDay = 1;
-                    else
-                        CurrentDay++;
-                    CStats::IncrementStat(STAT_DAYS_PASSED_IN_GAME, 1.0f);
-                    if (ms_nGameClockDays >= daysInMonth[ms_nGameClockMonths - 1])
-                    {
-                        ms_nGameClockDays = 1;
-                        ms_nGameClockMonths++;
-                        if (ms_nGameClockMonths > 12)
-                            ms_nGameClockMonths = 1;
-                    }
+                    ms_nGameClockDays = 1;
+                    ms_nGameClockMonths++;
+                    if (ms_nGameClockMonths > 12)
+                        ms_nGameClockMonths = 1;
                 }
             }
         }

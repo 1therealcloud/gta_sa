@@ -267,7 +267,7 @@ CPad *CPlayerPed::GetPadFromPlayer()
 
 Bool8 CPlayerPed::CanPlayerStartMission()
 {
-    if (CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING && !CGameLogic::IsCoopGameGoingOn())
+    if (CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING)
     {
         if (IsPedInControl() || GetPedState() == PED_DRIVING)
         {
@@ -950,8 +950,7 @@ void CPlayerPed::SetRealMoveAnim()
 
     if (GetPlayerData()->m_bAdrenaline)
     {
-        if (CTimer::GetTimeInMilliseconds() > GetPlayerData()->m_AdrenalineEndTime &&
-            !CCheat::IsCheatActive(CCheat::ADRENALINE_CHEAT))
+        if (CTimer::GetTimeInMilliseconds() > GetPlayerData()->m_AdrenalineEndTime)
         {
             GetPlayerData()->m_bAdrenaline = false;
             CTimer::ms_fTimeScale = 1.0f;
@@ -1039,9 +1038,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
                         }
 
                         if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
-                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
-                            (!CGameLogic::IsCoopGameGoingOn() ||
-                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed())
                             break;
 
                         GetPlayerData()->m_nChosenWeapon++;
@@ -1066,9 +1063,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
                             break;
 
                         if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
-                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
-                            (!CGameLogic::IsCoopGameGoingOn() ||
-                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed())
                             break;
 
                         GetPlayerData()->m_nChosenWeapon--;
@@ -1123,12 +1118,6 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
         RemoveWeaponAnims(m_nCurrentWeapon, -1000.0f);
         MakeChangesForNewWeapon(GetPlayerData()->m_nChosenWeapon);
     }
-}
-
-void CPlayerPed::PickWeaponAllowedFor2Player()
-{
-    if (!m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player())
-        GetPlayerData()->m_nChosenWeapon = 0;
 }
 
 void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
@@ -1950,7 +1939,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
                 GetPlayerData()->m_DPadUpPressedInMilliseconds < PLAYER_GROUP_DISBAND_HOLD_TIME)
             {
                 if (pTargetEnt && pTargetEnt->GetIsTypePed() &&
-                    (((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2 || CCheat::IsRecruitCheatActive()))
+                    ((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2)
                 {
                     if (!GetPlayerData()->m_GroupStuffDisabled)
                         MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
@@ -2063,7 +2052,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
     if (pActiveTask)
         return;
 
-    if ((pCandidate->GetPedType() == PEDTYPE_GANG2 || CCheat::IsRecruitCheatActive()) &&
+    if (pCandidate->GetPedType() == PEDTYPE_GANG2 &&
         !CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pCandidate))
     {
         CAEPedSpeechAudioEntity::SetCJMood(-1, 10000, 1, -1, -1);
@@ -2074,13 +2063,10 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
         if (CStats::GetStatValue(CITIES_PASSED) == 1.0f || CStats::GetStatValue(CITIES_PASSED) == 2.0f)
             NumThatCanJoin = 0;
 
-        if ((CCheat::IsRecruitCheatActive() &&
-             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                 CPedGroupMembership::LEADER) ||
-            (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                 NumThatCanJoin &&
-             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                 NumThatCanJoin))
+        if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
+                NumThatCanJoin &&
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
+                NumThatCanJoin)
         {
             CPedGroup *pCandidatesGroup = CPedGroups::GetPedsGroup(pCandidate);
             if (pCandidatesGroup)
@@ -2381,7 +2367,7 @@ void CPlayerPed::ResetPlayerBreath()
 
 void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
 {
-    if (bUnderwater && !CCheat::IsCheatActive(CCheat::SCUBA_CHEAT))
+    if (bUnderwater)
     {
         float ts = CTimer::GetTimeStep() * fRate;
         if (GetPlayerData()->m_fBreath > 0.0f && m_nPedFlags.bDrownsInWater)

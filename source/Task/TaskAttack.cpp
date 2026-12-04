@@ -5988,15 +5988,12 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 
 void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
 {
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
-        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
     {
         m_bInRangeToShoot = true;
         m_bInWeaponRange = true;
         int8 nChosenFireDirection = -1;
         CVector vecFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-            TheCamera.Cams[TheCamera.ActiveCam].Get_TwoPlayer_AimVector(vecFront);
         float fCameraAngle = CMaths::ATan2(-vecFront.x, vecFront.y);
         float fAngle = fCameraAngle - pPed->m_pMyVehicle->GetHeading();
         if (fAngle > PI)
@@ -6040,8 +6037,7 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
         m_bInRangeToShoot = false;
         m_bInWeaponRange = true;
     }
-    if (!CGameLogic::IsCoopGameGoingOn())
-        TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
+    TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
     if (pPed->GetPlayerData())
         pPed->GetPlayerData()->m_bFreeAiming = true;
     if (pPed->IsPlayer())
@@ -6117,9 +6113,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed *pPed)
     if (pPed->IsPlayer())
     {
         float fRange = ATTACK_CAM_TARGET_RANGE;
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-            fRange += (pPed->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source).Magnitude();
-        else if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
             return;
         CVector vecStart;
         TheCamera.Find3rdPersonCamTargetVector(fRange, vec, vecStart, vecShot);
@@ -6211,9 +6205,7 @@ void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)
     if (pPed->IsPlayer())
     {
         float fRange = ATTACK_CAM_TARGET_RANGE;
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-            fRange += (pPed->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source).Magnitude();
-        else if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
             return;
         CVector vecStart;
         TheCamera.Find3rdPersonCamTargetVector(fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT),

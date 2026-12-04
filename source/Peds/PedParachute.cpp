@@ -460,7 +460,7 @@ void CPedParachute::Process(CPad *pPad)
         return;
     }
 
-    if (IsPedDeadForScript(pPed) || CGameLogic::IsCoopGameGoingOn())
+    if (IsPedDeadForScript(pPed))
         return;
 
     if (m_state != PARACHUTE_NONE && pPad)

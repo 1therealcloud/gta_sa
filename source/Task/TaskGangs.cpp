@@ -58,9 +58,6 @@
 #include "TaskSeekEntity.h"
 #include "../Core/ModelIds.h"
 
-
-static const int PIMP_CHEAT = 90;
-
 // 0x2c bytes
 
 
@@ -2900,7 +2897,7 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterP
     if (vDiff.MagnitudeSqr() > ms_fMaxSolicitDistanceSqr)
         return false;
 
-    if (CTheScripts::IsPlayerOnAMission() || CGameLogic::IsCoopGameGoingOn())
+    if (CTheScripts::IsPlayerOnAMission())
         return false;
 
     return true;
@@ -3021,8 +3018,7 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         if (m_bAgreedToSex)
         {
-            if (!CCheat::IsCheatActive(PIMP_CHEAT) &&
-                FindPlayerPed()->GetPlayerInfoForThisPlayerPed()->Score < PROSTITUTE_MIN_MONEY)
+            if (FindPlayerPed()->GetPlayerInfoForThisPlayerPed()->Score < PROSTITUTE_MIN_MONEY)
             {
                 CMessages::ClearMessages(false);
                 {
@@ -3299,9 +3295,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
                     CPlayerInfo *pPlayerInfo = ((CPlayerPed *)m_pPunterPed)->GetPlayerInfoForThisPlayerPed();
 
-                    if (CCheat::IsCheatActive(PIMP_CHEAT))
-                        pPlayerInfo->Score += ms_iChargePerSec;
-                    else if (pPlayerInfo->Score >= ms_iChargePerSec)
+                    if (pPlayerInfo->Score >= ms_iChargePerSec)
                     {
                         pPlayerInfo->Score -= ms_iChargePerSec;
 

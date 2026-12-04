@@ -770,9 +770,6 @@ void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
         if (pBmx->GetStatus() == STATUS_PLAYER)
             fJumpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BMX_BUNNYHOP);
 
-        if (CCheat::IsCheatActive(CCheat::CJPHONEHOME_CHEAT))
-            fJumpForce *= 5.0f;
-
         pBmx->ApplyMoveForce(BMX_BUNNYHOP_FORCE * pBmx->m_fMass * fJumpForce * pBmx->GetMatrix().GetUp());
         pBmx->ApplyTurnForce(BMX_BUNNYHOP_TURNF * pBmx->m_fTurnMass * fJumpForce * pBmx->GetMatrix().GetUp(),
                              pBmx->GetMatrix().GetForward());

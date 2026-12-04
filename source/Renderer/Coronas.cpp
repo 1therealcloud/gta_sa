@@ -1107,24 +1107,6 @@ void CEntity::ProcessLightsForEntity()
                 }
             }
 
-            if (CGameLogic::LaRiotsActiveHere() && ApplyOnVersion && !GetIsTypeVehicle())
-            {
-                switch (LocalRandomSeed & 3)
-                {
-                case 0:
-                    ApplyOnVersion = false;
-                    ApplyOffVersion = true;
-                    break;
-                case 1:
-                    if ((CTimer::GetTimeInMilliseconds() ^ (LocalRandomSeed << 3)) & 0x60)
-                    {
-                        ApplyOnVersion = false;
-                        ApplyOffVersion = true;
-                    }
-                    break;
-                }
-            }
-
             if (ApplyOnVersion && (pEffect->attr.l.m_flags & LIGHT_FLAG_DIRECTIONAL))
             {
                 CVector Dir(pEffect->attr.l.m_lightDirX, pEffect->attr.l.m_lightDirY, pEffect->attr.l.m_lightDirZ);

@@ -282,8 +282,6 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
 
         CTheScripts::bAlreadyRunningAMissionScript = TRUE;
 
-        CGameLogic::ClearSkip(false);
-
         CTimer::Resume();
         return 0;
     }
@@ -467,11 +465,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_ARE_ANY_CAR_CHEATS_ACTIVATED:
-        LatestCmpFlagResult = FALSE;
-        if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) ||
-            CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS:
         CollectParameters(2);

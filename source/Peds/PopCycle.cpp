@@ -164,23 +164,6 @@ void CPopCycle::UpdatePercentages()
     LocalPercOther_Peds = m_fPercOther * GetCurrentPercOther_Peds() * 0.01f;
 
     Int32 CurrentMaxNumPeds = GetCurrentMaxNumPeds();
-    if (CGameLogic::LaRiotsActiveHere())
-        CurrentMaxNumPeds = CurrentMaxNumPeds > 20 ? CurrentMaxNumPeds : 20;
-
-    float dayNightLightingMult = 1.0f - cbrGetDayNightBalanceParam();
-
-    if (CGameLogic::LaRiotsActiveHere() && dayNightLightingMult > 0.5f)
-    {
-        gfLaRiotsLightMult -= 0.01f;
-        if (gfLaRiotsLightMult < 0.6f)
-            gfLaRiotsLightMult = 0.6f;
-    }
-    else
-    {
-        gfLaRiotsLightMult += 0.01f;
-        if (gfLaRiotsLightMult > 1.0f)
-            gfLaRiotsLightMult = 1.0f;
-    }
 
     m_NumDealers_Peds = LocalPercDealers * CurrentMaxNumPeds;
     m_NumGangs_Peds = LocalPercGangs * CurrentMaxNumPeds;
@@ -191,14 +174,6 @@ void CPopCycle::UpdatePercentages()
     m_NumGangs_Cars = LocalPercGangs * GetCurrentMaxNumCars();
     m_NumCops_Cars = LocalPercCops * GetCurrentMaxNumCars();
     m_NumOther_Cars = LocalPercOther_Cars * GetCurrentMaxNumCars();
-
-    if (CGameLogic::LaRiotsActiveHere())
-    {
-        m_NumDealers_Cars *= 0.75f;
-        m_NumGangs_Cars *= 0.75f;
-        m_NumCops_Cars *= 0.75f;
-        m_NumOther_Cars *= 0.75f;
-    }
 }
 
 Int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
@@ -397,9 +372,6 @@ bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
 {
     if (!m_pCurrZoneInfo)
         return false;
-
-    if (CCheat::IsPopulationCheatActive())
-        return true;
 
     Int32 PedRace = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetRace();
 

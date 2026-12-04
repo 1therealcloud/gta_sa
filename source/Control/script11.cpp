@@ -2010,12 +2010,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_IS_2PLAYER_GAME_GOING_ON:
-        LatestCmpFlagResult = FALSE;
-        if (CGameLogic::IsCoopGameGoingOn())
-        {
-            LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_GET_CAMERA_FOV:
         *(float *)&ScriptParams[0] = TheCamera.Cams[TheCamera.ActiveCam].FOV;

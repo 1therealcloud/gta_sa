@@ -565,27 +565,6 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     CFont::SetEdge(0);
 }
 
-void drawTripSkipText()
-{
-    CHud::Sprites[HUD_SKIP_TRIP].Draw(CRect(SCREEN_SCALE_X(54.0f), RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(85.0f),
-                                            SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(64.0f),
-                                            RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(85.0f) + SCREEN_SCALE_Y(64.0f)),
-                                      CRGBA(255, 255, 255, 255));
-
-    CFont::SetBackground(false, false);
-    CFont::SetScale(SCREEN_SCALE_X(0.3f), SCREEN_SCALE_Y(0.7f));
-    CFont::SetOrientation(FO_CENTRE);
-    CFont::SetCentreSize(RsGlobal.screenWidth);
-    CFont::SetProportional(true);
-    CFont::SetEdge(1);
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
-    CFont::PrintString(SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(64.0f) * 0.5f,
-                       RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(85.0f) + SCREEN_SCALE_Y(64.0f) - SCREEN_SCALE_Y(2.0f),
-                       TheText.Get("FEC_TSK"));
-}
-
 // (f58, 2026-11-16) Matches with three invented forms, accepted below (#2776, #3296): the disc's brackets (region
 // cuts), the
 // roll angle split (wl13b: a float local with one use is folded into it past the vector constructor, so the matrix
@@ -1368,7 +1347,7 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
 // tools/logging-cl.py show it): that was the 43 bytes this was off by, with SCREEN_SCALE_X/SCREEN_SCALE_Y at each of the three sites.
 void CHud::DrawSubtitles()
 {
-    if (m_Message[0] && (!m_BigMessage[BIG_MESSAGE_WASTED][0] || CGameLogic::IsCoopGameGoingOn()))
+    if (m_Message[0] && !m_BigMessage[BIG_MESSAGE_WASTED][0])
     {
         if (m_VehicleState != ZONE_OFF)
             m_VehicleState = ZONE_FADEOUT;
@@ -1582,21 +1561,6 @@ void CHud::Draw()
     {
         // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
         DrawRadar();
-
-        static bool DisplayedHelperTextForTripSkip = false;
-
-        if (CGameLogic::SkipCanBeActivated())
-        {
-            drawTripSkipText();
-
-            if (!DisplayedHelperTextForTripSkip)
-            {
-                SetHelpMessage(TheText.Get("SKIP_1"), true, false, false);
-                DisplayedHelperTextForTripSkip = true;
-            }
-        }
-        else
-            DisplayedHelperTextForTripSkip = false;
     }
 
     if (m_Wants_To_Draw_3dMarkers == true && !TheCamera.m_WideScreenOn)

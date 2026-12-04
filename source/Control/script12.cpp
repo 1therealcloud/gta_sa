@@ -1665,13 +1665,8 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_UP_SKIP:
         CollectParameters(4);
-        CentreVec.x = *(float *)&ScriptParams[0];
-        CentreVec.y = *(float *)&ScriptParams[1];
-        CentreVec.z = *(float *)&ScriptParams[2];
-        CGameLogic::SetUpSkip(CentreVec, *(float *)&ScriptParams[3], false, NULL, false);
         return 0;
     case COMMAND_CLEAR_SKIP:
-        CGameLogic::ClearSkip(false);
         return 0;
     case COMMAND_PRELOAD_BEAT_TRACK:
         CollectParameters(1);
@@ -2571,13 +2566,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_UP_SKIP_AFTER_MISSION:
         CollectParameters(4);
-        CentreVec.x = *(float *)&ScriptParams[0];
-        CentreVec.y = *(float *)&ScriptParams[1];
-        CentreVec.z = *(float *)&ScriptParams[2];
-
-        NewX = *(float *)&ScriptParams[3];
-
-        CGameLogic::SetUpSkip(CentreVec, NewX, TRUE, NULL, FALSE);
         return 0;
     case COMMAND_SET_VEHICLE_IS_CONSIDERED_BY_PLAYER:
         CollectParameters(2);

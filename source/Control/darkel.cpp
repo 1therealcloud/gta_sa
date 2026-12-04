@@ -196,8 +196,6 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
 {
     eWeaponType RealWeaponType;
 
-    CGameLogic::ClearSkip(false);
-
     // (rvs) libGTASA's compare and select sit at 718:2, the then-arm's closing brace, and RealWeaponType's range starts
     // after the select ([+32,+80) R4): set in both arms. An r15c splice of this text into Android's file gives both;
     // the old `?:` put the compare at the condition's column, Android's `= ArgWeaponType` + `if` starts the range at
@@ -211,15 +209,7 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
         RealWeaponType = ArgWeaponType;
     }
 
-    if (CGameLogic::IsCoopGameGoingOn())
-    {
-        Status = DARKSTAT_2PFRENZYONGOING;
-        CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(false);
-    }
-    else
-    {
-        Status = DARKSTAT_FRENZYONGOING;
-    }
+    Status = DARKSTAT_FRENZYONGOING;
 
     WeaponType = ArgWeaponType;
     KillsNeeded = NumKillsRequired;

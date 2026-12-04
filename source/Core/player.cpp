@@ -504,15 +504,12 @@ void CPlayerInfo::ArrestPlayer()
 // PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health
 void CPlayerInfo::WorkOutEnergyFromHunger()
 {
-    if (CCheat::IsCheatActive(CCheat::NOFOOD_CHEAT))
-        return;
-
     static bool8 message_displayed = false;
     static uint8 lastGameClockHours = CClock::GetGameClockHours();
     static uint8 time_start_muscle_dec = 0;
 
     if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn ||
-        CGameLogic::IsCoopGameGoingOn() || pRemoteVehicle || pPed == NULL ||
+        pRemoteVehicle || pPed == NULL ||
         pPed->m_pAttachToEntity)
         return;
 
@@ -665,9 +662,6 @@ void CPlayerInfo::AddHealth(Int32 Amount)
 
 void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
 {
-    if (CGameLogic::IsCoopGameGoingOn() && bAllowParachute)
-        return;
-
     if (bAllowParachute)
     {
         if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
@@ -1307,63 +1301,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                             if (!pTaskActive ||
                                 pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                             {
-                                if (!CWorld::Players[1].pPed || CGameLogic::bPlayersCanBeInSeparateCars)
-                                    pPed->GetPedIntelligence()->AddTaskPrimary(
-                                        new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
-                                else
-                                {
-                                    // two players: the second one gets in wherever the first one is
-                                    Int32 OtherPlayer = (PlayerNumber + 1) % 2;
-                                    CVehicle *pOtherGuyIsPassengerInThis = NULL;
-                                    CVehicle *pOtherGuyIsDriverInThis = NULL;
-                                    CTask *pDefaultTask =
-                                        CWorld::Players[OtherPlayer].pPed->GetPedIntelligence()->GetTaskDefault();
-                                    CTask *pPrimaryTask =
-                                        CWorld::Players[OtherPlayer].pPed->GetPedIntelligence()->GetTaskPrimary();
-                                    Int32 TaskType1 = 0;
-                                    Int32 TaskType2 = 0;
-                                    if (pDefaultTask)
-                                        TaskType1 = pDefaultTask->GetTaskType();
-                                    if (pPrimaryTask)
-                                        TaskType2 = pPrimaryTask->GetTaskType();
-
-                                    if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
-                                        pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexEnterCarAsDriver *)pPrimaryTask)->GetTargetVehicle();
-                                    else if (TaskType2 == CTaskTypes::TASK_COMPLEX_STEAL_CAR)
-                                        pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexStealCar *)pPrimaryTask)->GetTargetVehicle();
-                                    else if (TaskType2 == CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR)
-                                        pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexDragPedFromCar *)pPrimaryTask)->GetTargetVehicle();
-                                    else if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER)
-                                        pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexEnterBoatAsDriver *)pPrimaryTask)->GetTargetVehicle();
-
-                                    if (TaskType1 == CTaskTypes::TASK_SIMPLE_PLAYER_IN_CAR ||
-                                        TaskType2 == CTaskTypes::TASK_SIMPLE_PLAYER_IN_CAR ||
-                                        TaskType1 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE ||
-                                        TaskType2 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
-                                    {
-                                        if (CWorld::Players[OtherPlayer].pPed->m_pMyVehicle->pDriver ==
-                                            CWorld::Players[OtherPlayer].pPed)
-                                            pOtherGuyIsDriverInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
-                                        else
-                                            pOtherGuyIsPassengerInThis =
-                                                CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
-                                    }
-                                    if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
-                                        pOtherGuyIsPassengerInThis =
-                                            ((CTaskComplexEnterCarAsPassenger *)pPrimaryTask)->GetTargetVehicle();
-
-                                    if (pOtherGuyIsDriverInThis == pTargetVehicle)
-                                        pPed->GetPedIntelligence()->AddTaskPrimary(
-                                            new CTaskComplexEnterCarAsPassenger(pTargetVehicle, 0, false), false);
-                                    else if (pOtherGuyIsPassengerInThis == pTargetVehicle ||
-                                             (!pOtherGuyIsDriverInThis && !pOtherGuyIsPassengerInThis))
-                                        pPed->GetPedIntelligence()->AddTaskPrimary(
-                                            new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
-                                }
+                                pPed->GetPedIntelligence()->AddTaskPrimary(
+                                    new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
                             }
                         }
                         else if (!pTargetVehicle->pDriver)

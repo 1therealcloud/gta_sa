@@ -850,9 +850,6 @@ void CScriptWorld::ProcessStuntBonus()
 
     if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || !pPed)
         return;
-    if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) ||
-        CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
-        return;
     if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
         return;
 

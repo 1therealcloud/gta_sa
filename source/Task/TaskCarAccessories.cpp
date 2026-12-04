@@ -1167,12 +1167,6 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed *pPed)
     if (m_bIsFinished)
     {
         pPed->RemoveWeaponWhenEnteringVehicle(0);
-        if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && pPed->IsPlayer() && m_pTargetVehicle)
-        {
-            m_pTargetVehicle->m_nPhysicalFlags.bIgnoresExplosions = true;
-            m_pTargetVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;
-            m_pTargetVehicle->m_nVehicleFlags.bCanBeDamaged = false;
-        }
         return true;
     }
     if (!m_pAnim)
@@ -1746,12 +1740,6 @@ bool CTaskSimpleCarGetOut::ProcessPed(CPed *pPed)
         return true;
     if (m_bIsFinished)
     {
-        if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && pPed->IsPlayer() && m_pTargetVehicle)
-        {
-            m_pTargetVehicle->m_nPhysicalFlags.bIgnoresExplosions = false;
-            m_pTargetVehicle->m_nPhysicalFlags.bNotDamagedByBullets = false;
-            m_pTargetVehicle->m_nVehicleFlags.bCanBeDamaged = true;
-        }
         return true;
     }
     if (!m_pAnim)

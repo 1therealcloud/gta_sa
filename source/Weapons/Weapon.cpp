@@ -376,13 +376,10 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             }
         }
 
-        if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
-        {
-            if (m_nAmmoInClip > 0)
-                m_nAmmoInClip--;
-            if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
-                m_nAmmoTotal--;
-        }
+        if (m_nAmmoInClip > 0)
+            m_nAmmoInClip--;
+        if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
+            m_nAmmoTotal--;
 
         m_eState = WEAPONSTATE_FIRING;
 
@@ -433,13 +430,10 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     if (pVehicle->pDriver)
         pVehicle->pDriver->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE);
 
-    if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
-    {
-        if (m_nAmmoInClip > 0)
-            m_nAmmoInClip--;
-        if (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO && m_nAmmoTotal > 0)
-            m_nAmmoTotal--;
-    }
+    if (m_nAmmoInClip > 0)
+        m_nAmmoInClip--;
+    if (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO && m_nAmmoTotal > 0)
+        m_nAmmoTotal--;
 
     m_eState = WEAPONSTATE_FIRING;
     if (m_nAmmoInClip == 0)
@@ -603,8 +597,7 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
     else if (pThisPed && pThisPed->IsPlayer() &&
              (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON ||
               TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING))
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED))
     {
         CVector vecStartPos;
         if (pTargetPosn == NULL)
@@ -625,14 +618,6 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
             if (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON ||
                 TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
             {
-                vecUp = TheCamera.Cams[0].Up;
-                vecRight = CrossProduct(TheCamera.Cams[0].Front, vecUp);
-                vecRight.Normalise();
-            }
-            else if (TheCamera.Cams[0].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-            {
-                CVector vecTempFront;
-                TheCamera.Cams[0].Get_TwoPlayer_AimVector(vecTempFront);
                 vecUp = TheCamera.Cams[0].Up;
                 vecRight = CrossProduct(TheCamera.Cams[0].Front, vecUp);
                 vecRight.Normalise();
@@ -1236,9 +1221,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 else
                 {
                     float fDamage = pWeaponInfo->GetWeaponDamage();
-                    if (pPlayerPed &&
-                        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-                        fDamage *= 2.0f;
 
                     ((CVehicle *)pHitEntity)->InflictDamage(pEntity, m_eWeaponType, fDamage, pColPoint->GetPosition());
 
@@ -2602,25 +2584,6 @@ bool CWeapon::IsTypeProjectile()
     return false;
 }
 
-bool CWeapon::CanBeUsedFor2Player()
-{
-    return CanBeUsedFor2Player(m_eWeaponType);
-}
-
-bool CWeapon::CanBeUsedFor2Player(eWeaponType WeaponType)
-{
-    switch (WeaponType)
-    {
-    case WEAPONTYPE_CHAINSAW:
-    case WEAPONTYPE_SNIPERRIFLE:
-    case WEAPONTYPE_ROCKETLAUNCHER:
-    case WEAPONTYPE_PARACHUTE:
-        return false;
-    default:
-        return true;
-    }
-}
-
 // PC-only stub with no name or use in any source (was FAKEMATCH #2927; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_478 is written as a free function with its placeholder name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
@@ -2696,8 +2659,7 @@ void CVehicle::DoDriveByShootings()
 
     CAnimBlendAssociation *pAnim = NULL;
 
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn ||
-        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn)
     {
         if (pPad->GetLookLeft())
             bLookLeft = true;
@@ -3228,8 +3190,6 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
         if (pOwner->GetIsTypePed() && ((CPed *)pOwner)->IsPlayer())
         {
             // two ifs here, where Android has one ?: (and the ped test isn't an else): the 3.0f returns share one block
-            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-                return 2.0f;
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
                 return 3.0f;
         }

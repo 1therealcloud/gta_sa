@@ -157,11 +157,6 @@ UInt8 CTrafficLights::LightForCars1()
 {
     UInt32 Time;
 
-    if (CGameLogic::LaRiotsActiveHere())
-        return LIGHT_GREEN;
-    if (CCheat::IsCheatActive(CCheat::TRAFFICLIGHTS_CHEAT))
-        return LIGHT_GREEN;
-
     Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
     if (Time < CARS1_GREEN_END)
         return LIGHT_GREEN;
@@ -173,11 +168,6 @@ UInt8 CTrafficLights::LightForCars1()
 UInt8 CTrafficLights::LightForCars2()
 {
     UInt32 Time;
-
-    if (CGameLogic::LaRiotsActiveHere())
-        return LIGHT_GREEN;
-    if (CCheat::IsCheatActive(CCheat::TRAFFICLIGHTS_CHEAT))
-        return LIGHT_GREEN;
 
     Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
     if (Time < CARS1_YELLOW_END)
@@ -191,23 +181,11 @@ UInt8 CTrafficLights::LightForCars2()
 
 UInt8 CTrafficLights::LightForCars1_Visual()
 {
-    if (CGameLogic::LaRiotsActiveHere())
-    {
-        if ((CTimer::GetTimeInMilliseconds() / RIOT_BLINK_INTERVAL_MS) & 1)
-            return LIGHT_OFF;
-        return LIGHT_YELLOW;
-    }
     return LightForCars1();
 }
 
 UInt8 CTrafficLights::LightForCars2_Visual()
 {
-    if (CGameLogic::LaRiotsActiveHere())
-    {
-        if ((CTimer::GetTimeInMilliseconds() / RIOT_BLINK_INTERVAL_MS) & 1)
-            return LIGHT_OFF;
-        return LIGHT_YELLOW;
-    }
     return LightForCars2();
 }
 

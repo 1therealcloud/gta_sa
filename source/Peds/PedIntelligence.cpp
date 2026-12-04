@@ -1133,7 +1133,7 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcqu
                         iAcquaintanceScanType--;
                     }
 
-                    if (bIsOtherPedAcquaintance || (CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pOtherPed)))
+                    if (bIsOtherPedAcquaintance)
                     {
                         bool bHasEventResponseTask = false;
                         if (pOtherPed->GetPedType() == PEDTYPE_COP)
@@ -1147,8 +1147,7 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcqu
                             acquaintanceEvents[1] = CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE;
                             acquaintanceEvents[2] = CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT;
                             acquaintanceEvents[3] = CEventTypes::EVENT_ACQUAINTANCE_PED_IGNORE;
-                            if ((CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pOtherPed)) ||
-                                CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents, 5))
+                            if (CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents, 5))
                                 bHasEventResponseTask = true;
                         }
 
@@ -1198,8 +1197,6 @@ int CPedAcquaintanceScanner::ScanAcquaintanceTypes(const CPed &ped, const int iA
                 const int32 nAcquaintanceBitField = ped.m_acquaintances.GetAcquaintances(iAcquaintanceScanType);
                 // PC sets the flag from the test (setne) and then tests it
                 bIsAcquaintance = (CPedType::GetPedFlag(pOtherPed->GetPedType()) & nAcquaintanceBitField) != 0;
-                if (!bIsAcquaintance && CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pOtherPed))
-                    bIsAcquaintance = true;
             }
 
             if (bIsAcquaintance &&
@@ -1322,27 +1319,8 @@ bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iA
         float fLightLevel = ped.GetPedIntelligence()->CanSeeEntityWithLights(pAcquaintancePed, false);
         if (fLightLevel > 0.0f)
         {
-            if (CCheat::IsCheatActive(CCheat::EVERYBODYATTACKSPLAYER_CHEAT) ||
-                (CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pAcquaintancePed)))
-            {
-                CEventAcquaintancePedHate event(pAcquaintancePed);
-                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(&ped);
-                if (pPedGroup)
-                {
-                    event.SetResponseTaskType(CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC);
-                    bAdded = pPedGroup->GetGroupIntelligence()->AddEvent(event);
-                }
-                else
-                {
-                    event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                    bAdded = ped.GetPedIntelligence()->AddEvent(event, false) != NULL;
-                }
-            }
-            else
-            {
-                CEventAcquaintancePedHate event(pAcquaintancePed);
-                bAdded = ped.GetPedIntelligence()->AddEvent(event, false) != NULL;
-            }
+            CEventAcquaintancePedHate event(pAcquaintancePed);
+            bAdded = ped.GetPedIntelligence()->AddEvent(event, false) != NULL;
         }
         else if (fLightLevel < 0.0f)
         {

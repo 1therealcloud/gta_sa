@@ -94,6 +94,7 @@ class CWorldPeds { public: };
 #include "../RwStuff/RwCam.h"
 #include "../win/protCheck.h"
 #include "../Renderer/StencilShadows.h"
+#include "../Network/netgame.h" // sa-mp
 
 // Main.cpp's own values. Real names unknown: Android has the literals (PC's Idle and scope borders aren't Android's).
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
@@ -755,6 +756,7 @@ void Render2dStuff()
     AudioEngine.DisplayRadioStationName();
 
     CHud::Draw();
+    NetGameRender(); // sa-mp: textdraws and labels
 
     CSpecialFX::Render2DFXs();
     CUserDisplay::OnscnTimer.ProcessForDisplay();

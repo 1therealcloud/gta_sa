@@ -440,9 +440,6 @@
     <ClCompile Include="Control\shopping.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\stuntjump.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\stunts.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1526,9 +1523,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\shopping.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\stuntjump.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\tag.h">

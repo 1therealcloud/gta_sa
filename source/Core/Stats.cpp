@@ -13,7 +13,6 @@
 #include "../Vehicles/Bmx.h"
 #include "../Control/cheat.h"
 #include "../Control/tag.h"
-#include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
 // StatsDisplayList.h after FileLoader.h, where Android's file has it after Stats.h: ahead of FileMgr.h, localisation.h,
@@ -705,11 +704,10 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                         STAT_TWO_NUMBER_LINE(GetStatValue(OYSTERS_COLLECTED), GetStatValue(TOTAL_OYSTERS), 0);
                         break;
                     case UNIQUE_JUMPS_FOUND:
-                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_FOUND), CStuntJumpManager::GetNumStuntJumps(),
-                                             0);
+                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_FOUND), 0, 0);
                         break;
                     case UNIQUE_JUMPS_DONE:
-                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_DONE), CStuntJumpManager::GetNumStuntJumps(), 0);
+                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_DONE), 0, 0);
                         break;
                     case HORSESHOES_COLLECTED:
                         STAT_TWO_NUMBER_LINE(GetStatValue(HORSESHOES_COLLECTED), GetStatValue(TOTAL_HORSESHOES), 0);

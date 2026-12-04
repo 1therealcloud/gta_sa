@@ -23,6 +23,7 @@
 #include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
+#include "Shops/AmmuNation.h"
 #include "Objects/VideoPoker.h"
 #include "Peds/OtbSlip.h"
 #include "Peds/OtbTill.h"
@@ -400,6 +401,7 @@ void CBrains::Init()
 
 void CBrains::Shutdown()
 {
+    CAmmuNation::Shutdown();
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
     {
         delete ObjectSlots[i].pBrain;
@@ -509,6 +511,8 @@ bool CBrains::StartPedBrain(const char *pScriptName, CPed *pPed, bool bCreatedAt
 
 void CBrains::Process()
 {
+    CAmmuNation::Update();
+
     // ProcessWaitingForScriptBrainArray and is_object_within_brain_activation_range
     CVector PlayerPos;
     const bool bHavePlayer = CWorld::Players[CWorld::PlayerInFocus].pPed != NULL;

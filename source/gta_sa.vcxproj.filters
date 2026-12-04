@@ -64,6 +64,9 @@
     <Filter Include="Scripts\Objects">
       <UniqueIdentifier>{2de22f5b-3b18-4abb-b693-dbfb205f43fe}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Scripts\Shops">
+      <UniqueIdentifier>{5c1f3a7e-8d2b-4e6a-9f10-3b7c2d4e8a61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Scripts\Peds">
       <UniqueIdentifier>{8b30f6d8-0456-4b3c-936e-6c6557ed0514}</UniqueIdentifier>
     </Filter>
@@ -756,6 +759,9 @@
     </ClCompile>
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp">
       <Filter>Scripts\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Shops\AmmuNation.cpp">
+      <Filter>Scripts\Shops</Filter>
     </ClCompile>
     <ClCompile Include="Scripts\Objects\VideoPoker.cpp">
       <Filter>Scripts\Objects</Filter>
@@ -1859,6 +1865,9 @@
     </ClInclude>
     <ClInclude Include="Objects\BreakObject.h">
       <Filter>Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Shops\AmmuNation.h">
+      <Filter>Scripts\Shops</Filter>
     </ClInclude>
     <ClInclude Include="Scripts\Brains.h">
       <Filter>Scripts</Filter>

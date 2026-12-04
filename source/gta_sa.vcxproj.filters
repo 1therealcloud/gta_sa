@@ -22,6 +22,9 @@
     <Filter Include="Collision">
       <UniqueIdentifier>{ff5daaf9-ab32-43b1-b777-953ab8c32421}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Scripts">
+      <UniqueIdentifier>{34A00947-FAA7-4C68-BDFA-DA0F984ED231}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Control">
       <UniqueIdentifier>{067c7e69-072b-4c28-a496-eb2e67f72ed6}</UniqueIdentifier>
     </Filter>
@@ -442,6 +445,9 @@
     </ClCompile>
     <ClCompile Include="Control\stuntjump.cpp">
       <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\World.cpp">
+      <Filter>Scripts</Filter>
     </ClCompile>
     <ClCompile Include="Control\stunts.cpp">
       <Filter>Control</Filter>
@@ -1175,6 +1181,9 @@
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Scripts\World.h">
+      <Filter>Scripts</Filter>
+    </ClInclude>
     <ClInclude Include="Animation\AnimBlendAssocGroup.h">
       <Filter>Animation</Filter>
     </ClInclude>

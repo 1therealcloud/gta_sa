@@ -56,6 +56,7 @@
 #include "../Control/record.h"
 #include "../Control/restart.h"
 #include "../Control/script.h"
+#include "../Scripts/World.h"
 #include "../Task/TaskAttack.h"
 #include "../Control/setpieces.h"
 #include "../Effects/fx.h"
@@ -215,6 +216,8 @@ bool CGame::Initialise(const char *pDatFile)
 
     CTheScripts::StartTestScript();
     CTheScripts::Process();
+
+    CScriptWorld::Init();
 
     TheCamera.Process();
 
@@ -447,6 +450,7 @@ void CGame::Process()
         CWeather::Update();
 
         CTheScripts::Process();
+        CScriptWorld::Process();
 
         CCollision::Update();
 

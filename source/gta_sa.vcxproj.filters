@@ -64,6 +64,9 @@
     <Filter Include="Scripts\Objects">
       <UniqueIdentifier>{2de22f5b-3b18-4abb-b693-dbfb205f43fe}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Scripts\Shops">
+      <UniqueIdentifier>{6f3c2a91-5d4e-4b8a-9c17-2e8f0a7b3d52}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Scripts\Peds">
       <UniqueIdentifier>{8b30f6d8-0456-4b3c-936e-6c6557ed0514}</UniqueIdentifier>
     </Filter>
@@ -751,6 +754,9 @@
     </ClCompile>
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp">
       <Filter>Scripts\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Scripts\Shops\CarMod.cpp">
+      <Filter>Scripts\Shops</Filter>
     </ClCompile>
     <ClCompile Include="Objects\DummyObject.cpp">
       <Filter>Objects</Filter>
@@ -1836,6 +1842,9 @@
     </ClInclude>
     <ClInclude Include="Scripts\Objects\VendingMachine.h">
       <Filter>Scripts\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Shops\CarMod.h">
+      <Filter>Scripts\Shops</Filter>
     </ClInclude>
     <ClInclude Include="Objects\DummyObject.h">
       <Filter>Objects</Filter>

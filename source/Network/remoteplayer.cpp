@@ -119,6 +119,11 @@ static bool PedIsInVehicle(CPed *pPed)
     return pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle;
 }
 
+bool CRemotePlayer::IsPaused()
+{
+    return m_byteState != PLAYER_STATE_NONE && NetGetTickCount() - m_dwLastRecvTick > 2000;
+}
+
 void CRemotePlayer::Process()
 {
     if (!pNetGame || !m_pPlayerPed || m_byteState == PLAYER_STATE_NONE)

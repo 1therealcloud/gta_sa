@@ -900,6 +900,8 @@ bool CLocalPlayer::Spawn()
     if (!pPed)
         return false;
 
+    if (pSpawnScreen)
+        pSpawnScreen->Show(FALSE);
     TheCamera.RestoreWithJumpCut();
     DisplayHud(true);
     SetPlayerControllable(true);
@@ -964,6 +966,8 @@ void CLocalPlayer::HandleClassSelection()
         if (pPed->m_nPedFlags.bInVehicle)
             NetRemovePedFromVehicle(pPed);
     }
+    if (pSpawnScreen)
+        pSpawnScreen->Show(TRUE);
     RequestClass(m_iSelectedClass);
     m_dwInitialSelectionTick = NetGetTickCount();
     m_dwLastSpawnSelectionTick = NetGetTickCount();
@@ -979,7 +983,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     {
         NetSetPedModel(pPed, m_SpawnInfo.iSkin);
         if (pSpawnScreen)
-            pSpawnScreen->SetSpawnText("Use left and right arrow keys to select class.~n~Press SHIFT when ready to spawn.");
+            pSpawnScreen->SetText("Use left and right arrow keys to select class.~n~Press SHIFT when ready to spawn.");
     }
 }
 

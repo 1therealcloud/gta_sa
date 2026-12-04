@@ -130,6 +130,9 @@
     <Filter Include="win">
       <UniqueIdentifier>{9395b378-f21b-4356-9a3f-b2a812877d28}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network\gui">
+      <UniqueIdentifier>{98563eb6-7c64-4295-86c4-3e1bfa29ba8e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation\AnimBlendAssocGroup.cpp">
@@ -1200,9 +1203,6 @@
     <ClCompile Include="Network\gangzonepool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui_stubs.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="Network\labelpool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -1244,6 +1244,62 @@
     </ClCompile>
     <ClCompile Include="Network\vehiclepool.cpp">
       <Filter>Network</Filter>
+    <ClCompile Include="Network\gui\chatbubble.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\chatwindow.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\cmdprocs.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\cmdwindow.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\deathwindow.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\dialog.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\downloadwindow.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\fontrender.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\gui.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\guibase.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\helpdialog.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\label.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\netstats.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\objectmaterialtext.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\playertags.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\scoreboard.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\spawnscreen.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\textdraw.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\textdrawselection.cpp">
+      <Filter>Network\gui</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
@@ -2333,6 +2389,66 @@
     </ClInclude>
     <ClInclude Include="win\osw.h">
       <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\chatbubble.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\chatwindow.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\cmdprocs.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\cmdwindow.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\deathwindow.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\dialog.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\downloadwindow.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\fontrender.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\gui.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\guibase.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\helpdialog.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\label.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\netapi.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\netstats.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\objectmaterialtext.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\playertags.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\scoreboard.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\spawnscreen.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\textdraw.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\textdrawselection.h">
+      <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="win\protCheck.h">
       <Filter>win</Filter>

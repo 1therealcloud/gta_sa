@@ -1,6 +1,8 @@
 #include "textdrawpool.h"
 #include "guiinterface.h"
 
+static_assert(sizeof(TextDrawTransmit) == sizeof(TEXT_DRAW_TRANSMIT), "TextDrawTransmit");
+
 CTextDrawPool::CTextDrawPool()
 {
     memset(m_TextDraws, 0, sizeof(m_TextDraws));
@@ -29,7 +31,8 @@ void CTextDrawPool::New(WORD wText, TEXT_DRAW_TRANSMIT *pTransmit, const char *s
     strncpy(pData->szText, szText ? szText : "", MAX_TEXT_DRAW_LINE);
     pData->szText[MAX_TEXT_DRAW_LINE] = 0;
 
-    m_pTextDraw[wText] = new CTextDraw(&pData->transmit, pData->szText);
+    // the gui's TextDrawTransmit is the same wire layout under its own field names
+    m_pTextDraw[wText] = new CTextDraw((const TextDrawTransmit *)&pData->transmit, pData->szText);
     m_bSlotState[wText] = true;
 }
 

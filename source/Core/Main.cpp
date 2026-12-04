@@ -28,6 +28,7 @@
 #include "../Renderer/weather.h"
 
 #include "../Renderer/2DEffect.h"
+#include "../Network/gui/gui.h"
 #include "../Renderer/birds.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/clouds.h"
@@ -754,7 +755,6 @@ void Render2dStuff()
     AudioEngine.DisplayRadioStationName();
 
     CHud::Draw();
-    NetGameRender(); // sa-mp: textdraws and labels
 
     CSpecialFX::Render2DFXs();
     CUserDisplay::OnscnTimer.ProcessForDisplay();
@@ -762,6 +762,9 @@ void Render2dStuff()
     CDarkel::DrawMessages();
     CGarages::PrintMessages();
     RenderFontBuffer();
+
+    // samp: gui overlay on top of the hud
+    GuiRender();
 }
 
 void drawMenu()
@@ -873,6 +876,9 @@ void Idle(void *param)
         CWorld::ProcessPedsAfterPreRender();
 
         CMirrors::BeforeMainRender();
+
+        // samp: textdraw model previews render to texture before the main camera update
+        GuiPreRender();
 
         if (CWeather::LightningFlash)
         {

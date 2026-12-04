@@ -132,9 +132,6 @@ public:
     void ToggleNameTagStatus();
     bool ShowNameTagStatus() { return m_bShowNameTagStatus; }
 
-    // drawn by the gui render pass (textdraws, labels)
-    void Render();
-
     DWORD GetTime();
 
     // shared settings toggled by rpcs
@@ -194,7 +191,9 @@ extern CNetGame *pNetGame;
 void NetGameStartup();
 void NetGameProcess();
 void NetGameShutdown();
-void NetGameRender();
+
+// raknet statistics text for the gui's net stats window
+void NetGetStatisticsString(char *buffer, int size);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
 void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q);

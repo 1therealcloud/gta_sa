@@ -775,7 +775,6 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_CAR_DENSITY_MULTIPLIER:
         CollectParameters(1);
-        CCarCtrl::CarDensityMultiplier = *(float *)&ScriptParams[0];
         return 0;
     case COMMAND_SET_CAR_HEAVY:
         CollectParameters(2);

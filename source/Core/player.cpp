@@ -364,8 +364,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (CCarCtrl::bCarsGeneratedAroundCamera)
-        return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle())
@@ -375,8 +373,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
 
 const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
 {
-    if (CCarCtrl::bCarsGeneratedAroundCamera)
-        return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle(Player))

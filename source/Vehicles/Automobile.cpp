@@ -5950,18 +5950,6 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-        CCarCtrl::NumAmbulancesOnDuty--;
-    }
-
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-        CCarCtrl::NumFireTrucksOnDuty--;
-    }
-
     ChangeLawEnforcerState(false);
 
     gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
@@ -6080,18 +6068,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     m_nVehicleFlags.bLightsOn = false;
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
-
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-        CCarCtrl::NumAmbulancesOnDuty--;
-    }
-
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-        CCarCtrl::NumFireTrucksOnDuty--;
-    }
 
     ChangeLawEnforcerState(false);
 

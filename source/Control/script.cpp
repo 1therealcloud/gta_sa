@@ -208,7 +208,6 @@ void CMissionCleanup::Process()
     CTrain::ReleaseMissionTrains();
 
     CPopulation::PedDensityMultiplier = 1.0f;
-    CCarCtrl::CarDensityMultiplier = 1.0f;
 
     CPopulation::m_AllRandomPedsThisType = -1;
 

@@ -2632,8 +2632,6 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_SWITCH_EMERGENCY_SERVICES:
         CollectParameters(1);
-
-        CCarCtrl::bAllowEmergencyServicesToBeCreated = ScriptParams[0];
         return 0;
     case COMMAND_SET_VAR_TEXT_LABEL16:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);

@@ -497,17 +497,6 @@ CVehicle::~CVehicle()
 
     CCarCtrl::UpdateCarCount(this, true);
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        CCarCtrl::NumAmbulancesOnDuty--;
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-    }
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        CCarCtrl::NumFireTrucksOnDuty--;
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-    }
-
     if (m_nSpecialColModel > -1)
     {
         m_aSpecialColVehicle[m_nSpecialColModel] = NULL;

@@ -368,7 +368,6 @@ void CScriptWorld::Init()
     // no ambient traffic or peds anywhere
     ThePaths.SwitchRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, true, false);
     ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
-    CCarCtrl::CarDensityMultiplier = 0.0f;
     CPopulation::PedDensityMultiplier = 0.0f;
 
     InitPlayer();
@@ -377,7 +376,6 @@ void CScriptWorld::Init()
 void CScriptWorld::InitMain()
 {
     CClock::SetGameClock(1, 0, 0);
-    CCarCtrl::CarDensityMultiplier = 0.0f;
     CPopulation::PedDensityMultiplier = 0.0f;
 
     CStats::SetStatValue(BODY_MUSCLE, 0.0f);

@@ -38,6 +38,7 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
 #include "../Control/cheat.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
@@ -287,6 +288,14 @@ Bool8 CPlayerPed::CanPlayerStartMission()
 
 void CPlayerPed::ProcessControl()
 {
+    // sa-mp: swap in a remote player's synced pad/aim for this call
+    struct NetControlScope
+    {
+        CPlayerPed *p;
+        bool b;
+        ~NetControlScope() { if (b) NetHook_PlayerPedProcessControlEnd(p); }
+    } netScope = {this, NetHook_PlayerPedProcessControlBegin(this)};
+
     if (GetPlayerData()->m_nCarDangerCounter > 0)
         GetPlayerData()->m_nCarDangerCounter--;
 

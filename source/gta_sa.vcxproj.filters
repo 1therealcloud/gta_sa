@@ -760,6 +760,10 @@
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Objects\WheelOfFortune.cpp">
+      <Filter>Scripts\Objects</Filter>
+    </ClCompile>
+    </ClCompile>
     <ClCompile Include="Scripts\Shops\AmmuNation.cpp">
       <Filter>Scripts\Shops</Filter>
     </ClCompile>
@@ -1882,6 +1886,10 @@
     </ClInclude>
     <ClInclude Include="Scripts\Objects\VendingMachine.h">
       <Filter>Scripts\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Objects\WheelOfFortune.h">
+      <Filter>Scripts\Objects</Filter>
+    </ClInclude>
     </ClInclude>
     <ClInclude Include="Scripts\Objects\VideoPoker.h">
       <Filter>Scripts\Objects</Filter>

@@ -23,6 +23,7 @@
 #include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
+#include "Objects/WheelOfFortune.h"
 #include "Shops/AmmuNation.h"
 #include "Objects/VideoPoker.h"
 #include "Peds/OtbSlip.h"
@@ -306,6 +307,7 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CWheelOfFortune::Register();
     CRoulette::Register();
     CVideoPoker::Register();
     COtbSlip::Register();

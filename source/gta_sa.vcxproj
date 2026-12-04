@@ -311,6 +311,7 @@
     <ClCompile Include="Scripts\Objects\Roulette.cpp" />
     <ClCompile Include="Scripts\Objects\SlotMachine.cpp" />
     <ClCompile Include="Scripts\Objects\VendingMachine.cpp" />
+    <ClCompile Include="Scripts\Objects\WheelOfFortune.cpp" />
     <ClCompile Include="Scripts\Shops\AmmuNation.cpp" />
     <ClCompile Include="Scripts\Objects\VideoPoker.cpp" />
     <ClCompile Include="Scripts\Peds\AttractorPed.cpp" />
@@ -690,6 +691,7 @@
     <ClInclude Include="Scripts\Objects\Roulette.h" />
     <ClInclude Include="Scripts\Objects\SlotMachine.h" />
     <ClInclude Include="Scripts\Objects\VendingMachine.h" />
+    <ClInclude Include="Scripts\Objects\WheelOfFortune.h" />
     <ClInclude Include="Scripts\Shops\AmmuNation.h" />
     <ClInclude Include="Scripts\Objects\VideoPoker.h" />
     <ClInclude Include="Scripts\Peds\AttractorPed.h" />

@@ -27,7 +27,6 @@ private:
     static uint32 ms_numTagged;
 public:
     static void Init();
-    static void ShutdownForRestart();
     static bool IsTag(const CEntity *pEntity);
     static void SetAlpha(CEntity *pEntity, uint8 alpha);
     static UInt8 GetAlpha(CEntity *pEntity);

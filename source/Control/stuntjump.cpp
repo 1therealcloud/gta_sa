@@ -51,18 +51,6 @@ void CStuntJumpManager::Shutdown()
     mp_poolStuntJumps = NULL;
 }
 
-void CStuntJumpManager::ShutdownForRestart()
-{
-    mp_poolStuntJumps->Empty();
-
-    mp_Active = NULL;
-    m_bHitReward = false;
-    m_iTimer = 0;
-    m_jumpState = JUMP_INACTIVE;
-    m_iNumJumps = 0;
-    m_iNumCompleted = 0;
-}
-
 void CStuntJumpManager::Update()
 {
     if (mp_poolStuntJumps == NULL)

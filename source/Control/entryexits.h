@@ -147,7 +147,6 @@ private:
 public:
     static void Init();
     static void Shutdown();
-    static void ShutdownForRestart();
     static void Update();
     static int32 AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx,
                         float spawny, float spawnz, float spawnrot, int32 areacode, int32 flags, int32 extracol,

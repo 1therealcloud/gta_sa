@@ -834,11 +834,6 @@ void CPostEffects::Render()
 
     static bool8 m_SavePhotoInGallery;
     static bool8 done_wait_one_frame;
-    if (CWeapon::ms_bTakePhoto && FrontEndMenuManager.m_field5f)
-    {
-        CWeapon::ms_bTakePhoto = false;
-        m_bSavePhotoFromScript = false;
-    }
     if (done_wait_one_frame == false)
     {
         if (CWeapon::ms_bTakePhoto)

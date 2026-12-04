@@ -48,7 +48,6 @@ public:
     Bool8 IsLoadingTuneActive();
     void InitialisePostLoading();
     void Reset();
-    void ResetSoundEffects();
     void ResetStatistics();
     void Restart();
     void Shutdown();

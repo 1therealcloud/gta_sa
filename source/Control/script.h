@@ -116,17 +116,6 @@ struct RwStream;
 // the cards in one of CardStack's decks (COMMAND_SHUFFLE_CARD_DECKS, values 1 to 52). Real name unknown
 #define NUM_CARDS_IN_DECK 52  // real name unknown
 
-enum eSaveTypes
-{
-    eCheckpointSave,
-    eAutoSave,
-    eTeminateSave,
-    eExitSave,
-    eOddjobSave,
-    eStartmissionSave,
-    eNormalSave,
-};
-
 // the script's vehicle mod slots (GET_VEHICLE_MOD_TYPE...): the DWARF's anonymous enum of script.h (line 92)
 enum
 {
@@ -482,7 +471,7 @@ struct intro_script_rectangle
     int32 nSwirl;  // 0x38
 };
 
-// 0xc bytes: UndoBuildingSwaps' stride
+// 0xc bytes: BuildingSwapArray's stride
 struct building_swap_struct
 {
     CBuilding *pBuilding;  // 0x0
@@ -821,8 +810,6 @@ public:
     static void RemoveScriptCheckpoint(int32 ScriptCheckpointIndex);
     static void AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, Int32 NewModIndx);
     static void AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible);
-    static void UndoBuildingSwaps();
-    static void UndoEntityInvisibilitySettings();
     static void ClearAllSuppressedCarModels();
     static void AddToSuppressedCarModelArray(Int32 NewCarModel);
     static void RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove);

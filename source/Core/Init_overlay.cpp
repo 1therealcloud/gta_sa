@@ -1856,7 +1856,6 @@ void CCamera::Init()
 
     m_PedOrientForBehindOrInFront = 0.0f;
 
-    if (FrontEndMenuManager.m_WantsToRestartGame == FALSE)
     {
         m_bFading = false;
         CDraw::FadeValue = 0;
@@ -1865,11 +1864,6 @@ void CCamera::Init()
         m_fTimeToFadeMusic = 0.0f;
         m_fFloatingFadeMusic = 0.0f;
         m_fMouseAccelVertical = 0.0015f;
-    }
-
-    if (FrontEndMenuManager.m_WantsToRestartGame == TRUE)
-    {
-        m_fTimeToFadeMusic = 0.0f;
     }
 
     m_bStartingSpline = false;

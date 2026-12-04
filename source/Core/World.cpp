@@ -252,48 +252,6 @@ void CWorld::ShutDown()
         Players[i].PlayerPedData.DeAllocateData();
 }
 
-void CWorld::ClearForRestart()
-{
-    CPtrNode *pNode;
-    CPtrNode *pNextNode;
-
-    if (CCutsceneMgr::IsCutsceneLoaded())
-        CCutsceneMgr::DeleteCutsceneData();
-
-    CProjectileInfo::RemoveAllProjectiles();
-
-    CObject::DeleteAllTempObjects();
-    CObject::DeleteAllMissionObjects();
-    CPopulation::ConvertAllObjectsToDummyObjects();
-
-    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
-    {
-        CRepeatSector &sector = ms_aRepeatSectors[i];
-
-        pNode = sector.GetOverlapPedPtrList().GetHeadPtr();
-        while (pNode)
-        {
-            pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
-            pNode = pNextNode;
-        }
-
-        pNode = sector.GetOverlapVehiclePtrList().GetHeadPtr();
-        while (pNode)
-        {
-            pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
-            pNode = pNextNode;
-        }
-    }
-
-    CPickups::ReInit();
-
-    CPools::CheckPoolsEmpty();
-}
-
 void CWorld::Add(CEntity *pEntity)
 {
     pEntity->UpdateRwMatrix();

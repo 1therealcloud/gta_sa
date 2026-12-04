@@ -373,9 +373,9 @@ public:
     bool8 m_field5a;  // 0x5a
     bool8 m_field5b;  // 0x5b: what Process passes ProcessStreaming
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
-    bool8 m_WantsToRestartGame;  // 0x5d
-    int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
-    bool8 m_field5f;  // 0x5f
+    bool8 m_field5d;  // 0x5d: was the restart request, unused (SA-MP still writes it)
+    int8 m_field5e;  // 0x5e: was WinMain's state after a restart, unused (SA-MP still writes it)
+    bool8 m_field5f;  // 0x5f: was the script save-menu request, unused
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
     float MAP_OFFSET_X;  // 0x68
     float MAP_OFFSET_Y;  // 0x6c
@@ -515,7 +515,6 @@ public:
     void UnloadTextures();
     void MessageScreen(const char *pMsg, bool bClearScreen, bool bLoadingScreen);
     bool8 CheckMissionPackValidMenu();
-    void ProcessMissionPackNewGame();
     void UserInput();
     void DoSettingsBeforeStartingAGame();
     void AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu);

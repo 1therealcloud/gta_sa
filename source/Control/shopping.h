@@ -86,7 +86,6 @@ private:
     static bool ms_bHasBought[560];
 public:
     static void Init();
-    static void ShutdownForRestart();
     static void LoadPrices(const char *pSectionName);
     static void LoadShop(const char *pShopName);
     static void LoadStats();

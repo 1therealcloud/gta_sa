@@ -192,27 +192,6 @@ void CAudioEngine::Reset()
     m_bStoppingMissionCompleteTrack = false;
 }
 
-void CAudioEngine::ResetSoundEffects()
-{
-    AESoundManager.Service();
-
-    m_CollisionAudioEntity.Reset();
-
-    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
-    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
-    m_FrontendAudioEntity.Reset();
-
-    m_ScriptAudioEntity.Reset();
-
-    CAEWeatherAudioEntity::StaticReset();
-
-    CAEPedSpeechAudioEntity::Reset();
-
-    AESoundManager.Reset();
-    AESoundManager.Service();
-    AESoundManager.PauseManually(true);
-}
-
 void CAudioEngine::ResetStatistics()
 {
     AERadioTrackManager.ResetStatistics();

@@ -69,7 +69,6 @@ private:
 public:
     static void Init();
     static void Shutdown();
-    static void ShutdownForRestart();
     static void Update();
     static void Render();
     static int32 AddOne(const CBoundBox &r_bbStart, const CBoundBox &r_bbEnd, const CVector &r_vecCamera, int32 iScore);

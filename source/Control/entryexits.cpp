@@ -119,34 +119,6 @@ void CEntryExitManager::Shutdown()
     ms_entryExitStackPosn = 0;
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
-void CEntryExitManager::ShutdownForRestart()
-{
-    int32 i = mp_poolEntryExits->GetSize();
-    while (i--)
-    {
-        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
-        if (pEE)
-        {
-            pEE->flags |= EEFLAG_ENABLED;
-            if (pEE->flags & EEFLAG_DELETE_AFTER_USE)
-                DeleteOne(i);
-        }
-    }
-
-    EnableBurglaryHouses(false);
-
-    if (mp_Active)
-    {
-        ResetAreaCodeForVisibleObjects();
-        ms_exitEnterState = EE_DOING_NOTHING;
-        mp_Active = NULL;
-    }
-    ms_bDisabled = false;
-
-    ms_entryExitStackPosn = 0;
-}
-
 void CEntryExitManager::Update()
 {
     bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||

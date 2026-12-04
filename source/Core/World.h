@@ -213,7 +213,6 @@ public:
     }
     static void ClearScanCodes();
     static void CheckBlockListIntegrity();
-    static void ClearForRestart();
     static void Process();
     static void ShutDown();
     // libGTASA's DWARF declares these (World.h:127, 136, 192, 237); no libGTASA unit defines them: a payment (#3499)

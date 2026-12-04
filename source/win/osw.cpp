@@ -3377,7 +3377,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     WINDOWPLACEMENT placement;
     STICKYKEYS savedStickyKeys;
     STICKYKEYS stickyKeys;
-    bool8 firstRun = true;
     int i;
 
     SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
@@ -3529,157 +3528,107 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     SetErrorMode(SEM_FAILCRITICALERRORS);
 
-    while (true)
+    pos.x = RsGlobal.screenWidth * 0.5f;
+    pos.y = RsGlobal.screenHeight * 0.5f;
+
+    bRWInitialised = TRUE;
+
+    RsMouseSetPos(&pos);
+
+    placement.length = sizeof(WINDOWPLACEMENT);
+
+    gamma.init();
+
+    // boot goes straight from engine init to the world, no frontend or restart
+    while (!RsGlobal.quit)
     {
-        pos.x = RsGlobal.screenWidth * 0.5f;
-        pos.y = RsGlobal.screenHeight * 0.5f;
-
-        bRWInitialised = TRUE;
-
-        RsMouseSetPos(&pos);
-
-        placement.length = sizeof(WINDOWPLACEMENT);
-
-        gamma.init();
-
-        while (!RsGlobal.quit && !FrontEndMenuManager.m_WantsToRestartGame)
+        if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE | PM_NOYIELD))
         {
-            if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE | PM_NOYIELD))
+            if (message.message == WM_QUIT)
             {
-                if (message.message == WM_QUIT)
-                {
-                    break;
-                }
-
-                TranslateMessage(&message);
-                DispatchMessageA(&message);
+                break;
             }
-            else if (ForegroundApp)
+
+            TranslateMessage(&message);
+            DispatchMessageA(&message);
+        }
+        else if (ForegroundApp)
+        {
+            switch (gGameState)
             {
-                switch (gGameState)
-                {
-                case GS_START_UP:
-                    // SA-MP removes the startup movie player and skips all title/logo states.
+            case GS_START_UP:
 #pragma todo("patched by SA-MP: remove startup movies and logo playback")
-                    gGameState = GS_INIT_ONCE;
-                    break;
+                gGameState = GS_INIT_ONCE;
+                break;
 
-                case GS_INIT_ONCE:
-                    // SA-MP starts directly without a splash/title screen at application startup.
+            case GS_INIT_ONCE:
 #pragma todo("patched by SA-MP: no loading title during startup")
+                if (!CGame::InitialiseEssentialsAfterRW())
+                {
+                    RsGlobal.quit = TRUE;
+                }
 
-                    if (!CGame::InitialiseEssentialsAfterRW())
-                    {
-                        RsGlobal.quit = TRUE;
-                    }
+                CGame::InitialiseCoreDataAfterRW();
 
-                    CGame::InitialiseCoreDataAfterRW();
+                isAnisotropySupported();
 
-                    gGameState = GS_INIT_FRONTEND;
+                FrontEndMenuManager.m_field33 = false;
+                FrontEndMenuManager.m_field5c = false;
+                FrontEndMenuManager.DoSettingsBeforeStartingAGame();
 
-                    isAnisotropySupported();
-                    break;
+                CPad::StopPadsShaking();
+                CTimer::Stop();
 
-                case GS_INIT_FRONTEND:
-                    // Start a fresh game through the same setup used by the menu's New Game action,
-                    // but never enable or draw the frontend.
-#pragma todo("patched by SA-MP: bypass frontend and start a new game immediately")
-                    FrontEndMenuManager.m_field33 = false;
-                    FrontEndMenuManager.m_field5c = false;
-                    FrontEndMenuManager.m_field5e = false;
-                    FrontEndMenuManager.DoSettingsBeforeStartingAGame();
-                    break;
+                gGameState = GS_INIT_PLAYING_GAME;
+                break;
 
-                case GS_FRONTEND:
-                    GetWindowPlacement((HWND)PSGLOBAL(m_field0), &placement);
-
-                    if (placement.showCmd != SW_SHOWMINIMIZED)
-                    {
-                        RsEventHandler(rsFRONTENDIDLE, NULL);
-                    }
-
-                    if (FrontEndMenuManager.m_field5c)
-                    {
-                        break;
-                    }
-
-                    gGameState = GS_INIT_PLAYING_GAME;
-
-                    break;
-
-                case GS_INIT_PLAYING_GAME:
-                    // Show the single title image only when entering the game; do not play the loading tune.
+            case GS_INIT_PLAYING_GAME:
 #pragma todo("patched by SA-MP: show title only for game load; disable loading music")
-                    CLoadingScreen::Init(false, false);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    InitialiseGame();
-                    gGameState = GS_PLAYING_GAME;
-                    AudioEngine.InitialisePostLoading();
-                    break;
+                CLoadingScreen::Init(false, false);
+                CLoadingScreen::DoPCTitleFadeIn();
+                InitialiseGame();
+                gGameState = GS_PLAYING_GAME;
+                AudioEngine.InitialisePostLoading();
+                break;
 
-                case GS_PLAYING_GAME:
-                {
-                    float cycles = (float)CTimer::GetCurrentTimeInCycles();
-                    float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
-
-                    if (bRWInitialised)
-                    {
-                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter &&
-                             !AudioEngine.IsBeatInfoPresent()) ||
-                            1000.0f / RsGlobal.maxFPS < ms)
-                        {
-                            RsEventHandler(rsIDLE, (void *)TRUE);
-                        }
-                    }
-
-                    break;
-                }
-                }
-
-                if (!bWindowActive)
-                {
-                    bWindowActive = TRUE;
-                }
-            }
-            else
+            case GS_PLAYING_GAME:
             {
-                if (bWindowActive == TRUE)
+                float cycles = (float)CTimer::GetCurrentTimeInCycles();
+                float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
+
+                if (bRWInitialised)
                 {
-                    bWindowActive = FALSE;
+                    if ((!FrontEndMenuManager.m_PrefsFrameLimiter &&
+                         !AudioEngine.IsBeatInfoPresent()) ||
+                        1000.0f / RsGlobal.maxFPS < ms)
+                    {
+                        RsEventHandler(rsIDLE, (void *)TRUE);
+                    }
                 }
 
-                Sleep(100);
+                break;
             }
-        }
+            }
 
-        bRWInitialised = FALSE;
-
-        FrontEndMenuManager.UnloadTextures();
-
-        if (!FrontEndMenuManager.m_WantsToRestartGame)
-        {
-            break;
-        }
-
-        CPad::StopPadsShaking();
-        CTimer::Stop();
-
-        if (firstRun)
-        {
-            CTimer::Stop();
-            gGameState = FrontEndMenuManager.m_field5e == 1 ? GS_INIT_FRONTEND : GS_INIT_PLAYING_GAME;
+            if (!bWindowActive)
+            {
+                bWindowActive = TRUE;
+            }
         }
         else
         {
-                CGame::ShutDownForRestart();
-            CTimer::Stop();
-            CGame::InitialiseWhenRestarting();
-        }
+            if (bWindowActive == TRUE)
+            {
+                bWindowActive = FALSE;
+            }
 
-        firstRun = false;
-        FrontEndMenuManager.m_field5e = false;
-        FrontEndMenuManager.m_WantsToRestartGame = false;
+            Sleep(100);
+        }
     }
+
+    bRWInitialised = FALSE;
+
+    FrontEndMenuManager.UnloadTextures();
 
     if (gGameState == GS_PLAYING_GAME)
     {

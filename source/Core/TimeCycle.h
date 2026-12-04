@@ -195,7 +195,6 @@ public:
     static UInt8 GetBelowHorizonGreyGreen() { return m_BelowHorizonGrey.green; }
     static UInt8 GetBelowHorizonGreyBlue() { return m_BelowHorizonGrey.blue; }
     static void Initialise(bool bPalFile);
-    static void InitForRestart();
     static void Shutdown();
     static void Update();
     static void CalcColoursForPoint(CVector Coors, CColourSet *pResult);

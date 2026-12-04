@@ -65,7 +65,6 @@ public:
     static bool Init2(const char *pDatFile);
     static bool Init3(const char *pDatFile);
     static bool Initialise(const char *pDatFile);
-    static void ReInitGameObjectVariables();
     // libGTASA's DWARF declares this (Game.h:93); no libGTASA unit defines it
     static void GameResetSpecialStuff();
     static void ReloadIPLs();
@@ -74,8 +73,6 @@ public:
     static bool CanSeeOutSideFromCurrArea();
     static bool CanSeeWaterFromCurrArea();
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
-    static void ShutDownForRestart();
-    static void InitialiseWhenRestarting();
     static void DrasticTidyUpMemory(bool bWait);
     static bool Shutdown();
 };

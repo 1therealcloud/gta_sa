@@ -387,11 +387,6 @@ void CTimeCycle::Shutdown()
 {
 }
 
-void CTimeCycle::InitForRestart()
-{
-    StopExtraColour(false);
-}
-
 void CTimeCycle::SetConstantParametersForPostFX()
 {
     if (CPostEffects::IsVisionFXActive())

@@ -199,37 +199,6 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
     }
 }
 
-void CTheScripts::UndoBuildingSwaps()
-{
-    UInt16 loop;
-    uint32 CurrentModelIndex;
-
-    for (loop = 0; loop < NUM_BUILDING_SWAPS; loop++)
-    {
-        if (BuildingSwapArray[loop].pBuilding)
-        {
-            BuildingSwapArray[loop].pBuilding->ReplaceWithNewModel(BuildingSwapArray[loop].OldModelIndex);
-            BuildingSwapArray[loop].pBuilding = NULL;
-            BuildingSwapArray[loop].NewModelIndex = -1;
-            BuildingSwapArray[loop].OldModelIndex = -1;
-        }
-    }
-}
-
-void CTheScripts::UndoEntityInvisibilitySettings()
-{
-    UInt16 loop;
-
-    for (loop = 0; loop < NUM_INVISIBILITY_SETTINGS; loop++)
-    {
-        if (InvisibilitySettingArray[loop].pEntity)
-        {
-            InvisibilitySettingArray[loop].pEntity->m_nFlags.bIsVisible = true;
-            InvisibilitySettingArray[loop].pEntity->m_nFlags.bUsesCollision = true;
-            InvisibilitySettingArray[loop].pEntity = NULL;
-        }
-    }
-}
 // Android's, with PC's differences: 830 (DISPLAY_TEXT) has no line limit, label checks or aspect correction and stores
 // the script's coordinates as they are; 845 and 897 convert with single constants; the flag of 825, 845, 854, 868 and 870
 // is cleared first and set when true; 816 and 817 go through pPlayer. 845 steps fHeading itself (`+=`/`-=`), where
@@ -1896,19 +1865,10 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_ACTIVATE_SAVE_MENU:
-        if (FindPlayerPed() && !FindPlayerPed()->m_nPedFlags.bInVehicle)
-        {
-            FrontEndMenuManager.m_field5f = true;
-            FindPlayerPed()->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-            FindPlayerPed()->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-        }
         return 0;
     case COMMAND_HAS_SAVE_GAME_FINISHED:
-        if (FrontEndMenuManager.m_field5c || FrontEndMenuManager.m_field5f)
-            LatestCmpFlagResult = FALSE;
-        else
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        // no saves, so it's always finished
+        UpdateCompareFlag(TRUE);
         return 0;
     case COMMAND_NO_SPECIAL_CAMERA_FOR_THIS_GARAGE:
         return 0;

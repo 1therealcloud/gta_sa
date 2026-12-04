@@ -33,17 +33,6 @@ void CTagManager::Init()
     ms_numTagged = 0;
 }
 
-// Equivalent: rewritten after compiling, with three nops where cl pads with lea ecx, [ecx]. Nothing else differs
-void CTagManager::ShutdownForRestart()
-{
-    int32 i = ms_numTags;
-    while (i--)
-    {
-        ms_tagDesc[i].m_alpha = 0;
-    }
-    ms_numTagged = 0;
-}
-
 CVector &CTagManager::GetTagPos(int32 i)
 {
     return ms_tagDesc[i].m_pEntity->GetPosition();

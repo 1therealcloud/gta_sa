@@ -648,7 +648,6 @@ bool8 CMenuManager::CheckMissionPackValidMenu()
     }
     CTimer::EndUserPause();
     CGame::bMissionPackGame = 0;
-    FrontEndMenuManager.DoSettingsBeforeStartingAGame();
     m_field33 = false;
     return false;
 }

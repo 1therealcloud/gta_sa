@@ -836,44 +836,6 @@ void DoFade()
     }
 }
 
-void FrontendIdle()
-{
-    CDraw::CalculateAspectRatio();
-    CTimer::Update();
-    CSprite2d::SetRecipNearClip();
-    CSprite2d::InitPerFrame();
-    CFont::InitPerFrame();
-    CPad::UpdatePads();
-
-    if (FrontEndMenuManager.m_field33)
-        FrontEndMenuManager.m_field5c = true;
-
-    FrontEndMenuManager.Process();
-
-    if (RsGlobal.quit)
-        return;
-
-    AudioEngine.Service();
-
-    float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
-    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
-    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
-    if (!RsCameraBeginUpdate(Scene.camera))
-        return;
-
-    DefinedState();
-
-    drawMenu();
-
-    SecuromStateDisplay();
-
-    DoFade();
-    Render2dStuffAfterFade();
-    RenderFontBuffer();
-    DoRWStuffEndOfFrame();
-}
-
 void Idle(void *param)
 {
     static uint32 lastTickTime;
@@ -1012,10 +974,6 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
 
     case rsIDLE:
         Idle(param);
-        return rsEVENTPROCESSED;
-
-    case rsFRONTENDIDLE:
-        FrontendIdle();
         return rsEVENTPROCESSED;
 
     case rsACTIVATE:

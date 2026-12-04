@@ -381,8 +381,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             if (m_nAmmoInClip > 0)
                 m_nAmmoInClip--;
             if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
-                if (!bPlayerFired || CStats::GetPercentageProgress() < 100.0f || m_eWeaponType == WEAPONTYPE_DETONATOR)
-                    m_nAmmoTotal--;
+                m_nAmmoTotal--;
         }
 
         m_eState = WEAPONSTATE_FIRING;
@@ -438,8 +437,7 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     {
         if (m_nAmmoInClip > 0)
             m_nAmmoInClip--;
-        if (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO && m_nAmmoTotal > 0 &&
-            (pVehicle->GetStatus() != STATUS_PLAYER || CStats::GetPercentageProgress() < 100.0f))
+        if (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO && m_nAmmoTotal > 0)
             m_nAmmoTotal--;
     }
 

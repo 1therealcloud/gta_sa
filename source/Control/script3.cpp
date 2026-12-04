@@ -1209,22 +1209,16 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         return 0;
     case COMMAND_PLAYER_MADE_PROGRESS:
         CollectParameters(1);
-        CStats::IncrementStat(PROGRESS_MADE, ScriptParams[0]);
         return 0;
     case COMMAND_SET_PROGRESS_TOTAL:
         CollectParameters(1);
-        CStats::SetStatValue(TOTAL_PROGRESS, ScriptParams[0]);
         return 0;
     case COMMAND_REGISTER_MISSION_GIVEN:
-        CStats::IncrementStat(MISSIONS_ATTEMPTED, 1.0f);
         return 0;
     case COMMAND_REGISTER_MISSION_PASSED:
         ReadTextLabelFromScript(MissionName, SCRIPT_TEXT_LABEL_LENGTH);
         TheText.Get(MissionName);
         strncpy(CStats::LastMissionPassedName, MissionName, SCRIPT_TEXT_LABEL_LENGTH);
-        CStats::IncrementStat(MISSIONS_PASSED, 1.0f);
-        CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
-        CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
         CTheScripts::LastMissionPassedTime = CTimer::GetTimeInMilliseconds();
         return 0;
     case COMMAND_SET_CHAR_RUNNING:

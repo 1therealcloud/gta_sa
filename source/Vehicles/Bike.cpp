@@ -483,8 +483,7 @@ void CBike::SetupSuspensionLines()
     }
 }
 
-// Android calls CVehicle::ReduceVehicleDamage and passes the arguments on to DamageKnockOffRider: PC halves the damage
-// to the player's bike once the game is complete, and passes the collision's own entity and position. The first
+// PC passes the collision's own entity and position. The first
 // test compares with a double 0 (unk_859ef8), and the speeds read the player's vehicle through GetMoveSpeed, as with
 // the member directly cl evaluates the calls in another order
 void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
@@ -497,9 +496,6 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
         return;
 
     fImpulse = GetDamageImpulseMagnitude();
-
-    if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
-        fImpulse *= 0.5f;
 
     if (m_nBikeFlags.bOnSideStand && fImpulse > 20.0f)
         m_nBikeFlags.bOnSideStand = false;

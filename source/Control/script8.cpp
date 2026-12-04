@@ -136,7 +136,6 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         return 0;
     case COMMAND_REGISTER_BEST_POSITION:
         CollectParameters(2);
-        CStats::RegisterBestPosition(ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_IS_PLAYER_IN_INFO_ZONE:
         CollectParameters(1);
@@ -221,8 +220,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_GET_PROGRESS_PERCENTAGE:
-        temp_float = CStats::GetPercentageProgress();
-        *(float *)&ScriptParams[0] = temp_float;
+        *(float *)&ScriptParams[0] = 0.0f;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_SHORTCUT_PICKUP_POINT:
@@ -239,8 +237,6 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         CVisibilityPlugins::SetClumpAlpha((RpClump *)pVehicle->GetRwObject(), ScriptParams[1]);
         return 0;
     case COMMAND_REGISTER_ODDJOB_MISSION_PASSED:
-        CStats::IncrementStat(MISSIONS_PASSED, 1.0f);
-        CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
         CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
         CTheScripts::LastMissionPassedTime = CTimer::GetTimeInMilliseconds();
         return 0;
@@ -1662,43 +1658,29 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     }
     case COMMAND_INCREMENT_INT_STAT:
         CollectParameters(2);
-        CStats::IncrementStat(ScriptParams[0], ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_INCREMENT_FLOAT_STAT:
         CollectParameters(2);
-        CStats::IncrementStat(ScriptParams[0], *(float *)&ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], *(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_DECREMENT_INT_STAT:
         CollectParameters(2);
-        CStats::DecrementStat(ScriptParams[0], ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(false, ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_DECREMENT_FLOAT_STAT:
         CollectParameters(2);
-        CStats::DecrementStat(ScriptParams[0], *(float *)&ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(false, ScriptParams[0], *(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_REGISTER_INT_STAT:
         CollectParameters(2);
-        CStats::SetNewRecordStat(ScriptParams[0], ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_REGISTER_FLOAT_STAT:
         CollectParameters(2);
-        CStats::SetNewRecordStat(ScriptParams[0], *(float *)&ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], *(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_SET_INT_STAT:
         CollectParameters(2);
         CStats::SetStatValue(ScriptParams[0], ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], ScriptParams[1]);
         return 0;
     case COMMAND_SET_FLOAT_STAT:
         CollectParameters(2);
         CStats::SetStatValue(ScriptParams[0], *(float *)&ScriptParams[1]);
-        CStats::DisplayScriptStatUpdateMessage(true, ScriptParams[0], *(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_GET_SCRIPT_TASK_STATUS:
     {

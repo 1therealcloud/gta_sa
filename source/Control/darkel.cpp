@@ -154,34 +154,6 @@ bool CDarkel::FrenzyOnGoing()
 
 void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed)
 {
-    if (pKilledPed != FindPlayerPed() &&
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
-            pKilledPed))
-    {
-        CStats::DecrementStat(RESPECT, DARKEL_RECRUIT_KILLED_RESPECT);
-        CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
-        CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
-    }
-
-    CStats::IncrementStat(PEOPLE_KILLED_BY_OTHERS, 1.0f);
-
-    switch (pKilledPed->GetPedType())
-    {
-    case PEDTYPE_GANG1:
-    case PEDTYPE_GANG3:
-    case PEDTYPE_GANG4:
-    case PEDTYPE_GANG5:
-    case PEDTYPE_GANG6:
-    case PEDTYPE_GANG7:
-    case PEDTYPE_GANG8:
-    case PEDTYPE_GANG9:
-    case PEDTYPE_GANG10:
-        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
-        break;
-    case PEDTYPE_GANG2:
-        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
-        break;
-    }
 }
 
 // Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
@@ -594,8 +566,6 @@ void CDarkel::Update()
             Status = DARKSTAT_FRENZYPASSED;
             CPopulation::m_AllRandomPedsThisType = -1;
 
-            if (bProperKillFrenzy)
-                CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
             TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
             DealWithWeaponChangeAtEndOfFrenzy();
@@ -632,37 +602,6 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
 {
     Bool8 bMatchFound = false;
 
-    switch (pKilledPed->GetPedType())
-    {
-    case PEDTYPE_COP:
-    case PEDTYPE_DEALER:
-        CStats::IncrementStat(RESPECT, DARKEL_COP_KILL_RESPECT);
-        break;
-    case PEDTYPE_GANG1:
-    case PEDTYPE_GANG3:
-    case PEDTYPE_GANG4:
-    case PEDTYPE_GANG5:
-    case PEDTYPE_GANG6:
-    case PEDTYPE_GANG7:
-    case PEDTYPE_GANG8:
-    case PEDTYPE_GANG9:
-    case PEDTYPE_GANG10:
-        CStats::IncrementStat(RESPECT, DARKEL_ENEMY_GANG_KILL_RESPECT);
-        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
-        break;
-    case PEDTYPE_GANG2:
-        CStats::DecrementStat(RESPECT, DARKEL_FRIENDLY_GANG_KILL_RESPECT);
-        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
-
-        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
-                pKilledPed))
-        {
-            CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
-            CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
-        }
-        break;
-    }
-
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         if (((WeaponType == WEAPONTYPE_ANYMELEE || WeaponType == WEAPONTYPE_ANYWEAPON) &&
@@ -682,30 +621,15 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
                 }
             }
-
-            if (pKilledPed->GetPedType() == PEDTYPE_COP)
-            {
-                CStats::IncrementStat(HIGHEST_POLICE_KILLS_ON_SPREE, 1.0f);
-            }
-            else
-            {
-                CStats::IncrementStat(HIGHEST_PED_KILLS_ON_SPREE, 1.0f);
-            }
         }
     }
 
     RegisteredKills[pKilledPed->GetModelIndex()][PlayerNo]++;
 
-    CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-
     if (pKilledPed->m_nPedFlags.bChrisCriminal)
         CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
     else
         CStats::PedsKilledOfThisType[pKilledPed->m_nPedType]++;
-
-    if (bHeadShot)
-        CStats::IncrementStat(HEADS_POPPED, 1.0f);
-    CStats::IncrementStat(KILLS_SINCE_LAST_CHECKPOINT, 1.0f);
 
     if (pKilledPed->GetPedType() >= PEDTYPE_DEALER)
         CPopCycle::PlayerKilledADealer();
@@ -721,35 +645,4 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, Int32 Player)
     }
 
     RegisteredKills[pDestroyedAuto->GetModelIndex()][Player]++;
-
-    switch (pDestroyedAuto->GetVehicleAppearance())
-    {
-    case APR_BOAT:
-        CStats::IncrementStat(BOATS_DESTROYED, 1.0f);
-        break;
-    case APR_CAR:
-    case APR_BIKE:
-        CStats::IncrementStat(CARS_DESTROYED, 1.0f);
-        break;
-    case APR_HELI:
-    case APR_PLANE:
-        CStats::IncrementStat(HELICOPTORS_DESTROYED, 1.0f);
-        break;
-    }
-
-    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
-    {
-        if (pDestroyedAuto->GetModelIndex() == MODEL_RHINO)
-        {
-            CStats::IncrementStat(HIGHEST_TANKS_DESTROYED_ON_SPREE, 1.0f);
-        }
-        else if (pDestroyedAuto->IsLawEnforcementVehicle())
-        {
-            CStats::IncrementStat(HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
-        }
-        else
-        {
-            CStats::IncrementStat(HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
-        }
-    }
 }

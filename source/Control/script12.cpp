@@ -2392,7 +2392,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         return 0;
     case COMMAND_AWARD_PLAYER_MISSION_RESPECT:
         CollectParameters(1);
-        CStats::IncrementStat(RESPECT_MISSION, ScriptParams[0]);
         return 0;
     case COMMAND_SET_PLAYER_FIRE_WITH_SHOULDER_BUTTON:
         return 0;

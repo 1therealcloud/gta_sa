@@ -626,7 +626,6 @@
     <ClInclude Include="Core\ropes.h" />
     <ClInclude Include="Core\Sector.h" />
     <ClInclude Include="Core\Stats.h" />
-    <ClInclude Include="Core\StatsDisplayList.h" />
     <ClInclude Include="Core\SurfaceTable.h" />
     <ClInclude Include="Core\TimeCycle.h" />
     <ClInclude Include="Core\Timer.h" />

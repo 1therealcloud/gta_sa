@@ -165,8 +165,6 @@ void CGameLogic::Update()
     float NewHeading;
     CVector vCurrentPos;
 
-    CStats::UpdateRespectStat(0);
-    CStats::UpdateSexAppealStat();
 
     if (!IsCoopGameGoingOn())
     {

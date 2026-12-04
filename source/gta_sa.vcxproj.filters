@@ -1690,9 +1690,6 @@
     <ClInclude Include="Core\Stats.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\StatsDisplayList.h">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="Core\SurfaceTable.h">
       <Filter>Core</Filter>
     </ClInclude>

@@ -340,7 +340,7 @@ void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
     posn = pMatrix->pos;
 }
 
-// PC's: no ReduceVehicleDamage, the player's boat takes half the damage at 100% progress, and the fire's offsets are
+// PC's: the fire's offsets are
 // 1 lower than Android's, with 1 added after. The tests of bTakeLessDamage are the other way round from Android's, and
 // the health tests in the other order, as the original's branches go
 void CBoat::ProcessControl()
@@ -471,9 +471,6 @@ void CBoat::ProcessControl()
     if (fImpulse > BOAT_DAMAGE_IMPULSE_MIN && GetStatus() != STATUS_WRECKED && m_nHealth >= VEHICLE_HEALTH_ON_FIRE)
     {
         float OldHealth = m_nHealth;
-
-        if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
-            fImpulse *= 0.5f;
 
         if (this == FindPlayerVehicle())
         {

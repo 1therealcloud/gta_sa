@@ -191,7 +191,6 @@ void CAudioEngine::Reset()
 
 void CAudioEngine::ResetStatistics()
 {
-    AERadioTrackManager.ResetStatistics();
 }
 
 void CAudioEngine::Restart()

@@ -431,6 +431,10 @@
     <ClCompile Include="Control\shopping.cpp">
       <Filter>Control</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\World.cpp">
+      <Filter>Scripts</Filter>
+    </ClCompile>
+    </ClCompile>
     <ClCompile Include="Control\stunts.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1193,6 +1197,9 @@
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Scripts\World.h">
+      <Filter>Scripts</Filter>
+    </ClInclude>
     <ClInclude Include="Animation\AnimBlendAssocGroup.h">
       <Filter>Animation</Filter>
     </ClInclude>

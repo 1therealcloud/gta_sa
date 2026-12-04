@@ -202,6 +202,9 @@
     <ClCompile Include="Control\script9.cpp" />
     <ClCompile Include="Control\shopping.cpp" />
     <ClCompile Include="Control\stunts.cpp" />
+    <ClCompile Include="Scripts\World.cpp">
+      <ObjectFileName>$(IntDir)ScriptsWorld.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Control\trafficlights.cpp" />
     <ClCompile Include="Core\accident.cpp" />
     <ClCompile Include="Core\Camera.cpp" />
@@ -460,6 +463,7 @@
     <ClCompile Include="win\protCheck.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Scripts\World.h" />
     <ClInclude Include="Animation\AnimBlendAssocGroup.h" />
     <ClInclude Include="Animation\AnimBlendAssociation.h" />
     <ClInclude Include="Animation\AnimBlendClumpData.h" />

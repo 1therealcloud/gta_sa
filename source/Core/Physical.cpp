@@ -43,6 +43,8 @@
 #include "General.h"
 #include "ModelIds.h"
 
+float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
+
 float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 
 float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;

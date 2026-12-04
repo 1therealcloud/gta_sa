@@ -101,7 +101,8 @@ static void ScrInitGame(RPCParameters *p)
     pNetGame->m_iSpawnsAvailable = s->iSpawnsAvailable;
 
     pPlayerPool->SetLocalPlayerID(wPlayerID);
-    // todo: stunt bonus toggle and world gravity (PHYSICAL_GRAVITY is a constant here)
+    // todo: stunt bonus toggle
+    PHYSICAL_GRAVITY = s->fGravity;
     if (bLanMode)
         pNetGame->SetLanMode(true);
     if (s->bDisableEnterExits)

@@ -162,7 +162,7 @@ static void SetDefaultSettings(NETGAME_SETTINGS *s)
     s->byteWorldTime_Hour = 12;
     s->byteWorldTime_Minute = 0;
     s->byteWeather = 1;
-    s->fGravity = 0.008f;
+    s->fGravity = PHYSICAL_GRAVITY_DEFAULT;
     s->fWorldBoundaries[0] = 20000.0f;
     s->fWorldBoundaries[1] = -20000.0f;
     s->fWorldBoundaries[2] = 20000.0f;

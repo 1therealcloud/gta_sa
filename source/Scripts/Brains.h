@@ -97,4 +97,8 @@ public:
     static bool CheckIfNewObjectNeedsBrain(CObject *pObject);
     static bool HasPedBrain(const char *pScriptName);
     static bool StartPedBrain(const char *pScriptName, CPed *pPed, bool bCreatedAtAttractor);
+
+    // CASHWIN, main.scm's casino result text: a win, a loss (negative) or NOWIN (0). Time 0 is 3000 ms, and Type 45
+    // and 80 pick the race texts, 69 the blackjack push
+    static void StartCashWin(int Amount, int Time = 0, int Type = 0);
 };

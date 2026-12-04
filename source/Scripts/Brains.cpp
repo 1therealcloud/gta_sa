@@ -5,8 +5,10 @@
 #include "../Control/script.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Event/Events.h"
+#include "../FrontEnd/hud_colour.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedGroup.h"
@@ -16,7 +18,9 @@
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
+#include "ScriptDraw.h"
 
+#include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
@@ -24,6 +28,7 @@
 #define MAX_OBJECT_BRAINS 128
 #define MAX_PED_BRAINS 48
 #define MAX_BRAIN_ANIMS 64
+#define MAX_CASH_WINS 4
 
 const float CBrains::DEFAULT_OBJECT_RANGE = 5.0f;
 
@@ -291,11 +296,85 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CSlotMachine::Register();
+}
+
+struct CashWin
+{
+    bool bActive;
+    int Amount;
+    int Type;
+    UInt32 EndTime;
+};
+static CashWin CashWins[MAX_CASH_WINS];
+
+void CBrains::StartCashWin(int Amount, int Time, int Type)
+{
+    for (int i = 0; i < MAX_CASH_WINS; i++)
+    {
+        if (!CashWins[i].bActive)
+        {
+            CashWins[i].bActive = true;
+            CashWins[i].Amount = Amount;
+            CashWins[i].Type = Type;
+            CashWins[i].EndTime = CTimer::GetTimeInMilliseconds() + (Time == 0 ? 3000 : Time);
+            return;
+        }
+    }
+}
+
+// CASHWIN's text style gosub
+static void SetCashWinStyle()
+{
+    intro_text_line &Style = CScriptDraw::TextStyle();
+    Style.ScriptTextRightJustify = false;
+    Style.ScriptTextJustify = false;
+    Style.ScriptTextWrapX = 640.0f;
+    Style.ScriptTextProportional = true;
+    Style.ScriptTextBackgrnd = false;
+    Style.ScriptTextXScale = 1.3f;
+    Style.ScriptTextYScale = 3.36f;
+    Style.ScriptTextCentre = true;
+    Style.ScriptTextEdge = 2;
+    Style.ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
+    Style.ScriptTextFontStyle = 3;
+    const CRGBA Colour = HudColour.GetRGBA(6);
+    Style.ScriptTextColor = CRGBA(Colour.red, Colour.green, Colour.blue, 255);
+}
+
+static void ProcessCashWins()
+{
+    for (int i = 0; i < MAX_CASH_WINS; i++)
+    {
+        CashWin &Win = CashWins[i];
+        if (!Win.bActive)
+            continue;
+        if (CWorld::Players[0].PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING ||
+            CTimer::GetTimeInMilliseconds() > Win.EndTime)
+        {
+            Win.bActive = false;
+            continue;
+        }
+
+        SetCashWinStyle();
+        if (Win.Amount == 0)
+        {
+            CScriptDraw::TextStyle().ScriptTextColor = CRGBA(180, 180, 180, 255);
+            CScriptDraw::Text(320.0f, 180.333f, Win.Type == 69 ? "BJ_PUSH" : "NOWIN");
+        }
+        else if (Win.Amount > 0)
+            CScriptDraw::Text(320.0f, 155.333f, Win.Type == 45 ? "ALLRACE" : Win.Type == 80 ? "PL_07" : "WINNER",
+                              Win.Amount);
+        else
+            CScriptDraw::Text(320.0f, 155.333f, Win.Type == 80 ? "PL_10" : "LOSER", -Win.Amount);
+    }
 }
 
 void CBrains::Init()
 {
     Shutdown();
+    for (int i = 0; i < MAX_CASH_WINS; i++)
+        CashWins[i].bActive = false;
     NumObjectDefs = 0;
     NumPedDefs = 0;
     RegisterAll();
@@ -450,4 +529,6 @@ void CBrains::Process()
             PedBrains[i] = NULL;
         }
     }
+
+    ProcessCashWins();
 }

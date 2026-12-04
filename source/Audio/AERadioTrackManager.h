@@ -29,14 +29,6 @@ enum eRadioTrackTypes
     RADIO_TRACK_TYPE_USER,
 };
 
-enum eSpecialDJBanterTypes
-{
-    DJ_BANTER_TYPE_BRIDGE_CLOSED,
-    DJ_BANTER_TYPE_BRIDGE_OPEN,
-    DJ_BANTER_TYPE_NEWS,
-    DJ_BANTER_TYPE_NONE,
-};
-
 enum eBassSetting
 {
     BASS_NORMAL,
@@ -93,34 +85,6 @@ class CAERadioTrackManager
     Bool8 m_bPausedLastFrame;
     Bool8 m_bRetuneStartedThisFrame;
     Bool8 m_bUseRadioAutoRetune;
-    static Int8 m_nSpecialDJBanterPending;
-    static Int8 m_nSpecialDJBanterIndex;
-    static Int8 m_nStatsCitiesPassed;
-    static Int8 m_nStatsLastHitGameClockDays;
-    static Int8 m_nStatsLastHitGameClockHours;
-    static UInt8 m_nStatsLastHitTimeOutHours;
-    static Int8 m_nStatsPassedCasino3;
-    static Int8 m_nStatsPassedCasino6;
-    static Int8 m_nStatsPassedCasino10;
-    static Int8 m_nStatsPassedCat1;
-    static Int8 m_nStatsPassedDesert1;
-    static Int8 m_nStatsPassedDesert3;
-    static Int8 m_nStatsPassedDesert5;
-    static Int8 m_nStatsPassedDesert8;
-    static Int8 m_nStatsPassedDesert10;
-    static Int8 m_nStatsPassedFarlie3;
-    static Int8 m_nStatsPassedLAFin2;
-    static Int8 m_nStatsPassedMansion2;
-    static Int8 m_nStatsPassedRyder2;
-    static Int8 m_nStatsPassedRiot1;
-    static Int8 m_nStatsPassedSCrash1;
-    static Int8 m_nStatsPassedStrap4;
-    static Int8 m_nStatsPassedSweet2;
-    static Int8 m_nStatsPassedTruth2;
-    static Int8 m_nStatsPassedVCrash2;
-    static Int8 m_nStatsStartedBadlands;
-    static Int8 m_nStatsStartedCat2;
-    static Int8 m_nStatsStartedCrash1;
     static Int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
     Int8 m_nTracksSinceLastAdvertOrDJList[14];
     Int8 m_nLastVehicleExitGameClockDays;
@@ -154,7 +118,6 @@ public:
     Bool8 Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
-    void ResetStatistics();
     static bool Save();
     static bool Load();
     void StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, Bool8 bSkipTrack);
@@ -177,7 +140,6 @@ public:
 private:
     void StartTrackPlayback();
     void UpdateRadioVolumes();
-    void CheckForMissionStatsChanges();  // PC: a member (Service passes this), static in Android
     void CheckForStationRetune();
     void CheckForStationRetuneDuringPause();
     Bool8 TrackRadioStation(Int8 Station, Bool8 bSkipTrack);

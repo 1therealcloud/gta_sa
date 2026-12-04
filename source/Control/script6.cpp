@@ -8,7 +8,6 @@
 #include "cheat.h"
 #include "gamelogic.h"
 #include "pickups.h"
-#include "remote.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/RadioStations.h"
 #include "../Core/Debug.h"
@@ -32,7 +31,6 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Renderer/credits.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
@@ -268,61 +266,23 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
 
         CFileMgr::ChangeDir("\\");
 
-        if (CGame::bMissionPackGame)
-        {
-            Int32 SizeRead = 0;
-
-            while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
-            {
-                CFileMgr::SetDirMyDocuments();
-
-                sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-                s_native id = CFileMgr::OpenFile(gString, "rb");
-
-                if (id > 0)
-                {
-                    CFileMgr::Seek(id, SeekPosition, 0);
-                    SizeRead =
-                        CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT], SIZE_MISSION_SCRIPT);
-                    CFileMgr::CloseFile(id);
-
-                    if (SizeRead >= 1)
-                    {
-                        CTheScripts::WipeLocalVariableMemoryForMissionScript();
-                        pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
-
-                        pNewOne->IsThisAMissionScript = TRUE;
-                        pNewOne->ThisMustBeTheOnlyMissionRunning = TRUE;
-                        pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
-
-                        CTheScripts::bAlreadyRunningAMissionScript = TRUE;
-
-                        CGameLogic::ClearSkip(false);
-                    }
-                }
-            }
-        }
-
         CFileMgr::SetDir("");
 
-        if (!CGame::bMissionPackGame)
-        {
-            s_native id = CFileMgr::OpenFile("data\\script\\main.scm", "rb");
-            CFileMgr::Seek(id, SeekPosition, 0);
-            CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT], SIZE_MISSION_SCRIPT);
-            CFileMgr::CloseFile(id);
+        s_native id = CFileMgr::OpenFile("data\\script\\main.scm", "rb");
+        CFileMgr::Seek(id, SeekPosition, 0);
+        CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT], SIZE_MISSION_SCRIPT);
+        CFileMgr::CloseFile(id);
 
-            CTheScripts::WipeLocalVariableMemoryForMissionScript();
-            pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
+        CTheScripts::WipeLocalVariableMemoryForMissionScript();
+        pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
 
-            pNewOne->IsThisAMissionScript = TRUE;
-            pNewOne->ThisMustBeTheOnlyMissionRunning = TRUE;
-            pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
+        pNewOne->IsThisAMissionScript = TRUE;
+        pNewOne->ThisMustBeTheOnlyMissionRunning = TRUE;
+        pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
 
-            CTheScripts::bAlreadyRunningAMissionScript = TRUE;
+        CTheScripts::bAlreadyRunningAMissionScript = TRUE;
 
-            CGameLogic::ClearSkip(false);
-        }
+        CGameLogic::ClearSkip(false);
 
         CTimer::Resume();
         return 0;
@@ -483,16 +443,11 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
             pPed->m_nPedFlags.bChrisCriminal = false;
         return 0;
     case COMMAND_START_CREDITS:
-        CCredits::Start();
-        return 0;
     case COMMAND_STOP_CREDITS:
-        CCredits::Stop();
         return 0;
     case COMMAND_ARE_CREDITS_FINISHED:
-        LatestCmpFlagResult = FALSE;
-        if (CCredits::AreCreditsDone())
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        // no credits, so always done
+        UpdateCompareFlag(TRUE);
         return 0;
     case COMMAND_SET_MUSIC_DOES_FADE:
         CollectParameters(1);
@@ -796,13 +751,6 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
     }
     case COMMAND_GIVE_REMOTE_CONTROLLED_MODEL_TO_PLAYER:
         CollectParameters(6);
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRemote::GivePlayerRemoteControlledCar(NewX, NewY, NewZ, DEGTORAD(*(float *)&ScriptParams[4]),
-                                               ScriptParams[5]);
         return 0;
     case COMMAND_GET_CURRENT_CHAR_WEAPON:
         CollectParameters(1);

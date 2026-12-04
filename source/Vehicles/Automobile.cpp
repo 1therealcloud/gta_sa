@@ -19,7 +19,6 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/remote.h"
 #include "../Control/record.h"
 #include "../Control/carai.h"
 #include "../Control/cheat.h"
@@ -3804,7 +3803,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         if (CPad::GetPad(0)->CarGunJustDown() && !CVehicle::bDisableRemoteDetonation)
         {
             BlowUpCar(FindPlayerPed(), false);
-            CRemote::TakeRemoteControlledCarFromPlayer(true);
         }
 
         if (GetModelIndex() == MODEL_RCBANDIT && !CVehicle::bDisableRemoteDetonationOnContact)
@@ -3814,7 +3812,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             if (RcbanditCheckHitWheels() || m_nPhysicalFlags.bIsInWater)
             {
                 // blow up the rc bandit
-                CRemote::TakeRemoteControlledCarFromPlayer(true);
                 BlowUpCar(FindPlayerPed(), false);
             }
         }

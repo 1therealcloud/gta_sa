@@ -18,8 +18,6 @@
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
-#include "../Control/remote.h"
-#include "../Control/bridge.h"
 #include "../Control/pathfind.h"
 #include "../Control/script.h"
 #include "../Clothes/clothes.h"
@@ -50,7 +48,6 @@
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cranes.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/explosion.h"
 #include "ModelIds.h"
@@ -258,8 +255,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
 
                                 if (Distance <= 10.0f)
                                 {
-                                    if (!CCranes::IsThisCarBeingCarriedByAnyCrane((CVehicle *)pEntity))
-                                        EvaluateCarPosition(pEntity, pPed, Distance, pCloseness, ppClosestVehicle);
+                                    EvaluateCarPosition(pEntity, pPed, Distance, pCloseness, ppClosestVehicle);
                                 }
                             }
                         }
@@ -641,7 +637,6 @@ void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
     if (!pRemoteVehicle || pRemoteVehicle->m_nFlags.bRemoveFromWorld)
         return;
 
-    CRemote::TakeRemoteControlledCarFromPlayer(bCauseExplosion);
     if (bCauseExplosion)
         pRemoteVehicle->BlowUpCar(FindPlayerPed(), false);
 }
@@ -1217,11 +1212,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         {
             // leave the vehicle
             if (pRemoteVehicle)
-            {
-            }
-            else if (pPed->m_pMyVehicle->pEntityWeAreOnForVisibilityCheck &&
-                     CBridge::ThisIsABridgeObjectMovingUp(
-                         pPed->m_pMyVehicle->pEntityWeAreOnForVisibilityCheck->GetModelIndex()))
             {
             }
             else if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED &&

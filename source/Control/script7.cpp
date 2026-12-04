@@ -10,7 +10,6 @@
 #include "../Core/Camera.h"
 #include "pathfind.h"
 #include "pickups.h"
-#include "setpieces.h"
 #include "cheat.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
@@ -77,14 +76,8 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     CObject *pObj;
     CPlayerInfo *pPlayer;
     CVector TempCoors, NewCoors;
-    float MinX, MinY;
-    float MaxX, MaxY;
     float temp_float;
     float NewX, NewY, NewZ;
-    float FirstX, FirstY, FirstZ;
-    float SecondX, SecondY, SecondZ;
-    float Generate1X, Generate1Y;
-    float Generate2X, Generate2Y;
     char *pString;
     Char TextLabel[10];
     float HeadingLimit;
@@ -531,21 +524,6 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     }
     case COMMAND_ADD_SET_PIECE:
         CollectParameters(13);
-        MinX = *(float *)&ScriptParams[1];
-        MinY = *(float *)&ScriptParams[2];
-        MaxX = *(float *)&ScriptParams[3];
-        MaxY = *(float *)&ScriptParams[4];
-        Generate1X = *(float *)&ScriptParams[5];
-        Generate1Y = *(float *)&ScriptParams[6];
-        Generate2X = *(float *)&ScriptParams[7];
-        Generate2Y = *(float *)&ScriptParams[8];
-        FirstX = *(float *)&ScriptParams[9];
-        FirstY = *(float *)&ScriptParams[10];
-        SecondX = *(float *)&ScriptParams[11];
-        SecondY = *(float *)&ScriptParams[12];
-        CSetPieces::AddOne(ScriptParams[0], CVector2D(MinX, MinY), CVector2D(MaxX, MaxY),
-                           CVector2D(Generate1X, Generate1Y), CVector2D(Generate2X, Generate2Y),
-                           CVector2D(FirstX, FirstY), CVector2D(SecondX, SecondY));
         return 0;
     case COMMAND_SET_EXTRA_COLOURS:
         CollectParameters(2);

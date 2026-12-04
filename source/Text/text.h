@@ -115,7 +115,6 @@ public:
     void GetNameOfLoadedMissionText(char *pStringToFill);
     bool8 ReadChunkHeader(ChunkHeader *pHead, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
     void Load(bool8 bKeepMissionText);
-    void LoadMissionPackText();
     void ReloadMissionText(Int16);
     void LoadMissionText(char *pMissionTextStem);
     void Unload(bool8 bKeepMissionText);

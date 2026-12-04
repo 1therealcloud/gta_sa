@@ -6,7 +6,6 @@
 #include "../Core/Camera.h"
 #include "commands.h"
 #include "record.h"
-#include "remote.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -15,7 +14,6 @@
 #include "../Event/EventSources.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
-#include "../Core/PS2Keyboard.h"
 #include "../Core/Pad.h"
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
@@ -895,7 +893,6 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         return 0;
     case COMMAND_TAKE_REMOTE_CONTROL_OF_CAR:
         CollectParameters(2);
-        CRemote::TakeRemoteControlOfCar(CPools::GetVehiclePool().GetAt(ScriptParams[1]));
         return 0;
     case COMMAND_IS_CLOSEST_OBJECT_OF_TYPE_SMASHED_OR_DAMAGED:
     {
@@ -1154,19 +1151,9 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CTheScripts::ClearAllSuppressedCarModels();
         return 0;
     case COMMAND_IS_PS2_KEYBOARD_KEY_PRESSED:
-        CollectParameters(1);
-        // PC has no script bypass cheat here, as Android has
-        LatestCmpFlagResult = FALSE;
-        if (PS2Keyboard.GetKeyDown(ScriptParams[0], KEYBOARD_MODE_LEVELS, "Used in script"))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
-        return 0;
     case COMMAND_IS_PS2_KEYBOARD_KEY_JUST_PRESSED:
         CollectParameters(1);
-        LatestCmpFlagResult = FALSE;
-        if (PS2Keyboard.GetKeyJustDown(ScriptParams[0], KEYBOARD_MODE_LEVELS, "Used in script"))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        UpdateCompareFlag(FALSE);
         return 0;
     case COMMAND_IS_CHAR_HOLDING_OBJECT:
         CollectParameters(2);

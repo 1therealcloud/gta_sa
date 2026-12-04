@@ -614,44 +614,6 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     return action_done;
 }
 
-// Used by the unchanged mission-script and text loaders for optional mission-pack data.
-bool8 CMenuManager::CheckMissionPackValidMenu()
-{
-    s_native fid1, fid2;
-
-    CFileMgr::SetDirMyDocuments();
-    sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-    fid1 = CFileMgr::OpenFile(gString, "rb");
-    sprintf(gString, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
-    fid2 = CFileMgr::OpenFile(gString, "rb");
-    CFileMgr::SetDir("");
-
-    if (fid1 > 0 && fid2 > 0)
-    {
-        CFileMgr::CloseFile(fid1);
-        CFileMgr::CloseFile(fid2);
-        return true;
-    }
-    if (fid1 > 0) CFileMgr::CloseFile(fid1);
-    if (fid2 > 0) CFileMgr::CloseFile(fid2);
-
-    CTimer::StartUserPause();
-    while (true)
-    {
-        MessageLoop();
-        CPad::UpdatePads();
-        FrontEndMenuManager.MessageScreen("NO_PAK", true, false);
-        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 0);
-        DoRWStuffEndOfFrame();
-        if (CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->ButtonCrossJustDown())
-            break;
-    }
-    CTimer::EndUserPause();
-    CGame::bMissionPackGame = 0;
-    m_field33 = false;
-    return false;
-}
-
 void CMenuManager::DrawQuitGameScreen()
 {
     DisplayTheMouse = false;

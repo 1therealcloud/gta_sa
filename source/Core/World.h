@@ -36,7 +36,7 @@
 // generator, a water quad or the camera up there is inside one
 #define WORLD_INTERIOR_MIN_Z 950.0f  // real name unknown
 // the size of CWorld::Players (Android's header has the literal too)
-#define WORLD_MAX_PLAYERS 2  // real name unknown
+#define WORLD_MAX_PLAYERS 210  // real name unknown; sa-mp: remote players use slots 2..209
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
 #define WORLD_NUM_COLLISION_PASSES 4  // real name unknown

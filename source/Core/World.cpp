@@ -63,7 +63,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 
-CPlayerInfo CWorld::Players[2];
+CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;

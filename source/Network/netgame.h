@@ -11,8 +11,8 @@
 #include "rpcids.h"
 
 class CPlayerPool;
-class CVehiclePool;
-class CObjectPool;
+class CNetVehiclePool;
+class CNetObjectPool;
 class CPickupPool;
 class CTextDrawPool;
 class CLabelPool;
@@ -92,8 +92,8 @@ public:
     void ProcessGameStuff();
 
     CPlayerPool *GetPlayerPool() { return m_pPlayerPool; }
-    CVehiclePool *GetVehiclePool() { return m_pVehiclePool; }
-    CObjectPool *GetObjectPool() { return m_pObjectPool; }
+    CNetVehiclePool *GetVehiclePool() { return m_pVehiclePool; }
+    CNetObjectPool *GetObjectPool() { return m_pObjectPool; }
     CPickupPool *GetPickupPool() { return m_pPickupPool; }
     CTextDrawPool *GetTextDrawPool() { return m_pTextDrawPool; }
     CLabelPool *GetLabelPool() { return m_pLabelPool; }
@@ -167,8 +167,8 @@ private:
 
     RakClientInterface *m_pRakClient;
     CPlayerPool *m_pPlayerPool;
-    CVehiclePool *m_pVehiclePool;
-    CObjectPool *m_pObjectPool;
+    CNetVehiclePool *m_pVehiclePool;
+    CNetObjectPool *m_pObjectPool;
     CPickupPool *m_pPickupPool;
     CTextDrawPool *m_pTextDrawPool;
     CLabelPool *m_pLabelPool;
@@ -194,6 +194,7 @@ extern CNetGame *pNetGame;
 void NetGameStartup();
 void NetGameProcess();
 void NetGameShutdown();
+void NetGameRender();
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
 void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q);

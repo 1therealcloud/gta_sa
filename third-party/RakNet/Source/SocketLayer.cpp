@@ -215,6 +215,12 @@ void SocketLayer::SetDatagramPort( unsigned short port )
     datagramPortKey = static_cast<unsigned short>(port ^ 0xCCCC);
 }
 
+// winsock-free entry point for code that already includes the old winsock.h
+void SocketLayerSetDatagramPort( unsigned short port )
+{
+    SocketLayer::Instance()->SetDatagramPort( port );
+}
+
 void SocketLayer::SetQueryHandler(QueryHandler handler)
 {
     queryHandler = handler;

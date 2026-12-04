@@ -20,6 +20,7 @@
 #include "../Task/TaskSecondary.h"
 #include "ScriptDraw.h"
 
+#include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
 #include "Objects/VideoPoker.h"
@@ -304,6 +305,7 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CRoulette::Register();
     CVideoPoker::Register();
     COtbSlip::Register();
     COtbTill::Register();

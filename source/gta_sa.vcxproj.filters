@@ -749,6 +749,8 @@
     <ClCompile Include="Scripts\ScriptDraw.cpp">
       <Filter>Scripts</Filter>
     </ClCompile>
+    <ClCompile Include="Scripts\Objects\Roulette.cpp">
+    </ClCompile>
     <ClCompile Include="Scripts\Objects\SlotMachine.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
@@ -1863,6 +1865,8 @@
     </ClInclude>
     <ClInclude Include="Scripts\ScriptDraw.h">
       <Filter>Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="Scripts\Objects\Roulette.h">
     </ClInclude>
     <ClInclude Include="Scripts\Objects\SlotMachine.h">
       <Filter>Scripts\Objects</Filter>

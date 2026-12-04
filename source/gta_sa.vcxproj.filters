@@ -1040,9 +1040,6 @@
     <ClCompile Include="Task\TaskGoTo.cpp">
       <Filter>Task</Filter>
     </ClCompile>
-    <ClCompile Include="Task\TaskInterior.cpp">
-      <Filter>Task</Filter>
-    </ClCompile>
     <ClCompile Include="Task\TaskJumpFall.cpp">
       <Filter>Task</Filter>
     </ClCompile>
@@ -2114,9 +2111,6 @@
       <Filter>Task</Filter>
     </ClInclude>
     <ClInclude Include="Task\TaskGoTo.h">
-      <Filter>Task</Filter>
-    </ClInclude>
-    <ClInclude Include="Task\TaskInterior.h">
       <Filter>Task</Filter>
     </ClInclude>
     <ClInclude Include="Task\TaskJumpFall.h">

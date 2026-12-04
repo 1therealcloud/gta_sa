@@ -158,8 +158,6 @@ void Interior_c::Shop_PlaceFixedUnits()
         shopKeeperX = Shop_PlaceCounter(true);
     }
 
-    AddInteriorInfo(INTINFO_SHOP_COUNTER, shopKeeperX, 2.0f, 0, NULL);
-    AddInteriorInfo(INTINFO_SHOPKEEPER, shopKeeperX, 0.0f, 2, NULL);
 }
 
 int32 Interior_c::Shop_GetRandomUnitType()
@@ -194,22 +192,6 @@ void Interior_c::Shop_FurnishCeiling()
 
     int32 bottom = 0;  // unused
     int32 top;
-}
-
-void Interior_c::Shop_AddShelfInfo(int32 tileX, int32 tileY, int32 dir)
-{
-    static int32 lastPlacement = 2;
-
-    if (lastPlacement > 1)
-    {
-        if (CGeneral::GetRandomNumberInRange(0, 100) > 60)
-        {
-            AddInteriorInfo(8, tileX, tileY, dir, NULL);
-            lastPlacement = 0;
-        }
-    }
-
-    lastPlacement++;
 }
 
 void Interior_c::Shop_FurnishEdges()
@@ -248,11 +230,6 @@ void Interior_c::Shop_FurnishEdges()
 
     for (int32 j = 1; j <= right; j++)
     {
-        if (m_box->m_tDoorStart == -1 || j < m_box->m_tDoorStart || j > m_box->m_tDoorEnd)
-        {
-            Shop_AddShelfInfo(j, top, 2);
-        }
-
         if (GetTileStatus(j, 1) == TILE_EMPTY)
         {
             SetTilesStatus(j, 1, 1, 1, TILE_RESERVED, false);
@@ -260,19 +237,6 @@ void Interior_c::Shop_FurnishEdges()
     }
 
     top--;
-
-    for (int32 j = 2; j <= top; j++)
-    {
-        if (m_box->m_lDoorStart == -1 || j < m_box->m_lDoorStart || j > m_box->m_lDoorEnd)
-        {
-            Shop_AddShelfInfo(1, j, 3);
-        }
-
-        if (m_box->m_rDoorStart == -1 || j < m_box->m_rDoorStart || j > m_box->m_rDoorEnd)
-        {
-            Shop_AddShelfInfo(right, j, 1);
-        }
-    }
 
     right--;
 
@@ -340,13 +304,6 @@ void Interior_c::Shop_FurnishAisles()
             for (int32 j = 0; j < height; j++)
             {
                 currY += Shop_PlaceEdgeUnits(unitType, left + i, currY, 1);
-            }
-        }
-        else if (i % aisleSize == 2)
-        {
-            for (int32 j = 0; j < height; j++)
-            {
-                Shop_AddShelfInfo(left + i, bottom + j, 3);
             }
         }
         else if (i % aisleSize == 3)

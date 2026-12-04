@@ -76,7 +76,6 @@ int32 Interior_c::Init(RwV3d *pos)
     }
 
     m_numGotoPts = 0;
-    m_numInteriorInfos = 0;
 
     Furnish();
 
@@ -1151,44 +1150,6 @@ void Interior_c::AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offset
             m_numGotoPts++;
         }
     }
-}
-
-bool8 Interior_c::AddInteriorInfo(int32 type, float tileX, float tileY, int32 dir, CEntity *pNoCollisionEntity)
-{
-    if (m_numInteriorInfos < 16)
-    {
-        RwV3d pos;
-        GetTileCentre(tileX, tileY, &pos);
-        pos.z += 0.8f;
-
-        RwV3d vec;
-        vec.x = vec.y = vec.z = 0.0f;
-
-        if (dir != -1)
-        {
-            if (dir == 3)
-                vec.x = -1.0f;
-            else if (dir == 1)
-                vec.x = 1.0f;
-            else if (dir == 2)
-                vec.y = 1.0f;
-            else if (dir == 0)
-                vec.y = -1.0f;
-
-            RwV3dTransformVectors(&vec, &vec, 1, &m_mat);
-        }
-
-        m_interiorInfos[m_numInteriorInfos].type = type;
-        m_interiorInfos[m_numInteriorInfos].pos = pos;
-        m_interiorInfos[m_numInteriorInfos].dir = vec;
-        m_interiorInfos[m_numInteriorInfos].beingUsed = false;
-        m_interiorInfos[m_numInteriorInfos].pNoCollisionEntity = pNoCollisionEntity;
-        m_numInteriorInfos++;
-
-        return true;
-    }
-
-    return false;
 }
 
 void Interior_c::AddPickups()

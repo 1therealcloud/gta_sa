@@ -34,7 +34,6 @@
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskGangs.h"
-#include "../Task/TaskInterior.h"
 #include "../Task/TaskPolice.h"
 #include "../Task/TaskThreatResponse.h"
 #include "../Task/TaskTypes.h"
@@ -639,9 +638,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent *pEvent, CTask *pAbortedTask
         break;
     case CEventTypes::EVENT_IN_WATER:
         ComputeInWaterResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-        break;
-    case CEventTypes::EVENT_INTERIOR_USE_INFO:
-        ComputeInteriorUseInfoResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
     case CEventTypes::EVENT_SIGNAL_AT_PED:
         ComputeSignalAtPedResponse(pEvent, pTaskActive, pTaskActiveSimplest);
@@ -4123,13 +4119,6 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
 void CEventHandler::ComputeInWaterResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     m_pTaskEventResponse = new CTaskComplexInWater();
-}
-
-void CEventHandler::ComputeInteriorUseInfoResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
-{
-    m_pTaskEventResponse = new CTaskInteriorUseInfo(
-        ((CEventInteriorUseInfo *)pEvent)->m_pInteriorInfo, ((CEventInteriorUseInfo *)pEvent)->m_pInterior,
-        ((CEventInteriorUseInfo *)pEvent)->m_duration, ((CEventInteriorUseInfo *)pEvent)->m_doInstantly);
 }
 
 void CEventHandler::ComputeSignalAtPedResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)

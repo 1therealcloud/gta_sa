@@ -9,54 +9,35 @@ void Interior_c::FurnishBedroom()
     SetTilesStatus(m_box->m_door - 1, 0, 2, 2, TILE_DOORWAY, false);
 
     int32 wallId, pos, w, d;
-    CEntity *pBedEntity =
-        PlaceFurnitureOnWall(IT_BEDROOM, BEDROOM_BEDS, -1, 0.0f, 1, -1, -1, 0, &wallId, &pos, NULL, NULL, NULL, NULL);
+    PlaceFurnitureOnWall(IT_BEDROOM, BEDROOM_BEDS, -1, 0.0f, 1, -1, -1, 0, &wallId, &pos, NULL, NULL, NULL, NULL);
 
     if (pos > 0)
     {
         if (PlaceFurnitureOnWall(IT_BEDROOM, BEDROOM_TABLES, m_style, 0.0f, 1, wallId, pos - 1, 0, NULL, NULL, NULL,
                                  NULL, NULL, NULL))
         {
-            int32 infoType, infoPosX, infoPosY, infoDir;
             int32 tileX, tileY;
             if (wallId == 1)
             {
-                infoType = INTINFO_BED_LEFT;
-                infoPosX = 1;
-                infoPosY = pos - 1;
-                infoDir = 2;
                 tileX = 2;
                 tileY = pos - 1;
             }
             else if (wallId == 3)
             {
-                infoType = INTINFO_BED_RIGHT;
-                infoPosX = m_box->m_width - 2;
-                infoPosY = pos - 1;
-                infoDir = 2;
                 tileX = m_box->m_width - 3;
                 tileY = pos - 1;
             }
             else if (wallId == 0)
             {
-                infoType = INTINFO_BED_LEFT;
-                infoPosX = pos - 1;
-                infoPosY = m_box->m_depth - 2;
-                infoDir = 1;
                 tileX = pos - 1;
                 tileY = m_box->m_depth - 3;
             }
             else if (wallId == 2)
             {
-                infoType = INTINFO_BED_RIGHT;
-                infoPosX = pos - 1;
-                infoPosY = 1;
-                infoDir = 1;
                 tileX = pos - 1;
                 tileY = 2;
             }
 
-            AddInteriorInfo(infoType, infoPosX, infoPosY, infoDir, pBedEntity);
             SetTilesStatus(tileX, tileY, 1, 1, TILE_RESERVED, false);
         }
     }
@@ -64,46 +45,28 @@ void Interior_c::FurnishBedroom()
     if (PlaceFurnitureOnWall(IT_BEDROOM, BEDROOM_TABLES, m_style, 0.0f, 1, wallId, pos + 2, 0, NULL, NULL, NULL, NULL,
                              NULL, NULL))
     {
-        int32 infoType, infoPosX, infoPosY, infoDir;
         int32 tileX, tileY;
         if (wallId == 1)
         {
-            infoType = INTINFO_BED_RIGHT;
-            infoPosX = 1;
-            infoPosY = pos + 2;
-            infoDir = 0;
             tileX = 2;
             tileY = pos + 2;
         }
         else if (wallId == 3)
         {
-            infoType = INTINFO_BED_LEFT;
-            infoPosX = m_box->m_width - 2;
-            infoPosY = pos + 2;
-            infoDir = 0;
             tileX = m_box->m_width - 3;
             tileY = pos + 2;
         }
         else if (wallId == 0)
         {
-            infoType = INTINFO_BED_RIGHT;
-            infoPosX = pos + 2;
-            infoPosY = m_box->m_depth - 2;
-            infoDir = 3;
             tileX = pos + 2;
             tileY = m_box->m_depth - 3;
         }
         else if (wallId == 2)
         {
-            infoType = INTINFO_BED_LEFT;
-            infoPosX = pos + 2;
-            infoPosY = 1;
-            infoDir = 3;
             tileX = pos + 2;
             tileY = 2;
         }
 
-        AddInteriorInfo(infoType, infoPosX, infoPosY, infoDir, pBedEntity);
         SetTilesStatus(tileX, tileY, 1, 1, TILE_RESERVED, false);
     }
 

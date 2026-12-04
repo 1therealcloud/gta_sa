@@ -7,15 +7,14 @@
 class CEntity;
 class CEntryExit;
 class CVector;
-struct InteriorInfo_t;
 class Interior_c;
 
 // a group's interiors
 #define MAX_GROUP_INTERIORS 8  // real name unknown
 
 // Android's names (its InteriorGroup.h)
-// InteriorGroup_c::m_groupType (-1: none of these), which picks the peds and the animation block
-// (InteriorManager_c::AreAnimsLoaded takes one too). Not in the DWARF: names ours (unconfirmed).
+// InteriorGroup_c::m_groupType (-1: none of these), which picks the peds and the animation block.
+// Not in the DWARF: names ours (unconfirmed).
 #define INTGROUP_HOUSE 0  // has a lounge: "int_house"
 #define INTGROUP_SHOP 1  // a shop or off-licence: "int_shop"
 #define INTGROUP_OFFICE 2  // "int_office"

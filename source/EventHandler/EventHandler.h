@@ -124,7 +124,6 @@ private:
     void ComputeBuildingCollisionPassiveResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeInWaterResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
-    void ComputeInteriorUseInfoResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeSignalAtPedResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputePassObjectResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeCreatePartnerTaskResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);

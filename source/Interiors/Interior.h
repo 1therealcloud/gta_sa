@@ -12,11 +12,10 @@ class CEntity;
 class CVector;
 class InteriorGroup_c;
 
-// an interior's tile grid (m_tiles: 30 by 30 at most), and its goto points, exit points and interior infos
+// an interior's tile grid (m_tiles: 30 by 30 at most), and its goto points and exit points
 #define MAX_INTERIOR_TILES 30  // real name unknown
 #define MAX_INTERIOR_GOTO_PTS 16  // real name unknown
 #define MAX_INTERIOR_EXIT_PTS 8  // real name unknown
-#define MAX_INTERIOR_INFOS 16  // real name unknown
 
 // Android's names (its Interior.h)
 // The statuses of Interior_c::m_tiles (SetTilesStatus, GetTileStatus). Not in the DWARF: names ours, from their uses
@@ -33,20 +32,6 @@ class InteriorGroup_c;
 #define TILE_FURNITURE_ON_WINDOW 10  // furniture placed on a window tile
 #define TILE_NOGO 11  // CInteriorAttr's no-go areas
 
-// InteriorInfo_t::type: what a ped does at the spot (CTaskInteriorUseInfo::CreateNextSubTask). Not in the DWARF:
-// names ours, from their uses (unconfirmed).
-#define INTINFO_TV 0  // the corner a lounge's TV stands in (Lounge_AddTV); no task looks for it
-#define INTINFO_CHAIR 1  // a chair or sofa: sit
-#define INTINFO_WALL 2  // a free tile along a lounge's walls: stand
-#define INTINFO_BED_LEFT 3  // lie in bed
-#define INTINFO_BED_RIGHT 4  // lie in bed, on its right-hand side
-#define INTINFO_SINK 5  // a kitchen's sink
-#define INTINFO_DESK 6  // an office desk's chair: sit at the desk
-#define INTINFO_OFFICE_UNIT 7  // a water cooler or filing cabinet: stand
-#define INTINFO_SHOP_SHELF 8  // look at or take from a shelf
-#define INTINFO_SHOP_COUNTER 9  // the customers' side of the counter: pay
-#define INTINFO_SHOPKEEPER 10  // behind the counter
-
 typedef struct
 {
     int8 tileX;
@@ -56,17 +41,8 @@ typedef struct
     RwV3d pos;
 } GotoPt_t;
 
-struct InteriorInfo_t
-{
-    int8 type;
-    bool8 beingUsed;
-    RwV3d pos;
-    RwV3d dir;
-    CEntity *pNoCollisionEntity;
-};
-
 // Android's names (its Interior.h)
-// Names ours, not the original's (unconfirmed): local tile axes, from AddInteriorInfo/GetNumEmptyTiles.
+// Names ours, not the original's (unconfirmed): local tile axes, from GetNumEmptyTiles.
 #define INTERIOR_DIR_NEG_Y 0
 #define INTERIOR_DIR_POS_X 1
 #define INTERIOR_DIR_POS_Y 2
@@ -91,10 +67,8 @@ public:
     RwV3d m_exitPos;
     RwV3d m_doorPos;
     int8 m_numGotoPts;
-    int8 m_numInteriorInfos;
     GotoPt_t m_gotoPts[MAX_INTERIOR_GOTO_PTS];
     GotoPt_t m_exitPts[MAX_INTERIOR_EXIT_PTS];
-    InteriorInfo_t m_interiorInfos[MAX_INTERIOR_INFOS];
     int8 m_shopSubType;
     int8 m_style;
     int8 m_style2;
@@ -131,7 +105,6 @@ private:
     void GetTileCentre(float x, float y, RwV3d *centre);
     bool8 FindEmptyTiles(int32 w, int32 h, int32 *x, int32 *y);
     void AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offsetY);
-    bool8 AddInteriorInfo(int32 type, float tileX, float tileY, int32 dir, CEntity *pNoCollisionEntity);
     void AddPickups();
     void FurnishShop(int32 subType);
     int32 Shop_PlaceCounter(bool8 onLeft);
@@ -142,7 +115,6 @@ private:
     bool8 Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len);
     void Shop_FurnishAisles();
     void Shop_FurnishCeiling();
-    void Shop_AddShelfInfo(int32 tileX, int32 tileY, int32 dir);
     void FurnishOffice();
     void Office_FurnishEdges();
     void Office_FurnishCenter();
@@ -153,8 +125,6 @@ private:
     void FurnishLounge();
     void Lounge_AddTV(int32 wallId, int32 x, int32 y, int32 d);
     void Lounge_AddHifi(int32 wallId, int32 x, int32 y, int32 d);
-    void Lounge_AddChairInfo(int32 wallId, int32 pos, CEntity *pChairEntity);
-    void Lounge_AddSofaInfo(int32 wallId, int32 pos, CEntity *pSofaEntity);
     void FurnishKitchen();
     void Kitchen_FurnishEdges();
     void FurnishBedroom();

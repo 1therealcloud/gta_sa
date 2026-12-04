@@ -70,7 +70,6 @@ public:
     void Freeze(bool8 freeze);
     void Activate(bool8 active);
     bool8 GetBoundingBox(CEntity *pEntity, CVector *pCorners);
-    bool8 AreAnimsLoaded(int32 groupType);
     void SetEntryExitPtr(CEntryExit *pEntryExit);
     Interior_c *GetVectorsInterior(CVector *pVector);
     bool8 IsGroupActive(int32 groupId);

@@ -414,7 +414,6 @@
     <ClCompile Include="Task\TaskFlee.cpp" />
     <ClCompile Include="Task\TaskGangs.cpp" />
     <ClCompile Include="Task\TaskGoTo.cpp" />
-    <ClCompile Include="Task\TaskInterior.cpp" />
     <ClCompile Include="Task\TaskJumpFall.cpp" />
     <ClCompile Include="Task\TaskManager.cpp" />
     <ClCompile Include="Task\TaskPartner.cpp" />
@@ -774,7 +773,6 @@
     <ClInclude Include="Task\TaskFlee.h" />
     <ClInclude Include="Task\TaskGangs.h" />
     <ClInclude Include="Task\TaskGoTo.h" />
-    <ClInclude Include="Task\TaskInterior.h" />
     <ClInclude Include="Task\TaskJumpFall.h" />
     <ClInclude Include="Task\TaskManager.h" />
     <ClInclude Include="Task\TaskPartner.h" />

@@ -114,12 +114,8 @@ void Interior_c::Kitchen_FurnishEdges()
         sinkPos = m_box->m_tWindowStart;
 
     int32 wallId, startPos;
-    if (PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_SINKS, m_style, 0.0f, 1, 0, sinkPos, 0, &wallId, &startPos, NULL,
-                             NULL, NULL, NULL))
-    {
-        startPos++;
-        AddInteriorInfo(INTINFO_SINK, startPos, m_box->m_depth - 1.5f, 2, NULL);
-    }
+    PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_SINKS, m_style, 0.0f, 1, 0, sinkPos, 0, &wallId, &startPos, NULL, NULL,
+                         NULL, NULL);
 
     PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_OVENS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL,
                          NULL, NULL);

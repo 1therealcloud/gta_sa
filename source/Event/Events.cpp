@@ -3745,13 +3745,6 @@ int CEventStuckInAir::GetEventPriority() const
     return E_PRIORITY_STUCK_IN_AIR;
 }
 
-bool CEventInteriorUseInfo::IsValid(CPed *pPed) const
-{
-    if (!pPed)
-        return CEvent::IsValid(pPed);
-    return pPed->IsAlive();
-}
-
 bool CEventSignalAtPed::IsValid(CPed *pPed) const
 {
     if (!pPed)

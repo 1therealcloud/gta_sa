@@ -83,8 +83,6 @@ class CObject;
 class CPed;
 class CPedGroup;
 class CTask;
-struct InteriorInfo_t;
-class Interior_c;
 class CVector;
 class CVehicle;
 
@@ -1454,41 +1452,6 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
 };
 
-class CEventInteriorUseInfo : public CEvent
-{
-public:
-    InteriorInfo_t *m_pInteriorInfo;  // 0x0c
-    Interior_c *m_pInterior;  // 0x10
-    int32 m_duration;  // 0x14
-    bool8 m_doInstantly;  // 0x18
-    CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration, bool8 doInstantly)
-    {
-        m_pInteriorInfo = pInteriorInfo;
-        m_pInterior = pInterior;
-        m_duration = duration;
-        m_doInstantly = doInstantly;
-    }
-    virtual ~CEventInteriorUseInfo() {}  // vtable 0
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_INTERIOR_USE_INFO;
-    }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }  // vtable 3
-    virtual CEvent *Clone() const
-    {
-        return new CEventInteriorUseInfo(m_pInteriorInfo, m_pInterior, m_duration, m_doInstantly);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const
-    {
-        return true;
-    }  // vtable 5
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
-};
-
 class CEventSignalAtPed : public CEvent
 {
 public:
@@ -2060,7 +2023,6 @@ inline int CEventPotentialWalkIntoBuilding::GetEventPriority() const { return 30
 inline int CEventPotentialWalkIntoFire::GetEventPriority() const { return 31; }
 inline int CEventFireNearby::GetEventPriority() const { return 17; }
 inline int CEventVehicleHitAndRun::GetEventPriority() const { return 14; }
-inline int CEventInteriorUseInfo::GetEventPriority() const { return 9; }
 inline int CEventSignalAtPed::GetEventPriority() const { return 10; }
 inline int CEventLeanOnVehicle::GetEventPriority() const { return 12; }
 inline int CEventPassObject::GetEventPriority() const { return 11; }

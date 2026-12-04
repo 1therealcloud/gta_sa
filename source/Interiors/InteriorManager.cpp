@@ -72,21 +72,6 @@ bool8 InteriorManager_c::GetBoundingBox(CEntity *pEntity, CVector *pCorners)
     return false;
 }
 
-bool8 InteriorManager_c::AreAnimsLoaded(int32 groupType)
-{
-    int32 blockIndex;
-
-    if (groupType == 0)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_house");
-    else if (groupType == 1)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
-    else if (groupType == 2)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
-
-    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
-    return pAnimBlock->m_loaded == true;
-}
-
 void InteriorManager_c::SetEntryExitPtr(CEntryExit *pEntryExit)
 {
     int32 areaCode;

@@ -29,35 +29,11 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
     if (space < 1)
         return 1;
 
-    int32 attX = x;
-    int32 attY = y;
-
-    if (dir == 2)
-    {
-        attY = y + 1;
-    }
-    else if (dir == 0)
-    {
-        attY = y - 1;
-    }
-    else if (dir == 3)
-    {
-        attX = x - 1;
-    }
-    else if (dir == 1)
-    {
-        attX = x + 1;
-    }
-
     if (type == -1)
     {
         if (rand > 90 && !placedWater)
         {
             pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_WATERCOOLERS, -1, m_box->m_status);
-            if (pFurn)
-            {
-                AddInteriorInfo(INTINFO_OFFICE_UNIT, attX, attY, (dir + 2) & 3, NULL);
-            }
             placedWater = true;
         }
         else if (rand > 75)
@@ -68,10 +44,6 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
         else if (rand > 25)
         {
             pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_FILINGCABS, -1, m_box->m_status);
-            if (pFurn)
-            {
-                AddInteriorInfo(INTINFO_OFFICE_UNIT, attX, attY, (dir + 2) & 3, NULL);
-            }
         }
         else
         {
@@ -142,29 +114,7 @@ int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pe
         }
 
         pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_CHAIRS, m_style2, m_box->m_status);
-        CEntity *pChairEntity = PlaceFurniture(pFurn, chairX, chairY, 0.0f, 1, furnDir, &w, &d, true);
-
-        float posX = chairX;
-        float posY = chairY;
-
-        if (furnDir == 2)
-        {
-            posY += 0.5f;
-        }
-        else if (furnDir == 0)
-        {
-            posY -= 0.5f;
-        }
-        else if (furnDir == 3)
-        {
-            posX -= 0.5f;
-        }
-        else if (furnDir == 1)
-        {
-            posX += 0.5f;
-        }
-
-        AddInteriorInfo(6, posX, posY, (furnDir + 2) & 3, pChairEntity);
+        PlaceFurniture(pFurn, chairX, chairY, 0.0f, 1, furnDir, &w, &d, true);
 
         SetTilesStatus(bSideChairX, bSideChairY, 1, 1, TILE_RESERVED, true);
 

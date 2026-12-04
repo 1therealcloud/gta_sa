@@ -18,6 +18,7 @@
 #include "../Task/TaskSecondary.h"
 
 #include "Objects/VendingMachine.h"
+#include "Objects/WheelOfFortune.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
 #define MAX_PED_BRAIN_DEFS 16
@@ -291,6 +292,7 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CWheelOfFortune::Register();
 }
 
 void CBrains::Init()

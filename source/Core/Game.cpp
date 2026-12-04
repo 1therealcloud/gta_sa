@@ -53,6 +53,7 @@
 #include "../Control/record.h"
 #include "../Control/restart.h"
 #include "../Control/script.h"
+#include "../Scripts/Brains.h"
 #include "../Task/TaskAttack.h"
 #include "../Control/setpieces.h"
 #include "../Effects/fx.h"
@@ -206,6 +207,8 @@ bool CGame::Initialise(const char *pDatFile)
 
     Init2(pDatFile);
 
+    CBrains::Init();
+
     InitUnknownRenderingSubsystem();
 
     LoadingScreen("Loading the Game", "Start script", NULL);
@@ -254,6 +257,7 @@ void CGame::Process()
         CWeather::Update();
 
         CTheScripts::Process();
+        CBrains::Process();
 
         CCollision::Update();
 

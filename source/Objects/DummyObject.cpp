@@ -2,6 +2,7 @@
 #include "Object.h"
 #include "../Buildings/IplStore.h"
 #include "../Control/script.h"
+#include "../Scripts/Brains.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84faa0-84fb40, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -37,8 +38,9 @@ CObject *CDummyObject::CreateObject()
     if (pObject == NULL)
         return NULL;
 
-    // brain type 1: an object's script brain
-    CTheScripts::ScriptsForBrains.CheckIfNewEntityNeedsScript(pObject, 1, NULL);
+    // brain type 1: an object's script brain. a native brain takes priority
+    if (!CBrains::CheckIfNewObjectNeedsBrain(pObject))
+        CTheScripts::ScriptsForBrains.CheckIfNewEntityNeedsScript(pObject, 1, NULL);
 
     m_nFlags.bIsVisible = false;
     m_nFlags.bUsesCollision = false;

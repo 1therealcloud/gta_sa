@@ -218,18 +218,6 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         CollectParameters(1);
-        if (GarageIndex >= 0)
-        {
-            if (ScriptParams[0] < 0)
-            {
-                CGarages::SetTargetCarForMissionGarage(GarageIndex, NULL);
-            }
-            else
-            {
-                pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-                CGarages::SetTargetCarForMissionGarage(GarageIndex, (CAutomobile *)pVehicle);
-            }
-        }
         return 0;
     case COMMAND_IS_CAR_IN_MISSION_GARAGE:
         return 0;

@@ -824,7 +824,6 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
     TheCamera.RestoreWithJumpCut();
     CAudioZones::Update(true, spawn);
     CWaterLevel::FindNearestWaterAndItsFlow();
-    CGarages::CloseHideOutGaragesBeforeSave();
     CEntryExitManager::ResetAreaCodeForVisibleObjects();
 
     g_interiorMan.SetEntryExitPtr(this);

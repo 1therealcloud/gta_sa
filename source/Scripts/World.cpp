@@ -141,7 +141,7 @@ struct tGarageType
 };
 
 static const tGarageType s_garageTypes[] = {
-    {"HBGDSFS", 19}, {"GHOSTDR", 19}, {"BODLAWN", 38}, {"MODLAST", 36}, {"MDSSFSE", 38}, {"MDS1SFS", 37}, {"VECMOD", 38},
+    {"BODLAWN", 38}, {"MODLAST", 36}, {"MDSSFSE", 38}, {"MDS1SFS", 37}, {"VECMOD", 38},
 };
 
 static bool s_bPlayerInitDone;
@@ -411,11 +411,6 @@ void CScriptWorld::InitMain()
 
 void CScriptWorld::InitInitial()
 {
-    char garage[16] = "CN2GAR2";
-    Int16 garageIndex = CGarages::FindGarageIndex(garage);
-    if (garageIndex >= 0)
-        CGarages::DeActivateGarage(garageIndex);
-
     CRestart::AddHospitalRestartPoint(CVector(2488.56f, -1666.86f, 12.8757f), 200.0f, 0);
 
     CObject *pObj;

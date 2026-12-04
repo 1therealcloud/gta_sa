@@ -1,4 +1,5 @@
 // Partial: declarations are added as decompiled units need them.
+// only the pay 'n' spray and the mod shops are kept: bomb shops, hideouts, impounds and mission garages are gone
 #pragma once
 
 #include "../Audio/AEDoorAudioEntity.h"
@@ -13,30 +14,9 @@ class CPtrList;  // FindDoorsEntitiesSectorList's parameter (Android's garages.h
 class CVector;
 class CVehicle;
 
-// CStoredCar::Bits: the stored car's proofs and upgrades. Android's garages.h names (real names unknown: the DWARF has
-// no enum for them, so the original wrote numbers or #defines)
-#define STOREDCAR_BULLETPROOF 1
-#define STOREDCAR_FIREPROOF 2
-#define STOREDCAR_EXPLOSIONPROOF 4
-#define STOREDCAR_COLLISIONPROOF 8
-#define STOREDCAR_MELEEPROOF 16
-#define STOREDCAR_UPGRADED_STEREO 32
-#define STOREDCAR_HYDRAULICS 64
-#define STOREDCAR_NOS 128
-
-// CStoredCar's iFrontX/Y/Z: the forward vector in hundredths
-#define STOREDCAR_FRONT_SCALE 100.0f  // real name unknown
-
-// the garages' and the safe houses' array sizes: 50 garages, 20 safe houses (the hideouts and the impounds, by
-// FindSafeHouseIndexForGarageType) of 4 stored cars, of which an impound uses 3 and the first hideout 2, the 4
-// collected car types, a garage's name (7 characters and the terminator) and the message's text key. Real names
+// the garages' array size, a garage's name (7 characters and the terminator) and the message's text key. Real names
 // unknown: Android has the literals
 #define MAX_NUM_GARAGES 50  // real name unknown
-#define NUM_SAFEHOUSES 20  // real name unknown
-#define MAX_STORED_CARS_IN_SAFEHOUSE 4  // real name unknown
-#define MAX_STORED_CARS_IN_IMPOUND 3  // real name unknown
-#define MAX_STORED_CARS_IN_HIDEOUT_ONE 2  // real name unknown
-#define NUM_CAR_TYPES_COLLECTED 4  // real name unknown
 #define GARAGE_NAME_SIZE 8  // real name unknown
 #define GARAGE_NAME_MAX_LENGTH 7  // real name unknown: what AddOne copies
 #define GARAGE_MESSAGE_ID_SIZE 8  // real name unknown
@@ -46,18 +26,14 @@ class CVehicle;
 #define GARAGE_FLAG_INVERT_ROTATION 2  // real name unknown: Flags.bInvertRotation
 #define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4  // real name unknown: Flags.bLeaveCameraAlone
 
-// the doors: Openness per time step (the 17th and 18th hideouts' are slow), the openness a rotating door loses its
-// collision above and the one the controls come back at, how a door moves with Openness (a rotating door rises by this
-// share of its height, the 18th hideout's slides this far sideways, the others rise by their height over 1.1), the
-// height's margin, and how far outside a garage a door may be to belong to it
+// the doors: Openness per time step, the openness a rotating door loses its collision above and the one the controls
+// come back at, how a door moves with Openness (a rotating door rises by this share of its height, the others rise by
+// their height over 1.1), the height's margin, and how far outside a garage a door may be to belong to it
 #define GARAGE_DOOR_OPEN_SPEED 0.011f  // real name unknown
 #define GARAGE_DOOR_CLOSE_SPEED 0.013f  // real name unknown
-#define GARAGE_DOOR_SLOW_OPEN_SPEED 0.0011f  // real name unknown
-#define GARAGE_DOOR_SLOW_CLOSE_SPEED 0.0013f  // real name unknown
 #define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f  // real name unknown
 #define GARAGE_CONTROLS_BACK_OPENNESS 0.5f  // real name unknown
 #define GARAGE_ROTATING_DOOR_RISE 0.48f  // real name unknown
-#define GARAGE_SLIDING_DOOR_DISTANCE 14.0f  // real name unknown
 #define GARAGE_DOOR_RISE_DIVISOR 1.1f  // real name unknown
 #define GARAGE_DOOR_HEIGHT_MARGIN 0.1f  // real name unknown
 #define GARAGE_DOOR_SEARCH_MARGIN 7.0f  // real name unknown
@@ -77,21 +53,8 @@ class CVehicle;
 #define GARAGE_CLOSE_DISTANCE 30.0f  // real name unknown: a garage closes once the player is further away
 #define GARAGE_CLOSE_CHECK_FRAME_MASK 31  // real name unknown
 #define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f  // real name unknown
-#define GARAGE_PLAYER_OUTSIDE_MARGIN 2.0f  // real name unknown
-#define GARAGE_KEEPCAR_OPEN_DISTANCE 17.0f  // real name unknown
-#define HIDEOUT_CLOSE_DISTANCE 15.0f  // real name unknown
-#define HIDEOUT_CLOSE_DISTANCE_ON_FOOT 4.0f  // real name unknown: on foot or on a BMX
-#define HIDEOUT_FAR_CLOSE_DISTANCE 70.0f  // real name unknown
-#define HIDEOUT_PLAYER_OUTSIDE_MARGIN 0.25f  // real name unknown
-#define HIDEOUT_OPEN_DISTANCE_ON_FOOT 3.5f  // real name unknown
-#define HIDEOUT_OPEN_DISTANCE 10.0f  // real name unknown: in a vehicle but a BMX
-#define HIDEOUT_FULL_HELP_DOOR_DISTANCE 5.0f  // real name unknown
-#define HIDEOUT_FULL_HELP_INTERVAL 18000  // real name unknown
-#define IMPOUND_CEILING_MARGIN 2.0f  // real name unknown
-#define IMPOUND_CLOSE_DISTANCE 65.0f  // real name unknown
-#define IMPOUND_OPEN_DISTANCE 60.0f  // real name unknown
 
-// the respray's and the bomb shop's prices (and their stats), the health below which a respray is charged for, the
+// the respray's price (and its stat), the health below which a respray is charged for, the
 // police's call-off area, and the respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
 // rise)
 #define RESPRAY_COST 100  // real name unknown
@@ -105,23 +68,12 @@ class CVehicle;
 #define RESPRAY_SMOKE_NUM_PARTICLES 10  // real name unknown
 #define RESPRAY_SMOKE_SPREAD 3.0f  // real name unknown
 #define RESPRAY_SMOKE_MAX_RISE 0.05f  // real name unknown
-#define BOMB_COST 500  // real name unknown
-#define BOMB_EXPLOSIVES_STAT 10.0f  // real name unknown: EXPLOSIVES_USED's increment
 
-// the car checks: a static car's speed, the entities IsGarageEmpty looks at, the push out of a closing garage, an
-// upside-down car's up.z, CenterCarInGarage's step and margin, a stored car's sphere margin, an impound's line-up
-// spacing and height, and what StopCarFromBlowingUp leaves the engine at
+// the car checks: a static car's speed, the push out of a closing garage and an upside-down car's up.z
 #define GARAGE_STATIC_CAR_MAX_SPEED 0.01f  // real name unknown
 #define GARAGE_STATIC_CAR_MAX_SPEED_SQR 0.0001f  // real name unknown
-#define GARAGE_MAX_ENTITIES_IN_CUBE 16  // real name unknown
 #define GARAGE_THROW_OUT_ACCEL 0.02f  // real name unknown
 #define GARAGE_TIDY_UPSIDE_DOWN_UP_Z 0.5f  // real name unknown
-#define GARAGE_CENTER_CAR_STEP 0.4f  // real name unknown
-#define GARAGE_CENTER_CAR_INSIDE_MARGIN 0.3f  // real name unknown
-#define GARAGE_STORE_CAR_SPHERE_MARGIN 1.0f  // real name unknown
-#define GARAGE_IMPOUND_CAR_SPACING 4.0f  // real name unknown
-#define GARAGE_IMPOUND_CAR_HEIGHT 0.5f  // real name unknown
-#define GARAGE_SAFE_CAR_ENGINE_STATUS 275  // real name unknown
 
 // PrintMessages' layout (on the 640 x 448 screen) and how old a repeated message is made (ms)
 #define GARAGE_MESSAGE_SCALE_X 0.5f  // real name unknown
@@ -129,34 +81,6 @@ class CVehicle;
 #define GARAGE_MESSAGE_SIDE_MARGIN 230.0f  // real name unknown
 #define GARAGE_MESSAGE_Y 155.0f  // real name unknown
 #define GARAGE_MESSAGE_REPEAT_AGE 500  // real name unknown
-
-// 0x40 bytes
-class CStoredCar
-{
-public:
-    float CoorX;
-    float CoorY;
-    float CoorZ;
-    UInt32 FlagsLocal;
-    UInt16 Bits;
-    UInt16 ModelIndex;
-    int16 CarMods[15];
-    UInt8 Colour1;
-    UInt8 Colour2;
-    UInt8 Colour3;
-    UInt8 Colour4;
-    UInt8 RadioStation;
-    Int8 Comp1;
-    Int8 Comp2;
-    Int8 BombOnBoard;
-    int8 PaintJob;
-    int8 m_nNitroBoosts;
-    Int8 iFrontX;
-    Int8 iFrontY;
-    Int8 iFrontZ;
-    void StoreCar(CVehicle *pCar);
-    CVehicle *RestoreCar();
-};
 
 struct CGarageFlags
 {
@@ -268,25 +192,11 @@ public:
     bool IsStaticPlayerCarEntirelyInside();
     bool IsEntityEntirelyInside3D(CEntity *pEntity, float Margin);
     bool IsEntityEntirelyOutside(CEntity *pEntity, float Margin);
-    bool IsGarageEmpty();
     bool IsPlayerOutsideGarage(float Margin);
-    bool IsPlayerEntirelyInsideGarage();
     bool IsEntityTouching3D(CEntity *pEntity);
-    bool EntityHasASphereWayOutsideGarage(CEntity *pEntity, float Margin);
     bool IsAnyOtherCarTouchingGarage(CVehicle *pException);
     void ThrowCarsNearDoorOutOfGarage(CVehicle *pException);
-    bool IsAnyOtherPedTouchingGarage(CPed *pException);
-    bool IsAnyCarBlockingDoor();
-    Int32 CountCarsWithCenterPointWithinGarage(CEntity *pException);
-    void RemoveCarsBlockingDoorNotInside();
-    // libGTASA's DWARF declares this (garages.h:230); no libGTASA unit defines it: a payment (#3499)
-    bool IsNonPlayerCarTouchingGarage();
     static void BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount);
-    // libGTASA's DWARF declares this (garages.h:232); no libGTASA unit defines it: a payment (#3499)
-    void UpdateCrusherAngle();
-    // libGTASA's DWARF declares this (garages.h:233); no libGTASA unit defines it: a payment (#3499)
-    void UpdateCrusherShake(float, float);
-    Int32 FindMaxNumStoredCarsForGarage();
     void OpenThisGarage();
     void CloseThisGarage();
     float CalcDistToGarageRectangleSquared(float X, float Y);
@@ -294,15 +204,9 @@ public:
     void FindDoorsEntities();
     // libGTASA's DWARF declares this (garages.h:248); no libGTASA unit defines it
     void FindDoorsEntitiesSectorList(CPtrList &, bool);
-    void StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 MaxNumStored);
-    void StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar *aStoredCars, Int32 MaxNumStored);
-    bool RestoreCarsForThisHideOut(CStoredCar *aStoredCars);
-    bool RestoreCarsForThisImpoundingGarage(CStoredCar *aStoredCars);
-    void NeatlyLineUpStoredCars(CStoredCar *aStoredCars);
     void TidyUpGarage();
     void TidyUpGarageClose();
     void PlayerArrestedOrDied();
-    void CenterCarInGarage(CVehicle *pVehicle);
     bool IsPointInsideGarage(CVector Point);
     bool IsPointInsideGarage(CVector Point, float Margin);
     void FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2);
@@ -352,18 +256,11 @@ public:
     static Int32 MessageNumberInString;
     static Int32 MessageNumberInString2;
     static bool PlayerInGarage;
-    static bool BombsAreFree;
     static bool RespraysAreFree;
     static bool NoResprays;
-    static Int32 CarsCollected;
-    static Int32 BankVansCollected;
-    static Int32 PoliceCarsCollected;
-    static UInt32 CarTypesCollected[NUM_CAR_TYPES_COLLECTED];
-    static Int32 CrushedCarId;
     static bool bCamShouldBeOutside;
     static UInt32 LastTimeHelpMessage;
     static Int32 LastGaragePlayerWasIn;
-    static CStoredCar aCarsInSafeHouse[NUM_SAFEHOUSES][MAX_STORED_CARS_IN_SAFEHOUSE];
 
     static void Init();
     static void Shutdown();
@@ -376,37 +273,16 @@ public:
     static void ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected);
     static void PrintMessages();
     static void TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2);
-    static void SetTargetCarForMissionGarage(Int16 NumGarage, CAutomobile *pCar);
-    static bool HasCarBeenDroppedOffYet(Int16 NumGarage);
     static void DeActivateGarage(Int16 NumGarage);
     static void ActivateGarage(Int16 NumGarage);
-    // libGTASA's DWARF declares this (garages.h:337); no libGTASA unit defines it: a payment (#3499)
-    static Int32 QueryCarsCollected(Int16);
-    // libGTASA's DWARF declares this (garages.h:338); no libGTASA unit defines it: a payment (#3499)
-    static bool HasImportExportGarageCollectedThisCar(Int16, Int32);
     static bool IsGarageOpen(Int16 NumGarage);
     static bool IsGarageClosed(Int16 NumGarage);
-    // libGTASA's DWARF declares this (garages.h:341); no libGTASA unit defines it: a payment (#3499)
-    static bool HasThisCarBeenCollected(Int16, Int32);
-    static bool HasResprayHappened(Int16 NumGarage);
-    static bool IsThisCarWithinGarageArea(Int16 NumGarage, CEntity *pEntity);
-    // libGTASA's DWARF declares this (garages.h:344); no libGTASA unit defines it: a payment (#3499)
-    static bool HasCarBeenCrushed(Int32);
     static bool IsPointInAGarageCameraZone(CVector Coors);
     static bool CameraShouldBeOutside();
-    static void GivePlayerDetonator();
     static float FindDoorHeightForMI(UInt32 MI);
     static void PlayerArrestedOrDied();
     static bool IsModelIndexADoor(Int32 MI);
-    static void CloseHideOutGaragesBeforeSave();
-    static Int32 CountCarsInHideoutGarage(UInt8 Type);
-    static void StopCarFromBlowingUp(CAutomobile *pCar);
-    static bool IsPointWithinHideOutGarage(CVector &Point);
     static bool IsPointWithinAnyGarage(CVector &Point);
-    static Int32 FindSafeHouseIndexForGarageType(Int32 GarageType);
     static Int32 FindGarageForObject(CObject *pObject);
-    static void StoreCarInNearestImpoundingGarage(CVehicle *pVeh);
     static void AllRespraysCloseOrOpen(bool bOpen);
-    static bool Save();
-    static bool Load();
 };

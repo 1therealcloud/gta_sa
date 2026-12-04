@@ -13123,24 +13123,6 @@ void CCamera::CamControl()
 
         if (m_bPlayerIsInGarage)
         {
-            if (pToGarageWeAreIn!=NULL)
-            {
-                if ((pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP1)||
-                (pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP2)||(pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP3))
-                {
-                    if (pTargetEntity->GetIsTypeVehicle())
-                    {
-                        if (((CVehicle*)pTargetEntity)->GetModelIndex() == MODEL_MRWHOOP)
-                        {
-                            if (ReqMode!=Cams[ActiveCam].Mode)
-                            {
-                                NeedToDoAJumpCutForGameCam=true;
-                            }
-                        }
-                    }
-                }
-            }
-
             if (Cams[ActiveCam].CamTargetEntity)
             {
                 // dotproduct test with TheCamPosition

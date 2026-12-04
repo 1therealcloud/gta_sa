@@ -224,7 +224,6 @@ void CGameLogic::Update()
             CMessages::ClearMessages(false);
             CHud::SetHelpMessage(NULL, true, false, false);
             CCarCtrl::ClearInterestingVehicleList();
-            CGarages::CloseHideOutGaragesBeforeSave();
             CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
 
             vCurrentPos = pPlayerInfo->pPed->GetPosition();
@@ -294,7 +293,6 @@ void CGameLogic::Update()
 
             CMessages::ClearMessages(false);
             CCarCtrl::ClearInterestingVehicleList();
-            CGarages::CloseHideOutGaragesBeforeSave();
             CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
 
             vCurrentPos = pPlayerInfo->pPed->GetPosition();

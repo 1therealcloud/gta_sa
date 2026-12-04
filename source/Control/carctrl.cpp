@@ -517,7 +517,7 @@ void CCarCtrl::RemoveCarsIfThePoolGetsFull()
 // (docs/symptoms/2026-11-13-0452-a-return-at-the-functions-end-turns-round-which-copies-the-tail-merges-keep.md)
 void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
-    CVector Player, TempVec;
+    CVector Player;
     float VehicleBoxDeleteSize;
     float DiffX, DiffY, Dist;
 
@@ -572,24 +572,20 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         if (Dist > VehicleBoxDeleteSize &&
             pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
         {
-            TempVec = pVehicle->GetPosition();
-            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+            if (IsThisVehicleInteresting(pVehicle))
             {
-                if (IsThisVehicleInteresting(pVehicle))
-                {
-                    pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
-                }
-                else if (pVehicle->GetIsOnScreen())
-                {
-                    pVehicle->m_nVehicleFlags.bFadeOut = true;
-                }
-                else
-                {
-                    CWorld::Remove(pVehicle);
-                    delete pVehicle;
-                }
-                return;
+                pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
             }
+            else if (pVehicle->GetIsOnScreen())
+            {
+                pVehicle->m_nVehicleFlags.bFadeOut = true;
+            }
+            else
+            {
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+            }
+            return;
         }
 
         if (pVehicle->GetStatus() == STATUS_SIMPLE)
@@ -632,13 +628,9 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             !IsThisVehicleInteresting(pVehicle) && !pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
             !CTrafficLights::ShouldCarStopForLight(pVehicle, true) && !CTrafficLights::ShouldCarStopForBridge(pVehicle))
         {
-            TempVec = pVehicle->GetPosition();
-            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
-            {
-                CWorld::Remove(pVehicle);
-                delete pVehicle;
-                return;
-            }
+            CWorld::Remove(pVehicle);
+            delete pVehicle;
+            return;
         }
     }
 
@@ -647,13 +639,9 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
         (pVehicle->GetPosition() - Player).MagnitudeSqr() > WRECK_REMOVAL_MIN_DIST * WRECK_REMOVAL_MIN_DIST)
     {
-        TempVec = pVehicle->GetPosition();
-        if (!CGarages::IsPointWithinHideOutGarage(TempVec))
-        {
-            CWorld::Remove(pVehicle);
-            delete pVehicle;
-            return;
-        }
+        CWorld::Remove(pVehicle);
+        delete pVehicle;
+        return;
     }
 }
 

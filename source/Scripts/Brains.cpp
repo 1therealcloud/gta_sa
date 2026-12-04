@@ -17,6 +17,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
 
+#include "Objects/Roulette.h"
 #include "Objects/VendingMachine.h"
 
 #define MAX_OBJECT_BRAIN_DEFS 32
@@ -291,6 +292,7 @@ CPedBrain::~CPedBrain()
 static void RegisterAll()
 {
     CVendingMachine::Register();
+    CRoulette::Register();
 }
 
 void CBrains::Init()

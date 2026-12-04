@@ -13,7 +13,6 @@
 #include "record.h"
 #include "replay.h"
 #include "restart.h"
-#include "roadblocks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Debug.h"
@@ -233,8 +232,6 @@ void CMissionCleanup::Process()
 
     FindPlayerWanted()->m_fMultiplier = 1.0f;
     CPickups::RemoveMissionPickUps();
-
-    CRoadBlocks::ClearScriptRoadBlocks();
 
     CStreaming::DisableCopBikes(false);
 

@@ -209,7 +209,6 @@ public:
     static bool8 AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, class CEntity *pEntity,
                                    int32 decisionMaker);
     static float FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors);
-    static Int32 PickRiotRoadBlockCar();
     // The group accessors where libGTASA's DWARF declares them, last in the class (population.h:247-259), in its order.
     // The DWARF defines all of them after the class in that order (:278-353), as Android's text does. That order is the
     // original's copy order in streaming.cpp's run (GetPedGroupPed 406e80, GetPedGroupPedIsEmpty 406eb0, GetCarGroupCar

@@ -58,7 +58,6 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Control/restart.h"
-#include "../Control/roadblocks.h"
 #include "../Control/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Control/setpieces.h"
@@ -297,7 +296,6 @@ void CGame::ReInitGameObjectVariables()
     CStats::Init();
 
     CGarages::Init_AfterRestart();
-    CRoadBlocks::Init();
     CStreaming::DisableCopBikes(false);
 
     CSpecialFX::Init();
@@ -570,7 +568,6 @@ void CGame::Process()
         if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
         {
 
-            CRoadBlocks::GenerateRoadBlocks();
             CCarCtrl::RemoveDistantCars();
             CCarCtrl::RemoveCarsIfThePoolGetsFull();
         }

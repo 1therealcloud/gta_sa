@@ -396,9 +396,6 @@
     <ClCompile Include="Control\restart.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\roadblocks.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\Route.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1534,9 +1531,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\restart.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\roadblocks.h">
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\Route.h">

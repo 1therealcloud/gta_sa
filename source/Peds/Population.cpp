@@ -2661,54 +2661,6 @@ Int32 CPopulation::PickGangCar(Int32 Gang)
     return m_LoadedGangCars[Gang].PickRandomCar(false, false);
 }
 
-Int32 CPopulation::PickRiotRoadBlockCar()
-{
-    Int32 StartGang = CGeneral::GetRandomNumberInRange(0, NUM_GANGS);
-
-    for (Int32 C = 0; C < NUM_GANGS; C++)
-    {
-        Int32 GangToTry = (StartGang + C) % NUM_GANGS;
-
-        Int32 MI = m_LoadedGangCars[GangToTry].PickRandomCar(false, false);
-        if (MI >= 0)
-            return MI;
-    }
-
-    // The vehicle lists are literals: the DWARF has no enum for them. Each loop's test is one `if` on the inlined
-    // GetVehicleList (one row, at the first `&&`'s column, three lines after MI's), where Android has a switch
-    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
-    {
-        Int32 MI = m_AppropriateLoadedCars.GetMember(C);
-        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
-        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
-        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
-        // 2026-11-20) Was FAKEMATCH #1082, now a note
-        if (C < 0)
-            continue;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_BIG &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOPED &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOTORBIKE)
-            return MI;
-    }
-
-    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
-    {
-        Int32 MI = m_InAppropriateLoadedCars.GetMember(C);
-        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
-        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
-        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
-        // 2026-11-20) Was FAKEMATCH #1082, now a note
-        if (C < 0)
-            continue;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_BIG &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOPED &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOTORBIKE)
-            return MI;
-    }
-
-    return CStreaming::GetDefaultCopCarModel(true);
-}
-
 float CPopulation::FindCarMultiplierMotorway()
 {
     if (m_bMoreCarsAndFewerPeds)

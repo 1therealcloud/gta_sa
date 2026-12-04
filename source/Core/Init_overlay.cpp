@@ -74,7 +74,6 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
-#include "../Control/roadblocks.h"
 #include "../Control/script.h"
 #include "../Control/replay.h"
 #include "../Control/setpieces.h"
@@ -492,8 +491,6 @@ bool CGame::Init2(const char *pDatFile)
 
     LoadingScreen(NULL, NULL, NULL);
     CWeapon::InitialiseWeapons();
-
-    CRoadBlocks::Init();
 
     LoadingScreen(NULL, NULL, NULL);
     CPopulation::Initialise();

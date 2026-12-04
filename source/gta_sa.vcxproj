@@ -194,7 +194,6 @@
     <ClCompile Include="Control\remote.cpp" />
     <ClCompile Include="Control\replay.cpp" />
     <ClCompile Include="Control\restart.cpp" />
-    <ClCompile Include="Control\roadblocks.cpp" />
     <ClCompile Include="Control\Route.cpp" />
     <ClCompile Include="Control\script.cpp" />
     <ClCompile Include="Control\script10.cpp" />
@@ -579,7 +578,6 @@
     <ClInclude Include="Control\remote.h" />
     <ClInclude Include="Control\replay.h" />
     <ClInclude Include="Control\restart.h" />
-    <ClInclude Include="Control\roadblocks.h" />
     <ClInclude Include="Control\Route.h" />
     <ClInclude Include="Control\script.h" />
     <ClInclude Include="Control\setpieces.h" />

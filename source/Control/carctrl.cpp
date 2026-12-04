@@ -20,7 +20,6 @@
 #include "gangwars.h"
 #include "curves.h"
 #include "garages.h"
-#include "roadblocks.h"
 #include "script.h"
 #include "trafficlights.h"
 #include "../Animation/AnimManager.h"
@@ -935,27 +934,6 @@ void CCarCtrl::RemoveDistantCars()
         if (pVehicle)
         {
             PossiblyRemoveVehicle(pVehicle);
-            if (pVehicle->m_nVehicleFlags.bCreateRoadBlockPeds)
-            {
-                CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-                if (CMaths::Sqrt((pVehicle->GetPosition().x - vecCentre.x) * (pVehicle->GetPosition().x - vecCentre.x) +
-                                 (pVehicle->GetPosition().y - vecCentre.y) *
-                                     (pVehicle->GetPosition().y - vecCentre.y)) < ROADBLOCK_PEDS_CREATION_DIST)
-                {
-                    if (pVehicle->IsLawEnforcementVehicle())
-                    {
-                        CRoadBlocks::GenerateRoadBlockPedsForCar(pVehicle, pVehicle->PedsPositionForRoadBlock,
-                                                                 PEDTYPE_COP);
-                    }
-                    else
-                    {
-                        CRoadBlocks::GenerateRoadBlockPedsForCar(pVehicle, pVehicle->PedsPositionForRoadBlock,
-                                                                 PEDTYPE_GANG1);
-                    }
-
-                    pVehicle->m_nVehicleFlags.bCreateRoadBlockPeds = false;
-                }
-            }
         }
     }
 }

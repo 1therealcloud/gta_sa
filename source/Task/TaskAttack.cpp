@@ -4094,14 +4094,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
             break;
         }
         case CTaskTypes::TASK_SIMPLE_PAUSE:
-            if (pPed->GetPedType() == PEDTYPE_COP && ((CCopPed *)pPed)->m_bRoadBlockCop)
-            {
-                if (FindPlayerWanted()->m_nChanceOnRoadBlock <= 0)
-                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
-                else
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_ARMED, pPed);
-            }
-            else if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe &&
+            if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe &&
                      !FindPlayerWanted()->m_EverybodyBackOff)
             {
                 m_bWaitingForPlayerToBeSafe = false;
@@ -4312,10 +4305,7 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
                         return CreateSubTask(CTaskTypes::TASK_NONE, pPed);
                     }
                 }
-                else if (m_pTargetPed->IsPlayer() &&
-                         (m_pTargetPed->GetPlayerWanted()->m_EverybodyBackOff ||
-                          (pPed->GetPedType() == PEDTYPE_COP && ((CCopPed *)pPed)->m_bRoadBlockCop &&
-                           FindPlayerWanted()->m_nChanceOnRoadBlock == 0)) &&
+                else if (m_pTargetPed->IsPlayer() && m_pTargetPed->GetPlayerWanted()->m_EverybodyBackOff &&
                          m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_PAUSE)
                 {
                     if (m_bWaitForPlayerToBeSafe)

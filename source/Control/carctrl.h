@@ -136,7 +136,6 @@
 #define CAR_REMOVAL_STUCK_MIN_DIST 22.0f  // real name unknown
 #define WRECK_REMOVAL_TIME 60000  // real name unknown
 #define WRECK_REMOVAL_MIN_DIST 6.5f  // real name unknown
-#define ROADBLOCK_PEDS_CREATION_DIST 54.5f  // real name unknown
 
 // UpdateCarOnRails and SlowCarOnRailsDownForTrafficAndLights: the curve's per-car direction wobble, and the speed
 // changes per time step

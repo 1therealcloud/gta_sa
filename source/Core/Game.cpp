@@ -272,8 +272,6 @@ void CGame::Process()
         CGlass::Update();
         CCreepingFire::Update();
 
-        CSetPieces::Update();
-
         gFireManager.Update();
 
         CPopulation::Update();

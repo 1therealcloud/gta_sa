@@ -132,7 +132,6 @@
     <ClCompile Include="Audio\AEPedAudioEntity.cpp" />
     <ClCompile Include="Audio\AEPedSpeechAudioEntity.cpp" />
     <ClCompile Include="Audio\AEPedWeaponAudioEntity.cpp" />
-    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp" />
     <ClCompile Include="Audio\AERadioTrackManager.cpp" />
     <ClCompile Include="Audio\AEScriptAudioEntity.cpp" />
     <ClCompile Include="Audio\AESmoothFadeThread.cpp" />
@@ -212,7 +211,6 @@
     <ClCompile Include="Core\Camera.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
     <ClCompile Include="Core\ControllerConfig.cpp" />
-    <ClCompile Include="Core\Crime.cpp" />
     <ClCompile Include="Core\Debug.cpp" />
     <ClCompile Include="Core\Directory.cpp" />
     <ClCompile Include="Core\Dummy.cpp" />
@@ -253,7 +251,6 @@
     <ClCompile Include="Core\TimeCycle.cpp" />
     <ClCompile Include="Core\Timer.cpp" />
     <ClCompile Include="Core\user.cpp" />
-    <ClCompile Include="Core\Wanted.cpp" />
     <ClCompile Include="Core\World.cpp" />
     <ClCompile Include="Core\zones.cpp" />
     <ClCompile Include="Effects\fx.cpp" />
@@ -496,7 +493,6 @@
     <ClInclude Include="Audio\AEPedAudioEntity.h" />
     <ClInclude Include="Audio\AEPedSpeechAudioEntity.h" />
     <ClInclude Include="Audio\AEPedWeaponAudioEntity.h" />
-    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h" />
     <ClInclude Include="Audio\AERadioTrackManager.h" />
     <ClInclude Include="Audio\AEScriptAudioEntity.h" />
     <ClInclude Include="Audio\AESmoothFadeThread.h" />
@@ -586,7 +582,6 @@
     <ClInclude Include="Core\Camera.h" />
     <ClInclude Include="Core\Clock.h" />
     <ClInclude Include="Core\controllerconfig.h" />
-    <ClInclude Include="Core\Crime.h" />
     <ClInclude Include="Core\Debug.h" />
     <ClInclude Include="Core\Directory.h" />
     <ClInclude Include="Core\dma.h" />

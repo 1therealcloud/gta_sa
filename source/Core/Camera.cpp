@@ -3428,12 +3428,6 @@ bool CCam::ProcessArrestCamOne()
         else
             return false;
 
-        if (!CHud::m_BigMessage[BIG_MESSAGE_WASTED][0])
-        {
-            char *pText = TheText.Get("BUSTED");
-            CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);
-        }
-
         int32 nTryCam = 0;
         while (nUsingWhichCamera == ARRESTCAM_NONE && nTryCam < 6 && aTryArrestCamList[nTryCam] > 0)
         {
@@ -9256,109 +9250,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         TakeControl(FindPlayerEntity(), CCam::MODE_1STPERSON, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
         return true;
     case MOVIECAM7:
-    {
-        if (FindPlayerPed()->GetWantedLevel() < 1)
-            return false;
-        if (!FindPlayerVehicle())
-            return false;
-
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-
-        CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-        i = VehiclePool.GetSize();
-
-        while (i--)
-        {
-            pVeh = VehiclePool.GetSlot(i);
-            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
-                pVeh->GetIsLawEnforcer() && pVeh->GetStatus() == STATUS_PHYSICS)
-            {
-                float DiffX, DiffY;
-                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
-                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
-
-                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f &&
-                    DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
-                        0.0f &&
-                    pVeh->GetMatrix().GetForward().x * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            pVeh->GetMatrix().GetForward().y *
-                                FindPlayerVehicle()->GetMatrix().GetForward().y >
-                        0.8f)
-                {
-                    TakeControl(pVeh, CCam::MODE_CAM_ON_A_STRING, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-                    if (!CameraObscuredByWaterLevel())
-                        return true;
-                }
-            }
-        }
-        return false;
-    }
     case MOVIECAM8:
-    {
-        if (FindPlayerPed()->GetWantedLevel() < 1)
-            return false;
-        if (!FindPlayerVehicle())
-            return false;
-
-        CVehiclePool &VehiclePool2 = CPools::GetVehiclePool();
-        i = VehiclePool2.GetSize();
-
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-
-        while (i--)
-        {
-            pVeh = VehiclePool2.GetSlot(i);
-            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
-                pVeh->GetIsLawEnforcer())
-            {
-                float DiffX, DiffY;
-                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
-                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
-
-                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f)
-                    if (DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
-                        0.0f)
-                        if (pVeh->GetMatrix().GetForward().x *
-                                    FindPlayerVehicle()->GetMatrix().GetForward().x +
-                                pVeh->GetMatrix().GetForward().y *
-                                    FindPlayerVehicle()->GetMatrix().GetForward().y >
-                            0.8f)
-                        {
-                            CVector TempSource, TempFront;
-                            float Angle = 0.0f;
-                            TempSource = Multiply3x3(pVeh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-                            TempSource += pVeh->GetPosition();
-
-                            if (!CWorld::GetIsLineOfSightClear(pVeh->GetPosition(), TempSource, true, false, false,
-                                                               false, false, false, false))
-                                return false;
-
-                            TakeControl(pVeh, CCam::MODE_WHEELCAM, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-                            if (!CameraObscuredByWaterLevel())
-                                return true;
-                        }
-            }
-        }
+        // chase cams for a wanted player
         return false;
-    }
     case MOVIECAM15:
     {
         if (!FindPlayerVehicle())

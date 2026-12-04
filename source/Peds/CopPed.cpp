@@ -6,7 +6,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Vehicles/Vehicle.h"
@@ -104,8 +103,6 @@ CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
 // the original
 CCopPed::~CCopPed()
 {
-    if (FindPlayerPed())
-        FindPlayerWanted()->RemovePursuitCop(this);
     if (m_pPartner)
         CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     ClearCriminalsToKill();
@@ -113,9 +110,6 @@ CCopPed::~CCopPed()
 
 void CCopPed::ProcessControl()
 {
-    if (FindPlayerWanted()->GetWantedLevel() &&
-        GetPedIntelligence()->GetPedDecisionMakerType() == CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS)
-        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DECISION_MAKER_PED_COP);
     CPed::ProcessControl();
     if (GetWasPostponed())
         return;

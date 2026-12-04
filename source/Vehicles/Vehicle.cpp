@@ -75,7 +75,6 @@
 #include "../Event/Events.h"
 #include "../Peds/copped.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Core/Crime.h"
 #include "../Core/localisation.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Core/PtrList.h"
@@ -1635,16 +1634,6 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         {
             m_nHealth = 0.0f;
 
-            if (pInflictor == FindPlayerPed())
-            {
-                if (GetVehicleType() == VEHICLE_TYPE_HELI && !m_nVehicleFlags.bIsRCVehicle)
-                    CCrime::ReportCrime(CRIME_DESTROY_HELI, this, (CPed *)pInflictor);
-                else if (GetVehicleType() == VEHICLE_TYPE_PLANE && !m_nVehicleFlags.bIsRCVehicle)
-                    CCrime::ReportCrime(CRIME_DESTROY_PLANE, this, (CPed *)pInflictor);
-                else
-                    CCrime::ReportCrime(CRIME_DESTROY_VEHICLE, this, (CPed *)pInflictor);
-            }
-
             if (WeaponUsed == WEAPONTYPE_EXPLOSION)
             {
                 DelayedExplosion = 1000 + (CGeneral::GetRandomNumber() & 2047);
@@ -1857,70 +1846,14 @@ void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
 
 CPed *CVehicle::SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal)
 {
-    if (pDriver)
-        return pDriver;
-    if (VehicleCreatedBy == RANDOM_VEHICLE)
-    {
-        CPopulation::AddPedInCar(this, true, CarRating, 0, bMustBeMale, bCriminal);
-        return pDriver;
-    }
-    return NULL;
+    // random drivers are never created
+    return pDriver;
 }
 
 CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal)
 {
-    CPed *pNewPassenger = NULL;
-
-    if (pPassengers[seat_num])
-        return pPassengers[seat_num];
-
-    bool bIsTaxi = false;
-    if (GetModelIndex() == MODEL_TAXI || GetModelIndex() == MODEL_CABBIE)  // taxi, cabbie
-        bIsTaxi = true;
-
-    bool bIsLimo = false;
-    if (GetModelIndex() == MODEL_STRETCH)
-        bIsLimo = true;
-
-    if ((bIsTaxi || bIsLimo) && seat_num == 0)
-    {
-        RemovePassenger(pPassengers[seat_num]);
-    }
-    else
-    {
-        pNewPassenger = CPopulation::AddPedInCar(this, false, CarRating, seat_num, bMustBeMale, bCriminal);
-
-        const int iModelIndex = pNewPassenger->GetModelIndex();
-
-        if (pNewPassenger->GetPedType() != PEDTYPE_MEDIC && pNewPassenger->GetPedType() != PEDTYPE_FIRE &&
-            pNewPassenger->GetPedType() != PEDTYPE_COP &&
-            !(pNewPassenger->GetPedType() >= PEDTYPE_GANG1 && pNewPassenger->GetPedType() <= PEDTYPE_GANG10) &&
-            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= 14 && CarRating <= 23))
-        {
-            if (pDriver && pDriver->GetModelIndex() == iModelIndex)
-            {
-                RemovePassenger(pNewPassenger);
-                CPopulation::RemovePed(pNewPassenger);
-                pNewPassenger = NULL;
-            }
-            else
-            {
-                int k;
-                for (k = 0; k < seat_num; k++)
-                {
-                    CPed *pk = pPassengers[k];
-                    if (pk && pNewPassenger && pk != pNewPassenger && pk->GetModelIndex() == iModelIndex)
-                    {
-                        RemovePassenger(pNewPassenger);
-                        CPopulation::RemovePed(pNewPassenger);
-                        pNewPassenger = NULL;
-                    }
-                }
-            }
-        }
-    }
-
-    return pNewPassenger;
+    // random passengers are never created
+    return pPassengers[seat_num];
 }
 
 bool CVehicle::IsPassenger(const CPed *pPed) const

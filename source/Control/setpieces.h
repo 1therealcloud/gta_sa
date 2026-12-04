@@ -4,30 +4,9 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector2D.h"
 
-class CAutomobile;
-class CCopPed;
 
 // CSetPiece keeps its coordinates in quarter units, in Int16s. Real name unknown: Android has the literal
 #define SETPIECE_COORS_SCALE 4.0f  // real name unknown
-
-// CSetPieces::Update's batches (each frame updates one eighth of the set pieces) and CSetPiece's tuning: the wanted
-// levels that set them off, the cop cars' speeds, and the timings (ms)
-#define SETPIECE_UPDATE_BATCHES 8  // real name unknown
-#define SETPIECE_REACTIVATE_TIME 40000  // real name unknown: a set piece goes off again after this
-#define SETPIECE_ON_FOOT_MIN_WANTED 1  // real name unknown: for the ones sent at a player on foot
-#define SETPIECE_IN_CAR_MIN_WANTED 2  // real name unknown: for the ones sent at the player's car
-#define SETPIECE_ALLEY_CRUISE_SPEED 4  // real name unknown: SP_TWOCOPCARSINALLEY's
-#define SETPIECE_ALLEY_FAST_CRUISE_SPEED 24  // real name unknown: SP_TWOFASTCOPCARSINALLEY's
-#define SETPIECE_SIDE_CRUISE_SPEED 16  // real name unknown: the cars coming out from the side
-#define SETPIECE_ALLEY_KEEP_TIME 25000  // real name unknown: the alley cars' DontUseSmallerRemovalRange
-#define SETPIECE_KEEP_TIME 10000  // real name unknown: the others' DontUseSmallerRemovalRange
-#define SETPIECE_GO_FORWARD_TIME 100  // real name unknown: the cars from the side drive forward this long first
-
-// TryToGenerateCopCar and TryToGenerateCopPed: the ground test's vertical line and the clear space they need
-#define SETPIECE_GROUND_PROBE_Z 1000.0f  // real name unknown: from this height down to its negative
-#define SETPIECE_MAX_COLLIDING 16  // real name unknown: FindObjectsKindaColliding's maximum
-#define SETPIECE_COP_PED_Z_OFFSET 0.9f  // real name unknown: above the ground
-#define SETPIECE_COP_PED_RADIUS 0.6f  // real name unknown
 
 // 0x20 bytes
 class CSetPiece
@@ -115,9 +94,6 @@ public:
         Type = SP_NONE;
         LastActivationTime = 0;
     }
-    void Update();
-    CAutomobile *TryToGenerateCopCar(CVector2D Coors, CVector2D DirectionPoint);
-    CCopPed *TryToGenerateCopPed(CVector2D Coors);
 };
 
 #define NUM_SETPIECES (210)
@@ -131,7 +107,6 @@ public:
     static void Init();
     static void AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D ActivationAreaMax, CVector2D GenerationCoors1,
                        CVector2D HelperPoint1, CVector2D GenerationCoors2, CVector2D HelperPoint2);
-    static void Update();
     static bool Save();
     static bool Load();
 };

@@ -25,7 +25,6 @@
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
-#include "AEPoliceScannerAudioEntity.h"
 #include "AERadioTrackManager.h"
 #include "AESoundManager.h"
 #include "AETwinLoopSoundManager.h"
@@ -84,8 +83,6 @@ void CAudioEngine::Service()
     CAEPedSpeechAudioEntity::Service();
 
     AESoundManager.Service();
-
-    CAEPoliceScannerAudioEntity::Service();
 }
 
 void CAudioEngine::ServiceLoadingTune(float fVolume)
@@ -177,8 +174,6 @@ void CAudioEngine::Reset()
     CAEWeatherAudioEntity::StaticReset();
 
     CAEPedSpeechAudioEntity::Reset();
-
-    CAEPoliceScannerAudioEntity::Reset();
 
     AESoundManager.Reset();
     AESoundManager.Service();
@@ -647,21 +642,6 @@ void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext,
 {
     m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay,
                                            Probability, OverideSilence, bForceAudible, bFrontEnd);
-}
-
-void CAudioEngine::DisablePoliceScanner(Bool8 bCurtail, Bool8 bInstantCurtail)
-{
-    CAEPoliceScannerAudioEntity::DisableScanner(bCurtail, bInstantCurtail);
-}
-
-void CAudioEngine::EnablePoliceScanner()
-{
-    CAEPoliceScannerAudioEntity::EnableScanner();
-}
-
-void CAudioEngine::StopPoliceScanner(Bool8 bInstantStop)
-{
-    CAEPoliceScannerAudioEntity::StopScanner(bInstantStop);
 }
 
 void CAudioEngine::StartLoadingTune()

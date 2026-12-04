@@ -24,7 +24,6 @@
 #include "../Core/Pools.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/ropes.h"
@@ -616,34 +615,10 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
             pPlayer->bCanDoDriveBy = false;
         return 0;
     case COMMAND_CREATE_SWAT_ROPE:
-    {
         CollectParameters(5);
-        const int iPedType = ScriptParams[0];
-        const int iModelIndex = ScriptParams[1];
-        NewX = *(float *)&ScriptParams[2];
-        NewY = *(float *)&ScriptParams[3];
-        NewZ = *(float *)&ScriptParams[4];
-        CVector vRopePos(NewX, NewY, NewZ);
-        const int iRopeID = CRopes::CreateRopeForSwatPed(vRopePos);
-        pPed = CPopulation::AddPed((ePedType)iPedType, iModelIndex, vRopePos, true);
-        CTask *pTask = new CTaskComplexUseSwatRope(iRopeID);
-        pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
-        const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
-        pPed->SetCharCreatedBy(MISSION_CHAR);
-        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        pPed->GetPedIntelligence()->AddTaskDefault(
-            new CTaskSimpleStandStill(StandStillTime, true, false, StandStillBlendDelta), false);
-        CTheScripts::ClearSpaceForMissionEntity(TempCoors, pPed);
-        if (IsThisAMissionScript)
-            pPed->m_nFlags.bIsStaticWaitingForCollision = true;
-        CPopulation::ms_nTotalMissionPeds++;
-        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        ScriptParams[0] = -1;
         StoreParameters(1);
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
-    }
     case COMMAND_SET_CAR_MODEL_COMPONENTS:
         CollectParameters(3);
         CVehicleModelInfo::SetComponentsToUse(ScriptParams[1], ScriptParams[2]);
@@ -693,7 +668,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         pObj->m_pNOCollisionVehicle = pVehicle;
         return 0;
     case COMMAND_GET_MAX_WANTED_LEVEL:
-        ScriptParams[0] = CWanted::MaximumWantedLevel;
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_PRINT_HELP_FOREVER:
@@ -1050,28 +1025,13 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_RANDOM_CHAR_AS_DRIVER:
         CollectParameters(1);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        pPed = CPopulation::AddPedInCar(pVehicle, true, -1, 0, false, false);
-        pPed->SetCharCreatedBy(MISSION_CHAR);
-        pPed->GetPedIntelligence()->AddTaskPrimary(NULL, false);
-        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        CPopulation::ms_nTotalMissionPeds++;
-        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        ScriptParams[0] = -1;
         StoreParameters(1);
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
     case COMMAND_CREATE_RANDOM_CHAR_AS_PASSENGER:
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        pPed = CPopulation::AddPedInCar(pVehicle, false, -1, ScriptParams[1], false, false);
-        pPed->SetCharCreatedBy(MISSION_CHAR);
-        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        CPopulation::ms_nTotalMissionPeds++;
-        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        ScriptParams[0] = -1;
         StoreParameters(1);
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
     case COMMAND_ENSURE_PLAYER_HAS_DRIVE_BY_WEAPON:
         CollectParameters(2);

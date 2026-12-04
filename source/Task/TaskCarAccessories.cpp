@@ -22,7 +22,6 @@
 #include "../Control/script.h"
 #include "../Control/cheat.h"
 #include "../Core/Camera.h"
-#include "../Core/Crime.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
@@ -1541,11 +1540,8 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
         pPed->GetPlayerData()->m_playersGangActive = true;
         ((CPlayerPed *)pPed)->ClearAdrenaline();
     }
-    if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
-    {
+    if (pPed->IsPlayer())
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
-    }
     int32 iSeat = -1;
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
         iSeat = -1;
@@ -1660,11 +1656,8 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
         pPed->GetPlayerData()->m_playersGangActive = true;
         ((CPlayerPed *)pPed)->ClearAdrenaline();
     }
-    if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
-    {
+    if (pPed->IsPlayer())
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
-    }
     pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);
     pPed->SetMoveAnim();

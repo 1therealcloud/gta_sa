@@ -5,7 +5,6 @@
 #include "../Audio/AEExplosionAudioEntity.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/gamelogic.h"
-#include "../Core/Crime.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/player.h"
@@ -485,9 +484,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
         pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_CAR_TIME;
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
         pExplosion->m_ParticleTimer = (int32)CTimer::GetTimeInMilliseconds();
-
-        if (pExplosion->m_pExplodingEntity)
-            CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pExplosion->m_pExplodingEntity, NULL);
 
         if (pExplosion->m_pExplodingEntity)
         {

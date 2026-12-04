@@ -470,11 +470,6 @@ Bool8 CPlayerInfo::IsRestartingAfterDeath()
     return PlayerState == PLAYERSTATE_HASDIED;
 }
 
-Bool8 CPlayerInfo::IsRestartingAfterArrest()
-{
-    return PlayerState == PLAYERSTATE_HASBEENARRESTED;
-}
-
 Bool8 CPlayerInfo::IsRestartingAfterMissionFailed()
 {
     return PlayerState == PLAYERSTATE_FAILEDMISSION;
@@ -482,27 +477,12 @@ Bool8 CPlayerInfo::IsRestartingAfterMissionFailed()
 
 void CPlayerInfo::KillPlayer()
 {
-    char *pText;
-
     if (PlayerState != PLAYERSTATE_PLAYING)
         return;
 
     PlayerState = PLAYERSTATE_HASDIED;
     CDarkel::ResetOnPlayerDeath();
-    pText = TheText.Get("DEAD");
-    CMessages::AddBigMessage(pText, 4000, 2);
     CStats::IncrementStat(TIMES_DIED, 1.0f);
-}
-
-void CPlayerInfo::ArrestPlayer()
-{
-    if (PlayerState != PLAYERSTATE_PLAYING)
-        return;
-
-    PlayerState = PLAYERSTATE_HASBEENARRESTED;
-    m_nBustedAudioStatus = 0;
-    CDarkel::ResetOnPlayerDeath();
-    CStats::IncrementStat(TIMES_ARRESTED, 1.0f);
 }
 
 // PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health
@@ -1537,56 +1517,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             CStats::IncrementStat(DIST_FOOT, FindPlayerPed()->m_fTrueDistanceTravelled);
     }
 
-    // chase value: how hard the cops are after the player
-    if (!pPed->GetWantedLevel() || CTheScripts::IsPlayerOnAMission())
-        CurrentChaseValue = 0.0f;
-    else
-    {
-        float ReqChaseValue = 0.0f;
-        float Delta;
-        static bool bPlayerHasMoved = true;
-        static bool bPlayerIsNearCarNodes = true;
-        static CVector OldCoors;
-
-        if (CTimer::GetTimeInMilliseconds() / 20000 != CTimer::GetPreviousTimeInMilliseconds() / 20000)
-        {
-            if ((OldCoors - FindPlayerCoors()).Magnitude() < 10.0f)
-                bPlayerHasMoved = false;
-            else
-                bPlayerHasMoved = true;
-            OldCoors = FindPlayerCoors();
-            CNodeAddress ResultNode =
-                ThePaths.FindNodeClosestToCoors(FindPlayerCoors(), 0, 60.0f, true, false, false, false, false);
-            bPlayerIsNearCarNodes = ResultNode.IsEmpty() == false;
-        }
-
-        switch (pPed->GetWantedLevel())
-        {
-        case WANTED_LEVEL1:
-            ReqChaseValue = 31.0f;
-            break;
-        case WANTED_LEVEL2:
-            ReqChaseValue = 62.0f;
-            break;
-        case WANTED_LEVEL3:
-            ReqChaseValue = 125.0f;
-            break;
-        case WANTED_LEVEL4:
-            ReqChaseValue = 250.0f;
-            break;
-        case WANTED_LEVEL5:
-            ReqChaseValue = 500.0f;
-            break;
-        case WANTED_LEVEL6:
-            ReqChaseValue = 1000.0f;
-            break;
-        }
-        Delta = ReqChaseValue - CurrentChaseValue;
-        Delta *= CTimer::GetTimeStep() / 10000.0f;
-        if (Delta < 0.0f || (bPlayerHasMoved && bPlayerIsNearCarNodes && !CCullZones::NoPolice() &&
-                             CCullZones::PoliceAbandonCars() == false && CGame::currArea == AREA_MAIN_MAP))
-            CurrentChaseValue += Delta;
-    }
+    CurrentChaseValue = 0.0f;
 
     CrossHair.Update(PlayerNumber, pPad);
 

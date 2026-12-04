@@ -17,13 +17,6 @@ class CVehicle;
 #define ARREST_PED_MAX_HEIGHT_DIFF 2.0f  // real name unknown
 #define ARREST_PED_TARGET_DOWN_TIME 100000  // real name unknown: also the dragged ped's down time
 #define ARREST_PED_WAIT_FOR_EXIT_RANGE_SQR 25.0f  // real name unknown
-#define ARREST_PED_NUM_CLOSEST_COPS 2  // real name unknown: the cops that go for the doors, the others shoot the car
-
-// the pursuit's ranges: how near his car a cop seeks it, the player's distance times speed (both squared) under which
-// a cop pursues a player in a car, and the margin added to the car's bound radius
-#define POLICE_PURSUIT_SEEK_CAR_RANGE_SQR 25.0f  // real name unknown
-#define POLICE_PURSUIT_DIST_TIMES_SPEED_SQR 16.0f  // real name unknown
-#define POLICE_PURSUIT_CAR_SEEK_MARGIN 1.0f  // real name unknown
 
 // killing a criminal: the cop's timers, ranges (squared where the code compares squares), speeds and the criminal's
 // weapons. Real names unknown: Android has the literals
@@ -51,19 +44,6 @@ class CVehicle;
 #define KILL_CRIMINAL_BIKE_KILLPED_CRUISE_SPEED 20  // real name unknown
 #define KILL_CRIMINAL_KILLPED_DRIVE_SPEED 20.0f  // real name unknown
 
-// a cop in a car: the wait before another pursuit, the range he gets into his car from, the driver's get-out delays
-// (a base and a random range, in ms), how far the target's car may get before the cop follows, and the drive mission's
-// speeds. Real names unknown: Android has the literals
-#define COP_IN_CAR_PURSUIT_RETRY_TIME 3000  // real name unknown
-#define COP_IN_CAR_ENTER_CAR_RANGE_SQR 16.0f  // real name unknown
-#define COP_IN_CAR_FIRST_GET_OUT_DELAY 3000  // real name unknown
-#define COP_IN_CAR_FIRST_GET_OUT_DELAY_RANGE 2000  // real name unknown
-#define COP_IN_CAR_GET_OUT_DELAY 250  // real name unknown
-#define COP_IN_CAR_GET_OUT_DELAY_RANGE 1250  // real name unknown
-#define COP_IN_CAR_TARGET_CAR_AWAY_RANGE_SQR 100.0f  // real name unknown
-#define COP_IN_CAR_STAND_STILL_TIME 1000  // real name unknown
-#define COP_IN_CAR_NON_PLAYER_SPEED_FRACTION 0.9f  // real name unknown: of the car's top speed, chasing a non-player
-#define COP_IN_CAR_DRIVE_MISSION_SPEED 10.0f  // real name unknown: the drive mission's last (float) argument
 
 class CTaskSimpleArrestPed : public CTaskSimple
 {
@@ -107,31 +87,6 @@ public:
     CPed *GetTargetPed() { return m_pTargetPed; }
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
-};
-
-class CTaskComplexPolicePursuit : public CTaskComplex
-{
-    uint8 m_bRoadBlockCop : 1;
-    uint8 m_bPlayerInCullZone : 1;
-    uint8 m_bCouldJoinPursuit : 1;
-    CPed *m_pCopPed;
-    CPlayerPed *m_pClosestPlayer;
-public:
-    CTaskComplexPolicePursuit();
-    virtual ~CTaskComplexPolicePursuit();
-    virtual CTask *Clone() const { return new CTaskComplexPolicePursuit(); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-    bool CouldJoinPursuit() { return m_bCouldJoinPursuit; }
-private:
-    bool SetPursuit(CPed *pPed);
-    void ClearPursuit(CPed *pPed);
-    bool PersistPursuit(CPed *pPed);
-    void SetWeapon(CPed *pPed);
-    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };
 
 class CTaskComplexBeCop : public CTaskComplexWanderCop
@@ -181,35 +136,4 @@ private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed, bool bForce) const;
     CPed *FindNextCriminalToKill(CPed *pPed, bool bAny);
     bool ChangeTarget(CPed *pPed);
-};
-
-class CTaskComplexCopInCar : public CTaskComplex
-{
-    CVehicle *m_pCopVehicle;
-    CPed *m_pColleague;
-    CPed *m_pTargetPed;
-    CTaskTimer m_DriverGetOutTimer;
-    CTaskTimer m_NextPursuitAttemptTimer;
-    uint8 m_bIsDriver : 1;
-    uint8 m_bArrivedAtDestination : 1;
-    uint8 m_bFirstTimeStoppedVehicle : 1;
-    uint8 m_bTargetInVehicleAtDriveMissionStart : 1;
-public:
-    CTaskComplexCopInCar(CVehicle *pCopVehicle, CPed *pColleague, CPed *pTargetPed, bool bIsDriver);
-    virtual ~CTaskComplexCopInCar();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexCopInCar(m_pCopVehicle, m_pColleague, m_pTargetPed, m_bIsDriver);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_COP_IN_CAR; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-    // the DWARF's declarations; nothing here calls them
-    CPed *GetTargetPed();
-    CVehicle *GetCopVehicle();
-    void SetArrivedAtDestination() { m_bArrivedAtDestination = true; }
-private:
-    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };

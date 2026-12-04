@@ -486,7 +486,6 @@ public:
     float GetBikeRidingSkill();
     int32 GetPedState() const { return m_nPedState; }
     const char *GetPedStateString();
-    Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void SetLookTimer(uint32 nTime);
     void ClearLook();

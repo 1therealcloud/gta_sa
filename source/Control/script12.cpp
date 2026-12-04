@@ -726,35 +726,12 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_SWITCH_ARREST_PENALTIES:
         CollectParameters(1);
-        CGameLogic::bPenaltyForArrestApplies = ScriptParams[0];
         return 0;
     case COMMAND_SET_EXTRA_HOSPITAL_RESTART_POINT:
         CollectParameters(5);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        fRadius = *(float *)&ScriptParams[3];
-        fHeading = *(float *)&ScriptParams[4];
-
-        CentreVec = CVector(NewX, NewY, NewZ);
-
-        CRestart::ExtraHospitalRestartCoors = CentreVec;
-        CRestart::ExtraHospitalRestartRadius = fRadius;
-        CRestart::ExtraHospitalRestartHeading = fHeading;
         return 0;
     case COMMAND_SET_EXTRA_POLICE_STATION_RESTART_POINT:
         CollectParameters(5);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        fRadius = *(float *)&ScriptParams[3];
-        fHeading = *(float *)&ScriptParams[4];
-
-        CentreVec = CVector(NewX, NewY, NewZ);
-
-        CRestart::ExtraPoliceStationRestartCoors = CentreVec;
-        CRestart::ExtraPoliceStationRestartRadius = fRadius;
-        CRestart::ExtraPoliceStationRestartHeading = fHeading;
         return 0;
     case COMMAND_FIND_NUMBER_TAGS_TAGGED:
         ScriptParams[0] = 0;

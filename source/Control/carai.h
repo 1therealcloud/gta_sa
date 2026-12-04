@@ -15,13 +15,8 @@ class CVehicle;
 #define CARAI_POLICE_SWITCH_DIST_FAR 50.0f  // real name unknown
 #define CARAI_SWITCH_DIST_FAR_MARGIN 5.0f  // real name unknown
 
-// AddPoliceCarOccupants: a cop car's shotgun (from wanted level 3), its second cop's chance below wanted level 2 (in
-// percent), and the Predator gunner's place on the boat
-#define CARAI_POLICE_SHOTGUN_CHANCE 0.25f  // real name unknown
-#define CARAI_POLICE_SHOTGUN_AMMO 1000  // real name unknown
+// AddPoliceCarOccupants: a cop car's second cop's chance (in percent)
 #define CARAI_POLICE_PASSENGER_CHANCE 50  // real name unknown
-#define CARAI_PREDATOR_GUNNER_OFFSET_Y 3.0f  // real name unknown
-#define CARAI_PREDATOR_GUNNER_OFFSET_Z 2.0f  // real name unknown
 
 // TellOccupantsToLeaveCar's staggered delays (worked out and never used)
 #define CARAI_LEAVE_CAR_FIRST_DELAY 100  // real name unknown
@@ -38,21 +33,7 @@ class CVehicle;
 #define CARAI_GOTO_CRUISE_SPEED 20  // real name unknown
 #define CARAI_PARK_CRUISE_SPEED 10  // real name unknown
 
-// MellowOutChaseSpeed: a cop car's cruise speed by its distance from the player at wanted levels 1 and 2, with the
-// player in a car or on foot (the far speeds are FindPoliceCarSpeedForWantedLevel's), and its cap near a player who
-// stands still
-#define CARAI_CHASE_CAR_NEAR_DIST 10.0f  // real name unknown
-#define CARAI_CHASE_CAR_MID_DIST 20.0f  // real name unknown
-#define CARAI_CHASE_ONFOOT_NEAR_DIST 20.0f  // real name unknown
-#define CARAI_CHASE_ONFOOT_MID_DIST 40.0f  // real name unknown
-#define CARAI_CHASE_WANTED1_CAR_NEAR_SPEED 15  // real name unknown
-#define CARAI_CHASE_WANTED1_CAR_MID_SPEED 22  // real name unknown
-#define CARAI_CHASE_WANTED1_ONFOOT_NEAR_SPEED 5  // real name unknown
-#define CARAI_CHASE_WANTED1_ONFOOT_MID_SPEED 13  // real name unknown
-#define CARAI_CHASE_WANTED2_CAR_NEAR_SPEED 27  // real name unknown
-#define CARAI_CHASE_WANTED2_CAR_MID_SPEED 30  // real name unknown
-#define CARAI_CHASE_WANTED2_ONFOOT_NEAR_SPEED 5  // real name unknown
-#define CARAI_CHASE_WANTED2_ONFOOT_MID_SPEED 18  // real name unknown
+// MellowOutChaseSpeed: a cop car's cruise speed cap near a player who stands still
 #define CARAI_CHASE_PLAYER_STILL_SPEED 0.07f  // real name unknown
 #define CARAI_CHASE_PLAYER_STILL_DIST 30.0f  // real name unknown
 #define CARAI_CHASE_PLAYER_STILL_CRUISE_SPEED 10  // real name unknown
@@ -60,30 +41,12 @@ class CVehicle;
 // TellCarToRamOtherCar, TellCarToBlockOtherCar and TellCarToFollowOtherCar: the least cruise speed they leave
 #define CARAI_TELL_CAR_MIN_CRUISE_SPEED 6  // real name unknown
 
-// FindPoliceCarMissionForWantedLevel: a cop car's chances (out of 4) to block rather than ram the player
-#define CARAI_POLICE_BLOCK_CHANCES_WANTED2 3  // real name unknown
-#define CARAI_POLICE_BLOCK_CHANCES_WANTED3 2  // real name unknown
-#define CARAI_POLICE_BLOCK_CHANCES_WANTED4 1  // real name unknown: and at wanted levels 5 and 6
-
-// FindPoliceCarSpeedForWantedLevel: a cop car's cruise speed with no wanted level (a random one), at wanted levels 1
-// and 2, and from 3 as a part of its handling's top speed
+// FindPoliceCarSpeedForWantedLevel: a cop car's random cruise speed
 #define CARAI_POLICE_SPEED_CLEAN_MIN 12.0f  // real name unknown
 #define CARAI_POLICE_SPEED_CLEAN_MAX 16.0f  // real name unknown
-#define CARAI_POLICE_SPEED_WANTED1 25  // real name unknown
-#define CARAI_POLICE_SPEED_WANTED2 34  // real name unknown
-#define CARAI_POLICE_SPEED_MULT_WANTED3 0.9f  // real name unknown
-#define CARAI_POLICE_SPEED_MULT_WANTED4 1.2f  // real name unknown
-#define CARAI_POLICE_SPEED_MULT_WANTED5 1.25f  // real name unknown
-#define CARAI_POLICE_SPEED_MULT_WANTED6 1.3f  // real name unknown
 
-// MellowOutChaseSpeedBoat: a police boat's cruise speed by wanted level; and when it circles a player on foot
+// MellowOutChaseSpeedBoat: a police boat's cruise speed; and when it circles a player on foot
 #define CARAI_POLICE_BOAT_SPEED_CLEAN 8  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED1 10  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED2 15  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED3 20  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED4 25  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED5 30  // real name unknown
-#define CARAI_POLICE_BOAT_SPEED_WANTED6 40  // real name unknown
 #define CARAI_POLICE_BOAT_CIRCLE_SPEED 10  // real name unknown
 
 // MakeWayForCarWithSiren: the siren car's least speed, the height band and the reach (a fixed part plus a part per
@@ -131,8 +94,6 @@ class CVehicle;
 #define CARAI_COPBIKE_DRIVEBY_FREQUENCY 50  // real name unknown
 // the close escorts never fall back to their _FARAWAY missions with a switch distance this high
 #define CARAI_ESCORT_NO_FARAWAY_SWITCH_DIST 240  // real name unknown
-// a cop car further than this from the player (per axis) chases it
-#define CARAI_POLICE_CHASE_START_DIST 10.0f  // real name unknown
 // stuck cars: the move speed that counts as moving, a collision too recent to count as stuck, the speed below which
 // a car is stuck, how long for (more for the cars that stop for traffic, by their random seed), the window in which
 // it tries the next of its reverse moves, and each move's length
@@ -180,8 +141,6 @@ class CVehicle;
 #define CARAI_SIREN_HORN_TIME 45  // real name unknown
 // AutoPilot.SpeedMultiplier's change a time step
 #define CARAI_SPEED_MULT_CHANGE_RATE 0.01f  // real name unknown
-// a cop on the wrong side of the shore (a boat for a player on land, a car for one in the water) waits
-#define CARAI_WRONG_TERRAIN_WAIT_TIME 1000  // real name unknown
 // cop cars cruising a gang area, every 16th frame: slower by one for each gang member this close
 #define CARAI_GANG_AREA_FRAME_MASK 15  // real name unknown
 #define CARAI_GANG_AREA_FRAME 14  // real name unknown

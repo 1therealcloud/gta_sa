@@ -136,8 +136,6 @@ public:
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
     static CPed *AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask);
-    static CPed *AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
-                             bool bCriminal);
     static void RemovePed(CPed *pPed);
     static Int32 ChooseGangOccupation(int32 gang);
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,

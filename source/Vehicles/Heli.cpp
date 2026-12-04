@@ -17,7 +17,6 @@
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/ropes.h"
@@ -273,30 +272,7 @@ void CHeli::ProcessControl()
 
             if (bFireSearchLightGun)
             {
-                switch (FindPlayerPed()->GetWantedLevel())
-                {
-                case 0:
-                case 1:
-                case 2:
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_NEVER;
-                    break;
-                case 3:
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_3;
-                    break;
-                case 4:
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_4;
-                    break;
-                case 5:
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_5;
-                    break;
-                case 6:
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_6;
-                    break;
-                }
-
-                bool bWanted = FindPlayerPed()->GetWantedLevel() != 0;
-                if (bWanted)
-                    AudioEngine.SayPedless(AUDIO_EVENT_SPEECH_PED, CONTEXT_GLOBAL_POLICE_HELICOPTER, this, 0, 1.0f, 0, 0, 0);
+                WaitBeforeOpeningFire = HELI_FIRE_WAIT_NEVER;
 
                 if (CCullZones::NoPolice())
                     WaitBeforeOpeningFire /= 2;
@@ -304,7 +280,6 @@ void CHeli::ProcessControl()
                 if (pSearchLightTarget != FindPlayerPed())
                     WaitBeforeOpeningFire = HELI_FIRE_WAIT_NOT_PLAYER;
 
-                if (!FindPlayerWanted()->PoliceBackOff())
                 {
                     CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
 
@@ -351,25 +326,12 @@ void CHeli::ProcessControl()
                         }
                     }
                 }
-                else
-                {
-                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-                }
             }
         }
     }
     else
     {
         m_LightBrightness = 0.0f;
-    }
-
-    if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR)
-    {
-        if (m_nSwatOnBoard > 0)
-        {
-            SendDownSwat();
-        }
     }
 
     for (Int32 Rope = 0; Rope < NUM_HELI_SWAT_ROPES; Rope++)
@@ -1061,68 +1023,6 @@ void CHeli::SpecialHeliPreRender()
 {
 }
 
-bool CHeli::SendDownSwat()
-{
-    CVector TargetPedCoors = AutoPilot.pTargetEntity->GetPosition();
-
-    if (m_nSwatOnBoard == 0)
-        return false;
-
-    if (m_nPhysicalFlags.bIsInWater || !CStreaming::HasModelLoaded(MODEL_SWAT))
-        return false;
-
-    if (CGeneral::GetRandomNumber() & 127)
-        return false;
-
-    if ((GetPosition() - TargetPedCoors).Magnitude() > 50.0f)
-        return false;
-
-    if (m_vecMoveSpeed.Magnitude() > 0.1f)
-        return false;
-
-    CPed *pPed;
-    CVector vecHeliPosition;
-
-    CMatrix Matrix(*m_pMat);
-
-    vecHeliPosition = Multiply3x3(Matrix, FindSwatPositionRelativeToHeli(m_nSwatOnBoard - 1));
-    vecHeliPosition += GetPosition();
-
-    float TempZ = CWorld::FindGroundZFor3DCoord(vecHeliPosition.x, vecHeliPosition.y, vecHeliPosition.z, NULL, NULL);
-
-    if (ABS(TargetPedCoors.z - TempZ) < 2.5f)
-    {
-        float WaterZ;
-
-        if (!CWaterLevel::GetWaterLevelNoWaves(vecHeliPosition.x, vecHeliPosition.y, vecHeliPosition.z, &WaterZ, NULL,
-                                               NULL) ||
-            WaterZ < TempZ)
-        {
-            if (CRopes::RegisterRope((u_native)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
-                                     HELI_SWAT_ROPE_LIFE_TIME) >= 0)
-            {
-                pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
-
-                CTaskComplexSequence *pTask = new CTaskComplexSequence();
-                pTask->AddTask(new CTaskComplexUseSwatRope((u_native)this + m_nSwatOnBoard - 1, this));
-                pTask->AddTask(new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8)));
-                pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
-
-                pPed->SetUsesCollision(false);
-
-                m_nSwatOnBoard--;
-                m_SwatRopeActive[m_nSwatOnBoard] = HELI_SWAT_ROPE_TIME;
-
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f);
-
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
 {
     switch (SwatNumber)
@@ -1159,10 +1059,6 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
-    if (GetModelIndex() == MODEL_VCNMAV)
-    {
-        CWanted::bUseNewsHeliInAdditionToPolice = false;
-    }
 
     if (GetStatus() == STATUS_PLAYER)
     {

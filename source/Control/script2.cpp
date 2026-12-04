@@ -8,7 +8,6 @@
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/user.h"
 #include "../Core/zones.h"
@@ -237,24 +236,9 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         return 0;
     case COMMAND_ADD_POLICE_RESTART:
         CollectParameters(5);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        NewHeading = *(float *)&ScriptParams[3];
-        ActualIndex = ScriptParams[4];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::AddPoliceRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
     case COMMAND_OVERRIDE_NEXT_RESTART:
         CollectParameters(4);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        NewHeading = *(float *)&ScriptParams[3];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::OverrideNextRestart(CVector(NewX, NewY, NewZ), NewHeading);
         return 0;
     case COMMAND_DRAW_SHADOW:
         CollectParameters(10);
@@ -628,7 +612,7 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         return 0;
     case COMMAND_STORE_WANTED_LEVEL:
         CollectParameters(1);
-        ScriptParams[0] = CWorld::Players[ScriptParams[0]].pPed->GetWantedLevel();
+        ScriptParams[0] = 0;
         StoreParameters(1);
         return 0;
     case COMMAND_IS_CAR_STOPPED:
@@ -820,7 +804,6 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_MAX_WANTED_LEVEL:
         CollectParameters(1);
-        CWanted::SetMaximumWantedLevel(ScriptParams[0]);
         return 0;
     case COMMAND_IS_CAR_IN_AIR_PROPER:
         CollectParameters(1);

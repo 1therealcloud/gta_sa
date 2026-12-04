@@ -7,28 +7,17 @@
 // AfterDeathStartPoints' size. Real names unknown here and below: Android has the literals
 #define MAX_AFTER_DEATH_START_POINTS 16  // real name unknown
 
-// the restart after a death, an arrest or a mission's end (Update, ResetStuffUponResurrection,
+// the restart after a death or a mission's end (Update, ResetStuffUponResurrection,
 // RestorePlayerStuffDuringResurrection, ForceDeathRestart): waits in ms, fades in seconds
 #define RESTART_WAIT_BEFORE_FADE 3000  // real name unknown: from the death or the mission's end to the fade out
-#define RESTART_ARREST_WAIT 4000  // real name unknown: from the arrest to the restart
 #define RESTART_FADE_OUT_TIME 2.0f  // real name unknown
 #define RESTART_FADE_IN_TIME 3.0f  // real name unknown
 #define RESTART_CLEAR_AREA_RANGE 4000.0f  // real name unknown: ClearExcitingStuffFromArea's range
-#define RESTART_PASS_TIME_MINUTES 720  // real name unknown: the 12 game hours a death or an arrest takes
+#define RESTART_PASS_TIME_MINUTES 720  // real name unknown: the 12 game hours a death takes
 #define FORCE_DEATH_TIME_PAST_EVENT 3001  // real name unknown: just past RESTART_WAIT_BEFORE_FADE
 #define FORCE_DEATH_FADE_OUT_TIME 4.0f  // real name unknown
 
-// what a death and an arrest cost, by wanted level, and the arrest's speech and bust messages
 #define DEATH_HOSPITAL_FEE 100  // real name unknown
-#define ARREST_BRIBE_DEFAULT 100  // real name unknown
-#define ARREST_BRIBE_LEVEL2 200  // real name unknown
-#define ARREST_BRIBE_LEVEL3 400  // real name unknown
-#define ARREST_BRIBE_LEVEL4 600  // real name unknown
-#define ARREST_BRIBE_LEVEL5 900  // real name unknown
-#define ARREST_BRIBE_LEVEL6 1500  // real name unknown
-#define ARRESTED_SPEECH_DELAY 2300  // real name unknown: Say's StartTimeDelay
-#define BUSTED_AUDIO_CHANCE 4  // real name unknown: one arrest off a mission in this many gets a bust message
-#define NUM_BUST_MESSAGES 28  // real name unknown
 
 // the two-player game: the players' distances and the help messages' timers (ms)
 #define COOP_FAIL_DISTANCE 100.0f  // real name unknown
@@ -37,7 +26,6 @@
 #define COOP_FOCUS_HELP_FIRST_DELAY 15000  // real name unknown
 #define COOP_FOCUS_HELP_REPEAT_DELAY 60000  // real name unknown
 #define COOP_FOCUS_HELP_IN_FOCUS_DELAY 30000  // real name unknown
-#define COOP_BUSTED_MESSAGE_TIME 5000  // real name unknown
 #define COOP_HEAD_CHECK_OFFSET_Z 0.2f  // real name unknown: the head bone point tested for line of sight
 
 // the skip (UpdateSkip, ClearSkip): waits in ms, fades in seconds
@@ -103,7 +91,6 @@ public:
     static CVehicle *SkipVehicle;
     static bool SkipToBeFinishedByScript;
     static bool bPenaltyForDeathApplies;
-    static bool bPenaltyForArrestApplies;
     static Int32 NumAfterDeathStartPoints;
     static CVector AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
     static float AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];

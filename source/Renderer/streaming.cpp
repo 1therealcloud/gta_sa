@@ -72,7 +72,7 @@ void EmptyStreamingFunction1() // real name unknown: an empty function nothing c
 #include "../Core/PtrList.h"  // 4071f0-407210 CPtrNode's and CPtrList's
 #include "../Core/Sector.h"  // 407220-407240 CSector's and CRepeatSector's
 #include "../Core/World.h"  // 407250-4072e0 CWorld's
-#include "../Core/Wanted.h"  // 407310 CWanted::GetWantedLevel
+#include "../Core/Wanted.h"
 #include "../ModelInfo/TimeModelInfo.h"  // 407320-407330 CTimeInfo's
 // 407340 and 407350: after TimeModelInfo.h's copies, ahead of Renderer.h's (407360) and VehicleModelInfo.h's
 void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
@@ -2846,8 +2846,7 @@ void CStreaming::StreamCopModels(int32 level)
     if (CGame::currArea != AREA_MAIN_MAP)
         return;
 
-    if (FindPlayerWanted() && FindPlayerWanted()->GetWantedLevel() < WANTED_LEVEL3 && level != LEVEL_GENERIC &&
-        !gDisableCopsOnBikes)
+    if (FindPlayerWanted() && level != LEVEL_GENERIC && !gDisableCopsOnBikes)
     {
         if (gTimeBeforeChangeVehicles < CTimer::GetTimeInMilliseconds())
         {
@@ -3449,65 +3448,22 @@ void CStreaming::StreamVehiclesAndPeds()
     // 497 police maverick, 488 news chopper; ped group 28: the dealers
     StreamCopModels(CTheZones::GetLevelPlayerIsIn());
 
-    if (FindPlayerWanted()->AreSwatRequired())
-    {
-        RequestModel(MODEL_ENFORCER, STRFLAG_DONTDELETE);
-        RequestModel(MODEL_SWAT, STRFLAG_DONTDELETE);
-    }
-    else
-    {
-        SetModelIsDeletable(MODEL_ENFORCER);
-        if (!HasModelLoaded(MODEL_ENFORCER))
-        {
-            SetModelIsDeletable(MODEL_SWAT);
-        }
-    }
+    // no wanted level: the swat, fbi, army and heli models are never needed
+    SetModelIsDeletable(MODEL_ENFORCER);
+    if (!HasModelLoaded(MODEL_ENFORCER))
+        SetModelIsDeletable(MODEL_SWAT);
 
-    if (FindPlayerWanted()->AreFbiRequired())
-    {
-        RequestModel(MODEL_FBIRANCH, STRFLAG_DONTDELETE);
-        RequestModel(MODEL_FBI, STRFLAG_DONTDELETE);
-    }
-    else
-    {
-        SetModelIsDeletable(MODEL_FBIRANCH);
-        if (!HasModelLoaded(MODEL_FBIRANCH))
-        {
-            SetModelIsDeletable(MODEL_FBI);
-        }
-    }
+    SetModelIsDeletable(MODEL_FBIRANCH);
+    if (!HasModelLoaded(MODEL_FBIRANCH))
+        SetModelIsDeletable(MODEL_FBI);
 
-    if (FindPlayerWanted()->AreArmyRequired())
-    {
-        RequestModel(MODEL_RHINO, STRFLAG_DONTDELETE);
-        RequestModel(MODEL_BARRACKS, STRFLAG_DONTDELETE);
-        RequestModel(MODEL_ARMY, STRFLAG_DONTDELETE);
-    }
-    else
-    {
-        SetModelIsDeletable(MODEL_BARRACKS);
-        SetModelIsDeletable(MODEL_RHINO);
-        if (!HasModelLoaded(MODEL_BARRACKS) && !HasModelLoaded(MODEL_RHINO))
-        {
-            SetModelIsDeletable(MODEL_ARMY);
-        }
-    }
+    SetModelIsDeletable(MODEL_BARRACKS);
+    SetModelIsDeletable(MODEL_RHINO);
+    if (!HasModelLoaded(MODEL_BARRACKS) && !HasModelLoaded(MODEL_RHINO))
+        SetModelIsDeletable(MODEL_ARMY);
 
-    if (FindPlayerWanted()->NumOfHelisRequired() > 0)
-    {
-        RequestModel(MODEL_POLMAV, STRFLAG_DONTDELETE);
-        if (FindPlayerWanted()->NumOfHelisRequired() > 1 && CWanted::bUseNewsHeliInAdditionToPolice)
-            RequestModel(MODEL_VCNMAV, STRFLAG_DONTDELETE);
-        else
-        {
-            SetModelIsDeletable(MODEL_VCNMAV);
-        }
-    }
-    else
-    {
-        SetModelIsDeletable(MODEL_VCNMAV);
-        SetModelIsDeletable(MODEL_POLMAV);
-    }
+    SetModelIsDeletable(MODEL_VCNMAV);
+    SetModelIsDeletable(MODEL_POLMAV);
 
     Int32 WhichDealer = -1;
     if (CPopCycle::ShouldDealerBeStreamedIn())

@@ -91,7 +91,6 @@ class CPed;
 #define WANDER_GANG_NEAR_TARGET_RANGE 5.0f  // real name unknown
 #define WANDER_SEXY_CAR_MIN_VALUE 40000  // real name unknown
 #define WANDER_SEXY_CAR_MIN_HEALTH 500.0f  // real name unknown
-#define WANDER_COP_PURSUIT_WAIT_TIME 3000  // real name unknown
 #define WANDER_CRIMINAL_STEAL_CAR_PROBABILITY 0.2f  // real name unknown
 #define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000  // real name unknown: a punter's car worth this always tempts
 
@@ -759,7 +758,6 @@ public:
     virtual void ScanForStuff(CPed *pPed);
 private:
     bool LookForCriminals(CPed *pPed);
-    bool ShouldPursuePlayer(CPed *pPed) const;
 };
 
 // 0x38 bytes (its constructor's copy in Events.cpp, 48e610)

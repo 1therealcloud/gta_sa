@@ -13,7 +13,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "PedIntelligence.h"
 #include "../Collision/ColModel.h"
-#include "../Core/Crime.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/player.h"
@@ -376,14 +375,6 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                 if (CLocalisation::KnockDownPeds())
                     pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             }
-        }
-
-        if (pVehicle->pDriver)
-        {
-            if (GetPedType() == PEDTYPE_COP)
-                CCrime::ReportCrime(CRIME_RUNOVER_COP, this, pVehicle->pDriver);
-            else
-                CCrime::ReportCrime(CRIME_RUNOVER_PED, this, pVehicle->pDriver);
         }
 
         CPedDamageResponseCalculator damageResponseCalculator(pVehicle, 1000.0f, nHitType, PED_SPHERE_CHEST, false);

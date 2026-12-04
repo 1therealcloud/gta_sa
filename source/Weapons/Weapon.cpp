@@ -15,7 +15,6 @@
 #include "../Collision/ColTriangle.h"
 #include "../RwStuff/handy.h"
 #include "../Animation/AnimBlendClumpData.h"
-#include "../Core/Crime.h"
 #include "../Core/Fire.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
@@ -978,9 +977,6 @@ bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType 
         if (!event.AffectsPed(pHitPed))
             return false;
 
-        if (pEntity == FindPlayerPed())
-            CCrime::ReportCrime(CRIME_HIT_PED, pHitPed, (CPed *)pEntity);
-
         damageResponseCalculator.ComputeDamageResponse(pHitPed, event.GetDamageResponseData(), true);
 
         if (CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_MELEE ||
@@ -1064,7 +1060,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     if (pEntity && pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())
     {
         pPlayerPed = (CPlayerPed *)pEntity;
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pHitEntity, pPlayerPed);
     }
 
     if (pHitEntity)
@@ -1177,11 +1172,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
 
                 damageEventAccepted = GenerateDamageEvent(pHitPed, pEntity, m_eWeaponType, DamageDone,
                                                           (ePedPieceTypes)pColPoint->GetPieceTypeB(), dir);
-            }
-
-            if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())
-            {
-                CCrime::ReportCrime(CRIME_SHOOT_PED, pHitEntity, (CPed *)pEntity);
             }
 
             if (CLocalisation::Blood() && damageEventAccepted)
@@ -1524,15 +1514,6 @@ bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
 
     CWorld::pIgnoreEntity = NULL;
 
-    if (pEntity->GetIsTypePed())
-    {
-        CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pEntity, (CPed *)pEntity);
-    }
-    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
-    {
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
-    }
-
     CVector vecShotVector;
     if (pTargetEnt)
         vecShotVector = pTargetEnt->GetPosition();
@@ -1624,8 +1605,6 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
             CStats::IncrementStat(FIRES_STARTED, 1.0f);
         }
     }
-
-    CCrime::ReportCrime(CRIME_POSSESSION_GUN, NULL, (CPed *)pEntity);
 
     return true;
 }
@@ -1724,11 +1703,6 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
 
         CamShakeNoPos(&TheCamera, 0.2f);
     }
-
-    if (pEntity->GetIsTypePed())
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, pEntity);
-    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
 
     CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
                                m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
@@ -2121,8 +2095,6 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CEntity *pHitEntity = NULL;
 
     CColPoint colPoint;
-
-    CCrime::ReportCrime(CRIME_POSSESSION_GUN, FindPlayerPed(), FindPlayerPed());
 
     CEventGunShot eventGunShot(pShotOwner ? pShotOwner : pVehicle, vecShotOrigin, vecShotTarget,
                                m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);

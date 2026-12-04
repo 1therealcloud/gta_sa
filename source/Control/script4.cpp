@@ -1736,7 +1736,6 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_WANTED_MULTIPLIER:
         CollectParameters(1);
-        FindPlayerWanted()->m_fMultiplier = *(float *)&ScriptParams[0];
         return 0;
     case COMMAND_SET_CAMERA_IN_FRONT_OF_PLAYER:
         TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();

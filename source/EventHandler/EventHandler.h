@@ -127,7 +127,6 @@ private:
     void ComputeSignalAtPedResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputePassObjectResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeCreatePartnerTaskResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
-    void ComputePlayerWantedLevelResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeVehicleOnFireResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeCopCarBeingStolenResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);

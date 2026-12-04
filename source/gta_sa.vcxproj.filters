@@ -219,9 +219,6 @@
     <ClCompile Include="Audio\AEPedWeaponAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp">
-      <Filter>Audio</Filter>
-    </ClCompile>
     <ClCompile Include="Audio\AERadioTrackManager.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -461,9 +458,6 @@
     <ClCompile Include="Core\ControllerConfig.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Crime.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="Core\Debug.cpp">
       <Filter>Core</Filter>
     </ClCompile>
@@ -582,9 +576,6 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\user.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Core\Wanted.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\World.cpp">
@@ -1298,9 +1289,6 @@
     <ClInclude Include="Audio\AEPedWeaponAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h">
-      <Filter>Audio</Filter>
-    </ClInclude>
     <ClInclude Include="Audio\AERadioTrackManager.h">
       <Filter>Audio</Filter>
     </ClInclude>
@@ -1568,9 +1556,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\controllerconfig.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\Crime.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\Debug.h">

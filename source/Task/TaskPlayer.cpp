@@ -362,7 +362,6 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 {
                     damageResponseCalculator.ComputeDamageResponse(pHitPed, event.GetDamageResponseData(), false);
                     pHitPed->GetPedIntelligence()->AddEvent(event, false);
-                    CCrime::ReportCrime(CRIME_STAB_PED, pHitPed, pPlayerPed);
                     pPlayerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_STEALTH_KILL);
                 }
                 pPlayerPed->ClearWeaponTarget();

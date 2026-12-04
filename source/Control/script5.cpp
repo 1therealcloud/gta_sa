@@ -83,8 +83,7 @@ void CRunningScript::DoDeatharrestCheck()
     if (DeatharrestCheckEnabled && CTheScripts::OnAMissionFlag &&
         *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1)
     {
-        if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath() ||
-            CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterArrest())
+        if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath())
         {
             // return to where the outermost gosub was called from, and leave the mission
             while (StackDepth > 1)

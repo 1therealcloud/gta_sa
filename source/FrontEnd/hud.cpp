@@ -1872,8 +1872,7 @@ void CHud::DrawWanted()
     static bool8 wait_frame;
     float alpha;
 
-    Int32 nWantedLevel = FindPlayerWanted()->m_WantedLevel;
-    Int32 nWantedParole = FindPlayerWanted()->m_WantedLevelBeforeParole;
+    Int32 nWantedLevel = FindPlayerWanted()->GetWantedLevel();
 
     if (m_LastWanted != nWantedLevel)
     {
@@ -1905,33 +1904,22 @@ void CHud::DrawWanted()
 
     float fTextX = RsGlobal.screenWidth - SCREEN_SCALE_X(HUD_WANTED_X);
 
-    if ((nWantedLevel > 0 && wait_frame) || nWantedParole > 0)
+    if (nWantedLevel > 0 && wait_frame)
     {
-        // right to left: the wanted level's stars in yellow (flashing for 2 seconds after a change), the stars the
-        // level drops back to after parole in a flashing dim yellow, and the rest as black outlines
+        // right to left: the wanted level's stars in yellow and the rest as black outlines
         for (Int32 ndxStar = 0; ndxStar < HUD_NUM_WANTED_STARS; ndxStar++)
         {
             CFont::SetEdge(1);
             CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
             CFont::SetScale(SCREEN_SCALE_X(HUD_WANTED_SCALE_X), SCREEN_SCALE_Y(HUD_WANTED_SCALE_Y));
 
-            if (nWantedLevel > ndxStar &&
-                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted()->m_LastTimeWantedLevelChanged + HUD_WANTED_FLASH_TIME ||
-                 CTimer::m_FrameCounter & 4))
+            if (nWantedLevel > ndxStar)
             {
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
                 CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(HUD_WANTED_Y), 12),
                                    GxtTempString);
             }
-            else if (nWantedParole > ndxStar && CTimer::m_FrameCounter & 4)
-            {
-                CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_YELLOW].red * 0.8f,
-                                      HudColour.value[HUD_COLOUR_YELLOW].green * 0.8f,
-                                      HudColour.value[HUD_COLOUR_YELLOW].blue * 0.8f, alpha));
-                CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(HUD_WANTED_Y), 12),
-                                   GxtTempString);
-            }
-            else if (nWantedLevel <= ndxStar)
+            else
             {
                 CFont::SetEdge(0);
                 CFont::SetColor(CRGBA(0, 0, 0, alpha * 0.7f));

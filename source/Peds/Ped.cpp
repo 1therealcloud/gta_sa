@@ -5011,9 +5011,4 @@ float CPed::GetWalkAnimSpeed()
     return 0.0f;
 }
 
-Int32 CPed::GetWantedLevel()
-{
-    CWanted *pWanted = GetPlayerWanted();
-    return pWanted ? pWanted->GetWantedLevel() : 0;
-}
 

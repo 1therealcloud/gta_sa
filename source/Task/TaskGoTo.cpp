@@ -160,16 +160,6 @@ CTask *CTaskComplexWanderCop::ControlSubTask(CPed *pPed)
     CTask *pReturnTask = m_pSubTask;
     if (pPed->GetPedType() != PEDTYPE_COP)
         pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
-    else if (ShouldPursuePlayer(pPed))
-    {
-        if (!m_pursuitWaitTimer.IsSet() || m_pursuitWaitTimer.IsOutOfTime())
-        {
-            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-                pReturnTask = new CTaskComplexPolicePursuit;
-        }
-    }
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
-        pReturnTask = m_pSubTask;
     else if (0 == m_pTaskToPerform)
         pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
     return pReturnTask;
@@ -2982,19 +2972,10 @@ void CTaskComplexWanderStandard::SetNextScanTime(int32 time)
     m_iMinNextScanTime = time;
 }
 
-bool CTaskComplexWanderCop::ShouldPursuePlayer(CPed *pPed) const
-{
-    return FindPlayerWanted()->m_WantedLevel > 0 &&
-           !(m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT) &&
-           FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed);
-}
-
 CTask *CTaskComplexWanderCop::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->GetPedType() != PEDTYPE_COP)
         return CTaskComplexWander::CreateFirstSubTask(pPed);
-    else if (ShouldPursuePlayer(pPed))
-        return new CTaskComplexPolicePursuit;
     else if (m_pTaskToPerform)
         return m_pTaskToPerform->Clone();
     else
@@ -3005,13 +2986,6 @@ CTask *CTaskComplexWanderCop::CreateNextSubTask(CPed *pPed)
 {
     if (pPed->GetPedType() != PEDTYPE_COP)
         return CTaskComplexWander::CreateNextSubTask(pPed);
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
-    {
-        m_pursuitWaitTimer.Set(CTimer::GetTimeInMilliseconds(), WANDER_COP_PURSUIT_WAIT_TIME);
-        if (m_pTaskToPerform)
-            return m_pTaskToPerform->Clone();
-        return CTaskComplexWander::CreateFirstSubTask(pPed);
-    }
     if (m_pTaskToPerform && m_pSubTask->GetTaskType() == m_pTaskToPerform->GetTaskType())
         return NULL;
     if (m_pTaskToPerform)
@@ -3023,7 +2997,7 @@ void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
 {
     if (!m_timer.IsSet())
         m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
-    if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT && m_timer.IsOutOfTime())
+    if (m_timer.IsOutOfTime())
     {
         m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)

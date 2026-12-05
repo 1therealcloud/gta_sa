@@ -2150,8 +2150,8 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
 
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
 {
-    // sa-mp repoints the step's time step operand to a constant 2.0, so the slew is the same on every frame
-    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * 2.0f;
+    // sa-mp repoints the time step operand (0x61e0c2) to its own 250ms averaged time step times 3
+    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * CTimer::GetTimeStep() * 3.0f;
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)
         m_vecMoveCommand.y += maxAccel;
@@ -2420,7 +2420,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
             if (pAnimRight)
                 pAnimRight->SetCurrentTime(0.0f);
         }
-        m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+        // keeps the move below USE_GUN_MIN_MOVE between frames (0x61e5e4): above ~105 fps a frame's slew never gets
+        // past it from zero and the ped can't walk while aiming, sa-mp's frame limiter hid this
         m_bMoveControl = false;
         return;
     }

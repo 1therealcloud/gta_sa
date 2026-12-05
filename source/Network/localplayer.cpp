@@ -1197,11 +1197,9 @@ bool CLocalPlayer::Spawn()
 
     for (int i = 2; i >= 0; i--)
     {
+        // sa-mp's CPed::GiveWeapon also arms the weapon
         if (m_SpawnInfo.iSpawnWeapons[i] > 0 && m_SpawnInfo.iSpawnWeapons[i] != -1)
-        {
-            NetLoadModel(CWeaponInfo::GetWeaponInfo((eWeaponType)m_SpawnInfo.iSpawnWeapons[i], WEAPONSKILL_STD)->GetModelId());
-            pPed->GiveWeapon((eWeaponType)m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i], false);
-        }
+            NetGivePedWeapon(pPed, m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i]);
     }
     // sa-mp disables random trains here (opcode 06d7), this build has no random train generation
 

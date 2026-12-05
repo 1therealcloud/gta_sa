@@ -17,6 +17,7 @@
 #include "menupool.h"
 #include "actorpool.h"
 #include "audiostream.h"
+#include "pedattachments.h"
 #include "objectmaterial.h"
 
 #include <RakNetStatistics.h>
@@ -26,6 +27,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/player.h"
+#include "../Core/Stats.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Radar.h"
@@ -313,6 +315,9 @@ void CNetGame::ProcessGameStuff()
         m_pObjectPool->Process();
 
     NetCheckpointsProcess();
+    NetProcessRemovedBuildings();
+    NetProcessCamera();
+    NetProcessAttachedObjects();
     NetAudioStreamProcess();
     UpdatePlayerScoresAndPings();
 }
@@ -759,6 +764,7 @@ void CNetGame::ShutdownForGameModeRestart()
         if (pRemote)
         {
             pRemote->SetTeam(255);
+            pRemote->SetPlayerColor(0);
             pRemote->SetState(PLAYER_STATE_NONE);
             pRemote->ResetAllSyncAttributes();
         }
@@ -803,7 +809,13 @@ void CNetGame::ShutdownForGameModeRestart()
     PHYSICAL_GRAVITY = m_Settings.fGravity;
     CWeather::ForceWeatherNow(m_Settings.byteWeather);
     ApplyHeldWorldTime();
-    // todo: local weapon skills reset, building removals restore (neither is ported yet)
+    // sa-mp's ResetLocalSkills: every weapon skill back to hitman
+    for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
+        CStats::SetStatValue((uint16)i, 999.0f);
+    NetRestoreRemovedBuildings();
+    NetCameraRestore();
+    NetRemoveAllAttachedObjects();
+    TheCamera.PersistLookAt(false);
 
     if (pChatWindow)
         pChatWindow->AddInfoMessage("The server is restarting..");

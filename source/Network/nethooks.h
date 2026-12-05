@@ -32,6 +32,13 @@ void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &
 // Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
 void NetHook_PickupCollected(int iIndex);
 
+// Vehicles/Vehicle.cpp CVehicle::InflictDamage: true when vehicle friendly fire blocks a teammate hurting the
+// vehicle the local player drives (vehiclepool.cpp)
+bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor);
+
+// Text/Text.cpp CText::Get: text for the SAMPHED/SAMPRW1/SAMPRW2/SAMPcrr menu keys, null for any other key (menupool.cpp)
+char *NetHook_MenuText(const char *szKey);
+
 // Objects/Object.cpp CObject::Render: swap in SetObjectMaterial overrides around the render; true when swapped and
 // NetHook_ObjectRenderEnd must be called (objectmaterial.cpp)
 bool NetHook_ObjectRenderBegin(CObject *pObject);

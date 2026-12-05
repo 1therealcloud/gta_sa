@@ -17,6 +17,7 @@
 #include "../Core/Stats.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Hud.h"
+#include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -79,7 +80,8 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iNetModeSendMultiplier);
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
-    // todo: lag comp modes 1/2 install the shot hooks and disable auto aim
+    // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
+    // todo: lag comp modes 1/2 shot hooks (bullet hit offsets relative to the hit entity, sa-mp's GameRecordBulletHit)
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));
@@ -89,9 +91,9 @@ static void ScrInitGame(RPCParameters *p)
     pNetGame->SetHostName(szHostName);
 
     bs.Read((char *)byteModels, 212);
-    // todo: SetRequiredVehicleModels (stream priority of the server's vehicle models)
+    NetSetRequiredVehicleModels(byteModels);
+    // checked by NetHook_BlockVehicleDamage
     bs.Read(s->bVehicleFriendlyFire);
-    // todo: vehicle friendly fire damage filter
 
     s->bStuntBonus = bStunt;
     s->bHoldTime = bLanMode;
@@ -159,25 +161,6 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
     // todo: npc immunities (CPed::SetImmunities equivalent)
 }
 
-static void ApplyVehicleTuning(CVehicle *pVehicle, BYTE *pTuning)
-{
-    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        for (int i = 0; i < 14; i++)
-            if (pTuning[i])
-                pVehicle->AddVehicleUpgrade(pTuning[i] + 999);
-        if (pTuning[14])
-            pVehicle->SetRemap(pTuning[14] - 1);
-    }
-    int iColor1 = *(int *)(pTuning + 15);
-    int iColor2 = *(int *)(pTuning + 19);
-    if (iColor1 != -1 || iColor2 != -1)
-    {
-        pVehicle->m_colour1 = (BYTE)iColor1;
-        pVehicle->m_colour2 = (BYTE)iColor2;
-    }
-}
-
 static void ScrWorldVehicleAdd(RPCParameters *p)
 {
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
@@ -207,7 +190,6 @@ static void ScrWorldVehicleAdd(RPCParameters *p)
             pVehiclePool->New(&car);
         }
     }
-    ApplyVehicleTuning(pVehicle, nv.byteModSlots);
 }
 
 static void ScrWorldVehicleRemove(RPCParameters *p)
@@ -637,8 +619,7 @@ static void ScrSetVehicleParamsEx(RPCParameters *p)
     if (!pVehiclePool->GetAt(wVehicleID))
         return;
     // engine, lights, alarm, doors, bonnet, boot, objective
-    pVehiclePool->SetParamsEx(wVehicleID, params[0], params[1], params[2], params[3], params[4], params[5], params[6]);
-    // todo: siren (7), passenger doors (8-11) and windows (12-15) need SetParamsEx to take all 16 bytes
+    pVehiclePool->SetParamsEx(wVehicleID, params);
 }
 
 static void ScrSetPlayerSkillLevel(RPCParameters *p)
@@ -919,7 +900,9 @@ static void ScrSetIngameTimer(RPCParameters *p)
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     DWORD dwTime = 0;
     bs.Read(dwTime);
-    // todo: CGame::SetTimer equivalent (sa-mp writes the game timer)
+    // as sa-mp's CGame::SetTimer: only while the clock is off, top two bits dropped
+    if (!CHud::m_ClockState)
+        CTimer::m_snTimeInMilliseconds = dwTime & 0x3FFFFFFF;
 }
 
 struct NetRpcEntry

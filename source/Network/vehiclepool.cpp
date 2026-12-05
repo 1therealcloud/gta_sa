@@ -3,6 +3,8 @@
 #include "playerpool.h"
 #include "localplayer.h"
 #include "guiinterface.h"
+#include "remoteplayer.h"
+#include "nethooks.h"
 
 #include "../Core/World.h"
 #include "../Core/Pools.h"
@@ -17,6 +19,7 @@
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Peds/PlayerPed.h"
 #include "../FrontEnd/Radar.h"
+#include "../Renderer/HierarchyIds.h"
 
 #include <string.h>
 #include <math.h>
@@ -81,6 +84,15 @@ void CNetVehiclePool::ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDo
                 pCar->Fix();
             }
         }
+    }
+    ApplyTires(pVehicle, byteTires);
+}
+
+void CNetVehiclePool::ApplyTires(CVehicle *pVehicle, BYTE byteTires)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        CAutomobile *pCar = (CAutomobile *)pVehicle;
         // sa-mp tyre bits are rear right first
         pCar->Damage.m_Wheel[3] = byteTires & 1;
         pCar->Damage.m_Wheel[2] = (byteTires >> 1) & 1;
@@ -93,6 +105,13 @@ void CNetVehiclePool::ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDo
         pBike->m_nWheelStatus[1] = byteTires & 1;
         pBike->m_nWheelStatus[0] = (byteTires >> 1) & 1;
     }
+}
+
+void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
+{
+    NetVehicle *nv = GetNetVehicle(VehicleID);
+    if (nv && nv->pVehicle)
+        ApplyTires(nv->pVehicle, byteTires);
 }
 
 bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
@@ -171,7 +190,21 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
 
     ApplyDamage(pVehicle, pNew->dwPanelDamageStatus, pNew->dwDoorDamageStatus, pNew->byteLightDamageStatus,
                 pNew->byteTireDamageStatus);
-    // todo: mod slots and paintjob (byteModSlots, bytePaintjob) need the tuning component path
+    // mods, paintjob and tuning colours ride on the create, so queued vehicles get them too
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        for (int i = 0; i < 14; i++)
+            if (pNew->byteModSlots[i] && NetLoadModel(pNew->byteModSlots[i] + 999))
+                pVehicle->AddVehicleUpgrade(pNew->byteModSlots[i] + 999);
+        if (pNew->bytePaintjob)
+            pVehicle->SetRemap(pNew->bytePaintjob - 1);
+    }
+    if (pNew->cColor1 != -1)
+        pVehicle->m_colour1 = (uint8)pNew->cColor1;
+    if (pNew->cColor2 != -1)
+        pVehicle->m_colour2 = (uint8)pNew->cColor2;
+    nv->byteColor1 = pVehicle->m_colour1;
+    nv->byteColor2 = pVehicle->m_colour2;
 
     m_bVehicleSlotState[id] = true;
     m_bIsActive[id] = true;
@@ -396,9 +429,10 @@ void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char *szPlate)
     pVehicle->pCustomPlateTexture = pTex;
 }
 
-void CNetVehiclePool::SetParamsEx(WORD VehicleID, BYTE engine, BYTE lights, BYTE alarm, BYTE doors, BYTE bonnet, BYTE boot,
-                                  BYTE objective)
+void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
 {
+    BYTE engine = params[0], lights = params[1], alarm = params[2], doors = params[3];
+    BYTE bonnet = params[4], boot = params[5], objective = params[6];
     NetVehicle *nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
         return;
@@ -406,15 +440,34 @@ void CNetVehiclePool::SetParamsEx(WORD VehicleID, BYTE engine, BYTE lights, BYTE
     // 0xFF means unset on the wire
     nv->iEngineState = engine == 0xFF ? -1 : engine;
     nv->iLightsState = lights == 0xFF ? -1 : lights;
-    if (alarm != 0xFF)
+    if (alarm <= 1)
+    {
         pVehicle->m_nVehicleFlags.bSirenOrAlarm = alarm != 0;
+        pVehicle->CarAlarmState = alarm ? 20000 : 0;
+    }
+    if (params[7] <= 1)
+        pVehicle->m_nVehicleFlags.bSirenOrAlarm = params[7] != 0;
     if (doors != 0xFF)
         AssignSpecialParams(VehicleID, objective == 0xFF ? nv->byteObjective : objective, doors);
     else if (objective != 0xFF)
         nv->byteObjective = objective;
-    // todo: bonnet and boot open/close via door component ratios
-    (void)bonnet;
-    (void)boot;
+    // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
+    if (bonnet <= 1)
+        pVehicle->OpenDoor(nullptr, CAR_BONNET, BONNET, bonnet ? 1.0f : 0.0f, false);
+    if (boot <= 1)
+        pVehicle->OpenDoor(nullptr, CAR_BOOT, BOOT, boot ? 1.0f : 0.0f, false);
+    // driver, passenger, rear left, rear right
+    static const int32 doorNodes[4] = {CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR};
+    for (int i = 0; i < 4; i++)
+    {
+        if (params[8 + i] <= 1)
+            pVehicle->OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, false);
+        // windows are inverted: 0 is open
+        if (params[12 + i] == 0)
+            pVehicle->SetWindowOpenFlag((uint8)doorNodes[i]);
+        else if (params[12 + i] == 1)
+            pVehicle->ClearWindowOpenFlag((uint8)doorNodes[i]);
+    }
 }
 
 void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)
@@ -563,4 +616,28 @@ void CNetVehiclePool::Process()
 
         ProcessMarkers((WORD)i);
     }
+}
+
+// as sa-mp's vehicle damage filter: only the vehicle the local player drives, only from a teammate
+bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor)
+{
+    if (!pNetGame || !pInflictor || !pNetGame->GetSettings()->bVehicleFriendlyFire)
+        return false;
+    CPlayerPed *pLocalPed = NetGetLocalPed();
+    if (!pLocalPed || pVehicle->pDriver != (CPed *)pLocalPed)
+        return false;
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    if (!pPlayerPool)
+        return false;
+    CPed *pAttacker = nullptr;
+    if (pInflictor->GetIsTypePed())
+        pAttacker = (CPed *)pInflictor;
+    else if (pInflictor->GetIsTypeVehicle())
+        pAttacker = ((CVehicle *)pInflictor)->pDriver;
+    if (!pAttacker)
+        return false;
+    WORD wAttacker = pPlayerPool->FindRemotePlayerIDFromPed(pAttacker);
+    CRemotePlayer *pRemote = wAttacker != INVALID_PLAYER_ID ? pPlayerPool->GetAt(wAttacker) : nullptr;
+    BYTE byteTeam = pPlayerPool->GetLocalPlayer()->GetTeam();
+    return pRemote && byteTeam != 0xFF && pRemote->GetTeam() == byteTeam;
 }

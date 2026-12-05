@@ -13,6 +13,17 @@
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
+#include "../Core/Pools.h"
+#include "../Core/Camera.h"
+#include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskManager.h"
+#include "netgame.h"
+#include "objectpool.h"
+#include "../Core/Dummy.h"
+#include "../Buildings/Building.h"
+#include "../Objects/Object.h"
 
 #include <math.h>
 #include <string.h>
@@ -314,4 +325,227 @@ void NetShowGameText(const char *szText, int iTime, int iStyle)
     CMessages::ClearMessages(false);
     strncpy_s(s_szText[iStyle], szText, _TRUNCATE);
     CMessages::AddBigMessage(s_szText[iStyle], iTime, (UInt16)iStyle);
+}
+
+// as sa-mp's CPed::ApplyAnimation: name checks, the SEX library refused, the block loaded synchronously, then
+// COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
+// todo: switch the name check to the 1812 anim table (netanims) once it is on master
+bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                          bool bLockY, bool bFreeze, int iTime)
+{
+    if (!pPed || !szLib || !szName)
+        return false;
+    size_t libLen = strlen(szLib), nameLen = strlen(szName);
+    if (libLen < 1 || libLen > 15 || nameLen < 1 || nameLen > 23 || !_stricmp(szLib, "SEX"))
+        return false;
+
+    int iBlock = CAnimManager::GetAnimationBlockIndex(szLib);
+    if (iBlock < 0)
+        return false;
+    if (!CAnimManager::GetAnimationBlock(iBlock)->m_loaded)
+    {
+        CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
+        CStreaming::LoadAllRequestedModels(false);
+        if (!CAnimManager::GetAnimationBlock(iBlock)->m_loaded)
+            return false;
+    }
+    // an unknown name would leave the task without an animation
+    if (!CAnimManager::GetAnimation(szName, CAnimManager::GetAnimationBlock(iBlock)))
+        return false;
+
+    Int32 flags = ABA_FLAG_ISPARTIAL;
+    if (bLoop || (iTime > 0 && !bFreeze))
+        flags |= ABA_FLAG_ISLOOPED;
+    if (bLockX)
+        flags |= ABA_FLAG_CANEXTRACTVELOCITY;
+    if (bLockY)
+        flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
+    if (!bFreeze)
+        flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
+    CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLib, flags, fDelta, iTime > 0 ? iTime : -1, true, false,
+                                               false, false);
+    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    return true;
+}
+
+// ---- scripted camera (sa-mp's CCamera wrapper) ----
+static WORD s_wCameraObject = 0xFFFF;  // AttachCameraToObject target
+
+// sa-mp's g_cameraStop (opcode 0x925): drop any running vector move/track
+void NetCameraStop()
+{
+    TheCamera.InitialiseScriptableComponents();
+    s_wCameraObject = 0xFFFF;
+}
+
+// as sa-mp's CCamera::Restore before a jump cut restore
+void NetCameraRestore()
+{
+    TheCamera.PersistPosition(false);
+    NetCameraStop();
+}
+
+// InterpolateCameraPos: opcodes 0x925, 0x930 and 0x936; the mode goes in as the smooth-ends flag
+void NetCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+{
+    TheCamera.InitialiseScriptableComponents();
+    TheCamera.PersistPosition(true);
+    CVector from = vecFrom, to = vecTo;
+    TheCamera.VectorMoveLinear(&to, &from, (float)iTime, iMode != 0);
+}
+
+// InterpolateCameraLookAt: opcodes 0x92f and 0x920
+void NetCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+{
+    TheCamera.PersistLookAt(true);
+    CVector from = vecFrom, to = vecTo;
+    TheCamera.VectorTrackLinear(&to, &from, (float)iTime, iMode != 0);
+}
+
+static bool IsCameraPointValid(const CVector &v)
+{
+    return v.x < 20000.0f && v.x > -20000.0f && v.y < 20000.0f && v.y > -20000.0f && v.z < 100000.0f && v.z > -10000.0f;
+}
+
+void NetCameraAttachToObject(WORD wObjectID)
+{
+    s_wCameraObject = wObjectID;
+    NetProcessCamera();
+}
+
+// as sa-mp's CCamera::SetToOwner, every frame: the camera sits on the attached object
+void NetProcessCamera()
+{
+    if (s_wCameraObject == 0xFFFF)
+        return;
+    CNetObjectPool *pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
+    CObject *pObject = pObjectPool ? pObjectPool->GetAt(s_wCameraObject) : nullptr;
+    if (!pObject)
+    {
+        s_wCameraObject = 0xFFFF;
+        return;
+    }
+    CVector vecPos = pObject->GetPosition();
+    if (IsCameraPointValid(vecPos))
+    {
+        WORD wObject = s_wCameraObject;
+        NetCameraMoveVector(vecPos, vecPos, 100, 1);
+        s_wCameraObject = wObject;
+    }
+}
+
+// as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)
+// are loaded and kept; the previous set becomes deletable again
+void NetSetRequiredVehicleModels(const BYTE byteCounts[212])
+{
+    static bool s_bKept[212];
+    for (int i = 0; i < 212; i++)
+    {
+        if (s_bKept[i])
+            CStreaming::SetMissionDoesntRequireModel(400 + i);
+        s_bKept[i] = false;
+    }
+    int order[212];
+    for (int i = 0; i < 212; i++)
+        order[i] = i;
+    // stable by count, highest first
+    for (int i = 1; i < 212; i++)
+    {
+        int v = order[i], j = i;
+        for (; j > 0 && byteCounts[order[j - 1]] < byteCounts[v]; j--)
+            order[j] = order[j - 1];
+        order[j] = v;
+    }
+    for (int i = 0; i < 80 && byteCounts[order[i]]; i++)
+    {
+        int iModel = 400 + order[i];
+        if (!CModelInfo::GetModelInfo(iModel))
+            continue;
+        CStreaming::RequestModel(iModel, STRFLAG_MISSION_REQUIRED);
+        s_bKept[order[i]] = true;
+    }
+    CStreaming::LoadAllRequestedModels(false);
+}
+
+// ---- RemoveBuildingForPlayer ----
+// sa-mp 0.3.7 allows 1000 removals per player
+#define MAX_REMOVED_BUILDINGS 1000
+
+struct NetRemovedBuilding
+{
+    int iModel;  // -1 is every model
+    CVector vecPos;
+    float fRadius;
+};
+
+static NetRemovedBuilding s_RemovedBuildings[MAX_REMOVED_BUILDINGS];
+static int s_iNumRemovedBuildings = 0;
+static DWORD s_dwLastRemovalScan = 0;
+
+static bool RemovalMatches(const NetRemovedBuilding &r, CEntity *pEntity)
+{
+    if (r.iModel != -1 && pEntity->m_nModelIndex != r.iModel)
+        return false;
+    return (pEntity->GetPosition() - r.vecPos).MagnitudeSqr() <= r.fRadius * r.fRadius;
+}
+
+static void SetEntityRemoved(CEntity *pEntity, bool bRemoved)
+{
+    pEntity->m_nFlags.bIsVisible = !bRemoved;
+    pEntity->m_nFlags.bUsesCollision = !bRemoved;
+}
+
+// hides (or shows) every building, dummy and dummy-spawned object matching one removal
+static void ApplyRemoval(const NetRemovedBuilding &r, bool bRemoved)
+{
+    CBuildingPool &buildings = CPools::GetBuildingPool();
+    for (int32 i = 0; i < buildings.GetSize(); i++)
+    {
+        CBuilding *pBuilding = buildings.GetSlot(i);
+        if (pBuilding && RemovalMatches(r, pBuilding))
+            SetEntityRemoved(pBuilding, bRemoved);
+    }
+    CDummyPool &dummies = CPools::GetDummyPool();
+    for (int32 i = 0; i < dummies.GetSize(); i++)
+    {
+        CDummy *pDummy = dummies.GetSlot(i);
+        if (pDummy && RemovalMatches(r, pDummy))
+            SetEntityRemoved(pDummy, bRemoved);
+    }
+    // map objects (lamp posts, fences) come from dummies; script objects have no dummy
+    CObjectPool &objects = CPools::GetObjectPool();
+    for (int32 i = 0; i < objects.GetSize(); i++)
+    {
+        CObject *pObject = objects.GetSlot(i);
+        if (pObject && pObject->GetRelatedDummy() && RemovalMatches(r, pObject))
+            SetEntityRemoved(pObject, bRemoved);
+    }
+}
+
+void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius)
+{
+    if (s_iNumRemovedBuildings >= MAX_REMOVED_BUILDINGS)
+        return;
+    NetRemovedBuilding &r = s_RemovedBuildings[s_iNumRemovedBuildings++];
+    r.iModel = iModel;
+    r.vecPos = vecPos;
+    r.fRadius = fRadius;
+    ApplyRemoval(r, true);
+}
+
+void NetProcessRemovedBuildings()
+{
+    // ipls and dummy objects stream in later, so the removals are reapplied now and then
+    if (!s_iNumRemovedBuildings || NetGetTickCount() - s_dwLastRemovalScan < 1000)
+        return;
+    s_dwLastRemovalScan = NetGetTickCount();
+    for (int i = 0; i < s_iNumRemovedBuildings; i++)
+        ApplyRemoval(s_RemovedBuildings[i], true);
+}
+
+void NetRestoreRemovedBuildings()
+{
+    for (int i = 0; i < s_iNumRemovedBuildings; i++)
+        ApplyRemoval(s_RemovedBuildings[i], false);
+    s_iNumRemovedBuildings = 0;
 }

@@ -9,6 +9,7 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
+#include "pedattachments.h"
 #include "audiostream.h"
 #include "netutil.h"
 #include "guiinterface.h"
@@ -32,6 +33,8 @@
 #include "../Text/messages.h"
 #include "../Renderer/Streaming.h"
 #include "../Scripts/ScriptState.h"
+#include "../Control/shopping.h"
+#include "../Control/entryexits.h"
 
 #include <string.h>
 
@@ -321,7 +324,20 @@ static void ScrSetPlayerFightingStyle(RPCParameters *rpcParams)
     BYTE byteStyle;
     bsData.Read(wPlayerID);
     bsData.Read(byteStyle);
-    // todo: CPed has no fighting style member yet
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    // as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR(style, 6); sa-mp styles are the melee combo ids
+    // 4 normal .. 7 kneehead, 15 grabkick, 16 elbow; anything else would index past the combo table
+    bool bValid = (byteStyle >= 4 && byteStyle <= 7) || byteStyle == 15 || byteStyle == 16;
+    if (pPed && bValid)
+    {
+        pPed->m_nExtraMeleeCombo = byteStyle;
+        pPed->m_nExtraMeleeComboFlags = 6;
+    }
 }
 
 static void ScrSetPlayerTeam(RPCParameters *rpcParams)
@@ -469,7 +485,23 @@ static void ScrSetPlayerShopName(RPCParameters *rpcParams)
     char szShop[33];
     bsData.Read(szShop, 32);
     szShop[32] = 0;
-    // todo: shop name (CShopping / entry exit shop load)
+    // sa-mp loads the shop section (names over 8 chars are skipped like sa-mp does)
+    if (szShop[0] && strlen(szShop) <= 8)
+        CShopping::LoadShop(szShop);
+    // sa-mp points the ped's last entry exit at the name so the shop code (ammunation etc) reads it as the title;
+    // here a zeroed entry exit (area 0, no link) carries the name instead of a raw string
+    static CEntryExit s_ShopEntryExit;
+    CPlayerPed *pPed = LocalPed();
+    if (!pPed)
+        return;
+    if (szShop[0])
+    {
+        memset(&s_ShopEntryExit, 0, sizeof(s_ShopEntryExit));
+        strncpy(s_ShopEntryExit.cTitle, szShop, ENTRYEXIT_TITLE_LENGTH);
+        pPed->m_pLastEntryExit = &s_ShopEntryExit;
+    }
+    else if (pPed->m_pLastEntryExit == &s_ShopEntryExit)
+        pPed->m_pLastEntryExit = nullptr;
 }
 
 static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)
@@ -478,13 +510,18 @@ static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)
     WORD wPlayerID;
     int iIndex;
     bool bCreate;
-    BYTE info[52];
+    NET_ATTACHED_OBJECT info;
     bsData.Read(wPlayerID);
     bsData.Read(iIndex);
     bsData.Read(bCreate);
     if (bCreate)
-        bsData.Read((char *)info, 52);
-    // todo: ped accessories (attached objects) not ported
+    {
+        if (!bsData.Read((char *)&info, sizeof(info)))
+            return;
+        NetPlayerAttachObject(wPlayerID, iIndex, &info);
+    }
+    else
+        NetPlayerRemoveAttachedObject(wPlayerID, iIndex);
 }
 
 static void ScrRemoveBuilding(RPCParameters *rpcParams)
@@ -498,7 +535,7 @@ static void ScrRemoveBuilding(RPCParameters *rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(fRadius);
-    // todo: needs an engine hook hiding buildings/dummies in range
+    NetRemoveBuilding(iModel, vecPos, fRadius);
 }
 
 static void ScrPlayCrimeReport(RPCParameters *rpcParams)
@@ -561,7 +598,16 @@ static void ScrApplyAnimation(RPCParameters *rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
-    // todo: ped named anims (CTaskSimpleRunNamedAnim with anim block streaming) and remote scripted-anim flag
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    // todo: sa-mp also sets the remote player's scripted-anim state (set here, cleared by ClearAnimations) so its sync
+    // doesn't replace the anim; needs a CRemotePlayer setter from the ped-sync side
+    if (pPed)
+        NetApplyPedAnimation(pPed, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 static void ScrClearAnimations(RPCParameters *rpcParams)
@@ -628,7 +674,8 @@ static void ScrSetCameraPos(RPCParameters *rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    // as COMMAND_SET_FIXED_CAMERA_POSITION
+    // as sa-mp's CCamera::Set: stop, detach, then COMMAND_SET_FIXED_CAMERA_POSITION
+    NetCameraStop();
     TheCamera.SetCamPositionForFixedMode(vecPos, CVector(0.0f, 0.0f, 0.0f));
 }
 
@@ -650,6 +697,7 @@ static void ScrSetCameraLookAt(RPCParameters *rpcParams)
 static void ScrSetCameraBehind(RPCParameters *rpcParams)
 {
     // as COMMAND_RESTORE_CAMERA_JUMPCUT + COMMAND_SET_CAMERA_BEHIND_PLAYER
+    NetCameraRestore();
     TheCamera.RestoreWithJumpCut();
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
 }
@@ -659,7 +707,9 @@ static void ScrAttachCameraToObject(RPCParameters *rpcParams)
     SCRIPT_BS;
     WORD wObjectID;
     bsData.Read(wObjectID);
-    // todo: attach camera to entity (COMMAND_ATTACH_CAMERA_TO_OBJECT is a no-op in this build)
+    CNetObjectPool *pObjectPool = pNetGame->GetObjectPool();
+    if (pObjectPool && pObjectPool->GetAt(wObjectID))
+        NetCameraAttachToObject(wObjectID);
 }
 
 static void ScrInterpolateCamera(RPCParameters *rpcParams)
@@ -680,11 +730,12 @@ static void ScrInterpolateCamera(RPCParameters *rpcParams)
     bsData.Read(byteMode);
     if (byteMode < 1 || byteMode > 2)
         byteMode = 2;
-    // todo: camera interpolation (CCamera::VectorMoveLinear / VectorTrackLinear); jump to the end for now
+    if (iTime <= 0)
+        return;
     if (bMove)
-        TheCamera.SetCamPositionForFixedMode(vecTo, CVector(0.0f, 0.0f, 0.0f));
+        NetCameraMoveVector(vecFrom, vecTo, iTime, byteMode);
     else
-        TheCamera.TakeControlNoEntity(vecTo, byteMode, 1);
+        NetCameraTrackVector(vecFrom, vecTo, iTime, byteMode);
 }
 
 // ---- objects ----
@@ -830,7 +881,21 @@ static void ScrAttachObjectToPlayer(RPCParameters *rpcParams)
     bsData.Read(vecRot.x);
     bsData.Read(vecRot.y);
     bsData.Read(vecRot.z);
-    // todo: CObjectPool has no attach-to-ped (opcode 0x69b ATTACH_OBJECT_TO_CHAR)
+    CObject *pObject = pNetGame->GetObjectPool()->GetAt(wObjectID);
+    if (!pObject)
+        return;
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    if (!pPed)
+        return;
+    // as COMMAND_ATTACH_OBJECT_TO_CHAR (0x69b), rotation in degrees
+    if (pObject->m_pAttachToEntity)
+        pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
+    pObject->AttachEntityToEntity(pPed, vecOffset, CVector(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z)));
 }
 
 static void ScrSetCustomModelVirtualWorld(RPCParameters *rpcParams)
@@ -992,7 +1057,8 @@ static void ScrSetVehicleTires(RPCParameters *rpcParams)
     BYTE byteTires;
     bsData.Read(wVehicleID);
     bsData.Read(byteTires);
-    // todo: tire state alone; UpdateDamage needs the full set
+    if (CNetVehiclePool *pVehiclePool = pNetGame->GetVehiclePool())
+        pVehiclePool->SetTires(wVehicleID, byteTires);
 }
 
 static void ScrSetVehiclePos(RPCParameters *rpcParams)
@@ -1219,7 +1285,8 @@ static void ScrDisplayGameText(RPCParameters *rpcParams)
     char *szMessage = szMessages[iStyle];
     bsData.Read(szMessage, iLength);
     szMessage[iLength] = 0;
-    // todo: sa-mp's custom styles and ascii to gxt char conversion
+    // 0.3.7 only has the game's 7 styles and hands the text over as is; it clears prints first (COMMAND_CLEAR_PRINTS)
+    CMessages::ClearMessages(false);
     CMessages::AddBigMessage(szMessage, iTime, (UInt16)iStyle);
 }
 

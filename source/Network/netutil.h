@@ -59,3 +59,23 @@ DWORD NetGetTickCount();
 
 // sa-mp's CGame::DisplayGameText: clears the big messages then shows text in style row 0-6
 void NetShowGameText(const char *szText, int iTime, int iStyle);
+
+// ApplyAnimation for players and actors; false when refused
+bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                          bool bLockY, bool bFreeze, int iTime);
+
+// scripted camera: interpolation and AttachCameraToObject
+void NetCameraStop();
+void NetCameraRestore();
+void NetCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
+void NetCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
+void NetCameraAttachToObject(WORD wObjectID);
+void NetProcessCamera();
+
+// InitGame's per-model vehicle counts (400..611)
+void NetSetRequiredVehicleModels(const BYTE byteCounts[212]);
+
+// RemoveBuildingForPlayer: hidden until the next gmx or disconnect
+void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius);
+void NetProcessRemovedBuildings();
+void NetRestoreRemovedBuildings();

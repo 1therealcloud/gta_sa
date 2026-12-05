@@ -111,30 +111,8 @@ WORD CActorPool::FindIDFromGtaPtr(CPed *pGtaPed)
 void CActorPool::ApplyAnimation(WORD wActorID, const char *szAnimLib, const char *szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     CPed *pPed = GetAt(wActorID);
-    if (!pPed || !szAnimLib || !szAnimName)
-        return;
-
-    // COMMAND_REQUEST_ANIMATION, loaded synchronously
-    int iBlock = CAnimManager::GetAnimationBlockIndex(szAnimLib);
-    if (iBlock < 0)
-        return;
-    CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
-    CStreaming::LoadAllRequestedModels(false);
-
-    // COMMAND_TASK_PLAY_ANIM flags (lock x/y, hold the last frame)
-    Int32 flags = ABA_FLAG_ISPARTIAL;
-    if (bLoop || (iTime > 0 && !bFreeze))
-        flags |= ABA_FLAG_ISLOOPED;
-    if (bLockX)
-        flags |= ABA_FLAG_CANEXTRACTVELOCITY;
-    if (bLockY)
-        flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
-    if (!bFreeze)
-        flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-
-    CTask *pTask = new CTaskSimpleRunNamedAnim(szAnimName, szAnimLib, flags, fDelta, iTime > 0 ? iTime : -1, false,
-                                               false, false, false);
-    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    if (pPed)
+        NetApplyPedAnimation(pPed, szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 void CActorPool::ClearAnimations(WORD wActorID)

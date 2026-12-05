@@ -77,7 +77,8 @@ public:
     void AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BYTE byteDoorsLocked);
     void LinkToInterior(WORD VehicleID, int iInterior);
     void SetNumberPlate(WORD VehicleID, const char *szPlate);
-    void SetParamsEx(WORD VehicleID, BYTE engine, BYTE lights, BYTE alarm, BYTE doors, BYTE bonnet, BYTE boot, BYTE objective);
+    void SetParamsEx(WORD VehicleID, const BYTE params[16]);
+    void SetTires(WORD VehicleID, BYTE byteTires);
     void UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
 
     // vehicles queued while their model streams in
@@ -89,6 +90,7 @@ private:
     void SendDestroyNotification(WORD VehicleID);
     void ProcessMarkers(WORD VehicleID);
     void ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
+    void ApplyTires(CVehicle *pVehicle, BYTE byteTires);
     CVehicle *m_pLastTrain;  // cursor for carriages 569/570
 
     NetVehicle m_Vehicles[MAX_VEHICLES];

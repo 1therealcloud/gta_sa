@@ -5,6 +5,7 @@
 #include "localplayer.h"
 #include "vehiclepool.h"
 #include "netutil.h"
+#include "gui/chatwindow.h"
 #include "../Core/Camera.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
@@ -58,16 +59,26 @@ void CLabelPool::Draw()
     if (!pLabel)
         return;
 
+    CPlayerPed *pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
+    if (!pLocalPed)
+        return;
+    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     CVector vecCam = TheCamera.GetPosition();
+    // distance reference is the camera while spectating or in rc mode
+    CVector vecRef = (pLocal->IsSpectating() || pLocal->IsInRCMode()) ? vecCam : pLocalPed->GetPosition();
+
     pLabel->Begin();
     for (int i = 0; i < MAX_LABELS_TOTAL; i++)
     {
         if (!m_bSlotState[i])
             continue;
         TEXT_LABELS *pText = &m_Labels[i];
+        if (!pText->text || !*pText->text)
+            continue;
+        // sa-mp only shadows fully opaque labels
+        bool bShadow = (pText->color & 0xff000000) == 0xff000000;
 
-        // attached labels hold an offset from their parent
-        CVector vecPos = pText->pos;
+        CVector vecPos;
         if (pText->attachedToPlayerID != INVALID_PLAYER_ID)
         {
             if (pText->attachedToPlayerID == pNetGame->GetPlayerPool()->GetLocalPlayerID())
@@ -76,21 +87,30 @@ void CLabelPool::Draw()
             CPed *pPed = pPlayer ? (CPed *)pPlayer->GetPlayerPed() : nullptr;
             if (!pPed)
                 continue;
-            vecPos += pPed->GetPosition();
+            if ((pPed->GetPosition() - vecRef).Magnitude() > pText->drawDistance)
+                continue;
+            CVector vecBone;
+            pPed->GetBonePosition(vecBone, BONETAG_JAW, false);
+            float fHeight = (pPed->GetPosition() - vecCam).Magnitude() * 0.05f;
+            vecPos.x = vecBone.x + pText->pos.x;
+            vecPos.y = vecBone.y + pText->pos.y;
+            vecPos.z = fHeight + pText->pos.z + vecBone.z;
         }
         else if (pText->attachedToVehicleID != INVALID_VEHICLE_ID)
         {
             CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(pText->attachedToVehicleID);
             if (!pVehicle)
                 continue;
-            vecPos += pVehicle->GetPosition();
+            if ((pVehicle->GetPosition() - vecRef).Magnitude() > pText->drawDistance)
+                continue;
+            vecPos = pVehicle->GetMatrix() * pText->pos;
         }
-
-        if ((vecPos - vecCam).Magnitude() > pText->drawDistance)
-            continue;
-        #pragma todo("sa-mp label draw: player labels at bone 8 + 0.05 * camera distance up, vehicle offset through the matrix, distances from the local ped (camera when spectating), text through ChatPrepareMessage")
-        // sa-mp only shadows fully opaque labels
-        bool bShadow = (pText->color & 0xff000000) == 0xff000000;
+        else
+        {
+            if ((pLocalPed->GetPosition() - pText->pos).Magnitude() > pText->drawDistance)
+                continue;
+            vecPos = pText->pos;
+        }
         pLabel->Draw(&vecPos, pText->text, pText->color, bShadow, pText->useLineOfSight);
     }
     pLabel->End();

@@ -209,6 +209,7 @@ void CRemotePlayer::Process()
             return;
         m_VehicleID = wVeh;
         m_pCurrentVehicle = pVehicle;
+        NetPedDestroyParachute(m_pPlayerPed);
         m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.GetSeatID() : 0;
 
         if (!PedIsInVehicle(m_pPlayerPed) || m_pPlayerPed->m_pMyVehicle != pVehicle)
@@ -251,6 +252,7 @@ void CRemotePlayer::Process()
     if (m_byteState != PLAYER_STATE_WASTED)
         m_pPlayerPed->m_nHealth = 1000.0f;
 
+    NetPedCheckParachuteWeapon(m_pPlayerPed);
     if (!m_bIsNPC && m_byteState != PLAYER_STATE_WASTED)
         NetPedProcessHead(m_pPlayerPed, m_aimSync.vecAimf1, 1000);
 }

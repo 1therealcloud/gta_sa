@@ -26,6 +26,19 @@
 #include "nethooks.h"
 #include "../Vehicles/Vehicle.h"
 #include "gui/clientconfig.h"
+#include "playerpool.h"
+#include "remoteplayer.h"
+#include "netgame.h"
+#include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/ScriptAudioEvents.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+#include "../Scripts/ScriptState.h"
+#include <rphanim.h>
+#include <rtquat.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +52,7 @@ struct NetPedState
     bool bDancing;
     int iDanceStyle;
     int iLastDanceMove;
+    CObject *pChute;
     bool bCuffed;
     bool bCarry;
     CVector vecHeadDir;
@@ -292,6 +306,261 @@ void NetPedProcessDancing(CPed *pPed, const CControllerState &pad)
     s->iLastDanceMove = iMove;
     int iTable = iStyle == 3 ? 2 : (IsFemale(pPed) ? 0 : 1);
     NetApplyAnimation(pPed, s_szDanceLibs[iStyle], s_szDanceMoves[iTable][iMove], 4.0f, false, false, false, false, 0);
+}
+
+// ---- bone pose overrides (cuffed / carry) ----
+
+// sa-mp's tables of bone quaternions (bone id, x, y, z, w), raw bits kept as sa-mp has them
+static const DWORD s_dwCuffedPose[9][5] = {
+    {0x00000009, 0xbf2b14fd, 0x3e38cda7, 0xbf38b8e1, 0xbc4c0bdd}, {0x0000000a, 0x3d2bd2b7, 0x3f07455a, 0x3d9ce0fc, 0x3f583090},
+    {0x0000000b, 0xbdcc5543, 0x3f0e6245, 0x3e959429, 0x3f4586fd}, {0x0000000c, 0xbf05aa93, 0xbec5dfa8, 0xbee184a1, 0x3f1ea37b},
+    {0x0000000d, 0xb97fda40, 0x00000000, 0x3e9b074a, 0x3f73fb8b}, {0x0000000f, 0x3f23e3c1, 0xbe08e326, 0xbf41388b, 0xbd510d39},
+    {0x00000010, 0x3c69ff0d, 0xbf01e00d, 0x3de86163, 0x3f5aa876}, {0x00000011, 0x3e027aea, 0xbf0cee39, 0x3ea91eeb, 0x3f418bc6},
+    {0x00000012, 0x3f1470da, 0x3eede311, 0xbe784a0e, 0x3f1fb0a3},
+};
+
+static const DWORD s_dwCarryPose[12][5] = {
+    {0x00000007, 0x3d440e17, 0xbd80895d, 0x3f147b03, 0x3f4f8f69}, {0x00000009, 0xbf24ab2e, 0xbd978a2b, 0xbf3f8cfc, 0xbe140a28},
+    {0x0000000e, 0x00000000, 0x00000000, 0x3dee03b4, 0x3f7e43ee}, {0x00000013, 0x397fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
+    {0x0000000a, 0xbe05c422, 0x3f0c8440, 0xbde2070c, 0x3f517657}, {0x0000000b, 0x00000000, 0x00000000, 0xbf1f0175, 0x3f48a1cf},
+    {0x0000000c, 0xbf7ca3d7, 0xbd98023a, 0x3cdc0336, 0xbe104253}, {0x0000000d, 0xb97fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
+    {0x0000000f, 0x3f25b888, 0x3db5097d, 0xbf3d89be, 0xbe21c865}, {0x00000010, 0x3e368944, 0xbf13e76d, 0xbd8b06c4, 0x3f4b2a39},
+    {0x00000011, 0x00000000, 0x00000000, 0xbf1228dd, 0x3f522cba}, {0x00000012, 0xbf768134, 0xbd170a3d, 0xbc68101f, 0x3e88a99b},
+};
+
+// the interpolated key frame of a bone node, as sa-mp's CPed::GetBoneQuaternion
+static RtQuat *GetBoneQuaternion(CPed *pPed, int iBone)
+{
+    if (!pPed->m_pRwObject)
+        return nullptr;
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+    if (!pHierarchy)
+        return nullptr;
+    return (RtQuat *)rtANIMGETINTERPFRAME(pHierarchy->currentAnim, iBone);
+}
+
+static void ApplyPoseTable(CPed *pPed, const DWORD (*pTable)[5], int iCount)
+{
+    for (int i = 0; i < iCount; i++)
+    {
+        RtQuat *pQuat = GetBoneQuaternion(pPed, (int)pTable[i][0]);
+        if (pQuat)
+            memcpy(pQuat, &pTable[i][1], 16);
+    }
+}
+
+// sa-mp's CPed::ApplySecondaryPose (carry)
+static void ApplyCarryPose(CPed *pPed)
+{
+    ApplyPoseTable(pPed, s_dwCarryPose, 12);
+    pPed->UpdateRpHAnim();
+}
+
+static void RotateBone(CPed *pPed, int iBone, int iAxis, float fAngle)
+{
+    static const RwV3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+    RtQuat *pQuat = GetBoneQuaternion(pPed, iBone);
+    if (pQuat)
+        RtQuatRotate(pQuat, &axes[iAxis], fAngle, rwCOMBINEPOSTCONCAT);
+}
+
+// sa-mp's CPed::ApplyDancePose (cuffed)
+static void ApplyCuffedPose(CPed *pPed)
+{
+    ApplyPoseTable(pPed, s_dwCuffedPose, 9);
+    float fFactor = 0.0f;
+    if (RtQuat *pRoot = GetBoneQuaternion(pPed, 0))
+    {
+        RwV3d vecAxis = {0.0f, 0.0f, 0.0f};
+        RwReal fAngle = 0.0f;
+        RtQuatQueryRotate(pRoot, &vecAxis, &fAngle);
+        fFactor = 1.0f - vecAxis.z;
+    }
+    CPedModelInfo *pInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(pPed->m_nModelIndex);
+    if (pInfo && pInfo->GetModelType() == MI_TYPE_PED &&
+        (pInfo->GetDefaultPedType() == PEDTYPE_CIVFEMALE || pInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE))
+    {
+        RotateBone(pPed, 9, 1, -6.25f);
+        RotateBone(pPed, 9, 0, 12.5f);
+        RotateBone(pPed, 15, 1, 6.25f);
+        RotateBone(pPed, 15, 0, -12.5f);
+    }
+    else if (pInfo && pInfo->GetModelType() == MI_TYPE_PED && pInfo->GetMotionAnimGroup() == 124)
+    {
+        RotateBone(pPed, 9, 1, 10.0f);
+        RotateBone(pPed, 9, 0, 25.0f);
+        RotateBone(pPed, 15, 1, -10.0f);
+        RotateBone(pPed, 15, 0, -25.0f);
+    }
+    else
+    {
+        fFactor = fFactor + 0.25f;
+        RotateBone(pPed, 9, 1, fFactor * -5.0f);
+        RotateBone(pPed, 9, 0, fFactor * 25.0f);
+        RotateBone(pPed, 15, 1, fFactor * 5.0f);
+        RotateBone(pPed, 15, 0, fFactor * -25.0f);
+    }
+    pPed->UpdateRpHAnim();
+}
+
+// sa-mp's CPed::ProcessAnimationPose
+static void ProcessPedPose(CPed *pPed)
+{
+    NetPedState *s = GetState(pPed);
+    if (!s)
+        return;
+    if (s->bCuffed)
+        ApplyCuffedPose(pPed);
+    if (s->bCarry)
+        ApplyCarryPose(pPed);
+}
+
+// sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories, the poses of every player ped
+void NetProcessPedPoses()
+{
+    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    if (!pPlayerPool)
+        return;
+    if (CPed *pLocal = NetGetLocalPed())
+        ProcessPedPose(pLocal);
+    for (WORD w = 0; w < MAX_PLAYERS; w++)
+    {
+        if (!pPlayerPool->GetSlotState(w) || w == pPlayerPool->GetLocalPlayerID())
+            continue;
+        CRemotePlayer *pRemote = pPlayerPool->GetAt(w);
+        if (pRemote && pRemote->GetPlayerPed())
+            ProcessPedPose(pRemote->GetPlayerPed());
+    }
+}
+
+// ---- parachute canopy ----
+
+static void PlayChuteAnim(CObject *pObj, const char *szAnim, float fBlend, bool bLoop)
+{
+    // COMMAND_PLAY_OBJECT_ANIM with the hold last frame flag
+    if (!pObj->m_pRwObject)
+        return;
+    CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock("PARACHUTE");
+    CAnimBlendHierarchy *pHier = CAnimManager::GetAnimation(szAnim, pAnimBlock);
+    if (!pHier)
+        return;
+    int32 flags = bLoop ? ABA_FLAG_ISLOOPED : 0;
+    if (!RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
+        RpAnimBlendClumpInit((RpClump *)pObj->m_pRwObject);
+    CAnimManager::BlendAnimation((RpClump *)pObj->m_pRwObject, pHier, flags, fBlend);
+}
+
+// sa-mp's CPed::DestroyParachute: detach and delete the canopy
+void NetPedDestroyParachute(CPed *pPed)
+{
+    NetPedState *s = GetState(pPed);
+    if (!s || !s->pChute)
+        return;
+    CObject *pObject = s->pChute;
+    if (pObject->m_pAttachToEntity)
+        pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
+    pObject->CleanUpOldReference((CEntity **)&s->pChute);
+    s->pChute = nullptr;
+    CWorld::Remove(pObject);
+    CWorld::RemoveReferencesToDeletedObject(pObject);
+    delete pObject;
+}
+
+// sa-mp's CPed::OpenParachute: false when the canopy can't be created
+static bool OpenParachute(CPed *pPed)
+{
+    NetPedState *s = GetState(pPed);
+    if (!s)
+        return false;
+    if (s->pChute)
+        return true;
+    if (!NetLoadModel(3131))
+        return false;
+    // COMMAND_CREATE_OBJECT
+    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(3131);
+    pModel->SetAlpha(255);
+    CObject *pObject = CObject::Create(3131, false);
+    if (!pObject)
+        return false;
+    pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
+    CVector vecPos = pPed->GetPosition();
+    vecPos.z += pObject->GetDistanceFromCentreOfMassToBaseOfModel();
+    pObject->SetPosition(vecPos);
+    pObject->SetOrientation(0.0f, 0.0f, 0.0f);
+    pObject->UpdateRwMatrix();
+    pObject->UpdateRwFrame();
+    if (pModel->AsLodAtomicModelInfoPtr())
+        pObject->SetupBigBuilding();
+    CScriptState::ClearSpaceForMissionEntity(vecPos, pObject);
+    CWorld::Add(pObject);
+    s->pChute = pObject;
+    pObject->RegisterReference((CEntity **)&s->pChute);
+    pObject->AttachEntityToEntity(pPed, CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f));
+    pObject->m_nFlags.bIsVisible = false;
+    pObject->SetObjectScale(0.0f);
+    PlayChuteAnim(pObject, "PARA_OPEN_O", 1000.0f, false);
+    pObject->m_nFlags.bIsVisible = true;
+    pObject->SetObjectScale(1.0f);
+    return true;
+}
+
+// sa-mp's CPed::CheckParachuteWeapon: the canopy goes when the ped no longer holds the parachute
+void NetPedCheckParachuteWeapon(CPed *pPed)
+{
+    NetPedState *s = GetState(pPed);
+    if (!s || !s->pChute)
+        return;
+    if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        return;
+    // COMMAND_DETACH_OBJECT and COMMAND_REMOVE_OBJECT_ELEGANTLY
+    CObject *pObject = s->pChute;
+    if (pObject->m_pAttachToEntity)
+        pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
+    CScriptState::CleanUpThisObject(pObject);
+    if (pObject->GetRwObject())
+        RpClumpForAllAtomics((RpClump *)pObject->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB,
+                             (void *)CVisibilityPlugins::RenderFadingClumpCB);
+    pObject->m_nObjectFlags.bFadeOut = TRUE;
+    pObject->CleanUpOldReference((CEntity **)&s->pChute);
+    s->pChute = nullptr;
+}
+
+// sa-mp's CPed::ProcessParachuteEvent: remote peds mirror the parachute anims on their canopy
+void NetPedProcessParachuteEvent(CPed *pPed, const char *szName)
+{
+    if (!pPed || pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_PARACHUTE)
+        return;
+    if (!strcmp(szName, "PARA_OPEN"))
+    {
+        if (!OpenParachute(pPed))
+            return;
+        CPed *pLocal = NetGetLocalPed();
+        if (!pLocal)
+            return;
+        static_assert(SOUND_PARACHUTE_OPEN == 1039, "parachute open sound id");
+        const CVector &vecPos = pPed->GetPosition();
+        const CVector &vecLocal = pLocal->GetPosition();
+        CVector vecSound = (vecPos - vecLocal) * 0.1f + vecLocal;
+        AudioEngine.ReportMissionAudioEvent(SOUND_PARACHUTE_OPEN, vecSound);
+        return;
+    }
+    const char *szAnim = nullptr;
+    bool bLoop = true;
+    if (!strcmp(szName, "PARA_DECEL"))
+        szAnim = "PARA_DECEL_O";
+    else if (!strcmp(szName, "PARA_FLOAT"))
+        szAnim = "PARA_FLOAT_O";
+    else if (!strcmp(szName, "PARA_STEERR"))
+        szAnim = "PARA_STEERR_O";
+    else if (!strcmp(szName, "PARA_STEERL"))
+        szAnim = "PARA_STEERL_O";
+    else if (!strcmp(szName, "PARA_LAND_WATER"))
+    {
+        szAnim = "PARA_LAND_WATER_O";
+        bLoop = false;
+    }
+    if (szAnim && OpenParachute(pPed))
+        PlayChuteAnim(GetState(pPed)->pChute, szAnim, 1.0f, bLoop);
 }
 
 bool NetPedIsCuffed(CPed *pPed)
@@ -553,6 +822,7 @@ void NetPedResetState(CPed *pPed)
     if (!s)
         return;
     NetPedDropStuff(pPed);
+    NetPedDestroyParachute(pPed);
     if (s->pPissFx)
     {
         s->pPissFx->Kill();

@@ -175,6 +175,34 @@ static void StopMotion(NetObject *pNet)
     pNet->bIsMoving = false;
 }
 
+// sa-mp's CEntity::GetEulerInverted, degrees
+static void GetEulerInverted(const CMatrix &matrix, float *x, float *y, float *z)
+{
+    CMatrix mat(matrix);
+    mat.ConvertToEulerAngles(*x, *y, *z, 0x15);
+    *x = (float)((double)*x * 57.2957763671875 * -1.0);
+    *y = (float)((double)*y * 57.2957763671875 * -1.0);
+    *z = (float)((double)*z * 57.2957763671875 * -1.0);
+}
+
+static float NormalizeAngle(float fAngle)
+{
+    double dAngle = fAngle;
+    if (dAngle > 180.0)
+        dAngle -= 360.0;
+    if (dAngle < -180.0)
+        dAngle += 360.0;
+    return (float)dAngle;
+}
+
+// sa-mp's CObject::GetAngleDifference
+static float GetAngleDifference(float fFrom, float fTo)
+{
+    fTo = NormalizeAngle(fTo);
+    fTo -= fFrom;
+    return NormalizeAngle(fTo);
+}
+
 // as sa-mp's CObject::Move
 void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
@@ -203,6 +231,14 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
     {
         pNet->bRotationEnabled = true;
         pNet->vecTargetRot = vecTargetRot;
+        float fX, fY, fZ;
+        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        pNet->vecTargetEuler.x = NormalizeAngle(vecTargetRot.y);
+        pNet->vecTargetEuler.y = NormalizeAngle(vecTargetRot.x);
+        pNet->vecTargetEuler.z = NormalizeAngle(vecTargetRot.z);
+        pNet->vecEulerDelta.x = GetAngleDifference(fX, pNet->vecTargetEuler.x);
+        pNet->vecEulerDelta.y = GetAngleDifference(fY, pNet->vecTargetEuler.y);
+        pNet->vecEulerDelta.z = GetAngleDifference(fZ, pNet->vecTargetEuler.z);
         CMatrix rot;
         rot.SetRotate(DEGTORAD(vecTargetRot.x), DEGTORAD(vecTargetRot.y), DEGTORAD(vecTargetRot.z));
         NetQuatFromMatrix(pObject->GetMatrix(), &pNet->quatStart);
@@ -218,7 +254,6 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
             pLocal->ProcessSurfing();
     // sa-mp's ClearBackendFlag8, bit 3 of the physical flags
     pObject->m_nPhysicalFlags.bInfiniteMassFixed = false;
-#pragma todo("sa-mp's Process sets a z turn speed while rotating")
 }
 
 void CNetObjectPool::StopObject(WORD wObjectID)
@@ -267,10 +302,11 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     pMat->szText = nullptr;
     pMat->byteType = 1;
     pMat->iModel = iModel;
-    // only a real model brings a texture, a negative one is colour only
-    if (iModel <= 0)
+    // only a real model brings a texture, a negative one is colour only, model 0 is the shared blanktex
+    if (iModel < 0)
         szTxd = szTexture = "";
-#pragma todo("model 0 is sa-mp's blanktex texture, which isn't shipped")
+    else if (iModel == 0)
+        szTxd = szTexture = "blanktex";
     strncpy(pMat->szTxd, szTxd ? szTxd : "", sizeof(pMat->szTxd) - 1);
     strncpy(pMat->szTexture, szTexture ? szTexture : "", sizeof(pMat->szTexture) - 1);
     pMat->dwColor = dwColor;
@@ -397,6 +433,15 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
     mat.GetTranslate() = vecOld + vecSpeed * CTimer::GetTimeStep();
     if (pNetObject->bRotationEnabled)
     {
+        float fX, fY, fZ;
+        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        float fDesired = pNetObject->vecTargetEuler.z - (fRemaining / pNetObject->fMoveDistance) * pNetObject->vecEulerDelta.z;
+        float fTurn = GetAngleDifference(fZ, fDesired) * 0.01f;
+        if (fTurn > 0.001f)
+            fTurn = 0.001f;
+        else if (fTurn < -0.001f)
+            fTurn = -0.001f;
+        pObject->m_vecTurnSpeed = CVector(0.0f, 0.0f, fTurn);
         NetQuaternion quat;
         NetQuatSlerp(&quat, &pNetObject->quatStart, &pNetObject->quatTarget, fProgress);
         NetQuatNormalise(&quat);

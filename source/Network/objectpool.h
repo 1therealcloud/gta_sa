@@ -46,6 +46,8 @@ struct NetObject
     CVector vecTargetRot;  // last euler rotation set (sa-mp's eulerRotation), degrees
     NetQuaternion quatStart;
     NetQuaternion quatTarget;
+    CVector vecTargetEuler;
+    CVector vecEulerDelta;
     float fMoveSpeed;
     DWORD dwMoveStartTick;
     float fMoveDistance;

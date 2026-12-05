@@ -93,6 +93,13 @@ extern RsGlobalType RsGlobal;
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT))
 
+// the hud's and radar's 1 / 640 and 1 / 448 as variables (the exe's 859520 and 859524), sa-mp's /hudscalefix
+// changes them around the radar and crosshair draws
+extern float gfHudScaleX;
+extern float gfHudScaleY;
+#define HUD_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth * gfHudScaleX))
+#define HUD_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight * gfHudScaleY))
+
 enum RsKeyCodes
 {
     rsESC = 1000,

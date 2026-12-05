@@ -28,6 +28,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/worldscan.h"
+#include "../Network/nethooks.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
@@ -416,7 +417,7 @@ bool CObject::SetupLighting()
         WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
         return true;
     }
-    if (m_nFlags.bLightObject)
+    if (m_nFlags.bLightObject && NetHook_ObjectLighting(this))
     {
         ActivateDirectional();
         return CRenderer::SetupVehiclePedLights(this);

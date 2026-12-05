@@ -131,6 +131,9 @@ public:
     WORD m_wCurrentVehicleID;
     bool m_bInRCMode;
 
+    // object, vehicle, player, actor id under the camera (0xffff none)
+    WORD GetCameraTarget(int iKind) { return m_wCameraTarget[iKind]; }
+
 private:
     bool m_bIsActive;
     bool m_bIsWasted;

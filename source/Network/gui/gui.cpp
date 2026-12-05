@@ -147,6 +147,7 @@ void GuiRender()
         pChatBubble->Draw();
         ClientDrawPlayerTags();
         ClientDrawLabels();
+        ClientDrawDebugLabels();
         CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
         if (textDraws)
         {

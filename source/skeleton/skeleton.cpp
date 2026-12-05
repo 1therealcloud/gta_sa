@@ -93,6 +93,8 @@ static RwInt32 CurrentPresetView = -1;
 RwBool DefaultVideoMode = TRUE;
 
 RsGlobalType RsGlobal;
+float gfHudScaleX = 1.0f / DEFAULT_SCREEN_WIDTH;
+float gfHudScaleY = 1.0f / DEFAULT_SCREEN_HEIGHT;
 // Android's (its skeleton.cpp:92): under the precompiled header the plain globals come out last defined first, so
 // Scene (c17038) is ahead of RsGlobal (c17040) in the file's .bss, as the original has it
 GlobalScene Scene;

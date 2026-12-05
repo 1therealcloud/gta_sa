@@ -81,7 +81,7 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
     // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
-    // todo: lag comp modes 1/2 shot hooks (bullet hit offsets relative to the hit entity, sa-mp's GameRecordBulletHit)
+    // lag comp modes 1/2: bullet offsets in localplayer OnBulletFired, remote shots aimed in StoreBulletSyncData
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));

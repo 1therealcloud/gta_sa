@@ -718,6 +718,15 @@ void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA *pData)
         pWeapon->m_nAmmoInClip = 1;
     CVector vecOrigin = pData->vecOrigin;
     CVector vecHit = pData->vecHitPos;
+    // lag compensation: aim at where the hit entity is here, through the synced offset, and carry the line on past it
+    // as far again so it reaches the entity (sa-mp's shot line of sight hook)
+    int iLagComp = pNetGame->GetSettings()->iLagCompensation;
+    if (pTarget && iLagComp)
+    {
+        CVector vecPoint = iLagComp == 2 ? pTarget->GetPosition() + pData->vecOffsets
+                                         : pTarget->GetMatrix() * pData->vecOffsets;
+        vecHit = vecPoint + (vecPoint - vecOrigin);
+    }
     pWeapon->Fire(m_pPlayerPed, &vecOrigin, &vecOrigin, pTarget, &vecHit, nullptr);
     pWeapon->m_eState = eState;
     pWeapon->m_nAmmoInClip = nClip;

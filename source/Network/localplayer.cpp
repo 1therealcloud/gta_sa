@@ -1211,7 +1211,7 @@ bool CLocalPlayer::Spawn()
             pPed->GiveWeapon((eWeaponType)m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i], false);
         }
     }
-    #pragma todo("disable random train traffic (sa-mp opcode 06d7), no engine switch found")
+    // sa-mp disables random trains here (opcode 06d7), this build has no random train generation
 
     CVector vecPos = m_SpawnInfo.vecPos;
     vecPos.z += 0.5f;

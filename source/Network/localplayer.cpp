@@ -1651,6 +1651,8 @@ void CLocalPlayer::ProcessOnFootWorldBounds()
 {
     CPlayerPed *pPed = GetPed();
     float *fB = pNetGame->GetSettings()->fWorldBoundaries;
+    if (CGame::currArea)
+        return;
     if (!pPed || (fB[0] == 0.0f && fB[1] == 0.0f && fB[2] == 0.0f && fB[3] == 0.0f))
         return;
     CVector vecPos = pPed->GetPosition();
@@ -1687,6 +1689,8 @@ void CLocalPlayer::ProcessOnFootWorldBounds()
 void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
 {
     float *fB = pNetGame->GetSettings()->fWorldBoundaries;
+    if (CGame::currArea)
+        return;
     if (fB[0] == 0.0f && fB[1] == 0.0f && fB[2] == 0.0f && fB[3] == 0.0f)
         return;
     CVector vecPos = pVehicle->GetPosition();
@@ -1796,11 +1800,13 @@ bool CLocalPlayer::Process()
         if (m_bIsSpectating)
         {
             ProcessSpectating();
+            m_bPassengerDriveByMode = false;
         }
         else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !IsPassenger(pPed))
         {
             CVehicle *pVehicle = pPed->m_pMyVehicle;
             m_pSurfingEntity = nullptr;
+            m_bPassengerDriveByMode = false;
             #pragma todo("sa-mp calls CPed::RemoveWeaponWhenEnteringVehicle (0x5e6370) every frame here")
 
             ProcessVehicleWorldBounds(pVehicle);
@@ -1829,7 +1835,6 @@ bool CLocalPlayer::Process()
         {
             // passenger
             m_pSurfingEntity = nullptr;
-            m_wCurrentVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pPed->m_pMyVehicle);
             // sa-mp starts the drive-by on the look-behind/aim key, stops it when unarmed or out of ammo
             CWeapon *pWeapon = pPed->GetWeapon();
             if (!m_bPassengerDriveByMode)
@@ -1873,11 +1878,10 @@ bool CLocalPlayer::Process()
                 SendOnFootFullSyncData();
             }
 
-            // fire or aim held: 100ms with lag compensation, else the firing rate
-            int iLagComp = pNetGame->GetSettings()->iLagCompensation;
+            // fire or aim held: the firing rate with lag compensation mode 2, else 100ms
             DWORD dwAimRate = !(wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 1000
-                              : (iLagComp == 1 || iLagComp == 2) ? 100
-                                                                  : (DWORD)iNetModeFiringSendRate;
+                              : pNetGame->GetSettings()->iLagCompensation == 2 ? (DWORD)iNetModeFiringSendRate
+                                                                                 : 100;
             if (dwNow - m_dwLastAimSendTick > dwAimRate)
             {
                 m_dwLastAimSendTick = dwNow;
@@ -2053,7 +2057,7 @@ void CLocalPlayer::OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, 
     }
     else
     {
-        if (iWeapon == WEAPONTYPE_SNIPERRIFLE)
+        if (iWeapon == WEAPONTYPE_SNIPERRIFLE && !pHitEntity)
             return;
         bullet.vecOffsets = vecHit;
     }

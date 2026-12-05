@@ -303,9 +303,6 @@
     <ClCompile Include="Clothes\ClothesBuilder.cpp">
       <Filter>Clothes</Filter>
     </ClCompile>
-    <ClCompile Include="Clothes\OctTree.cpp">
-      <Filter>Clothes</Filter>
-    </ClCompile>
     <ClCompile Include="Collision\ColAccel.cpp">
       <Filter>Collision</Filter>
     </ClCompile>
@@ -1500,9 +1497,6 @@
       <Filter>Clothes</Filter>
     </ClInclude>
     <ClInclude Include="Clothes\ClothesBuilder.h">
-      <Filter>Clothes</Filter>
-    </ClInclude>
-    <ClInclude Include="Clothes\OctTree.h">
       <Filter>Clothes</Filter>
     </ClInclude>
     <ClInclude Include="Collision\ColAccel.h">

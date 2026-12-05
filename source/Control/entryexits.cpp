@@ -797,8 +797,6 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
     pPed->m_nPedFlags.bCanExitCar = true;
     CPad::GetPad(0)->EnableControlsPedCode();
 
-    CClothes::RebuildPlayerIfNeeded((CPlayerPed *)pPed);
-
     if (flags & EEFLAG_NO_TELEPORT)
     {
         ms_spawnPoint->flags &= ~EEFLAG_IN_USE;

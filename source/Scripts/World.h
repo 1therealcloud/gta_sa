@@ -15,7 +15,6 @@ private:
     static void CreatePlayer(const CVector &pos);
     static void InitInitial();
     static void InitInitil2();
-    static void InitPlayer();
     static void ProcessStatReset();
     static void ProcessStuntBonus();
 };

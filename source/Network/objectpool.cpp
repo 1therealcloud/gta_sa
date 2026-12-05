@@ -254,8 +254,29 @@ void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
 void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
 {
     CObject *pObject = pNetObject->pObject;
-    if (!pObject || pObject->m_pAttachToEntity)
+    if (!pObject)
         return;
+    if (pObject->m_pAttachToEntity)
+    {
+        // AttachObjectToObject without SyncRotation: the object keeps its own world rotation while it follows the
+        // parent, so the attach rotation is redone against the parent every frame
+        if (!pNetObject->bSyncRotation && pNetObject->wAttachedObjectID != INVALID_OBJECT_ID)
+        {
+            CMatrix world;
+            world.ResetOrientation();
+            world.Rotate(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y),
+                         DEGTORAD(pNetObject->vecAttachRot.z));
+            CMatrix parent(pObject->m_pAttachToEntity->GetMatrix());
+            parent.SetTranslateOnly(0.0f, 0.0f, 0.0f);
+            CMatrix rel = Invert(parent) * world;
+            RwMatrix rwRel;
+            rel.UpdateRwMatrix(&rwRel);
+            RtQuatConvertFromMatrix(&pObject->m_AttachQuat, &rwRel);
+            // an identity quat falls back to the tilt, which must then be none
+            pObject->m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
+        }
+        return;
+    }
 
     CEntity *pParent = nullptr;
     if (pNetObject->wAttachedVehicleID != INVALID_VEHICLE_ID)
@@ -268,7 +289,6 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
     // COMMAND_ATTACH_OBJECT_TO_CAR
     CVector vecRot(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y), DEGTORAD(pNetObject->vecAttachRot.z));
     pObject->AttachEntityToEntity(pParent, pNetObject->vecAttachOffset, vecRot);
-    // todo: bSyncRotation false (object keeps its world rotation while following the parent)
 }
 
 void CNetObjectPool::ProcessMovement(WORD wObjectID, NetObject *pNetObject)

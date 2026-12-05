@@ -17,6 +17,7 @@
 #include "menupool.h"
 #include "actorpool.h"
 #include "audiostream.h"
+#include "pedattachments.h"
 #include "objectmaterial.h"
 
 #include <RakNetStatistics.h>
@@ -316,6 +317,7 @@ void CNetGame::ProcessGameStuff()
     NetCheckpointsProcess();
     NetProcessRemovedBuildings();
     NetProcessCamera();
+    NetProcessAttachedObjects();
     NetAudioStreamProcess();
     UpdatePlayerScoresAndPings();
 }
@@ -812,6 +814,7 @@ void CNetGame::ShutdownForGameModeRestart()
         CStats::SetStatValue((uint16)i, 999.0f);
     NetRestoreRemovedBuildings();
     NetCameraRestore();
+    NetRemoveAllAttachedObjects();
     TheCamera.PersistLookAt(false);
 
     if (pChatWindow)

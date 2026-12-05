@@ -9,6 +9,7 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
+#include "pedattachments.h"
 #include "audiostream.h"
 #include "netutil.h"
 #include "guiinterface.h"
@@ -509,13 +510,18 @@ static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)
     WORD wPlayerID;
     int iIndex;
     bool bCreate;
-    BYTE info[52];
+    NET_ATTACHED_OBJECT info;
     bsData.Read(wPlayerID);
     bsData.Read(iIndex);
     bsData.Read(bCreate);
     if (bCreate)
-        bsData.Read((char *)info, 52);
-    // todo: ped accessories (attached objects) not ported
+    {
+        if (!bsData.Read((char *)&info, sizeof(info)))
+            return;
+        NetPlayerAttachObject(wPlayerID, iIndex, &info);
+    }
+    else
+        NetPlayerRemoveAttachedObject(wPlayerID, iIndex);
 }
 
 static void ScrRemoveBuilding(RPCParameters *rpcParams)
@@ -875,7 +881,21 @@ static void ScrAttachObjectToPlayer(RPCParameters *rpcParams)
     bsData.Read(vecRot.x);
     bsData.Read(vecRot.y);
     bsData.Read(vecRot.z);
-    // todo: CObjectPool has no attach-to-ped (opcode 0x69b ATTACH_OBJECT_TO_CHAR)
+    CObject *pObject = pNetGame->GetObjectPool()->GetAt(wObjectID);
+    if (!pObject)
+        return;
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    if (!pPed)
+        return;
+    // as COMMAND_ATTACH_OBJECT_TO_CHAR (0x69b), rotation in degrees
+    if (pObject->m_pAttachToEntity)
+        pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
+    pObject->AttachEntityToEntity(pPed, vecOffset, CVector(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z)));
 }
 
 static void ScrSetCustomModelVirtualWorld(RPCParameters *rpcParams)

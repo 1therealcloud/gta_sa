@@ -465,8 +465,12 @@ void psMouseSetPos(RwV2d *pos)
     point.x = (LONG)pos->x;
     point.y = (LONG)pos->y;
 
-    ClientToScreen((HWND)PSGLOBAL(m_field0), &point);
-    SetCursorPos(point.x, point.y);
+    // sa-mp: the game centres the cursor every frame, which mustn't take it from another window
+    if (GetForegroundWindow() == (HWND)PSGLOBAL(m_field0))
+    {
+        ClientToScreen((HWND)PSGLOBAL(m_field0), &point);
+        SetCursorPos(point.x, point.y);
+    }
 
     lastPos.x = (LONG)pos->x;
     lastPos.y = (LONG)pos->y;
@@ -899,6 +903,270 @@ RwUInt8 isCurrentModeFullscreen()
     return (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
 }
 
+// sa-mp: windowed mode, toggled with alt+enter
+
+// the fullscreen mode alt+enter goes back to
+static RwInt32 s_fullscreenMode = -1;
+// the windowed mode's window rect, kept between toggles (and in the registry)
+static RECT s_windowedRect;
+// inside a drag of the window's border or title bar
+static RwBool s_inSizeMove;
+// inside ToggleWindowedMode, which sizes everything itself
+static RwBool s_toggling;
+// the sounds WM_ACTIVATE paused
+static RwBool s_soundsPaused;
+
+// the driver's windowed mode (rw's mode 0 on d3d9), or -1
+static RwInt32 FindWindowedMode()
+{
+    RwVideoMode vm;
+
+    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    {
+        RwEngineGetVideoModeInfo(&vm, i);
+        if (!(vm.flags & rwVIDEOMODEEXCLUSIVE))
+            return i;
+    }
+    return -1;
+}
+
+// preferred if it's a usable fullscreen mode, else 800x600x32, else the first fullscreen one, or -1
+static RwInt32 FindFullscreenMode(RwInt32 preferred)
+{
+    RwVideoMode vm;
+    RwInt32 first = -1;
+
+    if (preferred > 0 && preferred < RwEngineGetNumVideoModes())
+    {
+        RwEngineGetVideoModeInfo(&vm, preferred);
+        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+            return preferred;
+    }
+
+    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    {
+        RwEngineGetVideoModeInfo(&vm, i);
+        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        {
+            if (first < 0)
+                first = i;
+            if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
+                return i;
+        }
+    }
+    return first;
+}
+
+RwBool IsWindowedMode()
+{
+    return !PSGLOBAL(fullScreen);
+}
+
+// the window is the one with focus (always true in fullscreen as far as the game cares)
+static RwBool IsWindowFocused()
+{
+    return GetForegroundWindow() == (HWND)PSGLOBAL(m_field0);
+}
+
+bool IsAudioForeground()
+{
+    // windowed keeps playing in the background
+    return ForegroundApp || IsWindowedMode();
+}
+
+// everything sized by the backbuffer after the camera raster changed size
+static void ScreenSizeChanged(RwBool fonts)
+{
+    if (!Scene.camera)
+        return;
+    // the second takes the raster the first may have recreated
+    CPostEffects::SetupBackBufferVertex();
+    CPostEffects::DoScreenModeDependentInitializations();
+    if (fonts)
+        GuiRecreateFonts();
+}
+
+// the camera raster at the window's client size
+static void ResizeCameraToClient()
+{
+    RECT client;
+    RwRect rect;
+
+    GetClientRect((HWND)PSGLOBAL(m_field0), &client);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = client.right > 0 ? client.right : 1;
+    rect.h = client.bottom > 0 ? client.bottom : 1;
+    RsEventHandler(rsCAMERASIZE, &rect);
+}
+
+static void LoadWindowedRect()
+{
+    DWORD values[4], type;
+    const char *names[4] = {"WindowLeft", "WindowTop", "WindowRight", "WindowBottom"};
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (ReadRegistryValue(names[i], &values[i], &type, sizeof(DWORD)) != ERROR_SUCCESS || type != REG_DWORD)
+            return;
+    }
+    s_windowedRect.left = (LONG)values[0];
+    s_windowedRect.top = (LONG)values[1];
+    s_windowedRect.right = (LONG)values[2];
+    s_windowedRect.bottom = (LONG)values[3];
+}
+
+static void SaveWindowedRect()
+{
+    HWND window = (HWND)PSGLOBAL(m_field0);
+    WINDOWPLACEMENT placement;
+
+    if (!IsWindowedMode())
+        return;
+
+    // the restored rect, so a maximized window comes back at its normal size
+    placement.length = sizeof(placement);
+    if (!GetWindowPlacement(window, &placement) || placement.showCmd == SW_SHOWMINIMIZED)
+        return;
+    if (placement.rcNormalPosition.right - placement.rcNormalPosition.left < 100 ||
+        placement.rcNormalPosition.bottom - placement.rcNormalPosition.top < 100)
+        return;
+
+    // rcNormalPosition is in workspace coordinates: screen ones for the registry
+    MONITORINFO info;
+    info.cbSize = sizeof(info);
+    if (GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info))
+        OffsetRect(&placement.rcNormalPosition, info.rcWork.left - info.rcMonitor.left,
+                   info.rcWork.top - info.rcMonitor.top);
+
+    s_windowedRect = placement.rcNormalPosition;
+    WriteRegistryDword("WindowLeft", (DWORD)s_windowedRect.left);
+    WriteRegistryDword("WindowTop", (DWORD)s_windowedRect.top);
+    WriteRegistryDword("WindowRight", (DWORD)s_windowedRect.right);
+    WriteRegistryDword("WindowBottom", (DWORD)s_windowedRect.bottom);
+}
+
+// the windowed rect to use: the saved one if it's still on a monitor, else centred with the given client size
+static RECT GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
+{
+    HWND window = (HWND)PSGLOBAL(m_field0);
+    RECT rect;
+    MONITORINFO info;
+
+    if (s_windowedRect.right <= s_windowedRect.left)
+        LoadWindowedRect();
+
+    if (s_windowedRect.right > s_windowedRect.left && MonitorFromRect(&s_windowedRect, MONITOR_DEFAULTTONULL))
+        return s_windowedRect;
+
+    info.cbSize = sizeof(info);
+    GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &info);
+
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = clientWidth;
+    rect.bottom = clientHeight;
+    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+
+    LONG width = rect.right - rect.left;
+    LONG height = rect.bottom - rect.top;
+    LONG workWidth = info.rcWork.right - info.rcWork.left;
+    LONG workHeight = info.rcWork.bottom - info.rcWork.top;
+    if (width > workWidth)
+        width = workWidth;
+    if (height > workHeight)
+        height = workHeight;
+
+    rect.left = info.rcWork.left + (workWidth - width) / 2;
+    rect.top = info.rcWork.top + (workHeight - height) / 2;
+    rect.right = rect.left + width;
+    rect.bottom = rect.top + height;
+    return rect;
+}
+
+static void ReleaseMouse()
+{
+    ClipCursor(NULL);
+    if (GetCapture() == (HWND)PSGLOBAL(m_field0))
+        ReleaseCapture();
+}
+
+// alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
+void ToggleWindowedMode()
+{
+    HWND window = (HWND)PSGLOBAL(m_field0);
+    RwVideoMode vm;
+
+    if (!bRWInitialised || !Scene.camera || !window)
+        return;
+
+    s_toggling = TRUE;
+
+    if (!IsWindowedMode())
+    {
+        RwInt32 windowedMode = FindWindowedMode();
+        if (windowedMode < 0)
+            return;
+
+        s_fullscreenMode = GcurSelVM;
+        RwEngineGetVideoModeInfo(&vm, s_fullscreenMode);
+        RECT rect = GetWindowedRect(vm.width, vm.height);
+
+        CSettings__SetCurrentVideoMode(windowedMode);
+        if (!IsWindowedMode())
+        {
+            s_toggling = FALSE;
+            return;
+        }
+
+        // rw may have styled the window itself: ours wins
+        SetWindowLongA(window, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+        SetWindowLongA(window, GWL_EXSTYLE, GetWindowLongA(window, GWL_EXSTYLE) & ~WS_EX_TOPMOST);
+        SetWindowPos(window, HWND_NOTOPMOST, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
+                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        ShowWindow(window, SW_SHOWNORMAL);
+    }
+    else
+    {
+        SaveWindowedRect();
+
+        RwInt32 fullscreenMode = FindFullscreenMode(s_fullscreenMode >= 0 ? s_fullscreenMode
+                                                                          : FrontEndMenuManager.m_PrefsResolution);
+        if (fullscreenMode < 0)
+        {
+            s_toggling = FALSE;
+            return;
+        }
+
+        ReleaseMouse();
+        ShowWindow(window, SW_RESTORE);
+        SetWindowLongA(window, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        RwEngineGetVideoModeInfo(&vm, fullscreenMode);
+        SetWindowPos(window, HWND_TOP, 0, 0, vm.width, vm.height, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+
+        CSettings__SetCurrentVideoMode(fullscreenMode);
+    }
+
+    if (IsWindowedMode())
+        ResizeCameraToClient();
+    else
+    {
+        RwRect rect;
+
+        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rect.x = 0;
+        rect.y = 0;
+        rect.w = vm.width;
+        rect.h = vm.height;
+        RsEventHandler(rsCAMERASIZE, &rect);
+    }
+
+    s_toggling = FALSE;
+    ScreenSizeChanged(TRUE);
+    FrontEndMenuManager.CentreMousePointer();
+    CPad::GetPad(0)->Clear(false, true);
+}
+
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
 #if defined(NONMATCHING)
 // The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
@@ -1306,7 +1574,8 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     }
     else
     {
-        GcurSelVM = RwEngineGetCurrentVideoMode();
+        // sa-mp: the current mode is rw's windowed mode 0, which the list doesn't have: its first entry instead
+        GcurSelVM = 0;
     }
 
 #if defined(NONMATCHING)
@@ -1660,6 +1929,16 @@ RwBool psSelectDevice()
     }
 
     FrontEndMenuManager.CurrentOption = 0;
+
+    // sa-mp: a start is always fullscreen (alt+enter goes windowed): never rw's windowed mode, whatever the dialog,
+    // a restart or gta_sa.set left in GcurSelVM
+    if (GcurSelVM < 0 || GcurSelVM >= RwEngineGetNumVideoModes() || !(vm.flags & rwVIDEOMODEEXCLUSIVE))
+    {
+        GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
+        if (GcurSelVM < 0)
+            return FALSE;
+        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+    }
 
     if (!RwEngineSetVideoMode(GcurSelVM))
         return FALSE;
@@ -3061,6 +3340,13 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     // a static of the function's, as the original has it after the file's .bss (c9246c)
     static RwBool bWindowResized; // real name unknown: named from its use in WM_SIZE (was unk_c9246c)
 
+    // sa-mp: alt+enter switches between fullscreen and windowed, ahead of everything else
+    if (message == WM_SYSKEYDOWN && wParam == VK_RETURN && (lParam & (1 << 29)) && !(lParam & (1 << 30)))
+    {
+        ToggleWindowedMode();
+        return 0;
+    }
+
     // samp: chat, dialogs and other gui elements take keyboard input first
     if (GuiWndProc(window, message, wParam, lParam))
         return 0;
@@ -3076,9 +3362,13 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         rect.w = LOWORD(lParam);
         rect.h = HIWORD(lParam);
 
-        if (bRWInitialised && rect.h > 0 && rect.w > 0)
+        if (bRWInitialised && rect.h > 0 && rect.w > 0 && wParam != SIZE_MINIMIZED)
         {
             RsEventHandler(rsCAMERASIZE, &rect);
+
+            // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
+            if (IsWindowedMode() && !s_toggling)
+                ScreenSizeChanged(!s_inSizeMove);
 
             if (rect.w == LOWORD(lParam) || rect.h == HIWORD(lParam))
             {
@@ -3106,14 +3396,25 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE)
         {
-            AudioEngine.PauseAllSounds();
+            // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
+            if (IsWindowedMode())
+                ReleaseMouse();
+            else if (!s_soundsPaused)
+            {
+                AudioEngine.PauseAllSounds();
+                s_soundsPaused = TRUE;
+            }
             ForegroundApp = FALSE;
             SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
         }
         else
         {
-            AudioEngine.ResumeAllSounds();
+            if (s_soundsPaused)
+            {
+                AudioEngine.ResumeAllSounds();
+                s_soundsPaused = FALSE;
+            }
             ShowCursor(FALSE);
             RsEventHandler(rsACTIVATE, (void *)TRUE);
             ForegroundApp = TRUE;
@@ -3149,9 +3450,52 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         return 0;
 
     case WM_SETCURSOR:
+        // sa-mp: windowed, the frame and an unfocused window get the normal arrow
+        if (IsWindowedMode() && (LOWORD(lParam) != HTCLIENT || GetForegroundWindow() != window))
+        {
+            while (ShowCursor(TRUE) < 0)
+                ;
+            break;
+        }
         ShowCursor(FALSE);
         SetCursor(NULL);
         break;
+
+    case WM_SYSCHAR:
+        // no beep for alt+enter
+        if (wParam == VK_RETURN)
+            return 0;
+        break;
+
+    case WM_SYSCOMMAND:
+        // alt alone would open the window menu, whose modal loop stops the game
+        if ((wParam & 0xfff0) == SC_KEYMENU)
+            return 0;
+        break;
+
+    case WM_ENTERSIZEMOVE:
+        // the drag's modal loop: a timer keeps the game (and the netcode) running through it
+        s_inSizeMove = TRUE;
+        SetTimer(window, 2, 15, NULL);
+        break;
+
+    case WM_EXITSIZEMOVE:
+        s_inSizeMove = FALSE;
+        KillTimer(window, 2);
+        if (IsWindowedMode() && bRWInitialised)
+        {
+            ScreenSizeChanged(TRUE);
+            SaveWindowedRect();
+        }
+        break;
+
+    case WM_GETMINMAXINFO:
+    {
+        MINMAXINFO *info = (MINMAXINFO *)lParam;
+        info->ptMinTrackSize.x = 320;
+        info->ptMinTrackSize.y = 240;
+        return 0;
+    }
 
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
@@ -3190,21 +3534,8 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     }
 
     case WM_SIZING:
-    {
-        if (bRWInitialised && gGameState == GS_PLAYING_GAME)
-        {
-            RsEventHandler(rsIDLE, (void *)TRUE);
-        }
-
-        RECT *rect = (RECT *)lParam;
-        RwRect r;
-        r.h = rect->bottom - rect->top;
-        r.w = rect->right - rect->left;
-
-        SetWindowPos(window, HWND_TOP, 0, 0, r.w, r.h, SWP_NOMOVE);
-        CPostEffects::SetupBackBufferVertex();
-        return 0;
-    }
+        // sa-mp: the drag sizes the window as windows does; WM_SIZE follows with the camera
+        break;
 
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
@@ -3224,6 +3555,10 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         return 0;
 
     case WM_TIMER:
+        if (wParam == 2 && s_inSizeMove && bRWInitialised && gGameState == GS_PLAYING_GAME)
+            RsEventHandler(rsIDLE, (void *)TRUE);
+        return 0;
+
     case 0x20a:
         return 0;
 
@@ -3265,6 +3600,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
     case WM_DESTROY:
     case WM_CLOSE:
+        SaveWindowedRect();
         ClipCursor(NULL);
         diRelease();
         PostQuitMessage(0);
@@ -3272,6 +3608,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
     case WM_KILLFOCUS:
         ForegroundApp = FALSE;
+        ReleaseMouse();
         break;
 
     case WM_SETFOCUS:

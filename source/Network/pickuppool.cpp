@@ -111,7 +111,7 @@ void CPickupPool::SendNotification(int iPickup)
     else
     {
         bs.Write(iPickup);
-        pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
 }
 

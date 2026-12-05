@@ -343,7 +343,7 @@ WORD CNetVehiclePool::FindNearestToLocalPlayerPed()
     WORD wNearest = 0xFFFF;
     for (int i = 0; i <= m_iLastVehicleId; i++)
     {
-        if (!m_bVehicleSlotState[i] || !m_Vehicles[i].pVehicle)
+        if (!m_bVehicleSlotState[i] || !m_Vehicles[i].pVehicle || !m_bIsActive[i])
             continue;
         float d = DistToLocalPed(m_Vehicles[i].pVehicle);
         if (d < fNearest)

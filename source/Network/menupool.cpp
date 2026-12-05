@@ -181,7 +181,7 @@ void CMenuPool::Process()
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)row);
-        pNetGame->GetRakClient()->RPC(&RPC_MenuSelect, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        pNetGame->GetRakClient()->RPC(&RPC_MenuSelect, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
         HideMenu(m_byteCurrentMenu);
         return;
     }
@@ -192,7 +192,7 @@ void CMenuPool::Process()
         if (!m_byteExited)
         {
             RakNet::BitStream bs;
-            pNetGame->GetRakClient()->RPC(&RPC_MenuQuit, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            pNetGame->GetRakClient()->RPC(&RPC_MenuQuit, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
             m_byteExited = 1;
         }
         HideMenu(m_byteCurrentMenu);

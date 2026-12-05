@@ -18,6 +18,7 @@
 #include "../Core/player.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
+#include "../Control/restart.h"
 #include "../FrontEnd/Hud.h"
 #include "../Renderer/Draw.h"
 #include "../Scripts/ScriptState.h"
@@ -1184,7 +1185,9 @@ bool CLocalPlayer::Spawn()
         pPed->SetInitialState();
     m_bFirstSpawn = false;
     pPed->m_nPedFlags.bNoCriticalHits = true;
-    #pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer) and sets the ped's spawn info")
+    #pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer)")
+    // sa-mp's CPed::SetSpawnInfo (opcode 016c): the engine's death restart puts the ped back here
+    CRestart::AddHospitalRestartPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation, 0);
     if (NetPedIsCuffed(pPed))
         NetPedSetCuffed(pPed, false);
 

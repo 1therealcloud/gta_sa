@@ -3150,6 +3150,11 @@ void CPedIntelligence::ProcessFirst()
 {
     g_LoadMonitor.StartTimer(ePedAI);
 
+    ProcessStaticCounter();
+
+    if (!m_stuckChecker.TestPedStuck(m_pPed, &m_eventGroup))
+        m_collisionEventScanner.ScanForCollisionEvents(*m_pPed, &m_eventGroup);
+
     if (m_pPed->GetDamageImpulseMagnitude() > 0.0f && m_pPed->GetDamageEntity() &&
         !m_pPed->GetDamageEntity()->GetIsTypePed() &&
         DotProduct(m_pPed->m_vecDamageNormal, m_pPed->GetMatrix().GetForward()) < -0.5f)
@@ -3172,7 +3177,20 @@ void CPedIntelligence::ProcessFirst()
 void CPedIntelligence::Process()
 {
     g_LoadMonitor.StartTimer(ePedAI);
+
+    m_vehicleScanner.ScanForVehiclesInRange(*m_pPed);
+    m_pedScanner.ScanForPedsInRange(*m_pPed);
+
+    m_eventScanner.ScanForEvents(*m_pPed);
+
+    m_eventHandler.HandleEvents();
+
     m_taskManager.ManageTasks();
+
+    GetPlayerRelationshipRecorder()->RecordRelationshipWithPlayer(m_pPed);
+
+    LookAtInterestingEntities();
+
     g_LoadMonitor.EndTimer(ePedAI);
 }
 
@@ -3263,6 +3281,7 @@ void CPedIntelligence::ProcessAfterPreRender()
     g_LoadMonitor.EndTimer(ePedAI);
 }
 
+// ahead of ProcessStaticCounter's ms_iNumCollisionFramesTolerance, for the exe's .rdata order (Android's :2536-2541)
 const float CPedIntelligence::ms_fSenseRange = 15.0f;
 const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
 const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
@@ -3282,6 +3301,9 @@ bool CPedIntelligence::IsFriendlyWith(const CPed &otherPed) const
     return ((m_pPed->GetPedType() == otherPed.GetPedType()) || (nBitFieldRespect & pedflag) ||
             (nBitFieldLike & pedflag));
 }
+
+const uint32 CPedIntelligence::ms_iNumCollisionFramesTolerance = 4;
+const float CPedIntelligence::ms_iStaticCountColPosToleranceSqr = 0.0625f;
 
 bool CPedIntelligence::IsThreatenedBy(const CPed &otherPed) const
 {
@@ -3330,6 +3352,65 @@ bool8 CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
 }
 
 // Counts the frames a ped going somewhere stays near the place it last collided at.
+void CPedIntelligence::ProcessStaticCounter()
+{
+    CTask *pTaskSimplest = GetTaskActiveSimplest();
+    if (pTaskSimplest && CTask::IsGoToTask(pTaskSimplest))
+    {
+        CTaskSimpleGoToPoint *pTaskSimpleGoToPoint = (CTaskSimpleGoToPoint *)pTaskSimplest;
+        const int ePedMoveState = m_pPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
+        if (ePedMoveState == PEDMOVE_WALK || ePedMoveState == PEDMOVE_RUN || ePedMoveState == PEDMOVE_SPRINT)
+        {
+            if (m_pPed->GetDamageEntity())
+            {
+                if (m_iNumFramesWithoutCollision > ms_iNumCollisionFramesTolerance)
+                    m_vPedPositionAtFirstCollision = m_pPed->GetPosition();
+                m_iNumFramesWithoutCollision = 0;
+            }
+            else
+            {
+                m_iNumFramesWithoutCollision++;
+                if (m_iNumFramesWithoutCollision == 0xffffffff)
+                    m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
+            }
+
+            if (m_iNumFramesWithoutCollision > ms_iNumCollisionFramesTolerance)
+            {
+                m_iStaticCounter = 0;
+                return;
+            }
+
+            {
+                CVector vDiff = m_pPed->GetPosition() - m_vPedPositionAtFirstCollision;
+                float fMagSqr = vDiff.MagnitudeSqr();
+                if (fMagSqr < ms_iStaticCountColPosToleranceSqr)
+                {
+                    m_iStaticCounter++;
+                }
+                else
+                {
+                    m_iStaticCounter = 0;
+                    m_vPedPositionAtFirstCollision = m_pPed->GetPosition();
+                }
+            }
+        }
+        else
+        {
+            m_iNumFramesWithoutCollision++;
+            if (m_iNumFramesWithoutCollision == 0xffffffff)
+                m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
+            m_iStaticCounter = 0;
+        }
+    }
+    else
+    {
+        m_iNumFramesWithoutCollision++;
+        if (m_iNumFramesWithoutCollision == 0xffffffff)
+            m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
+        m_iStaticCounter = 0;
+    }
+}
+
 bool CPedIntelligence::IsPedGoingSomewhereOnFoot() const
 {
     CTask *pSimplestTask = GetTaskActiveSimplest();
@@ -3448,6 +3529,43 @@ bool8 CPedIntelligence::IsInterestingEntity(CEntity *pEntity)
             return true;
     }
     return false;
+}
+
+void CPedIntelligence::LookAtInterestingEntities()
+{
+    if (!m_pPed->m_nPedFlags.bDontAcceptIKLookAts && HasInterestingEntites() && !g_ikChainMan.IsLooking(m_pPed) &&
+        m_pPed->GetIsOnScreen())
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100) == 50)
+        {
+            int16 numNearEntities = -1;
+            CEntity *pNearEntities[1024];
+
+            int32 numValidEntities = 0;
+            CEntity *validEntities[3];
+
+            CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, 1024, pNearEntities,
+                                       false, true, true, true, false);
+
+            for (int32 i = 0; i < numNearEntities; i++)
+            {
+                if (IsInterestingEntity(pNearEntities[i]))
+                {
+                    validEntities[numValidEntities] = pNearEntities[i];
+                    numValidEntities++;
+                }
+            }
+
+            if (numValidEntities)
+            {
+                int32 id = CGeneral::GetRandomNumberInRange(0, numValidEntities);
+                int32 time = CGeneral::GetRandomNumberInRange(3000, 5000);
+                CVector offsetPos(0.0f, 0.0f, 0.0f);
+                g_ikChainMan.LookAt("InterestingEntities", m_pPed, validEntities[id], time, -1, &offsetPos, false,
+                                    LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
+            }
+        }
+    }
 }
 
 // m_pInterestingEntities is newest first: the others shift down and the oldest drops out.

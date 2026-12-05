@@ -58,8 +58,6 @@ void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
     }
 }
 
-// volDiff's difference is bracketed: without the brackets cl stores it right after the switch's first compare, where
-// the original keeps it until currentVol and startVol are stored
 bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finishVolume, Int16 duration, bool shouldStop)
 {
     bool foundSlot;
@@ -239,7 +237,7 @@ void CAESmoothFadeThread::Service()
 
 DWORD CAESmoothFadeThread::SmoothFadeProc(LPVOID param)
 {
-    // the thread's parameter is the object (the DWARF's name for it)
+    // the thread's parameter is the object
     CAESmoothFadeThread *_this = (CAESmoothFadeThread *)param;
 
     while (_this->m_bActive)

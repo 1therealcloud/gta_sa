@@ -1,18 +1,11 @@
 #include "handlingMgr.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup after handlingMgr.h's constants (8543b0)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 
 #include <string.h>
 
-// libGTASA puts both operations of each of ConvertBikeDataToWorldUnits' and ConvertBikeDataToGameUnits' conversions
-// at one column, the right-hand side's or Sin's argument's start (rows 461-464, 469-472): Maths.h's one-column
-// DEGTORAD and RADTODEG. cl folds them into PC's one multiply by 180 / PI or PI / 180 (was `x * (180.0f / PI)` and
-// `x * (PI / 180.0f)`)
 
-
-// real name unknown: nothing in the original refers to c2b9a8-c2b9ab, the start of the file's .bss, ahead of the
-// header constants (was unk_c2b9a8)
 int32 handlingMgrUnreferencedWord;
 
 const char *HandlingFilename = "HANDLING.CFG";
@@ -42,8 +35,6 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
     "SPARROW",  "SEASPAR",  "MAVERICK", "COASTMAV",  "POLMAV",    "HUNTER",    "LEVIATHN",  "CARGOBOB", "RAINDANC",
     "RCBARON",  "RCGOBLIN", "RCRAIDER"};
 
-// The last test is `!bfound`: with `if (bfound) return index;` cl gives nWidth edx instead of ecx
-// `strncmp(...) == 0`: libGTASA's compare is at the `==` (:39) and the call at :7, one column left of a `!` form's
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
     bool bfound = false;
@@ -75,8 +66,6 @@ int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int
     return index;
 }
 
-// Android's place (handlingMgr.cpp:64): tHandlingData's, tFlyingHandlingData's and tBoatHandlingData's implicit
-// constructors come out here, at their first user, as the original's 6f4fa0-6f4fc0 do, and the constructor waits
 cHandlingDataMgr::cHandlingDataMgr()
 {
     memset(this, 0, sizeof(cHandlingDataMgr));
@@ -101,7 +90,6 @@ void cHandlingDataMgr::ConvertDataToWorldUnits(tHandlingData *pHand)
     pHand->Transmission.m_fMaxVelocity /= GAME_VELOCITY_CONST;
     pHand->fBrakeDeceleration /= GAME_ACCELERATION_CONST;
 
-    // the other way round from Android's test, as the original jumps to the four-wheel drive arm, here and below
     if (pHand->Transmission.m_nDriveType != '4')
         pHand->Transmission.m_fEngineAcceleration /= 0.5f;
     else
@@ -122,11 +110,8 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
 
     pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * HANDLING_COLLISION_DAMAGE_MASS / pHand->fMass;
 
-    uint16 nCount = 0;  // unused: libGTASA's DWARF (397, const 0)
+    uint16 nCount = 0;
 
-    // The original tests the speed on the way in and the thrust against the drag at the bottom, and works fThrust out on
-    // every pass. Android's while (fSpeed > 0.0f && fDrag > fThrust), with fThrust 0 and fDrag 100 to begin with, tests
-    // both on the way in, and a while with the second test at its bottom moves fThrust out of the loop
     float fSpeed = pHand->Transmission.m_fMaxVelocity;
     float fThrust;
     float fDrag;
@@ -153,7 +138,6 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
         pHand->Transmission.m_fMaxFlatVelocity = pHand->Transmission.m_fMaxVelocity / 1.2f;
         pHand->Transmission.m_fMaxReverseVelocity = MIN(-0.2f, pHand->Transmission.m_fMaxFlatVelocity * -0.25f);
     }
-    // the original tests for a bike before setting the velocities, and against VT_FREEWAY where Android has VT_PREDATOR
     else if (pHand->nVehicleID >= VT_BIKE && pHand->nVehicleID <= VT_FREEWAY)
     {
         pHand->Transmission.m_fMaxFlatVelocity = fSpeed;
@@ -191,9 +175,6 @@ void cHandlingDataMgr::ConvertBikeDataToGameUnits(tBikeHandlingData *pBikeHand)
     pBikeHand->fStoppieBalancePoint = CMaths::Sin(DEGTORAD(pBikeHand->fStoppieBalancePoint));
 }
 
-// Equivalent: only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where
-// this has [eax + ecx + 7b24h], as GetBoatPointer has in the original (1 byte). Indexing, pointer arithmetic in either
-// order, casts, a local index, a ternary and 1 to 7 dead locals all give the same lea
 tFlyingHandlingData *cHandlingDataMgr::GetFlyingPointer(uint8 plane)
 {
     if (plane >= VT_SEAPLANE && plane <= VT_RCRAIDER)

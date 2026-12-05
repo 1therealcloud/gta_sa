@@ -9,5 +9,3 @@ void NetAudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius,
 void NetAudioStreamStop();
 // per frame, feeds the worker the radio volume and distance
 void NetAudioStreamProcess();
-// /audiomsg, the "Audio stream: url" chat line
-void NetAudioStreamToggleMessages();

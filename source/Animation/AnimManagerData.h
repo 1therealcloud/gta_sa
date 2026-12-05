@@ -1,13 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-// Only the DWARF's enums, as Android's AnimManagerData.h has: AnimManagerData.cpp's functions are declared where
-// RpAnimBlendClump.cpp uses them (Android's RpAnimBlendClump.cpp:13-14), aStdAnimations in AnimManagerData.cpp
-// (Android's :5) and aStdAnimDescs after CAnimManager in AnimManager.h
-
 #include "../Core/dma.h"
 
-// libGTASA's DWARF (AnimManagerData.h:28): all 119 names, in its order
 enum AssocGroupId
 {
     ANIM_STD_PED,
@@ -131,12 +126,6 @@ enum AssocGroupId
     ANIM_NUM_ASSOCGROUPS,
 };
 
-// libGTASA's DWARF (AnimManagerData.h:204), all 391 names in its order. Each enumerator is one more front-end symbol
-// in every unit including this, and the count-fragile functions (the full list is crU's, #3697:
-// docs/symptoms/2026-11-21-1049-*) follow each unit's total, mod 64: the last 52 came
-// with Pad.h's PAD_PHASE_* (13), Radar.h's blip shapes and RADAR_AIRSTRIP_* (10) and TaskAnims.h's six names in place
-// of casts (-6), which keep every byte together
-// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 enum AnimationId
 {
     ANIM_STD_WALK,
@@ -532,7 +521,7 @@ enum AnimationId
     ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS,
 };
 
-// The DWARF's anonymous bone tag enum (AnimManagerData.h:879)
+// bone tags
 enum
 {
     BONETAG_ROOT = 0,

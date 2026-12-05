@@ -106,7 +106,6 @@ public:
     void PauseAllSounds();
     void ResumeAllSounds();
 private:
-    // libGTASA's DWARF declares this (AEAudioHardware.h:340 private); no libGTASA unit defines it
     void InitialiseReverb();
 public:
     float GetEffectsMasterScalingFactor();
@@ -153,7 +152,6 @@ private:
     // real name unknown: named from what it does: PC only, sets EAX's properties through a 3D buffer (was sub_4d8490)
     void InitialiseEAX();  // AEAudioEnvironment.cpp's: what InitialisePrimaryBuffer calls once the listener is set up
     void RescaleChannelVolumes();
-    // libGTASA's DWARF declares this (AEAudioHardware.h:342 private); no libGTASA unit defines it
     void ApplyChannelPositions();
     void UpdateReverbEnvironment();
 };

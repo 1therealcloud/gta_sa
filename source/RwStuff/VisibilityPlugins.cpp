@@ -19,14 +19,11 @@
 #include "../Weapons/WeaponInfo.h"
 
 #include <rphanim.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8556e0-855780, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Renderer.h"
 
 
-// The file's own square macro, as Android's VisibilityPlugins.cpp has it (since its first draft), not a stand-in for
-// Maths.h's CMaths::Sqr, which libGTASA inlines in no VisibilityPlugins.cpp function. With CMaths::Sqr,
-// SetRenderWareCamera, RenderPedCB and VehicleVisibilityCB differ
+// the file's own square macro
 #define SQR(x) ((x) * (x))
 
 #define rwID_VISIBILITYATOMIC 0x0253F200
@@ -43,7 +40,7 @@ struct AtomicVisibilityPlugin
 
 struct FrameVisibilityPlugin
 {
-    s_native m_hierarchyId;  // a CClumpModelInfo * (#4421)
+    s_native m_hierarchyId;  // a CClumpModelInfo *
 };
 
 struct ClumpVisibilityPlugin
@@ -59,14 +56,11 @@ struct ClumpVisibilityPlugin
 RwInt32 CVisibilityPlugins::ms_atomicPluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_framePluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_clumpPluginOffset = -1;
-// real name unknown: nothing in the original refers to c88054-c88057, between ms_pCameraPosn and the header constants
-// (was the end of unk_c88050); defined ahead of what it follows, as the precompiled header lays out the last defined
-// first
+// unreferenced
 int32 visibilityPluginsUnreferencedWord;
 RwV3d *CVisibilityPlugins::ms_pCameraPosn;
 RwCamera *CVisibilityPlugins::ms_pCamera;
-// real name unknown: nothing in the original refers to c88048-c8804b, between ms_vehicleLod0RenderMultiPassDist and
-// ms_pCamera (was the end of unk_c88044)
+// unreferenced
 int32 visibilityPluginsUnreferencedWord2;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaBoatAtomicList;
@@ -216,16 +210,6 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)20);
 
-    // Each path steps on its own, where Android's for has one step for both: the original has two steps (one reloads
-    // pLink, one uses esi), and cl never copies a block that doesn't end the function (one step stays one block in
-    // the blocks log), so the source had a step on each path. libGTASA's rows give the first an early-out arm: its
-    // test at 566 has the `||` at :13 and m_pWeaponClump at :23 (`!pPed || !pPed->m_pWeaponClump`, where Android's
-    // `pPed && pPed->m_pWeaponClump` gives :12 and :21), the step is inlined at 568 inside the loop body's block, the
-    // rest of the body (SetupLighting 572:9, ResetGunFlashAlpha 622:9) is at the loop body's depth, and pWeaponFrame and
-    // pWeaponMatrix (583, 584) are in the block that starts at 563's pLink->item, not in an if's. An r15c splice of this
-    // form gives libGTASA's code and those columns; LLVM merges the two steps into one, and where libGTASA keeps the
-    // arm's (568) the splice keeps the second's line, as it does for the old if/else form: the rows can't place the
-    // second step
     while (pLink != ms_weaponPedsForPC.GetFirst())
     {
         pPed = pLink->item;
@@ -245,7 +229,7 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
         pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneTag)];
 
-        // PC's: the bone can't be 0 here, as it's BONETAG_SPINE1 or BONETAG_R_HAND
+        // the bone can't be 0 here, as it's BONETAG_SPINE1 or BONETAG_R_HAND
         if (boneTag == 0)
             pNodeMatrix = pPed->m_pRwObject ? RwFrameGetMatrix(RpClumpGetFrame((RpClump *)pPed->m_pRwObject)) : NULL;
 
@@ -299,11 +283,6 @@ int32 CVisibilityPlugins::GetModelInfoIndex(RpAtomic *pAtomic)
 
 CBaseModelInfo *CVisibilityPlugins::GetModelInfo(RpAtomic *pAtomic)
 {
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares index int32 (line 651); the original reads the word and compares it as 16 bits
-    // (`cmp ax, 0xffff`), sign-extending only for the array index, and an int32 is 13 bytes off (cl extends at the
-    // load)
     int16 index = ATOMICPLG(pAtomic, m_modelId);
     if (index == -1)
         return NULL;
@@ -321,7 +300,6 @@ void CVisibilityPlugins::SetAtomicFlag(RpAtomic *pAtomic, uint16 flag)
     ATOMICPLG(pAtomic, m_flags) |= flag;
 }
 
-// libGTASA DWARF: VisibilityPlugins.cpp:678 (was setAtomicVisibilityFlagsCB, the label's name)
 static RpAtomic *setClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
     CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)(u_native)data);
@@ -338,7 +316,6 @@ void CVisibilityPlugins::ClearAtomicFlag(RpAtomic *pAtomic, uint16 flag)
     ATOMICPLG(pAtomic, m_flags) &= ~flag;
 }
 
-// libGTASA DWARF: VisibilityPlugins.cpp:702 (was clearAtomicVisibilityFlagsCB, the label's name)
 static RpAtomic *clearClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
     CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)(u_native)data);
@@ -411,7 +388,7 @@ RpAtomic *CVisibilityPlugins::RenderObjNormalAtomic(RpAtomic *pAtomic)
     return pAtomic;
 }
 
-// PC's: Android's fades with a shader's alpha modulation, and this lowers the materials' alpha around the render
+// lowers the materials' alpha around the render
 void CVisibilityPlugins::RenderAtomicWithAlpha(RpAtomic *pAtomic, int32 alpha)
 {
     uint8 materialAlphas[152];
@@ -437,13 +414,12 @@ void CVisibilityPlugins::RenderAtomicWithAlpha(RpAtomic *pAtomic, int32 alpha)
     RpGeometrySetFlags(pGeometry, oldFlags);
 }
 
-// PC's has no GetFadeDistMult
 int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo *pModelInfo, CEntity *pEntity, float dist)
 {
     float fadeDist = 20.0f;
     float lodDist = CMaths::Min(pModelInfo->GetLodDistance(),
                                 CRenderer::ms_fFarClipPlane + pModelInfo->GetColModel().GetBoundRadius());
-    float ratio;  // at function level, as libGTASA's DWARF (852; no row: no initialiser)
+    float ratio;
 
     if (!pEntity->GetLod())
     {
@@ -1222,9 +1198,6 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 {
     RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
     RwV3d *pAtomPosn = RwMatrixGetPos(pMatrix);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-    // dx, dy and dz aren't in libGTASA's DWARF, which has `RwV3d result` (Android's RwV3dSub into
-    // it and RwV3dDotProduct(&result, &result)); that form is 6 bytes off with cl, here and where this is inlined
     float dx = pAtomPosn->x - ms_pCameraPosn->x;
     float dy = pAtomPosn->y - ms_pCameraPosn->y;
     float dz = pAtomPosn->z - ms_pCameraPosn->z;
@@ -1234,8 +1207,6 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 
 float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwV3d *pVec)
 {
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-    // as above, libGTASA's DWARF has `RwV3d result`, not dx/dy/dz (Android's form is 6 bytes off)
     float dx = pVec->x - ms_pCameraPosn->x;
     float dy = pVec->y - ms_pCameraPosn->y;
     float dz = pVec->z - ms_pCameraPosn->z;

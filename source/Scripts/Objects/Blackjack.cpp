@@ -45,38 +45,31 @@
 #define STAT_GAMBLING_BIGGEST_LOSS 39
 #define STAT_GAMBLING 81
 
-// the game the active table runs: main.scm's globals $9140 to $9325, shared by every table
+// the game the active table runs
 struct BlackjackGame
 {
-    int32 Card;  // $9140
-    int32 Dealer[BLACKJACK_HAND_SIZE];  // $9141
-    int32 Hand1[BLACKJACK_HAND_SIZE];  // $9149
-    int32 Hand2[BLACKJACK_HAND_SIZE];  // $9157
+    int32 Card;
+    int32 Dealer[BLACKJACK_HAND_SIZE];
+    int32 Hand1[BLACKJACK_HAND_SIZE];
+    int32 Hand2[BLACKJACK_HAND_SIZE];
     int32 CannotSplit, HasSplit, CannotDouble, Doubled1, Doubled2, Stuck1, Stuck2, Hit, DealerStuck;
     int32 Won1, Won2, DealerWinsByDefault;
-    // the hands' totals with an ace as 11, and as 1 while that differs ($9179 to $9184)
     int32 Total1, Soft1, Total2, Soft2, DealerTotal, DealerSoft;
     int32 DealerAce, Ace1, Ace2;
-    // 1 for a natural on one hand; 2, 3 or 4 for the first, second or both split hands
+    // 1 for a natural on one hand
     int32 PlayerBlackjack;
     int32 DealerBlackjack;
     int32 LastBet, Bet1, Bet2, HalfBet, Refund, Stake, Payout;
-    // $9205, the bet the next round starts from
     int32 RememberedBet;
-    // $9325
     int32 WinStreak;
 };
 
 static BlackjackGame Game;
-// $9217, the table whose brain runs the game
 static CBlackjack *pActiveTable;
-// $9207
 static int32 NumTables;
-// $9208 to $9215
 static CObject *pChips[BLACKJACK_NUM_CHIPS];
 static int32 ChipModels[BLACKJACK_NUM_CHIPS] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
-// the screen layout, set as the game starts
 static float CardWidth, CardHeight, CardGap;
 static float Hand1X[BLACKJACK_HAND_SIZE], Hand1Y[BLACKJACK_HAND_SIZE];
 static float SplitX[BLACKJACK_HAND_SIZE], SplitY[BLACKJACK_HAND_SIZE];
@@ -302,19 +295,9 @@ static int32 GetCreditLimit()
     return 1000000;
 }
 
-static void IncrementIntStat(UInt16 Stat, int32 Amount)
-{
-    CStats::IncrementStat(Stat, (float)Amount);
-    CStats::DisplayScriptStatUpdateMessage(true, Stat, (float)Amount);
-}
-
 // a bet's stats and money: the stake goes from the player
 static void PayStake(int32 Amount)
 {
-    IncrementIntStat(STAT_GAMBLING_BET, Amount);
-    const float fAmount = (float)Amount * 0.001f;
-    CStats::IncrementStat(STAT_GAMBLING, fAmount);
-    CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING, fAmount);
     CWorld::Players[0].Score -= Amount;
 }
 
@@ -600,7 +583,6 @@ bool CBlackjack::Process()
 {
     m_Timer += CTimer::GetTimeElapsedInMillisecondsNonClipped();
 
-    // the script's $1249 (an interior switch) and $9470 are never set natively, so they read as 0
     CPlayerInfo &Player = CWorld::Players[0];
     const bool bPlaying = Player.PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING && Player.pPed != NULL;
 
@@ -1293,10 +1275,6 @@ void CBlackjack::StageBet()
                 if (IsButtonPressed(16))
                 {
                     Game.RememberedBet = Game.Bet1;
-                    IncrementIntStat(STAT_GAMBLING_BET, Game.Bet1);
-                    const float fAmount = (float)Game.Bet1 * 0.001f;
-                    CStats::IncrementStat(STAT_GAMBLING, fAmount);
-                    CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING, fAmount);
                     Game.Refund = 0;
                     Game.LastBet = Game.Bet1;
                     DrawBetWindow();
@@ -1572,7 +1550,7 @@ void CBlackjack::StagePlay()
             }
         }
 
-        // the split: a second stake, the pair parted and a card dealt to the first hand
+        // a second stake, the pair parted and a card dealt to the first hand
         if (Game.HasSplit == 1 && (Game.Hand2[0] == 0 || Game.Hand1[1] == 0))
         {
             if (m_Step == 0)
@@ -1621,7 +1599,6 @@ void CBlackjack::StagePlay()
             }
         }
 
-        // the script jumps back here once the first split hand is done
         for (;;)
         {
             if (Game.HasSplit == 1 && Game.Stuck1 == 1 && Game.Hand2[1] == 0)
@@ -1750,7 +1727,6 @@ void CBlackjack::StagePlay()
             break;
         }
 
-        // a split hand of two cards to 21 is a natural too
         if (Game.HasSplit == 1 && Game.Stuck1 == 1 && Game.Stuck2 == 1)
         {
             const bool bNatural1 = Game.Total1 == 21 && Game.Hand1[2] == 0;
@@ -1771,7 +1747,6 @@ void CBlackjack::StagePlay()
         }
     }
 
-    // the arrow at the split hand in play
     if (Game.HasSplit == 1)
     {
         intro_text_line &Line = CScriptDraw::TextStyle();
@@ -1920,15 +1895,12 @@ void CBlackjack::StageResult()
         }
 
         int32 Net = Game.Payout - Game.Stake;
-        IncrementIntStat(STAT_GAMBLING_NET, Net);
         Player.Score += Game.Payout;
         // 69 shows BJ_PUSH for a push
         CBrains::StartCashWin(Net, 3000, 69);
         CStats::bShowUpdateStats = FALSE;
         if (Net > 0)
         {
-            CStats::SetNewRecordStat(STAT_GAMBLING_BIGGEST_WIN, (float)Net);
-            CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING_BIGGEST_WIN, (float)Net);
             const float fRatio = (float)Net / (float)m_MaxBet;
             Game.WinStreak++;
             if (5 > Game.WinStreak)
@@ -1951,8 +1923,6 @@ void CBlackjack::StageResult()
         }
         else
         {
-            CStats::SetNewRecordStat(STAT_GAMBLING_BIGGEST_LOSS, (float)-Net);
-            CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING_BIGGEST_LOSS, (float)-Net);
             Game.WinStreak = 0;
             const float fRatio = (float)-Net / (float)m_MaxBet;
             if (!IsDealerDead())

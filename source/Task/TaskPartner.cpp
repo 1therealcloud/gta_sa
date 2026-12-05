@@ -372,8 +372,7 @@ void CTaskComplexPartner::SetFirstToTargetFlag(bool8 val)
     }
 }
 
-// the first test wraps the rest: libGTASA's 614:6/:7 is the `!` and the member, and every row after it (616:7, 624:8,
-// 630:5) is one tab deeper than an early return puts it, with the lines from 614 to the closing brace at 635 as here
+// the first test wraps the rest
 void CTaskComplexPartner::StreamRequiredAnims()
 {
     if (!m_animsReferenced)
@@ -399,8 +398,7 @@ void CTaskComplexPartner::StreamRequiredAnims()
     }
 }
 
-// an else arm, not a return: libGTASA's RemoveAnimBlockRef is at 653:4 (three tabs, as the blockIndex line on 652) and
-// both arms' stores merge at 0:4, with the closing brace at 657
+// an else arm, not a return
 void CTaskComplexPartner::RemoveStreamedAnims()
 {
     if (m_animsReferenced)
@@ -422,12 +420,6 @@ CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
-    // Android's text stores the constant here. r15c compiles this call to the same object (code, rows and DWARF,
-    // armv7 and arm64): it is devirtualised and folded into the store, whose row stays 675:13, so libGTASA can't tell
-    // the two apart. The qualified CTaskComplexPartnerDeal::GetTaskType() would put libGTASA's GetTaskType copies
-    // first in its object, which they aren't. cl 13 makes this call direct, which puts this class's GetTaskType copy
-    // at TaskPartner.h's place, first in the object, where the original has it; the constant leaves it at the vtable
-    // anchor (U, #4269)
     m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
@@ -496,7 +488,7 @@ CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
     m_subType = subType;
-    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
+    // the call, not the constant, as in CTaskComplexPartnerDeal's constructor
     m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
@@ -618,7 +610,7 @@ CTaskComplexPartnerChat::CTaskComplexPartnerChat(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
-    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
+    // the call, not the constant, as in CTaskComplexPartnerDeal's constructor
     m_taskType = GetTaskType();
     m_chatStarted = false;
     m_useAudio = useAudio;
@@ -861,7 +853,7 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
     m_numLoops = numLoops;
-    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
+    // the call, not the constant, as in CTaskComplexPartnerDeal's constructor
     m_taskType = GetTaskType();
 }
 
@@ -979,12 +971,6 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
     return pSubTask;
 }
 
-// (s24, 2026-11-13) Matches with both clumps read as `m_pRwObject` (S2 of the missed-techniques notes: an inline
-// getter in a call argument takes its scratch-register turn at another moment than a member read, so with
-// Android's two GetRwObject() calls ours stored pAnim at once and reused eax for the partner's clump). Either site
-// alone is worse (260/263 bytes); 1-8 valued-local probes with the getters change nothing, so it isn't a symbol count.
-// Android's file has the getters here, but Android writes `RpAnimBlendClumpGetAssociation(... ->m_pRwObject ...)`
-// at 192 other sites against 7 with the getter, so the member is the codebase's usual spelling: untagged.
 CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 {
     if (!m_pTargetPed)
@@ -1372,8 +1358,6 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
         }
     }
 
-    // Assigned, not initialised as Android has it: the original keeps pedToTarget.y in the slot of operator-'s temporary,
-    // which cl copy-propagates onto an assigned vector, where an initialised one is built in its own slot
     CVector pedToTarget;
     pedToTarget = m_pPed->GetPosition() - pPed->GetPosition();
     pedToTarget.z = 0.0f;

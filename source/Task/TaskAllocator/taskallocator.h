@@ -9,15 +9,14 @@ class CPedGroup;
 class CPedGroupIntelligence;
 class CTaskAllocator;
 
-// The allocators' tuning. Real names unknown: Android has the literals. The cover search's radius around the target;
-// the look-about time range after a kill; how often the kill-threats allocators reallocate; the drive-by's abort
-// range and frequency (percent)
-#define TASK_ALLOCATOR_COVER_SEARCH_RADIUS 30.0f  // real name unknown
-#define TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME 1000  // real name unknown
-#define TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME 2000  // real name unknown
-#define TASK_ALLOCATOR_KILL_THREATS_UPDATE_TIME 5000  // real name unknown
-#define TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE 60.0f  // real name unknown
-#define TASK_ALLOCATOR_DRIVEBY_FREQUENCY 90  // real name unknown
+// the allocators' tuning. Real names unknown: the look-about time range after a kill; how often the kill-threats
+// allocators reallocate; the drive-by's abort range and frequency (percent)
+#define TASK_ALLOCATOR_COVER_SEARCH_RADIUS 30.0f
+#define TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME 1000
+#define TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME 2000
+#define TASK_ALLOCATOR_KILL_THREATS_UPDATE_TIME 5000
+#define TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE 60.0f
+#define TASK_ALLOCATOR_DRIVEBY_FREQUENCY 90
 
 class CTaskAllocatorTypes
 {
@@ -55,8 +54,6 @@ public:
     virtual int GetType() const = 0;
 };
 
-// (RV) After the class, its copy comes after ProcessGroup's (69bb60) as in the original (in the class, first). libGTASA
-// only declares it (:45), with no record of its body anywhere, so mobile can't tell this from Android's in-class body
 inline CTaskAllocator::CTaskAllocator() {}
 
 class CTaskAllocatorKillOnFoot : public CTaskAllocator

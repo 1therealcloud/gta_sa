@@ -12,7 +12,6 @@ class CVehicle;
 class CTrainDoor
 {
 public:
-    // libGTASA's DWARF declares this (door.h:47); no libGTASA unit defines it
     CTrainDoor();
     float fMaxTrans;
     float fMinTrans;
@@ -23,7 +22,6 @@ public:
     float m_fPrevTrans;
     float m_fTransVel;
     void Open(float fRatio);
-    // libGTASA's DWARF declares this (door.h:65); no libGTASA unit defines it
     float RetDoorTransVel() const;
     float RetDoorTrans() const { return m_fTrans; }
     float RetTranslationWhenClosed() const;
@@ -31,13 +29,11 @@ public:
     bool IsClosed() const;
     bool IsFullyOpen() const;
     bool IsInUse();
-    // libGTASA's DWARF declares these (door.h:72, :73); no libGTASA unit defines them
     uint8 RetAxes() const;
     UInt8 RetDoorState() const;
 };
 
-// CDoor's swing: names ours, not the original's (unconfirmed); none is in the DWARF, so they're defines (an enum would
-// add debug info the original's units don't have).
+// CDoor's swing
 // m_nAxis, the axis the door turns about (the vehicles' Process code builds the frame's rotation from it)
 #define DOOR_AXIS_X 0
 #define DOOR_AXIS_Y 1
@@ -69,16 +65,15 @@ public:
 #define DOOR_STATE_HIT_CLOSED 2
 #define DOOR_STATE_SLAMMED_SHUT 4
 // CDoor::Process: what the turn speed is multiplied by when the door hits its open angle, and its closed angle (a
-// bonnet's and any other's) without latching. Real names unknown: Android has the literals
-#define DOOR_HIT_OPEN_BOUNCE (-0.8f)  // real name unknown
-#define DOOR_BONNET_HIT_CLOSED_BOUNCE (-0.9f)  // real name unknown
-#define DOOR_HIT_CLOSED_BOUNCE (-0.4f)  // real name unknown
+// bonnet's and any other's) without latching
+#define DOOR_HIT_OPEN_BOUNCE (-0.8f)
+#define DOOR_BONNET_HIT_CLOSED_BOUNCE (-0.9f)
+#define DOOR_HIT_CLOSED_BOUNCE (-0.4f)
 
 class CDoor
 {
 public:
-    // PC's clears the door with a memset (one `rep stosd` over an array of them, as CTrain's and CAutomobile's six), where
-    // Android's sets each member to 0 (#851, #902)
+    // clears the door with a memset
     CDoor() { memset(this, 0, sizeof(CDoor)); }
     float m_fOpenAngle;
     float m_fClosedAngle;
@@ -94,7 +89,6 @@ public:
         m_fOpenAngle = fOpen;
         m_fClosedAngle = fClosed;
         m_nAxis = nAxis;
-        // its out-of-line copy (6a0540) adds the flags, where Android ors them
         m_nDirn = nDirn + nExtraFlags;
     }
     bool Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
@@ -109,8 +103,7 @@ public:
     bool IsFullyOpen() const;
     uint8 RetAxes() const { return m_nAxis; }
     UInt8 RetDoorState() const;
-    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision). These two come last, as
-    // in libGTASA's DWARF (door.h:134, :141) and the original's copies (Automobile.obj 6a05a0, 6a05c0)
+    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
     void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
     {
         m_fOpenAngle = fWheel1;

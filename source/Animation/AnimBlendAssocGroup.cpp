@@ -26,7 +26,6 @@ CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
     DestroyAssociations();
 }
 
-// Compare two names case-blind, where a digit on one side matches any digit, or the end, on the other
 bool strcmpIgnoringDigits(const char *pStr1, const char *pStr2)
 {
     while (*pStr1 != '\0' || *pStr2 != '\0')
@@ -79,10 +78,6 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfoFromHashKey(pHierarchy->GetHashKey(), NULL);
         if (!pModelInfo)
         {
-            // counted on both paths (Android: once after the if), as libGTASA has it: its increment's row is line 0,
-            // the tail merge of two copies (r15c with Android's one copy gives it its own row) (aud23). Registers
-            // are allocated before cross-jumping merges the two copies; once after the if, the join's
-            // load/inc/store takes edi
             m_numAssociations++;
             continue;
         }
@@ -115,7 +110,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
         return;
     }
 
-    // tested here as well: the asm checks before calling it, and this call isn't inlined
+    // tested here as well
     if (m_aAssociationArray)
         DestroyAssociations();
 
@@ -210,9 +205,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
         else
         {
             m_aAssociationArray[i].SetAnimId(-1);
-            // the group set in each branch (Android: once after the if): registers are allocated before
-            // cross-jumping merges the two copies, and once after the if the else branch and the join swap
-            // eax/ecx/edx (the count gives the same code in each branch or after)
+            // the group set in each branch
             m_aAssociationArray[i].SetAnimGrp(m_grpId);
         }
 

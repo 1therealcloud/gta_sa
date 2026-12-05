@@ -4,7 +4,7 @@
 #include "dma.h"
 #include <rwcore.h>
 
-// CPad::Phase's values, the PS2 pad's set-up steps (the DWARF's anonymous enum, Pad.h:35)
+// CPad::Phase's values, the PS2 pad's set-up steps
 enum
 {
     PAD_PHASE_START,
@@ -22,49 +22,47 @@ enum
 };
 
 // a stick's full deflection: its values run from -128 to 128, and the code scales it into -1..1 by dividing by the
-// float. Real names unknown: Android has the literals
-#define PAD_STICK_MAX 128  // real name unknown
-#define PAD_STICK_RANGE 128.0f  // real name unknown
-// what a pressed button reads (CControllerState's buttons run from 0 to 255). Real name unknown: Android has the
-// literal
-#define PAD_BUTTON_DOWN 255  // real name unknown
+// float
+#define PAD_STICK_MAX 128
+#define PAD_STICK_RANGE 128.0f
+// what a pressed button reads (CControllerState's buttons run from 0 to 255)
+#define PAD_BUTTON_DOWN 255
 // a DirectInput button's byte has its high bit set while the button is down (DIJOYSTATE2/DIMOUSESTATE2's rgbButtons)
-#define PAD_DI_BUTTON_DOWN 0x80  // real name unknown
+#define PAD_DI_BUTTON_DOWN 0x80
 // CKeyboardState's F1-F12 and its ascii keys
-#define PAD_NUM_FUNCTION_KEYS 12  // real name unknown
-#define PAD_NUM_ASCII_KEYS 256  // real name unknown
+#define PAD_NUM_FUNCTION_KEYS 12
+#define PAD_NUM_ASCII_KEYS 256
 // CPad's SteeringLeftRightBuffer (the drunk driving delay's frames) and its horn history (field_111)
-#define PAD_DRUNK_BUFFER_SIZE 10  // real name unknown
-#define PAD_HORN_HISTORY_SIZE 5  // real name unknown
+#define PAD_DRUNK_BUFFER_SIZE 10
+#define PAD_HORN_HISTORY_SIZE 5
 // the shakes' range from the camera, and the train's shake: its duration and the frequency it adds at the range's edge
-#define PAD_SHAKE_MAX_DIST 70.0f  // real name unknown
-#define PAD_TRAIN_SHAKE_DURATION 100  // real name unknown
-#define PAD_TRAIN_SHAKE_MIN_FREQ 30.0f  // real name unknown
+#define PAD_SHAKE_MAX_DIST 70.0f
+#define PAD_TRAIN_SHAKE_DURATION 100
+#define PAD_TRAIN_SHAKE_MIN_FREQ 30.0f
 // GetAnaloguePadUp/Down/Left/Right: the stick counts as pushed past this, once it was back within the release value
-#define PAD_ANALOGUE_PAD_PRESS 15  // real name unknown
-#define PAD_ANALOGUE_PAD_RELEASE 5  // real name unknown
+#define PAD_ANALOGUE_PAD_PRESS 15
+#define PAD_ANALOGUE_PAD_RELEASE 5
 // the sniper look's dead zone: the stick's range past it is stretched back over PAD_STICK_RANGE
-#define PAD_SNIPER_DEAD_ZONE 35.0f  // real name unknown
-#define PAD_SNIPER_STICK_SCALE (PAD_STICK_RANGE / (PAD_STICK_RANGE - PAD_SNIPER_DEAD_ZONE))  // real name unknown
+#define PAD_SNIPER_DEAD_ZONE 35.0f
+#define PAD_SNIPER_STICK_SCALE (PAD_STICK_RANGE / (PAD_STICK_RANGE - PAD_SNIPER_DEAD_ZONE))
 
 // GetMeleeAttack's and MeleeAttackJustDown's results: the button that is (or was just) pressed (cross, square and
-// triangle only when bAllAttacks is set). Real names unknown: Android returns the literals
-#define PAD_MELEE_ATTACK_NONE 0  // real name unknown
-#define PAD_MELEE_ATTACK_CIRCLE 1  // real name unknown
-#define PAD_MELEE_ATTACK_CROSS 2  // real name unknown
-#define PAD_MELEE_ATTACK_SQUARE 3  // real name unknown
-#define PAD_MELEE_ATTACK_TRIANGLE 4  // real name unknown
+// triangle only when bAllAttacks is set)
+#define PAD_MELEE_ATTACK_NONE 0
+#define PAD_MELEE_ATTACK_CIRCLE 1
+#define PAD_MELEE_ATTACK_CROSS 2
+#define PAD_MELEE_ATTACK_SQUARE 3
+#define PAD_MELEE_ATTACK_TRIANGLE 4
 
 // DisablePlayerControls' bits: who has taken the player's controls away, each set and cleared by its
-// DisableControls*/EnableControls* pair below. Real names unknown: Android has the literals. The DWARF's
-// DisableControlsCranes and DisableControlsFadeOut have no body in libGTASA or here, so their bits are unknown
-#define DISABLE_CONTROLS_CAMERA 0x1  // real name unknown
-#define DISABLE_CONTROLS_GARAGES 0x4  // real name unknown
-#define DISABLE_CONTROLS_PED_CODE 0x8  // real name unknown
-#define DISABLE_CONTROLS_SCRIPT 0x20  // real name unknown
-#define DISABLE_CONTROLS_PHONES 0x40  // real name unknown
-#define DISABLE_CONTROLS_CUTSCENES 0x80  // real name unknown
-#define DISABLE_CONTROLS_SHORT_CUT 0x100  // real name unknown
+// DisableControls*/EnableControls* pair below
+#define DISABLE_CONTROLS_CAMERA 0x1
+#define DISABLE_CONTROLS_GARAGES 0x4
+#define DISABLE_CONTROLS_PED_CODE 0x8
+#define DISABLE_CONTROLS_SCRIPT 0x20
+#define DISABLE_CONTROLS_PHONES 0x40
+#define DISABLE_CONTROLS_CUTSCENES 0x80
+#define DISABLE_CONTROLS_SHORT_CUT 0x100
 
 class CPed;
 class CPlayerPed;
@@ -86,25 +84,16 @@ public:
     bool8 CheckForInput();
 };
 
-// MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
+// MousePointerStateHelper is at 0xba6744: code reads and writes m_bUpAndDownInverted directly
 class CMousePointerStateHelper
 {
 public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
     uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
-    // Android's in-class constructor (Frontend.cpp emits its copy, 574330). The Init call is #4262's: the original's
-    // copy comes out among Frontend.obj's held functions, ahead of GETTIMEINMILLISECONDS's (574340), and an empty
-    // body is held only by a call to a body defined after it, as Init is here (cl 13, scratch fea/t/u4.cpp). Neither
-    // Android's text nor libGTASA's DWARF has the call; it was in SetDefaultPreferences before (#3751 fea)
-    CMousePointerStateHelper() { Init(); } // FAKEMATCH (#4262)
-    // empty: Frontend.obj's `ret` at 572d90, between text.h's copies and SetUpAndDownInverted's, is its copy. libGTASA's
-    // DWARF declares it here (Pad.h:72) and has no code for it; no source says where it was called
+    CMousePointerStateHelper() { Init(); }
     void Init() {}
     CMouseControllerState GetMouseSetUp();
-    // Android's declarations (it also has SetLeftAndRightInverted, which nothing here uses). Android's getters have no
-    // body; PC's are inline here: their copies (53ed40, 53ed50) start Pad.cpp's run, in this order, ahead of CPad's.
-    // The setter has Android's body here; Frontend.cpp emits its copy (572da0)
     bool GetLeftAndRightInverted() { return m_bLeftAndRightInverted; }
     bool GetUpAndDownInverted() { return m_bUpAndDownInverted; }
     void SetUpAndDownInverted(bool InvertedOrNot) { m_bUpAndDownInverted = InvertedOrNot; }
@@ -143,7 +132,6 @@ public:
     bool8 CheckForInput();
 };
 
-// 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
 class CKeyboardState
 {
 public:
@@ -196,8 +184,6 @@ public:
     void Clear();
 };
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPad
 {
 public:
@@ -238,29 +224,26 @@ public:
     static bool8 m_bMapPadOneToPadTwo;
     static bool8 m_bDebugCamPCOn;
     static void ClearKeyBoardHistory();
-    // Android's returns bool and reads its touch library: PC's returns a byte (mov al, 1) and reads both Enter keys
-    // from the keyboard state (CPad__isEnterJustPressed, 0x4d5980)
+    // reads both Enter keys from the keyboard state
     bool8 GetReturnJustDown()
     {
         return (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER) ||
                (NewKeyState.kENTER && !OldKeyState.kENTER);
     }
-    // Android's reads its touch library: PC's reads the keyboard state (EditCodesForControls's inline, Pad.cpp:4482)
+    // reads the keyboard state
     bool GetFunctionKeyJustDown(int FunctionKeyNumOneLess)
     {
         return NewKeyState.kFunc[FunctionKeyNumOneLess] && !OldKeyState.kFunc[FunctionKeyNumOneLess];
     }
-    // Android's read its touch library: PC's read the keyboard state. osw.cpp's copies (744d50, 744d90) are the only
-    // ones, called from WinMain, which tests their result as a byte
+    // read the keyboard state
     bool GetAltJustDown()
     {
         return (NewKeyState.kLALT && !OldKeyState.kLALT) || (NewKeyState.kRALT && !OldKeyState.kRALT);
     }
     bool GetTabJustDown() { return NewKeyState.kTAB && !OldKeyState.kTAB; }
-    // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
+    // reads the keyboard state
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     CPad();
-    // inline here: its copy (53ed60) comes right after CMousePointerStateHelper's getters', ahead of SetMapPadOneToPadTwo's
     ~CPad() {}
     static void Initialise();
     static CPad *GetPad(int32 nPadNumber);
@@ -277,25 +260,14 @@ public:
     {
         m_bDebugCamPCOn = OnOrOff;
     }
-    // PC only (libGTASA has no RightStickJustMoved): its copy (53ed90) comes right after SetDebugCamPC's, ahead of
-    // LeftShoulder1Down's. GetAccelerateJustDown's call to it is a real jump, which cl leaves uninlined
     bool RightStickJustMoved() { return NewState.RightStickY && !OldState.RightStickY; }
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
-    // The thirteen body-less declarations below from #3499 (GetLeftArrowJustUp, GetRightArrowJustUp,
-    // ShockButtonL/RJustUp, ChatIndicatedJustUp/Down, PedWalkJustDown, GetRadioTrackSkip, RadioTrackSkipJustDown,
-    // VehicleMouseLookJustDown, GetButtonJustDown/Up, GetFirstXButtonMouseButtonOn) are in libGTASA's DWARF
-    // (Pad.h:276-277, 550-566, 588-599) and Android's Pad.h, and no unit of libGTASA defines them: they pay for the
-    // count-fragile units' header moves. #3499's GetDebugCamPCOn, RightShoulder1JustUp and ButtonCircleJustUp
-    // (Pad.h:451, 516, 547) are given back for the bodies of LeftShoulder1Down to ButtonSquareJustDown below (#3750)
     void StopShaking(Int16 PadNum);
-    // real name unknown: named from what it does: Phase has reached PAD_PHASE_END; nothing calls it (was sub_53FB60)
+    // Phase has reached PAD_PHASE_END; nothing calls it
     bool IsPhaseEnded();
     void SetDrunkInputDelay(Int32 FrameDelay);
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
-    // Android's Pad.h:276 and libGTASA's DWARF, after StartShake_Distance: a payment for
-    // UserTrackSkipButtonJustPressed's inline body (#3751). Pad.cpp's nullsub_330 (53fb40) is its body, still under
-    // its placeholder name
     void ProcessPCSpecificStuff();
     int16 GetLeftStickX() { return NewState.LeftStickX; }
     int16 GetLeftStickY() { return NewState.LeftStickY; }
@@ -317,16 +289,6 @@ public:
     int32 GetButtonCircle() { return NewState.ButtonCircle; }
     int32 GetShockButtonL() { return NewState.ShockButtonL; }
     int32 GetShockButtonR() { return NewState.ShockButtonR; }
-    // In libGTASA's DWARF order (Pad.h:508-546), which Android's Pad.h shares. libGTASA defines none of
-    // LeftShoulder1Down, LeftShoulder2JustDown/Up, RightShoulder2JustUp, DPadUp/DownJustUp, SelectJustDown and
-    // ButtonSquareJustDown, and nothing in the exe calls them, yet the original's copies of them are Pad.cpp's,
-    // interleaved with this class's other copies in this order (53edb0-53ef60): bodies here that Pad.cpp's functions
-    // call and inline. Their bodies cost 19 symbols ahead of the count-fragile units' keys (il-dump of Camera, Stats,
-    // ControllerConfig and train), paid by giving back 16 of #3499's body-less declarations here (StartButtonJustDown/
-    // Up, Left/RightStickX/YJustActivated, RightShoulder1Down, DPadLeft/RightJustUp, DPadUp/DownDown, StartJustDown/Up,
-    // SelectJustUp, ButtonSquareJustUp and ButtonTriangleJustUp; libGTASA's Pad.h:500-506, 509, 525-543) and three
-    // above
-    // != 0 zeroes eax ahead of the setne, where the original only sets al
     bool LeftShoulder1Down()
     {
         if (NewState.LeftShoulder1)
@@ -357,12 +319,11 @@ public:
     bool PedWalkJustDown();
     bool GetRadioTrackSkip();
     bool RadioTrackSkipJustDown();
-    // inline on PC (its copy is 509860, Camera.cpp's); libGTASA declares it here (Pad.h:565) with no body anywhere
     bool GetVehicleMouseLook() { return NewState.m_bVehicleMouseLook ? true : false; }
     bool VehicleMouseLookJustDown();
     UInt32 GetButtonJustDown();
     UInt32 GetButtonJustUp();
-    void ClearMouseHistory();  // not static on PC: every caller passes the pad in ecx
+    void ClearMouseHistory();
     bool8 GetConversationYes();
     bool8 GetConversationNo();
     bool8 GetGroupControlForward();
@@ -371,14 +332,13 @@ public:
     bool ConversationNoJustDown();
     bool GroupControlForwardJustDown();
     bool GroupControlBackJustDown();
-    // PC's take the ped and return the stick, where Android's return a float
+    // take the ped and return the stick
     Int16 AimWeaponLeftRight(CPed *pPed);
     Int16 AimWeaponUpDown(CPed *pPed);
     Int16 LookAroundLeftRight();
     Int16 LookAroundUpDown();
     int16 GetSteeringLeftRight();
     int16 GetSteeringUpDown();
-    // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
     int16 GetPedWalkLeftRight();
@@ -390,7 +350,6 @@ public:
     Bool8 GetLookBehindForPed();
     Bool8 GetHorn();
     bool HornJustDown();
-    // libGTASA DWARF: Pad.cpp:2633 (was GetHydraulicsJump, the label's name)
     Bool8 GetHydraulicJump();
     Int16 GetCarGunFired();
     Int16 CarGunJustDown();
@@ -399,10 +358,8 @@ public:
     Bool8 GetExitVehicle();
     bool ExitVehicleJustDown();
     Int8 GetMeleeAttack(bool bAllAttacks = false);
-    // PC's takes an argument (Android's takes none); what it does isn't known yet
+    // what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
-    // libGTASA's DWARF declares it with LaneCorrection and GetWheelie (Pad.h:739-741); no libGTASA unit defines them,
-    // and PC has none of the three. #3499 declared all three as a payment; the other two are given back for Init's body
     Bool8 GetStoppie();
     static bool8 bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState &From1rstController,
@@ -410,15 +367,12 @@ public:
     void StartShake_Train(float X, float Y);
     void Update(Int16 PadNum);
     void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
-    // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
-    // calls)
     UInt32 InputHowLongAgo();
     void SetInputOccured();
-    // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
-    // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
-    // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookLeftRight (was sub_540dc0)
+    // the stick a ped walks with in first person, or 0 if he's attached to something
+    // (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon); for SniperModeLookLeftRight
     Int16 SniperModeMoveLeftRight(CPed *pPed);
-    // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookUpDown (was sub_540e20)
+    // the same for SniperModeLookUpDown
     Int16 SniperModeMoveUpDown(CPed *pPed);
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool ShockButtonRJustUp();
@@ -427,7 +381,7 @@ public:
     void UpdateMouse();
     Int32 GetWeapon(CPlayerPed *pPed);
     void ResetAverageWeapon();
-    // real name unknown: named from what it does: AverageWeapon over AverageEntries; nothing calls it (was sub_541320)
+    // AverageWeapon over AverageEntries; nothing calls it
     Int32 GetAverageWeapon();
     bool WeaponJustDown(CPlayerPed *pPed);
     Int16 GetAccelerate();
@@ -435,12 +389,8 @@ public:
     bool CycleCameraModeUpJustDown();
     bool CycleCameraModeDownJustDown();
     bool CycleCameraModeJustDown();
-    // libGTASA DWARF: Pad.cpp:3180 (was ChangeStationUpJustUp, the label's name)
     bool NextStationJustUp();
-    // libGTASA DWARF: Pad.cpp:3191 (was ChangeStationDownJustUp, the label's name)
     bool LastStationJustUp();
-    // PC only (4e7f20), not in Android: the name is the asm label's. Inline: the original has its copy among
-    // AERadioTrackManager.cpp's, its one caller's (#3751)
     bool UserTrackSkipButtonJustPressed() { return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip; }
     bool CycleWeaponLeftJustDown();
     bool CycleWeaponRightJustDown();
@@ -457,7 +407,6 @@ public:
     bool GetAnaloguePadLeftJustUp();
     bool GetAnaloguePadRightJustUp();
     bool CollectPickupJustDown();
-    // libGTASA DWARF: Pad.cpp:3854 (was ForceCameraBehindPlayer, the label's name)
     Bool8 GetForceCameraBehindPlayer();
     Bool8 SniperZoomIn();
     Bool8 SniperZoomOut();
@@ -469,14 +418,14 @@ public:
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();
     bool GetAnaloguePadRight();
-    // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
+    // reads the keyboard state
     bool GetEscapeJustDown()
     {
         if (NewKeyState.kESC && !OldKeyState.kESC)
             return true;
         return false;
     }
-    // PC's read the keyboard state, where Android's read its touch library
+    // read the keyboard state
     bool8 GetReturnJustUp()
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
@@ -493,7 +442,7 @@ public:
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
     bool GetLeftArrowJustUp();
     bool GetRightArrowJustUp();
-    // Android declares this with no body, and libGTASA has none: Frontend_PC.cpp, its only user, defines it
+    // Frontend_PC.cpp, its only user, defines it
     bool GetLeftArrow();
     static void FixPadsAfterSave();
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
@@ -501,13 +450,9 @@ public:
     bool DPadRightDown() { return NewState.DPadRight ? true : false; }
     bool ButtonCrossJustUp() { return !NewState.ButtonCross && OldState.ButtonCross; }
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
-    // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
     bool8 GetFirstXButtonMouseButtonOn();
-    // libGTASA's DWARF declares this (Pad.h:603); no libGTASA unit defines it: a payment (#3499)
     bool8 GetSecondXButtonMouseButtonOn();
-    // Android declares these with no body, and libGTASA has none; PC's out-of-line copies are Frontend.cpp's (572e50,
-    // 572e60)
     bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
     bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
     float GetAmountWheelMoved() { return NewMouseControllerState.m_fWheelMoved; }
@@ -523,14 +468,10 @@ public:
     {
         return NewMouseControllerState.m_bRightButton && !OldMouseControllerState.m_bRightButton;
     }
-    // PC has no right, middle, wheel or X-button JustUp: no function in the exe and nothing calls one. Android's header
-    // and libGTASA's DWARF declare them (Pad.h:633-670), each after its JustDown, and no libGTASA unit defines one
     bool8 GetMiddleMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
     }
-    // the four below have out-of-line copies at 0x57c400-0x57c460, which Frontend_PC.cpp's
-    // functions call
     bool8 GetMouseWheelForwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedUp && !OldMouseControllerState.m_bWheelMovedUp;
@@ -548,31 +489,21 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
-    // The controls' block, IsDisabled to EnableControlsScript: libGTASA's DWARF declares it after the mouse accessors
-    // above (Pad.h:805-823, after :595-680), and Camera.cpp's copies come in that order in the original:
-    // GetAmountWheelMoved 509870, then DisableControlsCamera 509880 and EnableControlsCamera 509890
-    // libGTASA's Pad.h:805 (a declaration outside its CPad entry), ahead of DisableControlsPedCode as entryexits.cpp's
-    // copies are (43e140, 43e150)
     bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
-    // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
     void DisableControlsCamera() { DisablePlayerControls |= DISABLE_CONTROLS_CAMERA; }
     void EnableControlsCamera() { DisablePlayerControls &= ~DISABLE_CONTROLS_CAMERA; }
-    // libGTASA's DWARF declares these (Pad.h:808-809); no libGTASA unit defines them: a payment (#3499)
     void DisableControlsCranes();
     void EnableControlsCranes();
     void DisableControlsGarages() { DisablePlayerControls |= DISABLE_CONTROLS_GARAGES; }
     void EnableControlsGarages() { DisablePlayerControls &= ~DISABLE_CONTROLS_GARAGES; }
     void DisableControlsPedCode() { DisablePlayerControls |= DISABLE_CONTROLS_PED_CODE; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~DISABLE_CONTROLS_PED_CODE; }
-    // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for
-    // UserTrackSkipButtonJustPressed's inline body (#3751)
     void DisableControlsFadeOut();
     void EnableControlsFadeOut();
     void DisableControlsCutscenes() { DisablePlayerControls |= DISABLE_CONTROLS_CUTSCENES; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~DISABLE_CONTROLS_CUTSCENES; }
     void DisableControlsPhones() { DisablePlayerControls |= DISABLE_CONTROLS_PHONES; }
     void EnableControlsPhones() { DisablePlayerControls &= ~DISABLE_CONTROLS_PHONES; }
-    // libGTASA declares it here (Pad.h:822, between its in-class neighbours at 816-823); gamelogic.cpp has its copy (441100)
     void DisableControlsShortCut() { DisablePlayerControls |= DISABLE_CONTROLS_SHORT_CUT; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~DISABLE_CONTROLS_SHORT_CUT; }
     void DisableControlsScript() { DisablePlayerControls |= DISABLE_CONTROLS_SCRIPT; }

@@ -1,6 +1,7 @@
 #include "gui.h"
 #include "guibase.h"
 #include "cmdprocs.h"
+#include "clientconfig.h"
 #include "netapi.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../Renderer/font.h"
@@ -34,9 +35,13 @@ void GuiInitialise()
     AddFontResourceExA("gtaweap3.ttf", FR_PRIVATE, nullptr);
     AddFontResourceExA("sampaux3.ttf", FR_PRIVATE, nullptr);
 
+    ClientConfigInitialise();
+    char chatLog[MAX_PATH];
+    snprintf(chatLog, sizeof(chatLog), "%s\\chatlog.txt", ClientGetDataDirectory());
+
     s_fontScreenWidth = GuiScreenWidth();
     pDefaultFont = new CFontRender;
-    pChatWindow = new CChatWindow(pDefaultFont, "chatlog.txt");
+    pChatWindow = new CChatWindow(pDefaultFont, chatLog);
     pCmdWindow = new CCmdWindow;
     pDialog = new CDialog;
     pScoreBoard = new CScoreBoard;

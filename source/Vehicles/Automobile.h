@@ -11,36 +11,32 @@
 class CFire;
 class CPtrList;
 
-// 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
+// what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
 class CVehicleModelInfo;
 
 static const float BILLS_EXTENSION_LIMIT = 1.0f;
 
 // the rhino's suspension lines: the four wheels' and its tracks' eight road wheels (CDoor::GetExtraWheelPositions, four
-// a side), so its col model's line count and the col points and ratios kept for them. Real name unknown: Android has
-// the literal
-#define RHINO_NUM_SUSPENSION_LINES 12  // real name unknown
-// CAutomobile::BouncingPanels' size. Real name unknown: Android has the literal
-#define NUM_BOUNCING_PANELS 3  // real name unknown
-// a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
-// unknown: Android has the literal
-#define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// a side), so its col model's line count and the col points and ratios kept for them
+#define RHINO_NUM_SUSPENSION_LINES 12
+// CAutomobile::BouncingPanels' size
+#define NUM_BOUNCING_PANELS 3
+// a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it
+#define NITRO_INFINITE_BOOSTS 101
 // ProcessControl's nCarFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): extra grip and
 // drive force (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind),
-// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names
-// unknown: Android has the literals
-#define PROCCONT_EXTRA_GRIP 1  // real name unknown
-#define PROCCONT_MORE_GRIP 2  // real name unknown
-#define PROCCONT_SOFT_GROUND 8  // real name unknown
-#define PROCCONT_TAXI_BOOST 0x10  // real name unknown
+// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names unknown
+#define PROCCONT_EXTRA_GRIP 1
+#define PROCCONT_MORE_GRIP 2
+#define PROCCONT_SOFT_GROUND 8
+#define PROCCONT_TAXI_BOOST 0x10
 // UpdateWheelMatrix's nOptionFlags, the parts of a wheel's matrix it skips: the suspension's tilt, the steering, and a
-// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown: Android has the
-// literals
-#define WHEELMATRIX_NO_TILT 1  // real name unknown
-#define WHEELMATRIX_NO_STEER 2  // real name unknown
-#define WHEELMATRIX_NO_HOVER_TILT 4  // real name unknown
-#define WHEELMATRIX_NO_HOVER_SPRAY 8  // real name unknown
+// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown
+#define WHEELMATRIX_NO_TILT 1
+#define WHEELMATRIX_NO_STEER 2
+#define WHEELMATRIX_NO_HOVER_TILT 4
+#define WHEELMATRIX_NO_HOVER_SPRAY 8
 
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
 
@@ -114,7 +110,7 @@ public:
     UInt8 m_nDriveWheelsOnGround;  // 0x961
     UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x962
     float m_fGasPedalAudioRevs;  // 0x964
-    uint32 m_aWheelState[MAX_WHEELS];  // 0x968: tWheelState, not declared yet
+    uint32 m_aWheelState[MAX_WHEELS];
     FxSystem_c *m_pFxSysNitro1;  // 0x978
     FxSystem_c *m_pFxSysNitro2;  // 0x97c
     UInt8 m_HarvesterTimer;  // 0x980
@@ -123,24 +119,22 @@ protected:
     float m_heliDustRatio;  // 0x984
 public:
     CAutomobile(int, UInt8, UInt8);
-    // the virtuals are in the order of _ZTV11CAutomobile, but for GetNumContactWheels and GetHeightAboveRoad, which come
-    // ahead of the door virtuals in libGTASA's DWARF order (:180, :194, :234-354) and in the original's copies of their
-    // in-class bodies (6a62a0-6a6500); both override CVehicle's, so their slots don't move
-    virtual ~CAutomobile();  // vtable 0
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void ProcessControl();  // vtable 10
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
-    virtual void ProcessControlCollisionCheck(bool bDoMovement);  // vtable 23
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
-    virtual bool IsComponentPresent(int32 component) const;  // vtable 26
-    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
-    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
-    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);  // vtable 27
-    virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;  // vtable 30
+    // both override CVehicle's, so their slots don't move
+    virtual ~CAutomobile();
+    virtual void SetModelIndex(uint32 index);
+    virtual void ProcessControl();
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void PreRender();
+    virtual void Render();
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual void ProcessControlCollisionCheck(bool bDoMovement);
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn);
+    virtual bool IsComponentPresent(int32 component) const;
+    virtual int GetNumContactWheels() { return nNoOfContactWheels; }
+    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }
+    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);
+    virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const
     {
         float f = 0.0f;
@@ -163,11 +157,10 @@ public:
             break;
         }
         return f;
-    }  // vtable 29
-    virtual bool IsDoorReady(eDoors DoorID) const;  // vtable 32
+    }
+    virtual bool IsDoorReady(eDoors DoorID) const;
     virtual bool IsDoorReady(uint32 iDoorIndex) const
     {
-        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 297's `return b;`, at the switch's depth):
         // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
         bool b = false;
         switch (iDoorIndex)
@@ -189,8 +182,8 @@ public:
             break;
         }
         return b;
-    }  // vtable 31
-    virtual bool IsDoorFullyOpen(eDoors DoorID) const;  // vtable 34
+    }
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const;
     virtual bool IsDoorFullyOpen(uint32 iDoorIndex) const
     {
         bool b = false;
@@ -213,8 +206,8 @@ public:
             break;
         }
         return b;
-    }  // vtable 33
-    virtual bool IsDoorClosed(eDoors DoorID) const;  // vtable 36
+    }
+    virtual bool IsDoorClosed(eDoors DoorID) const;
     virtual bool IsDoorClosed(uint32 iDoorIndex) const
     {
         bool b = false;
@@ -237,11 +230,10 @@ public:
             break;
         }
         return b;
-    }  // vtable 35
-    virtual bool IsDoorMissing(eDoors DoorID) const;  // vtable 38
+    }
+    virtual bool IsDoorMissing(eDoors DoorID) const;
     virtual bool IsDoorMissing(uint32 iDoorIndex) const
     {
-        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 378's `return b;`, at the switch's depth):
         // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
         bool b = false;
         switch (iDoorIndex)
@@ -263,35 +255,33 @@ public:
             break;
         }
         return b;
-    }  // vtable 37
-    virtual bool IsOpenTopCar() const;  // vtable 39
-    virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
+    }
+    virtual bool IsOpenTopCar() const;
+    virtual void RemoveRefsToVehicle(CEntity *pEntity);
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
     virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion,
-                                           bool bMakeSound);  // vtable 42
-    virtual bool SetUpWheelColModel(CColModel *pColModel);  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);  // vtable 44
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
-    virtual void SetupSuspensionLines();  // vtable 48
-    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset);  // vtable 49
-    virtual void Fix();  // vtable 50
-    virtual void SetupDamageAfterLoad();  // vtable 51
-    virtual void DoBurstAndSoftGroundRatios();  // vtable 52
-    virtual void PlayCarHorn();  // vtable 54
+                                           bool bMakeSound);
+    virtual bool SetUpWheelColModel(CColModel *pColModel);
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);
+    virtual void SetupSuspensionLines();
+    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset);
+    virtual void Fix();
+    virtual void SetupDamageAfterLoad();
+    virtual void DoBurstAndSoftGroundRatios();
+    virtual void PlayCarHorn();
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);  // vtable 61
-    virtual bool BreakTowLink();  // vtable 62
-    virtual float FindWheelWidth(bool bRear);  // vtable 63
-    virtual bool Save() { return false; }  // vtable 64; savegames removed
-    virtual bool Load() { return false; }  // vtable 65; savegames removed
-    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
-    virtual void ResetSuspension();  // vtable 67
-    virtual void ProcessFlyingCarStuff();  // vtable 68
-    virtual void DoHoverSuspensionRatios();  // vtable 69
-    virtual void ProcessSuspension();  // vtable 70
+                               CVector *pVecDamageNormal, eWeaponType weaponType);
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);
+    virtual bool BreakTowLink();
+    virtual float FindWheelWidth(bool bRear);
+    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual void ResetSuspension();
+    virtual void ProcessFlyingCarStuff();
+    virtual void DoHoverSuspensionRatios();
+    virtual void ProcessSuspension();
     void PlaceOnRoadProperly();
     void ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
                              CVector *aWheelOffsets, float fAdhesiveScalar, float fDriveForce, float fFrictionForce,

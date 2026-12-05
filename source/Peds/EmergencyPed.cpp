@@ -5,7 +5,7 @@
 // PC-only stub with no name or use in any source (was FAKEMATCH #2919; closed as unimprovable, maintainer 2026-11-19)
 // EmptyEmergencyPedFunction is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyEmergencyPedFunction() // real name unknown: an empty function nothing calls (was sub_5DE330)
+void EmptyEmergencyPedFunction()  // an empty function nothing calls
 {
 }
 

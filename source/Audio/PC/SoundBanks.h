@@ -1,6 +1,5 @@
 #pragma once
 
-// from the DWARF (Audio/PC/SoundBanks.h:4)
 enum SoundBanks
 {
     SND_BANK_FEET_GENERIC,

@@ -1,4 +1,4 @@
-// Partial: from the DWARF; declarations are added as decompiled units need them.
+// partial: declarations are added as decompiled units need them
 #pragma once
 
 #include "AEBasicDefinitions.h"
@@ -6,8 +6,7 @@
 
 class CVehicle;
 
-// AEAudioUtility.cpp's timer state (names invented there: Android asks its OS layer for the time); LARGE_INTEGER by
-// its tag, so the header needs no <windows.h>
+// AEAudioUtility.cpp's timer state; LARGE_INTEGER by its tag, so the header needs no <windows.h>
 extern union _LARGE_INTEGER Frequency;
 extern uint64 StartTimeInMilliseconds;
 

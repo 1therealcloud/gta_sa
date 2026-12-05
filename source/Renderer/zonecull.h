@@ -3,8 +3,7 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-// The attribute zones' flags (cull.ipl's flags column), as Android's zonecull.h names them after the accessors and code
-// that test them (0x20 has no user we know of). Real names unknown: Android's names are its own
+// the attribute zones' flags (cull.ipl's flags column); 0x20 has no known user
 #define ATTRZONE_CAMCLOSEIN 0x1
 #define ATTRZONE_STAIRS 0x2
 #define ATTRZONE_1STPERSON 0x4
@@ -21,12 +20,12 @@
 #define ATTRZONE_EXTRAAIRRESISTANCE 0x4000
 #define ATTRZONE_FEWERCARS 0x8000
 
-// CCullZones' zone arrays. Real names unknown: Android has the literals
-#define NUM_ATTRIBUTE_ZONES 1300  // real name unknown
-#define NUM_TUNNEL_ATTRIBUTE_ZONES 40  // real name unknown
-#define NUM_MIRROR_ATTRIBUTE_ZONES 72  // real name unknown
+// CCullZones' zone arrays
+#define NUM_ATTRIBUTE_ZONES 1300
+#define NUM_TUNNEL_ATTRIBUTE_ZONES 40
+#define NUM_MIRROR_ATTRIBUTE_ZONES 72
 // CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an Int8 each. Real name unknown
-#define MIRROR_NORMAL_SCALE 100.0f  // real name unknown
+#define MIRROR_NORMAL_SCALE 100.0f
 
 class CZoneDef
 {
@@ -52,8 +51,7 @@ public:
     Int16 Flags;  // 0x10
 };
 
-// The DWARF's anonymous enum (zonecull.h:77), as Android's zonecull.h has it: CMirrorAttributeZone::Flags' and
-// CMirrors::MirrorFlags' bits
+// CMirrorAttributeZone::Flags' and CMirrors::MirrorFlags' bits
 enum
 {
     MIRROR_FLAGS_NONE,

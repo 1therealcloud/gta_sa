@@ -58,7 +58,6 @@ public:
     void Enable();
     void Disable();
     void SetSmoothFadeLimit(int nSmoothFades) { m_nSmoothFades = nSmoothFades; }
-    // libGTASA's DWARF declares this (AESmoothFadeThread.h:88); no libGTASA unit defines it
     uint64 GetTimeInMilliseconds();
 
 private:

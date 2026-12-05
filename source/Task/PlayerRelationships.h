@@ -9,8 +9,8 @@ class CPed;
 #define MAX_PLAYER_RELATIONSHIPS 16
 // RecordRelationshipWithPlayer's record types: a ped killing or following the player, and one fleeing the player (the
 // original asks IsKillPedTask for both). Real names unknown: Android has the literals
-#define PLAYER_RELATIONSHIP_KILL_OR_FOLLOW 3  // real name unknown
-#define PLAYER_RELATIONSHIP_FLEE 7  // real name unknown
+#define PLAYER_RELATIONSHIP_KILL_OR_FOLLOW 3
+#define PLAYER_RELATIONSHIP_FLEE 7
 
 class CPlayerRelationshipRecord
 {

@@ -13,7 +13,7 @@
 
 // the bytes of a pixel in the screen grab JPegCompressScreen hands libjpeg and in gJPegScanline: the game's libjpeg
 // is built with RGB_PIXELSIZE 4 (thirdparty/patches/jpeg-6b/jmorecfg.h.patch), which jpeglib.h here doesn't declare
-#define JPEG_BYTES_PER_PIXEL 4  // real name unknown
+#define JPEG_BYTES_PER_PIXEL 4
 
 extern char **g_tmp_buffer;
 extern unsigned int g_tmp_buffer_size;

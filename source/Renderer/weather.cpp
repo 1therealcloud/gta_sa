@@ -30,18 +30,12 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 
-// Names ours, not the original's (unconfirmed)
 #define WEATHER_LIST_LENGTH 64  // a region's weather list: one entry per game hour, so a cycle of 64 hours
-#define NUM_RAIN_STREAKS 32  // Android's has 128
+#define NUM_RAIN_STREAKS 32
 
 float Windyness[WEATHER_LAST] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f,
                        0.4f, 0.0f,  0.3f, 0.7f, 1.0f, 0.0f,  0.3f, 1.5f, 0.0f, 0.0f, 0.0f};
 
-// Android's definitions (its 42-84), in the order the original's .bss (c812a8-c81410) needs. Under the precompiled
-// header the plain ones come out last defined first (TrafficLightsBrightness at c812a8 to OldWeatherType at c81320),
-// then those with a zero initialiser in definition order (Rain at c81324 to Earthquake at c81340: class K, #3296),
-// then the header constants and the constructed ones (m_WeatherAudioEntity, WindDir, TwisterPos). Rain and AddRain's
-// pPrevRain lead the zero-initialised run, where Android has Rain after InTunnelness and pPrevRain at AddRain
 CAEWeatherAudioEntity CWeather::m_WeatherAudioEntity;
 Int16 CWeather::OldWeatherType;
 Int16 CWeather::NewWeatherType;
@@ -80,7 +74,7 @@ UInt32 CWeather::LightningFlashLastChange;
 Int32 CWeather::LightningStartX;
 Int32 CWeather::LightningStartY;
 Int32 CWeather::CurrentRainParticleStrength;
-// unread on PC, but the original has them: TwisterIndex at c8133c, TwisterPos at c813ec (libGTASA's weather.cpp:79-80)
+// unread
 CVector CWeather::TwisterPos[3];
 Int32 CWeather::TwisterIndex = 0;
 float CWeather::Earthquake = 0.0f;
@@ -288,8 +282,6 @@ void CWeather::Update()
     if (NewWeatherType == WEATHER_FOGGY_SF || NewWeatherType == WEATHER_SANDSTORM_DESERT)
         Foggyness += InterpolationValue;
 
-    // PC writes the 0.0f arm first, as for CloudCoverage above (Android tests it the other way round): cl keeps an
-    // if/else's arms in source order, and the original falls into the 0.0f store
     if (!IsFoggy(OldWeatherType))
         Foggyness_SF = 0.0f;
     else
@@ -443,11 +435,7 @@ void CWeather::Update()
     WindDir.y = WindClipped * 0.7f;
     WindDir.z = 0.0f;
 
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares VarIndex Int32 (line 794); the original reduces `(VarIndex + n) % NUM_WIND_VARIATIONS` with a plain
-    // `and 0xf`, an unsigned remainder, where an Int32 gives cl's signed one (`and 0x8000000f; jns; dec; or -16; inc`,
-    // the form this function uses for its signed `% 64` earlier) and is 793 bytes off
+    // the remainder is unsigned (VarIndex is unsigned)
     UInt32 VarIndex;
     float VarInterp, Erratic;
 
@@ -505,11 +493,7 @@ void CWeather::Update()
 
     AddRain();
 
-    // (rvs) libGTASA's bPlayerInAir (DWARF 856) is set when the player is climbing, as PC's code has it: under r15c
-    // this text gives libGTASA's instructions (the cbz at 858:2, the `&&` leading the second line at the if's column;
-    // the select at 858:82, one column left of ours, `)==`) and its location list (const 0 for 0x34 bytes from the
-    // first call, then const 1). Was an RV note (aud7; maintainer 2026-11-20, #3296) that took the select's register
-    // for the local, so read the local as its negation
+    // bPlayerInAir is set when the player is climbing
     bool bPlayerInAir = false;
     if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()
     && FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)
@@ -608,10 +592,6 @@ void CWeather::AddSandStormParticles()
     RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
     RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
 
-    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2933).
-    // The bare braces give vel libGTASA's block scope (DWARF 1110); there the block is the arm of a mobile settings
-    // test (row 1102, the Pos statements two tabs in) that PC doesn't have. The alternative, vel at function level,
-    // gives the same bytes.
     {
         Pos = RoughPos;
         Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
@@ -669,8 +649,6 @@ void CWeather::AddRain()
 
     if (Rain > 0.1f || rainAlpha != 0.0f)
     {
-        // RV: libGTASA declares unused CRGBA dummyCol (DWARF line 1208); declared, it calls PC's out-of-line
-        // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
         const int32 NumOfRainDrop = Rain * 5.0f;
         const float range = MAX(40.0f, Rain * 10.0f);
         const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
@@ -708,9 +686,7 @@ void CWeather::AddRain()
                     SplashPos = Pos;
                     SplashPos.x += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
                     SplashPos.y += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
-                    // Two arms that compile the same: the `test al, 1` left with no jump is a branch the cross-jumper
-                    // removed after register allocation (`merge hoisted` of the two calls, then `merge sunk` of the jump),
-                    // so the original tested the bit too; Android keeps only the bare GetRandomNumber() call
+                    // two arms that compile the same
                     if (CGeneral::GetRandomNumber() & 1)
                         g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT,
                                                         FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
@@ -838,7 +814,7 @@ void CWeather::RenderRainStreaks()
         TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
 
         CVector ShiftRandom;
-        float fDropRandom = 0.2f;  // unused (libGTASA's DWARF declares it, its location list 0.2f from here on)
+        float fDropRandom = 0.2f;  // unused
         ShiftRandom.x = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.y = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);

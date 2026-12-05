@@ -29,8 +29,6 @@ bool CLoadingScreen::m_bFadeInNextSplashFromBlack;
 bool CLoadingScreen::m_bLegalScreen;
 bool CLoadingScreen::m_bFading;
 volatile bool CLoadingScreen::m_bForceShutdown;
-// The labels have m_bPaused and m_bWantToPause the other way round. Android's declaration order and what Continue does
-// with the two say it's these.
 volatile bool CLoadingScreen::m_bPaused;
 volatile bool CLoadingScreen::m_bWantToPause;
 volatile bool CLoadingScreen::m_bActive;
@@ -59,10 +57,6 @@ void CLoadingScreen::Shutdown(bool bForce)
     }
 }
 
-// libGTASA's DWARF defines NewChunkLoaded at :324, between Shutdown (:202) and RenderSplash (:371), and Android's file
-// has it there too. It calls GetClockTime, DoPCScreenChange and DisplayPCScreen ahead of their definitions, so cl holds
-// it to the end of the file's functions, the original's 590d00. Its IL ahead of RenderSplash also lets RenderSplash
-// come out right after Shutdown (58ff60) instead of waiting on the precompiled CRect constructor
 void CLoadingScreen::NewChunkLoaded()
 {
     if (!m_bActive)
@@ -83,11 +77,6 @@ void CLoadingScreen::NewChunkLoaded()
     }
 
 #if defined(GTA_FIXES)
-    // A fix of PC's own bug (#4676): PC's (590d00) moves to the next splash every 5 seconds with no test of the last
-    // index (DisplayNextSplash has one, this path doesn't: DoPCScreenChange(false) increments m_currDisplayedSplash as
-    // it is), so a load longer than the 7 splashes (about 35 s: a slow machine or disc, a debug build, qemu) draws
-    // m_aSplashes[7] and on, the statics after the array, as sprites: m_timeSinceLastScreen's float as a texture
-    // pointer. Here the last splash stays up until the load ends
     if (m_currDisplayedSplash < NUM_LOADING_SPLASHES - 1 &&
         ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) ||
          (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME)))
@@ -124,8 +113,6 @@ void CLoadingScreen::RenderSplash()
 
 void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 {
-    // Load only the title texture from loadscs.txd. Do not load legal, random,
-    // NVIDIA, or EAX splash textures.
 #pragma todo("patched by SA-MP: load only title from loadscs.txd")
     (void)use_splash_id;
     (void)id;
@@ -163,11 +150,6 @@ void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
 
 float CLoadingScreen::GetClockTime(bool bRealTime)
 {
-    // the parentheses load bRealTime after the fmul, as the original does. They're the original's: libGTASA's 1063 has
-    // the call at 16 and the divide at 25, one character after `\tfloat time = ` and none before the `/`, and 1069's
-    // subtraction at 15 and the load at 17 are `\t\treturn time - m_PauseTime;` (Android's `-=` puts them 3 apart).
-    // Two returns: libGTASA's epilogue is on the closing brace (1070:1), the test on 1066 and the subtraction at depth 2
-    // on 1069, which this if/else gives under r15c line for line
     float time = (RsTimer() / 1000.0f);
 
     if (bRealTime)

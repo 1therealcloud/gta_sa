@@ -11,20 +11,11 @@
 #include "../Maths/matrix.h"
 #include "../Renderer/2DEffect.h"
 #include "../Task/TaskBasic.h"
-// Pools.h after TaskBasic.h: GetQueueSlot (5e9590), then GetPedAttractorPool (5e95a0)
 #include "../Core/Pools.h"
 #include "../Task/TaskGoTo.h"
 
 std::vector<const CTask *> CPedAttractor::ms_tasks;
 
-// The definitions are in libGTASA's DWARF order (its decl_lines), all but ComputeEffectForwardDir (see there). cl 13
-// then gives the original's layout of the unit's copies (cp3, #3750): ComputeAttractPos and ComputeAttractHeading call
-// ComputeDeltaPos and ComputeDeltaHeading, defined below them, so they wait for the second pass and come out after the
-// std::vector copies (5e97d0-5ea0b0), as the original's 5ea110 and 5ea1c0 do.
-// None is spelt `inline`: libGTASA exports each as a strong symbol (T) and Android defines them plainly, and cl 13's
-// /O2 (/Ob2) expands them where the original does either way, with the same copies at the same places (#3750).
-
-// AbortPedTasks has its body, and its out-of-line copy is with Ped.cpp's (5e95b0)
 void CPedTaskPair::Flush()
 {
     m_pPed = NULL;
@@ -148,7 +139,6 @@ bool CPedAttractor::IsRegisteredWithPed(const CPed *pPed) const
         const int N = (int)m_attractPeds.size();
         for (i = 0; i < N; i++)
         {
-            // pPed first, where Android has it second: the original compares cmp edi, [esi]
             if (pPed == m_attractPeds[i])
                 return true;
         }
@@ -232,7 +222,6 @@ void CPedAttractor::ComputeAttractTime(const int iSlot, bool bHasArrived, float 
         fAttractTime = m_fAchieveQueueTime;
 }
 
-// ComputeAttractPos and ComputeAttractHeading call their out-of-line copies (5e9600 and 5e9640, with Ped.cpp's)
 float CPedAttractor::ComputeDeltaPos() const
 {
     return CGeneral::GetRandomNumberInRange(-m_fDeltaPos, m_fDeltaPos);
@@ -405,9 +394,6 @@ bool CPedAttractor::BroadcastDeparture(CPed *pLeavingPed)
     return true;
 }
 
-// ME (#3296): libGTASA's DWARF has it2 in a for-init block, as Android's `for (unsigned int it2 = 0; ...)`, but that
-// loop indexes mobile's own array class; PC walks a std::vector with iterators and erase, and with it2 in a for-init
-// block this function is 151 bytes off (scp)
 bool CPedAttractor::DeRegisterPed(CPed *pPed)
 {
     std::vector<CPedTaskPair>::iterator it2 = m_pedTaskPairs.begin();
@@ -596,7 +582,6 @@ const float CPedPizzaAttractor::ms_fDeltaPos = 0.1f;
 const float CPedPizzaAttractor::ms_fDeltaHeading = 0.1f;
 const float CPedPizzaAttractor::ms_fPizzaOrderTime = 2000.0f;
 
-// with the shelter's floats, where the original's .rdata has it
 const int CPedShelterAttractor::ms_iMaxSlots = 5;
 const float CPedShelterAttractor::ms_fSpacing = 1.0f;
 const float CPedShelterAttractor::ms_fAchieveQueueTime = 30000.0f;
@@ -653,7 +638,6 @@ const float CPedStepAttractor::ms_fDeltaHeading = 0.1f;
 
 const float CPedAttractorManager::ms_fSearchDistance = 15.0f;
 const float CPedAttractorManager::ms_fInfluenceDistance = 10.0f;
-// here, where Android has it second: IsApproachable's 0.25 is the one after ms_fInfluenceDistance (86c534)
 const float CPedAttractorManager::ms_fInfluenceCosTheta = 0.25f;
 
 CPedAttractorManager *GetPedAttractorManager()
@@ -666,9 +650,6 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
-// Matches since CPool::GetSlot is the original's if/return (Pool.h): with the ternary, cl jump-threaded GetSlot's NULL
-// straight to the loop's end, where the original works it out into ecx and tests it. QT_SEAT's case ahead of QT_ATM's
-// gives the original's order of the case bodies. It also emits CPool<CPedAttractor>::GetSlot's out-of-line copy (5e9d70)
 void CPedAttractorManager::RestoreStuffFromMem()
 {
     m_seats.clear();
@@ -771,7 +752,6 @@ bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pAttracto
     if (!pAttractor)
         return false;
 
-    // Android's tests != true (cmp al, 1); this build tests it as a bool
     if (!IsPedRegisteredWithEffect(pPed))
         return false;
 
@@ -823,7 +803,7 @@ bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pInputAtt
     if (!pAttractor)
         return false;
 
-    // Android returns true after the call; here the attractor's result is returned
+    // the attractor's result is returned
     return pAttractor->BroadcastArrival(pPed);
 }
 
@@ -932,7 +912,6 @@ bool CPedAttractorManager::HasEmptySlot(const C2dEffect *pEffect, const CEntity 
         break;
     }
 
-    // Android returns HasEmptySlot's result first; the original's block for no attractor comes first
     if (!pAttractor)
         return true;
     return pAttractor->HasEmptySlot();
@@ -989,7 +968,6 @@ bool CPedAttractorManager::HasQueueTailArrivedAtSlot(const C2dEffect *pEffect, c
     if (!pTail)
         return true;
 
-    // ? true : false and &&, where Android has != NULL and an if: the original's are test/setne, and 1 or 0 in eax
     if (pTail == pAttractor->GetHeadOfQueue())
         return pTail->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR) ? true : false;
 
@@ -1393,7 +1371,7 @@ const CPedAttractor *CPedAttractorManager::GetRelevantAttractor(const CPed *pPed
     return NULL;
 }
 
-// the attractor's constructor has their bodies (PedAttractor.cpp:1721-1733, libGTASA's place)
+// the attractor's constructor has their bodies
 void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
 {
     vPos.FromMultiply(mat, pEffect->m_posn);
@@ -1409,16 +1387,6 @@ void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect, const
     vQueueDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_queueDir));
 }
 
-// The DWARF's text (clangcol, 2026-11-14): the plane distance as `DotProduct(n, vPedPos) + d`, fDot as `DotProduct(w,
-// n)` and the constant first in the wander-path compare. It matches, and VC10 compiles it to the Steam exe's 606ff0
-// byte for byte, where the written-out sums this draft had were 169 bytes off there (Steam keeps d in a slot of its
-// own; steamdr, 2026-11-15).
-// (b4, 2026-11-18) Backed, no tag: libGTASA's columns give each DotProduct's argument order (DotProduct's line,
-// Vector.h:33, loads v1.x at column 77 and v2.x at 84: vv's and vPedPos's fields load at 84, so n is v1 in the plane's
-// two, and w's at 77, so w is v1 in fDot) and the constant first (1775: the compare at column 16, ahead of the
-// IsWanderPathClear call at 57 on the same line); Android's text has the same form. The one difference from Android,
-// d negated and added where Android subtracts it (libGTASA's vsub at 1765:44), is the original's own `fchs` after the
-// first dot product and `fadd` in the plane distance: Android's subtraction gives an `fsub` and no `fchs` (144 bytes).
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)
@@ -1442,7 +1410,6 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
         w.z = 0.0f;
         w.Normalise();
         const float fDot = DotProduct(w, n);
-        // Android compares with 0.25f; this build reads the constant at the end of the file's own
         if (fDot > ms_fInfluenceCosTheta)
         {
             if (CPedGeometryAnalyser::WANDER_PATH_CLEAR ==
@@ -1453,11 +1420,6 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
     return false;
 }
 
-// It comes after IsApproachable, where libGTASA has it just above it (PedAttractor.cpp:1739, 1745): the original's
-// IsApproachable (5ea220) waits for the second pass, after ComputeAttractHeading, and inlining an own function defined
-// below it is what holds it there. This one is enough
-// (aud104: the four after IsApproachable, or only this one, give the same layout of the unit's copies; none, as in
-// libGTASA, puts IsApproachable in the first pass). Its copy (5e9780) comes after its siblings' either way.
 void CPedAttractorManager::ComputeEffectForwardDir(const C2dEffect *pEffect, const CMatrix &mat,
                                                    CVector &vForwardDir)
 {
@@ -1469,7 +1431,6 @@ std::vector<CVector> CPedShelterAttractor::ms_displacements;
 void CPedAttractorPedPlacer::PlacePedAtEffect(const C2dEffect &effect, CEntity *pEntity, CPed *pPed, float dist)
 {
     CMatrix mat;
-    // the other way round from Android's: the original's SetUnity comes first
     if (!pEntity)
         mat.SetUnity();
     else

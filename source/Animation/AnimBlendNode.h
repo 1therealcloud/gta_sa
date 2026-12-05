@@ -24,7 +24,6 @@ public:
     CAnimBlendSequence *GetSequence() const { return m_pSequence; }
     void SetAssociation(CAnimBlendAssociation *pAssociation) { m_pAssociation = pAssociation; }
     CAnimBlendAssociation *GetAssociation() const { return m_pAssociation; }
-    // libGTASA's DWARF declares this (AnimBlendNode.h:39); no libGTASA unit defines it
     float GetTimeRemaining();
     bool FindKeyFrame(float fCurrentTime);
     void GetEndTranslation(CVector &translation, float partialScale);

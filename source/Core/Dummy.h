@@ -8,7 +8,7 @@ class CDummy : public CEntity
 {
 public:
     CDummy();
-    virtual ~CDummy();  // vtable 0
+    virtual ~CDummy();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
 };

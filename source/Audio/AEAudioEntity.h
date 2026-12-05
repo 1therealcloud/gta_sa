@@ -16,5 +16,5 @@ protected:
 public:
     CAEAudioEntity() {}
     ~CAEAudioEntity() {}
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayPosition);  // vtable 0
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayPosition);
 };

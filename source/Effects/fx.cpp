@@ -16,18 +16,15 @@
 #include "../Renderer/weather.h"
 #include <stdlib.h>
 
-// how far back along this frame's move the i-th of n particles goes, as AddSparks, AddWheelSand and AddWheelDust write
-// it. Its own parentheses are what AddSparks needs (#1766)
-// real name unknown: named from its use in Fx_c::AddSparks, AddWheelSand and AddWheelDust (was UNK_MACRO_49F040)
+// how far back along this frame's move the i-th of n particles goes, as AddSparks, AddWheelSand and AddWheelDust write it
 #define FxStepBackFraction(i, n) (1.0f - (float)(i) / (float)(n))
 
-// a random value from lo to hi in steps of 1/10000 (placeholder name). Android has it expanded at each use, which suggests
-// a macro; the random fraction in its own brackets keeps cl from folding 0.0001f into hi - lo, as the original doesn't
+// a random value from lo to hi in steps of 1/10000
 #define FxRandomRange(lo, hi) ((lo) + ((rand() % 10000) * 0.0001f) * ((hi) - (lo)))
 
 Fx_c g_fx;
 
-// Android's (fx.cpp:20-21), the file's .data (8a6220); nothing on PC reads them
+// nothing reads them
 RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
 float g_windStrength = 1.0f;
 
@@ -197,7 +194,6 @@ void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 }
 
-// The parentheses round d's initialiser give the original's registers
 void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
                      float sparkSpread, float lifeMult)
 {
@@ -407,8 +403,6 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
     }
 }
 
-// The alpha is written as the size below it (0.2f + ratio * 0.2f): with (ratio + 1.0f) * 0.2f cl reads bInWater after the fld
-// of ratio, and Android's ternary and += give other code
 void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
 {
     CVehicle *pPlayerVehicle = FindPlayerVehicle();
@@ -465,9 +459,6 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             float particlesPerMeter = 1.0f;
             CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
             float vehSpeed = moveVec.Magnitude();
-            // a macro clamp (#2808): libGTASA has the conversion and the integer clamp on one row, 876:25, the
-            // initialiser's first column, which r15c gives MAX() but not Android's two statements or a written-out
-            // ternary; MAX((int32)..., 1) is 9 bytes off here
             int32 numParticles = MAX(1, (int32)(vehSpeed * particlesPerMeter));
 
             for (int32 i = 0; i < numParticles; i++)
@@ -832,8 +823,6 @@ void Fx_c::TriggerWaterHydrant(CVector &pos)
     }
 }
 
-// Android passes CVector(offset) to Multiply3x3, sets pMatrix before zeroing offset and frees pAimMat inside the if (pMatrix);
-// each of the three gives other registers or jumps
 void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDoFlash)
 {
     CVector vec = TheCamera.GetPosition() - pos;

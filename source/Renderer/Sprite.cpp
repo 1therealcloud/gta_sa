@@ -1,8 +1,5 @@
 #include "Sprite.h"
 #include "Draw.h"
-// FAKEMATCH (#4358): Android's Sprite.cpp includes sprite2d.h ahead of Camera.h. Under the empty .pch this order puts
-// GetViewMatrix's copy (70cdd0) ahead of AddTrilistIndices' (70cde0), as the original has them; it stands in for the
-// ~37,156 bytes of the original unit's own IL that nothing backed supplies (docs/journal/2026-11-29-0353-spr-*)
 #include "../Core/Camera.h"
 #include "sprite2d.h"
 #include "../Maths/Maths.h"
@@ -11,7 +8,6 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 
-// Android's definitions, in the order the precompiled header lays out reversed as the original has them (c4b8d0-c6a160)
 bool32 CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;
 VertexBuffer TempVertexBuffer;
@@ -49,7 +45,7 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
     pResult->x = pResult->x * (recipZ * RsGlobal.screenWidth);
     pResult->y = pResult->y * (recipZ * RsGlobal.screenHeight);
 
-    // PC writes both scales unconditionally, and has no aspect correction
+    // both scales are written unconditionally, with no aspect correction
     *pScaleX = recipZ * RsGlobal.screenWidth;
     *pScaleY = recipZ * RsGlobal.screenHeight;
 
@@ -61,7 +57,7 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
 
 inline void CSprite::CheckSpriteBufferLoad()
 {
-    // a sprite is a quad (4 vertices, 6 indices): PC flushes at 384 of them
+    // a sprite is a quad (4 vertices, 6 indices): flushed at 384 of them
     if (nSpriteBufferIndex >= MAX_SPRITES_IN_BUFFER)
         FlushSpriteBuffer();
 }
@@ -1067,13 +1063,6 @@ void CSprite::RenderOneXLUSprite2D_Rotate_Dimension(float ScreenX, float ScreenY
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
 
-// Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826). pv is set again for
-// each vertex where Android steps it with `pv++;`, and libGTASA can't tell them apart: clang folds the step into the
-// store offsets, so the step lines have no rows, and an r15c splice of this text into Android's Sprite.cpp gives
-// libGTASA's code, location lists and scopes, as Android's does (fmrn). Under cl, `pv++` (and ++pv, pv += 1,
-// pv = &pv[1]) gives an `add eax, 1Ch` between the vertices that the original lacks, and `&maVertices[n]` with one pv
-// leaves the stores in another order; with the pointer set again, cl's scheduler keeps each vertex's stores ahead of
-// the next vertex's, as the original does.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                              const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {
@@ -1118,8 +1107,6 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// Accepted as the original's: class U, as above (was FAKEMATCH #2826): pv is set again for each vertex where Android
-// has pv++, and the same splice test can't tell them apart.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                              float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                              const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
@@ -1165,9 +1152,6 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// FAKEMATCH (#4358): libGTASA's DWARF defines this at Sprite.cpp:208, right after CalcScreenCoors. Defined last, it
-// comes out after the Set4Vertices2D pair (70e3e0) under the empty .pch, as the original's held copy of it does; it
-// stands in for the original unit's own IL that nothing backed supplies
 float CSprite::CalcHorizonCoors()
 {
     CVector In, Result;

@@ -6,8 +6,8 @@
 #include "ColData.h"
 
 // the size of the CColPoint arrays that CCollision::ProcessColModels fills: it adds a point only while it has fewer
-// than MAX_COLLISION_POINTS - 1. Real name unknown: Android has the literals
-#define MAX_COLLISION_POINTS 32  // real name unknown
+// than MAX_COLLISION_POINTS - 1
+#define MAX_COLLISION_POINTS 32
 
 // 0x2c bytes
 // up to the last one used
@@ -35,15 +35,10 @@ enum
     COLPOINT_PIECETYPE_WINDSCREEN,
 };
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CColPoint
 {
 public:
-    // public, where libGTASA's DWARF has it private (with no friend records): CPed::ProcessEntityCollision reads it
-    // directly. Android's ColPoint.h makes CCarCtrl a friend, but `friend class
-    // CCarCtrl;` is a name more in every unit including this (+1 on Stats.cpp's keys, which have no room; #2512's
-    // CShopping::LoadStats failed at one too)
+    // public: CPed::ProcessEntityCollision reads it directly
     CVector m_vecPosition;
 private:
     float pad;
@@ -53,10 +48,6 @@ private:
     ColData m_dataB;
     float m_fDepth;
 public:
-    // no declared constructor, as in libGTASA's DWARF (ColPoint.h:63) and Android: the implicit one (CVector's
-    // members make it non-trivial) is carctrl.cpp's copy at 4217b0, which CBike::ProcessEntityCollision's static array
-    // builds through the vector constructor iterator. cl 13 makes it right after its first user in each unit, and
-    // that user waits a pass, as the original's emission order shows (#3750)
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     void SetPosition(const CVector &vec) { m_vecPosition = vec; }
     CVector &GetPosition() { return m_vecPosition; }
@@ -69,8 +60,6 @@ public:
     uint8 GetSurfaceTypeA() { return m_dataA.m_nSurfaceType; }
     void SetPieceTypeA(uint8 nPieceType) { m_dataA.m_nPieceType = nPieceType; }
     uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
-    // libGTASA's DWARF declares these two (ColPoint.h:89, 90), as Android's ColPoint.h does, and no unit of libGTASA
-    // defines them; they pay for the count-fragile units' header moves (#3499)
     void SetLightingA(uint8);
     uint8 GetLightingA();
     void SetDataB(const ColData &data) { m_dataB = data; }

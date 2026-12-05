@@ -135,7 +135,6 @@
     <ClCompile Include="Animation\AnimBlendUpdate.cpp" />
     <ClCompile Include="Animation\AnimManager.cpp" />
     <ClCompile Include="Animation\AnimManagerData.cpp" />
-    <ClCompile Include="Animation\AnimManagerData_overlay.cpp" />
     <ClCompile Include="Animation\MemoryHeap.cpp" />
     <ClCompile Include="Animation\RpAnimBlend.cpp" />
     <ClCompile Include="Animation\RpAnimBlendClump.cpp" />
@@ -177,7 +176,6 @@
     <ClCompile Include="Audio\AEWeatherAudioEntity.cpp" />
     <ClCompile Include="Audio\AEWMADecoder.cpp" />
     <ClCompile Include="Audio\AudioEngine.cpp" />
-    <ClCompile Include="Audio\AudioEngineInit_overlay.cpp" />
     <ClCompile Include="Audio\AudioFileQT.cpp" />
     <ClCompile Include="Audio\audiozones.cpp" />
     <ClCompile Include="Buildings\Building.cpp" />
@@ -223,14 +221,12 @@
     <ClCompile Include="Core\Entity.cpp" />
     <ClCompile Include="Core\EntryInfoList.cpp" />
     <ClCompile Include="Core\FileLoader.cpp" />
-    <ClCompile Include="Core\FileLoader_overlay.cpp" />
     <ClCompile Include="Core\FileMgr.cpp" />
     <ClCompile Include="Core\Fire.cpp" />
     <ClCompile Include="Core\Game.cpp" />
     <ClCompile Include="Core\General.cpp" />
     <ClCompile Include="Core\Globals.cpp" />
     <ClCompile Include="Core\inifile.cpp" />
-    <ClCompile Include="Core\Init_overlay.cpp" />
     <ClCompile Include="Core\KeyGen.cpp" />
     <ClCompile Include="Core\LoadMonitor.cpp" />
     <ClCompile Include="Core\localisation.cpp" />
@@ -285,7 +281,6 @@
     <ClCompile Include="Interiors\Interior.cpp" />
     <ClCompile Include="Interiors\InteriorBedroom.cpp" />
     <ClCompile Include="Interiors\InteriorGroup.cpp" />
-    <ClCompile Include="Interiors\InteriorInit_overlay.cpp" />
     <ClCompile Include="Interiors\InteriorKitchen.cpp" />
     <ClCompile Include="Interiors\InteriorLounge.cpp" />
     <ClCompile Include="Interiors\InteriorManager.cpp" />
@@ -472,6 +467,7 @@
     <ClCompile Include="Network\gui\chatbubble.cpp" />
     <ClCompile Include="Network\gui\chatwindow.cpp" />
     <ClCompile Include="Network\gui\cmdprocs.cpp" />
+    <ClCompile Include="Network\gui\clientconfig.cpp" />
     <ClCompile Include="Network\gui\cmdwindow.cpp" />
     <ClCompile Include="Network\gui\deathwindow.cpp" />
     <ClCompile Include="Network\gui\dialog.cpp" />
@@ -637,7 +633,6 @@
     <ClInclude Include="Core\General.h" />
     <ClInclude Include="Core\Globals.h" />
     <ClInclude Include="Core\inifile.h" />
-    <ClInclude Include="Core\Init_overlay.h" />
     <ClInclude Include="Core\KeyGen.h" />
     <ClInclude Include="Core\LoadMonitor.h" />
     <ClInclude Include="Core\localisation.h" />
@@ -878,6 +873,7 @@
     <ClInclude Include="Network\gui\chatbubble.h" />
     <ClInclude Include="Network\gui\chatwindow.h" />
     <ClInclude Include="Network\gui\cmdprocs.h" />
+    <ClInclude Include="Network\gui\clientconfig.h" />
     <ClInclude Include="Network\gui\cmdwindow.h" />
     <ClInclude Include="Network\gui\deathwindow.h" />
     <ClInclude Include="Network\gui\dialog.h" />

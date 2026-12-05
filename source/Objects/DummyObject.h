@@ -10,7 +10,7 @@ class CDummyObject : public CDummy
 public:
     CDummyObject();
     CDummyObject(CObject *pObject);
-    virtual ~CDummyObject();  // vtable 0
+    virtual ~CDummyObject();
     CObject *CreateObject();
     void UpdateFromObject(CObject *pObject);
 };

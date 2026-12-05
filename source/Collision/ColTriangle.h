@@ -6,17 +6,13 @@
 #include "../Maths/Vector.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
-// a collision lighting byte (CColTriangle::m_nLighting, ColData::m_lighting): the day level in the low nibble and the
-// night level in the high one, each 0-15. Real names unknown: Android has the literals
-#define COL_LIGHTING_DAY_MASK 0xf  // real name unknown
-#define COL_LIGHTING_NIGHT_SHIFT 4  // real name unknown
-#define COL_LIGHTING_MAX_LEVEL 15.0f  // real name unknown
-// the lighting of a volume made in code (full day and night), and of an object or vehicle until it reads the ground's
-// (day 8, night 4)
-#define COL_LIGHTING_FULL 0xff  // real name unknown
-#define COL_LIGHTING_DEFAULT 0x48  // real name unknown
+// the day level in the low nibble and the night level in the high one, each 0-15. Real names unknown
+#define COL_LIGHTING_DAY_MASK 0xf
+#define COL_LIGHTING_NIGHT_SHIFT 4
+#define COL_LIGHTING_MAX_LEVEL 15.0f
+#define COL_LIGHTING_FULL 0xff
+#define COL_LIGHTING_DEFAULT 0x48
 
-// 8 bytes here (CCollisionData::Copy's stride): Android's has int32 indices, and this build's is its CSerializedColTriangle
 class CColTriangle
 {
 public:
@@ -47,9 +43,6 @@ inline float CColTriangle::CalculateLighting(uint8 light, float Scale)
     return fDay * (1.0f - dnBalance) + fNight * dnBalance;
 }
 
-// project the triangle onto the plane across it (the other two axes) to test a point against its edges, the
-// negative directions with the vertex order flipped. The enumerators are the DWARF's (an anonymous enum of
-// ColTriangle.h); the tag is Android's
 enum ePrincipalAxis
 {
     COLTRIANGLE_AXIS_POSX,
@@ -60,7 +53,6 @@ enum ePrincipalAxis
     COLTRIANGLE_AXIS_NEGZ,
 };
 
-// 10 bytes here (CCollisionData::CalculateTrianglePlanes's stride)
 class CColTrianglePlane
 {
 public:
@@ -74,11 +66,8 @@ public:
         normal.y = DecompressNormalFloat(m_compressedNormal.y);
         normal.z = DecompressNormalFloat(m_compressedNormal.z);
     }
-    // out of line at 706c30 and 706c50, Shadows.cpp's (CastShadowEntityXYZ's, Android's calls)
     float GetNormalX() const { return DecompressNormalFloat(m_compressedNormal.x); }
     float GetNormalY() const { return DecompressNormalFloat(m_compressedNormal.y); }
     float GetNormalZ() const { return DecompressNormalFloat(m_compressedNormal.z); }
-    // compressed like the vertices, 1/128 to a unit; the parentheses are SphereCastVersusVsPoly's (#2213). After
-    // GetNormalZ, as in libGTASA's DWARF (ColTriangle.h:97, :98) and the original's copies (Collision.obj 411d60, 411d80)
     float GetNormalOffset() const { return (m_compressedNormalOffset / COMPRESSED_TRANSLATION_SCALE); }
 };

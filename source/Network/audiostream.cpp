@@ -1,6 +1,7 @@
 #include "audiostream.h"
 #include "netutil.h"
 #include "guiinterface.h"
+#include "gui/clientconfig.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/PlayerPed.h"
 #include "../skeleton/skeleton.h"
@@ -15,7 +16,6 @@
 #include <string.h>
 
 static bool s_bInitialised;
-static bool s_bMessagesOff;
 static volatile DWORD s_hStream;
 static volatile bool s_bActive;
 static volatile bool s_bStopRequested;
@@ -94,7 +94,8 @@ void NetAudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius,
     s_vecPos = vecPos;
     s_fRadius = fRadius;
     s_bUsePos = bUsePos;
-    if (!s_bMessagesOff && pChatWindow)
+    // sa-mp.cfg audiomsgoff, toggled by /audiomsg
+    if (!(g_pConfig && g_pConfig->GetIntValue("audiomsgoff")) && pChatWindow)
         pChatWindow->AddInfoMessage("Audio stream: %s", s_szURL);
     s_bStopRequested = false;
     s_bAudible = false;
@@ -125,11 +126,4 @@ void NetAudioStreamProcess()
     }
     s_fDistance = fDistance;
     s_bAudible = !GuiIsMenuVisible() && GetForegroundWindow() == (HWND)PSGLOBAL(m_field0);
-}
-
-void NetAudioStreamToggleMessages()
-{
-    s_bMessagesOff = !s_bMessagesOff;
-    if (pChatWindow)
-        pChatWindow->AddInfoMessage(s_bMessagesOff ? "Audio messages: Off" : "Audio messages: On");
 }

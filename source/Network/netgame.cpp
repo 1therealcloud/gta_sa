@@ -4,6 +4,7 @@
 #include "netutil.h"
 #include "netcheckpoints.h"
 #include "guiinterface.h"
+#include "gui/clientconfig.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "remoteplayer.h"
@@ -210,7 +211,7 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
     m_bShowPlayerTags = true;
     m_iSpawnsAvailable = 0;
     m_bUpdateCameraTarget = false;
-    m_bShowNameTagStatus = true;
+    m_bShowNameTagStatus = !(g_pConfig && g_pConfig->GetIntValue("nonametagstatus"));
     m_dwLastConnectAttempt = GetTickCount();
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
@@ -284,6 +285,8 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
+    ClientProcessHeadMove();
+
     if (m_pPlayerPool)
         m_pPlayerPool->Process();
 
@@ -883,7 +886,8 @@ void CNetGame::ToggleNameTagStatus()
     m_bShowNameTagStatus = !m_bShowNameTagStatus;
     if (pChatWindow)
         pChatWindow->AddInfoMessage(m_bShowNameTagStatus ? "NameTag Player Status: ON" : "NameTag Player Status: OFF");
-    // todo: persist "nonametagstatus" once the gui config exists
+    if (g_pConfig)
+        g_pConfig->Write("nonametagstatus", m_bShowNameTagStatus ? 0 : 1);
 }
 
 // bitstream helpers
@@ -968,6 +972,18 @@ void NetSendCommand(const char *szCommand)
 {
     if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
         pNetGame->GetPlayerPool()->GetLocalPlayer()->SendCommand(szCommand);
+}
+
+void NetSendRcon(const char *szCommand)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    RakNet::BitStream bs;
+    bs.Write((BYTE)ID_NET_RCON_COMMAND);
+    DWORD dwLen = (DWORD)strlen(szCommand);
+    bs.Write(dwLen);
+    bs.Write(szCommand, dwLen);
+    pNetGame->GetRakClient()->Send(&bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // startup: -h host -p port -n name -z password, connects only when -h is given

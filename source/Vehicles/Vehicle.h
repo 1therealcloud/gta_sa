@@ -7,9 +7,7 @@
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
-// No VehicleModelInfo.h: the class only needs its int32 m_vehicleType (int32 in libGTASA's DWARF too). The original's
-// copy order has CVehicleModelInfo's inlines after Vehicle.h's, TimeCycle.h's and the units' later headers (Vehicle,
-// Automobile, carai, carctrl, garages, script9/10/12), so each unit includes it itself (cpo3)
+// no VehicleModelInfo.h: each unit includes it itself
 #include "../Weapons/WeaponInfo.h"
 #include "handlingMgr.h"
 
@@ -133,50 +131,40 @@ enum
     FORCE_CAR_LIGHTS_ON,
 };
 
-// the seats besides the driver's (pPassengers), the upgrade slots (m_upgrades) and the special collision models the
-// vehicles with moving collision share (m_aSpecialColModel and its two sibling arrays). Real names unknown: Android has
-// the literals
-#define MAX_PASSENGERS 8  // real name unknown
-#define NUM_VEHICLE_UPGRADES 15  // real name unknown
-#define NUM_SPECIAL_COL_MODELS 4  // real name unknown
+// the seats besides the driver's (pPassengers), the upgrade slots (m_upgrades) and the special collision models the vehicles with moving collision share (m_aSpecialColModel and its two sibling arrays)
+#define MAX_PASSENGERS 8
+#define NUM_VEHICLE_UPGRADES 15
+#define NUM_SPECIAL_COL_MODELS 4
 
-// m_nHealth's levels: a new vehicle's, the least ExtinguishCarFire leaves, the level the engine smokes below, and the
-// one it burns below (cars' engines catch fire, and the vehicle is on its way to blowing up). Real names unknown:
-// Android has the literals
-#define VEHICLE_HEALTH_FULL 1000.0f  // real name unknown
-#define VEHICLE_HEALTH_EXTINGUISHED 300.0f  // real name unknown
-#define VEHICLE_HEALTH_SMOKING 650.0f  // real name unknown
-#define VEHICLE_HEALTH_ON_FIRE 250.0f  // real name unknown
+// m_nHealth's levels: a new vehicle's, the least ExtinguishCarFire leaves, the level the engine smokes below, and the one it burns below
+#define VEHICLE_HEALTH_FULL 1000.0f
+#define VEHICLE_HEALTH_EXTINGUISHED 300.0f
+#define VEHICLE_HEALTH_SMOKING 650.0f
+#define VEHICLE_HEALTH_ON_FIRE 250.0f
 
-// CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the
-// timed and ignition bombs once armed. Real names unknown: Android has the literals
-#define CARBOMB_NONE 0  // real name unknown
-#define CARBOMB_TIMED 1  // real name unknown
-#define CARBOMB_ONIGNITION 2  // real name unknown
-#define CARBOMB_REMOTE 3  // real name unknown
-#define CARBOMB_TIMED_ACTIVE 4  // real name unknown
-#define CARBOMB_ONIGNITION_ACTIVE 5  // real name unknown
-// DelayedExplosion's fuse (ms) for an armed timed bomb, and for an ignition bomb once someone drives. Real names
-// unknown: Android has the literals
-#define CARBOMB_TIMED_FUSE 7000  // real name unknown
-#define CARBOMB_ONIGNITION_FUSE 1000  // real name unknown
+// CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the timed and ignition bombs once armed
+#define CARBOMB_NONE 0
+#define CARBOMB_TIMED 1
+#define CARBOMB_ONIGNITION 2
+#define CARBOMB_REMOTE 3
+#define CARBOMB_TIMED_ACTIVE 4
+#define CARBOMB_ONIGNITION_ACTIVE 5
+// DelayedExplosion's fuse (ms) for an armed timed bomb, and for an ignition bomb once someone drives
+#define CARBOMB_TIMED_FUSE 7000
+#define CARBOMB_ONIGNITION_FUSE 1000
 
-// DoVehicleLights' nLightFlags: both sides' lights (left as well as right), lights whatever their damage, and no front
-// or no rear lights. Real names unknown: Android has the literals
-#define VEHICLE_LIGHTS_TWIN 1  // real name unknown
-#define VEHICLE_LIGHTS_IGNORE_DAMAGE 4  // real name unknown
-#define VEHICLE_LIGHTS_DISABLE_FRONT 16  // real name unknown
-#define VEHICLE_LIGHTS_DISABLE_REAR 32  // real name unknown
+// DoVehicleLights' nLightFlags: both sides' lights, lights whatever their damage, and no front or no rear lights
+#define VEHICLE_LIGHTS_TWIN 1
+#define VEHICLE_LIGHTS_IGNORE_DAMAGE 4
+#define VEHICLE_LIGHTS_DISABLE_FRONT 16
+#define VEHICLE_LIGHTS_DISABLE_REAR 32
 
-// CarAlarmState: an alarm that is fitted but not sounding (any other non-zero value is the time it still sounds, in
-// ms), and how long one sounds once set off (CPhysical's collisions, the car-jacking tasks). Real names unknown:
-// Android has the literals
-#define CAR_ALARM_FITTED 0xffff  // real name unknown
-#define CAR_ALARM_DURATION 15000  // real name unknown
+// CarAlarmState: an alarm that is fitted but not sounding (any other non-zero value is the time it still sounds, in ms), and how long one sounds once set off
+#define CAR_ALARM_FITTED 0xffff
+#define CAR_ALARM_DURATION 15000
 
-// FlyingControl's yaw, pitch, roll and throttle when the pad's are to be read instead. Real name unknown: Android has
-// the literal
-#define FLYING_CONTROL_FROM_PAD (-9999.99f)  // real name unknown
+// FlyingControl's yaw, pitch, roll and throttle when the pad's are to be read instead
+#define FLYING_CONTROL_FROM_PAD (-9999.99f)
 
 typedef struct
 {
@@ -189,8 +177,6 @@ typedef struct
     float aScriptControl[4];
 } tHydraulicData;
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CVehicle : public CPhysical
 {
 public:
@@ -378,79 +364,71 @@ protected:
 
 public:
     CVehicle(UInt8 CreatedBy);
-    // the virtuals are in the order of _ZTV8CVehicle, but for two runs in libGTASA's DWARF order, the order of the
-    // original's copies of their in-class bodies: the door overloads (:517-527; cl gathers each overload set at its first
-    // declaration's slot, the later declaration first) and FlagToDestroyWhenNextProcessed (:645, CEntity's slot)
-    virtual ~CVehicle();  // vtable 0
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void DeleteRwObject();  // vtable 8
+    virtual ~CVehicle();
+    virtual void SetModelIndex(uint32 index);
+    virtual void DeleteRwObject();
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                                 bool &bSkipCol, bool &bForceBuildingCol,
-                                                bool &bForceSoftCol);  // vtable 15
+                                                bool &bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual bool SetupLighting();  // vtable 19
-    virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void ProcessControlCollisionCheck(bool bDoMovement) {}  // vtable 23
-    virtual void ProcessControlInputs(uint8 CtrlNum) {}  // vtable 24
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}  // vtable 25
-    virtual bool IsComponentPresent(int32 component) const { return false; }  // vtable 26
+                                                  bool &bDoPreCheckAtHalfSpeed);
+    virtual void PreRender();
+    virtual void Render();
+    virtual bool SetupLighting();
+    virtual void RemoveLighting(bool reset);
+    virtual void ProcessControlCollisionCheck(bool bDoMovement) {}
+    virtual void ProcessControlInputs(uint8 CtrlNum) {}
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}
+    virtual bool IsComponentPresent(int32 component) const { return false; }
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample) {
-    }  // vtable 27
+    }
     virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
-                                 float fCurrTime);  // vtable 28
-    virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;  // vtable 30
-    virtual bool IsDoorReady(eDoors DoorID) const { return false; }  // vtable 32
-    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
-    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
-    virtual bool IsDoorMissing(eDoors DoorID) const { return false; }  // vtable 38
-    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }  // vtable 29
-    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }  // vtable 31
-    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
-    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
-    virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }  // vtable 37
-    virtual bool IsOpenTopCar() const { return false; }  // vtable 39
-    virtual void RemoveRefsToVehicle(CEntity *pEntity) {}  // vtable 40
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene) {}  // vtable 41
+                                 float fCurrTime);
+    virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;
+    virtual bool IsDoorReady(eDoors DoorID) const { return false; }
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }
+    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }
+    virtual bool IsDoorMissing(eDoors DoorID) const { return false; }
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }
+    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }
+    virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }
+    virtual bool IsOpenTopCar() const { return false; }
+    virtual void RemoveRefsToVehicle(CEntity *pEntity) {}
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene) {}
     virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound)
     {
-    }  // vtable 42
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }  // vtable 44
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset) { return false; }  // vtable 45
-    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
-    virtual CRideAnimData *GetRideAnimData() { return NULL; }  // vtable 47
-    virtual void SetupSuspensionLines() {}  // vtable 48
-    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset) { return CVector(0.0f, 0.0f, 0.0f); }  // vtable 49
-    virtual void Fix() {}  // vtable 50
-    virtual void SetupDamageAfterLoad() {}  // vtable 51
-    virtual void DoBurstAndSoftGroundRatios() {}  // vtable 52
-    // libGTASA's text (Vehicle.h:565, whose line table has `return`, `*`, m_nModelIndex and `z` at columns 45, 58, 84
-    // and 116). It inlines CModelInfo::GetColModel(int), which waits on GetModelInfo (defined after CModelInfo's
-    // class), so Vehicle.obj's copy waits too and comes at the end of the vtable group (6d63f0, after VehicleDamage)
-    virtual float GetHeightAboveRoad() const  // vtable 53
+    }
+    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset) { return false; }
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);
+    virtual CRideAnimData *GetRideAnimData() { return NULL; }
+    virtual void SetupSuspensionLines() {}
+    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset) { return CVector(0.0f, 0.0f, 0.0f); }
+    virtual void Fix() {}
+    virtual void SetupDamageAfterLoad() {}
+    virtual void DoBurstAndSoftGroundRatios() {}
+    virtual float GetHeightAboveRoad() const
     {
         return -1.0f * CModelInfo::GetColModel(m_nModelIndex).GetBoundBoxMin().z;
     }
-    virtual void PlayCarHorn() {}  // vtable 54
-    virtual int GetNumContactWheels() { return 4; }  // vtable 55
+    virtual void PlayCarHorn() {}
+    virtual int GetNumContactWheels() { return 4; }
     virtual void VehicleDamage(float fWeaponHitImpulse, uint16 nWeaponHitPieceType, CEntity *pDamageEntity,
                                CVector *pVecDamagePos, CVector *pVecDamageNormal, eWeaponType weaponType)
     {
-    }  // vtable 56
-    virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;  // vtable 57
-    virtual bool CanPedJumpOutCar(CPed *pPed) const;  // vtable 58
-    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }  // vtable 61
-    virtual bool BreakTowLink() { return false; }  // vtable 62
-    virtual float FindWheelWidth(bool bRear);  // vtable 63
-    virtual bool Save() { return false; }  // vtable 64; savegames removed
-    virtual bool Load() { return false; }  // vtable 65; savegames removed
-    // libGTASA's DWARF declares this (Vehicle.h:779); no libGTASA unit defines it
+    }
+    virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;
+    virtual bool CanPedJumpOutCar(CPed *pPed) const;
+    virtual void FlagToDestroyWhenNextProcessed() {}
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }
+    virtual bool BreakTowLink() { return false; }
+    virtual float FindWheelWidth(bool bRear);
+    // declared but never defined
     static CEntity *GetTappedGasTankVehicle();
     void SetupRender();
     void ResetAfterRender();
@@ -461,7 +439,6 @@ public:
     void CustomCarPlate_TextureDestroy();
     void DoDriveByShootings();
     void UpdateClumpAlpha();
-    // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
     void KillPedsInVehicle();
     void KillPedsGettingInVehicle();
     void UpdateWinch();
@@ -551,7 +528,6 @@ public:
     float GetFiringRateMultiplier();
     void UpdatePassengerList();
     void DoSunGlare();
-    // libGTASA DWARF: Vehicle.cpp:5877 (was GetRandomPassenger, the label's name)
     CPed *PickRandomPassenger();
     void ReactToVehicleDamage(CPed *pInflictor);
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
@@ -582,7 +558,6 @@ public:
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
-    // in the class, where libGTASA's DWARF declares it (Vehicle.h:706); garages.cpp emits PC's copy (447010)
     int16 *GetVehicleUpgradeArray() { return m_upgrades; }
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
@@ -604,8 +579,6 @@ public:
     Int32 GetVehicleCreatedBy() const { return VehicleCreatedBy; }
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
-    // libGTASA's DWARF declares it here (Vehicle.h:768, after :766-767); carai.cpp's copies run SetEngineOn 41bdd0,
-    // GetVehicleCreatedBy 41be00, GetIsLawEnforcer 41be10
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     eVehicleAppearance GetVehicleAppearance() const;
     void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
@@ -619,8 +592,6 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
-    // its own & 0xF is from its copy in Vehicle.cpp (6d0a80), and libGTASA's inlined range in CVehicle::Render ends
-    // after its `and`
     uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel & 0xF; }
     float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
@@ -652,13 +623,12 @@ public:
     void SetRopeHeightForHeli(float RopeHeight);
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
-    // libGTASA's DWARF declares this (Vehicle.h:671); no libGTASA unit defines it: a payment (#3499)
+    // declared but never defined
     static void HeliDustGenerate(CEntity *, float, float, int32);
     void ChangeLawEnforcerState(Bool8 NewState);
     Bool8 IsLawEnforcementVehicle() const;
     bool ShufflePassengersToMakeSpace();
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
-    // after SetCanBeDamaged, as libGTASA has it (:651, :727) and script10.cpp's copies are (46a310, 46a330)
     CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
     void ExtinguishCarFire();
     static bool s_bPlaneGunsEjectShellCasings;

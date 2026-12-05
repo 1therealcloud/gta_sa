@@ -5,18 +5,11 @@
 #include "../Core/dma.h"
 #include "../Animation/AnimManager.h"
 #include "../Core/Timer.h"
-// ahead of Vehicle.h and Wanted.h, as the audio headers aren't precompiled (precompiled.h): carai.cpp then parses
-// Placeable.h before Vehicle.h's AEVehicleAudioEntity.h brings in the audio headers' bodies, so
-// CPlaceable::GetPosition's IL stays ahead of matrix.h's precompiled GetTranslate and holds its callers, as the
-// original's carai.obj has EntitiesGoHeadOn, the GetCarToGoToCoors* and GetCarToParkAtCoors after
-// MellowOutChaseSpeedBoat (#3751, aeh)
 #include "../Objects/Object.h"
 #include "../Core/player.h"
 #include "../Peds/PedType.h"
 #include "../Task/TaskTypes.h"
 #include "../Maths/Vector.h"
-// Vehicle.h ahead of Ped.h, and Wanted.h between Ped.h and PlayerPed.h, as the original's carai.obj has their copies:
-// CVehicle's (41bdc0-41be10), then CPed's (41be20-41be40), CWanted::PoliceBackOff (41be50), and GetWantedLevel (41be60)
 #include "../Vehicles/Vehicle.h"
 #include "../Peds/Ped.h"
 #include "../Core/Wanted.h"
@@ -25,56 +18,55 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "EventTypes.h"
-// Android's Events.h includes it too (Android Events.h:25)
 #include "../Ragdoll/IKChain.h"
 
 // GetSoundLevel's distance to the listener when the event has no position of its own (all but CEventSoundQuiet)
-#define EVENT_SOUND_DEFAULT_RANGE 1000.0f  // real name unknown
+#define EVENT_SOUND_DEFAULT_RANGE 1000.0f
 // CEventSoundQuiet: affects a ped only this loud at it, and a repeat from the same source within this many ms (or
 // the same place) only this much louder; CEventSoundLoud: only this loud at the ped
-#define SOUND_QUIET_MIN_LEVEL 30.0f  // real name unknown
-#define SOUND_QUIET_REPEAT_TIME 2000  // real name unknown
-#define SOUND_QUIET_MIN_RISE 3.0f  // real name unknown
-#define SOUND_LOUD_MIN_LEVEL 70.0f  // real name unknown
+#define SOUND_QUIET_MIN_LEVEL 30.0f
+#define SOUND_QUIET_REPEAT_TIME 2000
+#define SOUND_QUIET_MIN_RISE 3.0f
+#define SOUND_LOUD_MIN_LEVEL 70.0f
 
 // CInformGroupEventQueue::Add: how long the group waits to hear of a hated or disliked ped in a vehicle, when the ped
 // who saw it is neither in the player's group nor a mission ped
-#define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000  // real name unknown
+#define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000
 
 // CEventGunShot: the range non-mission peds hear a shot from
-#define GUNSHOT_SENSE_RANGE 45.0f  // real name unknown
+#define GUNSHOT_SENSE_RANGE 45.0f
 
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
-#define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f  // real name unknown
+#define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f
 
 // CPedDamageResponseCalculator: the damage the player's hits count as havoc from; the frames a bleeding weapon's hit
 // bleeds for; the share of the damage the player takes; friendly fire's share and cap; the health a fall from a moving
 // car leaves at least; and the low pain line's most damage and least health
-#define HAVOC_MIN_DAMAGE 3.0f  // real name unknown
-#define DAMAGE_BLEEDING_FRAMES 200  // real name unknown
-#define PLAYER_DAMAGE_MULT 0.33f  // real name unknown
-#define FRIENDLY_DAMAGE_MULT 0.1f  // real name unknown
-#define FRIENDLY_DAMAGE_MAX 12.5f  // real name unknown
-#define FALL_OUT_OF_CAR_MIN_HEALTH 5.0f  // real name unknown
-#define PAIN_LOW_MAX_DAMAGE 5.0f  // real name unknown
-#define PAIN_LOW_MIN_HEALTH 10.0f  // real name unknown
+#define HAVOC_MIN_DAMAGE 3.0f
+#define DAMAGE_BLEEDING_FRAMES 200
+#define PLAYER_DAMAGE_MULT 0.33f
+#define FRIENDLY_DAMAGE_MULT 0.1f
+#define FRIENDLY_DAMAGE_MAX 12.5f
+#define FALL_OUT_OF_CAR_MIN_HEALTH 5.0f
+#define PAIN_LOW_MAX_DAMAGE 5.0f
+#define PAIN_LOW_MIN_HEALTH 10.0f
 
 // CEventDamage::ComputeDamageAnim: a weapon doing more damage than this knocks the ped down
-#define KNOCKDOWN_WEAPON_DAMAGE 50  // real name unknown
+#define KNOCKDOWN_WEAPON_DAMAGE 50
 
 // CEventAttractor: how long a ped looks at the attractor
-#define ATTRACTOR_LOOK_AT_TIME_MIN 2000  // real name unknown
-#define ATTRACTOR_LOOK_AT_TIME_MAX 4000  // real name unknown
+#define ATTRACTOR_LOOK_AT_TIME_MIN 2000
+#define ATTRACTOR_LOOK_AT_TIME_MAX 4000
 
 // CEventVehicleOnFire and CEventSeenPanickedPed: a ped on foot reacts within 10m (squared)
-#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f  // real name unknown
-#define PANICKED_PED_RANGE_SQR 100.0f  // real name unknown
+#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f
+#define PANICKED_PED_RANGE_SQR 100.0f
 
 // CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
-#define FIRE_WALK_RADIUS_SMALL 0.7f  // real name unknown
-#define FIRE_WALK_RADIUS_MEDIUM 1.0f  // real name unknown
-#define FIRE_WALK_RADIUS_LARGE 1.5f  // real name unknown
-#define FIRE_WALK_RADIUS_MARGIN 0.35f  // real name unknown
+#define FIRE_WALK_RADIUS_SMALL 0.7f
+#define FIRE_WALK_RADIUS_MEDIUM 1.0f
+#define FIRE_WALK_RADIUS_LARGE 1.5f
+#define FIRE_WALK_RADIUS_MARGIN 0.35f
 
 class C2dEffect;
 class CBuilding;
@@ -92,32 +84,32 @@ class CEvent
     bool m_bIsPersistent;
 public:
     CEvent();
-    virtual ~CEvent();  // vtable 0
+    virtual ~CEvent();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void ForcePersistence(const bool b) { m_bIsPersistent = b; }
-    virtual int GetEventType() const = 0;  // vtable 1
-    virtual int GetEventPriority() const = 0;  // vtable 2
-    virtual int GetLifeTime() const = 0;  // vtable 3
-    virtual CEvent *Clone() const = 0;  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const { return true; }  // vtable 6
-    virtual bool IsCriminalEvent() const { return false; }  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const {}  // vtable 8
-    virtual bool HasEditableResponse() const { return false; }  // vtable 9
-    virtual CEntity *GetSourceEntity() const { return NULL; }  // vtable 10
+    virtual int GetEventType() const = 0;
+    virtual int GetEventPriority() const = 0;
+    virtual int GetLifeTime() const = 0;
+    virtual CEvent *Clone() const = 0;
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const { return true; }
+    virtual bool IsCriminalEvent() const { return false; }
+    virtual void ReportCriminalEvent(CPed *pPed) const {}
+    virtual bool HasEditableResponse() const { return false; }
+    virtual CEntity *GetSourceEntity() const { return NULL; }
     virtual bool TakesPriorityOver(const CEvent &otherEvent) const
     {
         return GetEventPriority() >= otherEvent.GetEventPriority();
-    }  // vtable 11
-    virtual float GetLocalSoundLevel() const { return 0.0f; }  // vtable 12
-    virtual bool DoInformVehicleOccupants(CPed *pPed) const { return false; }  // vtable 13
+    }
+    virtual float GetLocalSoundLevel() const { return 0.0f; }
+    virtual bool DoInformVehicleOccupants(CPed *pPed) const { return false; }
     float GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const;
     static float CalcSoundLevelIncrement(float fOrig, float fAdd);
     void Tick() { m_iAccumulatedTime++; }
     void UnTick() { m_iAccumulatedTime--; }
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
-    virtual bool CanBeInterruptedBySameEvent() const { return false; }  // vtable 15
+    virtual bool IsValid(CPed *pPed) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return false; }
 };
 
 class CInformFriendsEvent
@@ -134,16 +126,7 @@ public:
     void Flush();
 };
 
-// The queues' limits are the DWARF's anonymous enums in the two classes (Events.h:138, 193), as Android's Events.h has
-// them. SetFacialResponseTaskType (Events.h:239) is a libGTASA DWARF declaration that no unit of libGTASA defines
-// (Android's Events.h has it too); it pays for the count-fragile units' header moves (#3499). ms_iQueueSize,
-// CountEvents and CountTasks are the DWARF's declarations in both queues too (Events.h:158, 153-154 and 211, 206-207),
-// Android's Events.h has them, and no unit of libGTASA defines them: PC has nothing of them (no code, data, row or
-// symbol). #3528 added them as count payments and #4251 took them back as one (-10, for the GetEventPriority bodies
-// below and Store.h's ForAllItemsUsed). ms_iQueueSize and CountEvents are back as the payment (+6 in Events.h's
-// readers) for PedGroup.cpp's TaskAnims.h line, where the original's copy order puts it, which moves
-// AllocateDefaultTasks' (5f8180) key -7 (#3750). CountTasks stays out: its SArray (Android's std::vector) isn't
-// declared ahead of Events.h in every reader
+// the queues' limits
 class CInformFriendsEventQueue
 {
     enum
@@ -206,8 +189,8 @@ protected:
     int16 m_iFacialTaskType;  // 0x10
 public:
     CEventEditableResponse();
-    virtual ~CEventEditableResponse();  // vtable 0
-    virtual CEvent *Clone() const  // vtable 4
+    virtual ~CEventEditableResponse();
+    virtual CEvent *Clone() const
     {
         CEventEditableResponse *p = (CEventEditableResponse *)CloneEditable();
         p->m_iTaskType = m_iTaskType;
@@ -215,8 +198,8 @@ public:
         p->m_bWitnessedFirstHand = m_bWitnessedFirstHand;
         return p;
     }
-    virtual bool HasEditableResponse() const { return true; }  // vtable 9
-    virtual CEvent *CloneEditable() const = 0;  // vtable 16
+    virtual bool HasEditableResponse() const { return true; }
+    virtual CEvent *CloneEditable() const = 0;
     void SetResponseTaskType(const int iTaskType) { m_iTaskType = iTaskType; }
     void SetFacialResponseTaskType(const int);
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
@@ -242,21 +225,21 @@ protected:
     bool m_bSilent;
 public:
     CEventGunShot(CEntity *, CVector, CVector, bool);
-    virtual ~CEventGunShot();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SHOT_FIRED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventGunShot();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SHOT_FIRED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventGunShot(m_pFiringEntity, m_vShotOrigin, m_vShotTarget, m_bSilent);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const;  // vtable 8
-    virtual CEntity *GetSourceEntity() const { return m_pFiringEntity; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return m_bSilent ? 0.0f : 160.0f; }  // vtable 12
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool IsCriminalEvent() const;
+    virtual void ReportCriminalEvent(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pFiringEntity; }
+    virtual float GetLocalSoundLevel() const { return m_bSilent ? 0.0f : 160.0f; }
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CEntity *GetFiringEntity() const { return m_pFiringEntity; }
     CVector GetPos() const;
 };
@@ -280,17 +263,17 @@ private:
 public:
     CEventVehicleCollision(const uint16, const float, const CVehicle *, const CVector &, const CVector &, const int,
                            uint16 = 0);  // default argument guessed from Clone
-    virtual ~CEventVehicleCollision();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_COLLISION; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventVehicleCollision();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_COLLISION; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventVehicleCollision(m_iPieceType, m_fImpulseMagnitude, m_pVehicle, m_vNormal, m_vPos,
                                           m_iMoveState);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     uint16 GetForceReaction() { return m_nForceReaction; }
     float GetDamageImpulseMagnitude() const { return m_fImpulseMagnitude; }
     const CVehicle *GetVehicle() const { return m_pVehicle; }
@@ -316,17 +299,17 @@ protected:
 public:
     CEventPedCollisionWithPed(const uint16, const float, const CPed *, const CVector &, const CVector &, const int,
                               const int);
-    virtual ~CEventPedCollisionWithPed();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PED_COLLISION_WITH_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPedCollisionWithPed();
+    virtual int GetEventType() const { return CEventTypes::EVENT_PED_COLLISION_WITH_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventPedCollisionWithPed(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos,
                                              m_iPedMoveState, m_iOtherPedMoveState);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     const CVector &GetNormal() const { return m_vNormal; }
     const int GetPedMoveState() { return m_iPedMoveState; }
     CPed *GetOtherPed() const { return m_pOtherPed; }
@@ -343,13 +326,13 @@ public:
                                     iOtherPedMoveState)
     {
     }
-    virtual ~CEventPedCollisionWithPlayer() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER; }  // vtable 1
+    virtual ~CEventPedCollisionWithPlayer() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER; }
     virtual CEvent *Clone() const
     {
         return new CEventPedCollisionWithPlayer(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos,
                                                 m_iPedMoveState, m_iOtherPedMoveState);
-    }  // vtable 4
+    }
 };
 
 class CEventPlayerCollisionWithPed : public CEventPedCollisionWithPed
@@ -362,13 +345,13 @@ public:
                                     iOtherPedMoveState)
     {
     }
-    virtual ~CEventPlayerCollisionWithPed() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED; }  // vtable 1
+    virtual ~CEventPlayerCollisionWithPed() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED; }
     virtual CEvent *Clone() const
     {
         return new CEventPlayerCollisionWithPed(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos,
                                                 m_iPedMoveState, m_iOtherPedMoveState);
-    }  // vtable 4
+    }
 };
 
 class CEventObjectCollision : public CEvent
@@ -384,16 +367,16 @@ private:
     CVector m_vPos;
 public:
     CEventObjectCollision(const uint16, const float, const CObject *, const CVector &, const CVector &, const int);
-    virtual ~CEventObjectCollision();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_OBJECT_COLLISION; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventObjectCollision();
+    virtual int GetEventType() const { return CEventTypes::EVENT_OBJECT_COLLISION; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventObjectCollision(m_iPieceType, m_fImpulseMagnitude, m_pObject, m_vNormal, m_vPos, m_iMoveState);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CObject *GetObject() const { return m_pObject; }
     const CVector &GetNormal() const { return m_vNormal; }
     const int GetMoveState() const { return m_iMoveState; }
@@ -415,18 +398,18 @@ protected:
     CVector m_vPos;
 public:
     CEventBuildingCollision(const uint16, const float, const CBuilding *, const CVector &, const CVector &, const int);
-    virtual ~CEventBuildingCollision();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_BUILDING_COLLISION; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventBuildingCollision();
+    virtual int GetEventType() const { return CEventTypes::EVENT_BUILDING_COLLISION; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventBuildingCollision(m_iPieceType, m_fImpulseMagnitude, m_pBuilding, m_vNormal, m_vPos,
                                            m_iMoveState);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
     float GetDamageImpulseMagnitude() const;
     CBuilding *GetBuilding() const { return m_pBuilding; }
     const CVector &GetNormal() const { return m_vNormal; }
@@ -443,18 +426,18 @@ class CEventDraggedOutCar : public CEventEditableResponse
     bool m_bWasDriver;
 public:
     CEventDraggedOutCar(const CVehicle *, const CPed *, const bool);
-    virtual ~CEventDraggedOutCar();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_DRAGGED_OUT_CAR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventDraggedOutCar();
+    virtual int GetEventType() const { return CEventTypes::EVENT_DRAGGED_OUT_CAR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventDraggedOutCar(m_pVehicle, m_pDraggingPed, m_bWasDriver);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual CEntity *GetSourceEntity() const { return m_pDraggingPed; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return 100.0f; }  // vtable 12
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual CEntity *GetSourceEntity() const { return m_pDraggingPed; }
+    virtual float GetLocalSoundLevel() const { return 100.0f; }
     CVehicle *GetVehicle() const { return m_pVehicle; }
     // the body is from its inlined copy (CGroupEventHandler::ComputeResponseDraggedOutCar)
     CPed *GetDraggingPed() const { return m_pDraggingPed; }
@@ -559,8 +542,6 @@ public:
         m_bDamageCalculated = false;
         m_bAffectsPed = false;
     }
-    // a user destructor in the original's DWARF (Events.h:619, between the constructor and SetDamageCalculated); its
-    // copy is 4abc90
     ~CPedDamageResponse() {}
     void SetDamageCalculated() { m_bDamageCalculated = true; }
 };
@@ -590,7 +571,7 @@ private:
 
 class CEventDamage : public CEventEditableResponse
 {
-    // CWorld::TriggerExplosionSectorList passes m_pedDamageResponse directly (no inlined accessor in its DWARF)
+    // CWorld::TriggerExplosionSectorList passes m_pedDamageResponse directly
     friend class CWorld;
     // CVehicle::BladeColSectorList too
     friend class CVehicle;
@@ -613,22 +594,21 @@ class CEventDamage : public CEventEditableResponse
 public:
     CEventDamage(CEntity *, const uint32, const eWeaponType, const ePedPieceTypes, const uint8, const bool, const bool);
     CEventDamage(const CEventDamage &);
-    virtual ~CEventDamage();  // vtable 0
+    virtual ~CEventDamage();
     CEventDamage &operator=(const CEventDamage &src);
-    virtual int GetEventType() const { return CEventTypes::EVENT_DAMAGE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const;  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual CEntity *GetSourceEntity() const;  // vtable 10
-    virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
-    virtual bool DoInformVehicleOccupants(CPed *pPed) const;  // vtable 13
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    virtual int GetEventType() const { return CEventTypes::EVENT_DAMAGE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const;
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual bool IsCriminalEvent() const;
+    virtual CEntity *GetSourceEntity() const;
+    virtual float GetLocalSoundLevel() const { return 55.0f; }
+    virtual bool DoInformVehicleOccupants(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
     bool IsSameEventForAI(CEventDamage *pEvent);
-    // The original's inlined copies test both (Events.h:691, m_bWitnessedFirstHand at column 73).
     bool HasKilledPed() const { return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand; }
     void ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage);
     void ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage);
@@ -671,12 +651,12 @@ class CEventDeath : public CEvent
 public:
     CEventDeath(const bool);
     CEventDeath(const bool, const int);
-    virtual ~CEventDeath();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_DEATH; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventDeath(m_bHasDrowned, m_iTimeOfDeath); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventDeath();
+    virtual int GetEventType() const { return CEventTypes::EVENT_DEATH; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventDeath(m_bHasDrowned, m_iTimeOfDeath); }
+    virtual bool AffectsPed(CPed *pPed) const;
     int GetTimeOfDeath() const { return m_iTimeOfDeath; }
     bool HasDrowned() const { return m_bHasDrowned; }
 };
@@ -692,17 +672,17 @@ private:
     int m_iTimeOfDeath;
 public:
     CEventDeadPed(CPed *, const bool, const int);
-    virtual ~CEventDeadPed();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_DEAD_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventDeadPed();
+    virtual int GetEventType() const { return CEventTypes::EVENT_DEAD_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventDeadPed(m_pDeadPed, m_bHasDrowned, m_iTimeOfDeath);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pDeadPed; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pDeadPed; }
+    virtual float GetLocalSoundLevel() const { return 60.0f; }
     CPed *GetDeadPed() const { return m_pDeadPed; }
     bool HasDrowned() const { return m_bHasDrowned; }
     int GetTimeOfDeath() const;
@@ -714,14 +694,14 @@ class CEventGroupEvent : public CEvent
     CEvent *m_pEvent;
 public:
     CEventGroupEvent(CPed *, CEvent *);
-    virtual ~CEventGroupEvent();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_GROUP_EVENT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventGroupEvent(m_pDistressedPed, m_pEvent->Clone()); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual float GetLocalSoundLevel() const { return 100.0f; }  // vtable 12
+    virtual ~CEventGroupEvent();
+    virtual int GetEventType() const { return CEventTypes::EVENT_GROUP_EVENT; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventGroupEvent(m_pDistressedPed, m_pEvent->Clone()); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual float GetLocalSoundLevel() const { return 100.0f; }
     CPed *GetDistressedPed() const { return m_pDistressedPed; }
     CEvent *GetBaseEvent() const { return m_pEvent; }
     int GetBaseEventPriority() const;
@@ -735,17 +715,17 @@ protected:
     CVehicle *m_pThreatVehicle;
 public:
     CEventPotentialGetRunOver(CVehicle *);
-    virtual ~CEventPotentialGetRunOver();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_GET_RUN_OVER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventPotentialGetRunOver(m_pThreatVehicle); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventPotentialGetRunOver();
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_GET_RUN_OVER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventPotentialGetRunOver(m_pThreatVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     virtual CEntity *GetSourceEntity() const
     {
         return m_pThreatVehicle ? m_pThreatVehicle->pDriver : NULL;
-    }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return 100.0f; }  // vtable 12
+    }
+    virtual float GetLocalSoundLevel() const { return 100.0f; }
     CVehicle *GetThreatVehicle() const { return m_pThreatVehicle; }
 };
 
@@ -756,16 +736,16 @@ protected:
     int m_iMoveState;
 public:
     CEventPotentialWalkIntoVehicle(CVehicle *, const int);
-    virtual ~CEventPotentialWalkIntoVehicle();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPotentialWalkIntoVehicle();
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventPotentialWalkIntoVehicle(m_pThreatVehicle, m_iMoveState);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CVehicle *GetThreatVehicle() const { return m_pThreatVehicle; }
     const int GetMoveState() const { return m_iMoveState; }
 };
@@ -777,16 +757,16 @@ protected:
     int m_iMoveState;
 public:
     CEventPotentialWalkIntoObject(CObject *, const int);
-    virtual ~CEventPotentialWalkIntoObject();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_OBJECT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPotentialWalkIntoObject();
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_OBJECT; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventPotentialWalkIntoObject(m_pObject, m_iMoveState);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CObject *GetObject() const { return m_pObject; }
     const int GetMoveState() const { return m_iMoveState; }
 };
@@ -799,17 +779,17 @@ protected:
     int m_iMoveState;
 public:
     CEventPotentialWalkIntoPed(CPed *, const CVector &, const int);
-    virtual ~CEventPotentialWalkIntoPed();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPotentialWalkIntoPed();
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventPotentialWalkIntoPed(m_pOtherPed, m_vTarget, m_iMoveState);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pOtherPed; }  // vtable 10
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pOtherPed; }
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CPed *GetOtherPed() const { return m_pOtherPed; }
     const CVector &GetTarget() const { return m_vTarget; }
     const int GetMoveState() const { return m_iMoveState; }
@@ -821,22 +801,21 @@ class CEventVehicleHitAndRun : public CEvent
     CVehicle *m_pInflictor;
 public:
     CEventVehicleHitAndRun(CPed *, CVehicle *);
-    virtual ~CEventVehicleHitAndRun();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_HIT_AND_RUN; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventVehicleHitAndRun(m_pKnockedDownPed, m_pInflictor); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return pPed->IsAlive(); }  // vtable 5
-    virtual bool IsCriminalEvent() const  // vtable 7
+    virtual ~CEventVehicleHitAndRun();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_HIT_AND_RUN; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventVehicleHitAndRun(m_pKnockedDownPed, m_pInflictor); }
+    virtual bool AffectsPed(CPed *pPed) const { return pPed->IsAlive(); }
+    virtual bool IsCriminalEvent() const
     {
-        // both reads through GetInflictor(): libGTASA's Events.h:999 has IsPlayer 28 columns after the `&&` (16, 8, 28)
         if (GetInflictor()->pDriver && GetInflictor()->pDriver->IsPlayer())
             return true;
         return false;
     }
     CPed *GetKnockedDownPed() const;
     CVehicle *GetInflictor() const { return m_pInflictor; }
-    virtual float GetLocalSoundLevel() const { return 100.0f; }  // vtable 12
+    virtual float GetLocalSoundLevel() const { return 100.0f; }
 };
 
 class CEventPedEnteredMyVehicle : public CEventEditableResponse
@@ -847,17 +826,17 @@ protected:
     int m_iTargetDoor;
 public:
     CEventPedEnteredMyVehicle(const CPed *, const CVehicle *, const int);
-    virtual ~CEventPedEnteredMyVehicle();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PED_ENTERED_MY_VEHICLE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPedEnteredMyVehicle();
+    virtual int GetEventType() const { return CEventTypes::EVENT_PED_ENTERED_MY_VEHICLE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventPedEnteredMyVehicle(m_pPedThatEnteredVehicle, m_pVehicle, m_iTargetDoor);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pPedThatEnteredVehicle; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pPedThatEnteredVehicle; }
+    virtual float GetLocalSoundLevel() const { return 60.0f; }
     CVehicle *GetVehicle() const { return m_pVehicle; }
     CPed *GetPedThatEnteredVehicle() const { return m_pPedThatEnteredVehicle; }
     int GetTargetDoor() const { return m_iTargetDoor; }
@@ -867,12 +846,12 @@ class CEventRevived : public CEvent
 {
 public:
     CEventRevived();
-    virtual ~CEventRevived();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_REVIVED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventRevived(); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventRevived();
+    virtual int GetEventType() const { return CEventTypes::EVENT_REVIVED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventRevived(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventChatPartner : public CEvent
@@ -881,12 +860,12 @@ class CEventChatPartner : public CEvent
     CPed *m_pOtherPed;
 public:
     CEventChatPartner(const bool, CPed *);
-    virtual ~CEventChatPartner();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_CHAT_PARTNER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventChatPartner(m_bIsLeader, m_pOtherPed); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventChatPartner();
+    virtual int GetEventType() const { return CEventTypes::EVENT_CHAT_PARTNER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventChatPartner(m_bIsLeader, m_pOtherPed); }
+    virtual bool AffectsPed(CPed *pPed) const;
     const bool IsLeader() const { return m_bIsLeader; }
     CPed *GetOtherPed() const { return m_pOtherPed; }
 };
@@ -896,13 +875,13 @@ class CEventSexyPed : public CEventEditableResponse
     CPed *m_pSexyPed;
 public:
     CEventSexyPed(CPed *);
-    virtual ~CEventSexyPed();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SEXY_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventSexyPed(m_pSexyPed); }  // vtable 16
-    virtual CEntity *GetSourceEntity() const { return m_pSexyPed; }  // vtable 10
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventSexyPed();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SEXY_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventSexyPed(m_pSexyPed); }
+    virtual CEntity *GetSourceEntity() const { return m_pSexyPed; }
+    virtual bool AffectsPed(CPed *pPed) const;
     CPed *GetSexyPed() const { return m_pSexyPed; }
 };
 
@@ -911,12 +890,12 @@ class CEventSexyVehicle : public CEvent
     CVehicle *m_pSexyVehicle;
 public:
     CEventSexyVehicle(CVehicle *);
-    virtual ~CEventSexyVehicle();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SEXY_VEHICLE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventSexyVehicle(m_pSexyVehicle); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventSexyVehicle();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SEXY_VEHICLE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventSexyVehicle(m_pSexyVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CVehicle *GetSexyVehicle() const { return m_pSexyVehicle; }
 };
 
@@ -925,12 +904,12 @@ class CEventPedToChase : public CEvent
     CPed *m_pPedToChase;
 public:
     CEventPedToChase(CPed *);
-    virtual ~CEventPedToChase();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_CHASE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventPedToChase(m_pPedToChase); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventPedToChase();
+    virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_CHASE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventPedToChase(m_pPedToChase); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CPed *GetPedToChase() const { return m_pPedToChase; }
 };
 
@@ -939,12 +918,12 @@ class CEventPedToFlee : public CEvent
     CPed *m_pPedToFlee;
 public:
     CEventPedToFlee(CPed *);
-    virtual ~CEventPedToFlee();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_FLEE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventPedToFlee(m_pPedToFlee); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventPedToFlee();
+    virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_FLEE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventPedToFlee(m_pPedToFlee); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CPed *GetPedToFlee() const { return m_pPedToFlee; }
 };
 
@@ -956,15 +935,15 @@ protected:
     bool8 m_forceUse;
 public:
     CEventAttractor(C2dEffect *, CEntity *, bool8);
-    virtual ~CEventAttractor();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ATTRACTOR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventAttractor();
+    virtual int GetEventType() const { return CEventTypes::EVENT_ATTRACTOR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventAttractor(m_pEffect, m_pEntity, m_forceUse);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
     C2dEffect *GetEffect() const { return m_pEffect; }
     CEntity *GetEntity() const { return m_pEntity; }
     static bool IsEffectActive(const CEntity *pEntity, const C2dEffect *pEffect);
@@ -977,9 +956,9 @@ public:
         : CEventAttractor(pEffect, pEntity, false)
     {
     }
-    virtual ~CEventScriptedAttractor() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SCRIPTED_ATTRACTOR; }  // vtable 1
-    virtual CEvent *CloneEditable() const { return new CEventScriptedAttractor(m_pEffect, m_pEntity); }  // vtable 16
+    virtual ~CEventScriptedAttractor() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_SCRIPTED_ATTRACTOR; }
+    virtual CEvent *CloneEditable() const { return new CEventScriptedAttractor(m_pEffect, m_pEntity); }
 };
 
 class CEventVehicleToSteal : public CEvent
@@ -987,12 +966,12 @@ class CEventVehicleToSteal : public CEvent
     CVehicle *m_pVehicle;
 public:
     CEventVehicleToSteal(CVehicle *);
-    virtual ~CEventVehicleToSteal();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_TO_STEAL; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventVehicleToSteal(m_pVehicle); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventVehicleToSteal();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_TO_STEAL; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventVehicleToSteal(m_pVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CVehicle *GetVehicle() const { return m_pVehicle; }
 };
 
@@ -1002,16 +981,16 @@ protected:
     CPed *m_pAcquaintancePed;
 public:
     CEventAcquaintancePed(CPed *);
-    virtual ~CEventAcquaintancePed();  // vtable 0
-    virtual int GetEventType() const = 0;  // vtable 1
-    virtual int GetEventPriority() const = 0;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const = 0;  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual CEntity *GetSourceEntity() const { return m_pAcquaintancePed; }  // vtable 10
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventAcquaintancePed();
+    virtual int GetEventType() const = 0;
+    virtual int GetEventPriority() const = 0;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const = 0;
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual CEntity *GetSourceEntity() const { return m_pAcquaintancePed; }
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CPed *GetAcquaintancePed() const { return m_pAcquaintancePed; }
 };
 
@@ -1024,10 +1003,10 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    virtual ~CEventAcquaintancePedRespect() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedRespect(m_pAcquaintancePed); }  // vtable 16
+    virtual ~CEventAcquaintancePedRespect() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedRespect(m_pAcquaintancePed); }
 };
 
 class CEventAcquaintancePedLike : public CEventAcquaintancePed
@@ -1039,10 +1018,10 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    virtual ~CEventAcquaintancePedLike() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_LIKE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedLike(m_pAcquaintancePed); }  // vtable 16
+    virtual ~CEventAcquaintancePedLike() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_LIKE; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedLike(m_pAcquaintancePed); }
 };
 
 class CEventAcquaintancePedDislike : public CEventAcquaintancePed
@@ -1054,10 +1033,10 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    virtual ~CEventAcquaintancePedDislike() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedDislike(m_pAcquaintancePed); }  // vtable 16
+    virtual ~CEventAcquaintancePedDislike() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedDislike(m_pAcquaintancePed); }
 };
 
 class CEventAcquaintancePedHate : public CEventAcquaintancePed
@@ -1069,10 +1048,10 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    virtual ~CEventAcquaintancePedHate() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedHate(m_pAcquaintancePed); }  // vtable 16
+    virtual ~CEventAcquaintancePedHate() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventAcquaintancePedHate(m_pAcquaintancePed); }
 };
 
 class CEventAcquaintancePedHateBadlyLit : public CEventAcquaintancePed
@@ -1092,17 +1071,16 @@ public:
             m_vTargetPosAtSpotTime = pAcquaintancePed->GetPosition();
         }
     }
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
-    // after the constructor, where libGTASA's DWARF declares it (Events.h:1579)
-    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
+    // user-declared: AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT; }
+    virtual int GetEventPriority() const;
     virtual CEvent *CloneEditable() const
     {
         return new CEventAcquaintancePedHateBadlyLit(m_pAcquaintancePed, m_iTimeSpotted, m_vTargetPosAtSpotTime);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
 };
@@ -1114,13 +1092,12 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
-    // after the constructor, where libGTASA's DWARF declares it (Events.h:1614)
-    virtual ~CEventSeenCop() {}  // vtable 0
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_COP; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
+    // user-declared: AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventSeenCop() {}
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_COP; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1128,12 +1105,12 @@ class CEventVehicleThreat : public CEventEditableResponse
     CVehicle *m_pThreatVehicle;
 public:
     CEventVehicleThreat(CVehicle *);
-    virtual ~CEventVehicleThreat();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_THREAT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventVehicleThreat(m_pThreatVehicle); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventVehicleThreat();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_THREAT; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventVehicleThreat(m_pThreatVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     const CVehicle *GetThreatVehicle() const;
 };
 
@@ -1159,20 +1136,20 @@ public:
     CEventKnockOffBike(CVehicle *, const CVector &, const CVector &, float, float, eWeaponType, int8, const int, CPed *,
                        const bool, const bool);
     CEventKnockOffBike(const CEventKnockOffBike &);
-    virtual ~CEventKnockOffBike();  // vtable 0
+    virtual ~CEventKnockOffBike();
     CEventKnockOffBike &operator=(const CEventKnockOffBike &src);
-    virtual int GetEventType() const { return CEventTypes::EVENT_KNOCK_OFF_BIKE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual int GetEventType() const { return CEventTypes::EVENT_KNOCK_OFF_BIKE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventKnockOffBike(m_pVehicle, m_vecColSpeed, m_vecColNormal, m_fCollisionImpulse, m_fPedDamage,
                                       (eWeaponType)m_eWeaponUsed, m_nDirn, m_nDownTime, m_pDraggingPed, m_bWasDriver,
                                       m_bForce);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
-    virtual bool IsCriminalEvent() const;  // vtable 7
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 60.0f; }
+    virtual bool IsCriminalEvent() const;
     const CVehicle *GetVehicle() const { return m_pVehicle; }
     int GetDownTime() const { return m_nDownTime; }
     void SetPedOutCar(CPed *pPed);
@@ -1191,16 +1168,16 @@ class CEventGunAimedAt : public CEventEditableResponse
     CPed *m_pAggressorPed;
 public:
     CEventGunAimedAt(CPed *);
-    virtual ~CEventGunAimedAt();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_GUN_AIMED_AT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventGunAimedAt(m_pAggressorPed); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pAggressorPed; }  // vtable 10
-    virtual bool IsCriminalEvent() const;  // vtable 7
-    virtual void ReportCriminalEvent(CPed *pPed) const;  // vtable 8
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventGunAimedAt();
+    virtual int GetEventType() const { return CEventTypes::EVENT_GUN_AIMED_AT; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventGunAimedAt(m_pAggressorPed); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pAggressorPed; }
+    virtual bool IsCriminalEvent() const;
+    virtual void ReportCriminalEvent(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CPed *GetAggressorPed() const { return m_pAggressorPed; }
     static void AddGunAimedAtEventToVehicleOccupants(const CVehicle &vehicle, CPed *pAggressorPed);
 };
@@ -1213,15 +1190,15 @@ protected:
     bool m_bAcceptWhenDead;
 public:
     CEventScriptCommand(const int, CTask *, const bool);
-    virtual ~CEventScriptCommand();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SCRIPT_COMMAND; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const;  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual CTask *CloneScriptTask() const;  // vtable 16
+    virtual ~CEventScriptCommand();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SCRIPT_COMMAND; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const;
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool IsValid(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual CTask *CloneScriptTask() const;
     int GetTaskPriority() const { return m_iTaskPriority; }
     CTask *GetTask() const { return m_pTask; }
 };
@@ -1230,26 +1207,26 @@ class CEventInAir : public CEvent
 {
 public:
     CEventInAir();
-    virtual ~CEventInAir();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_IN_AIR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventInAir(); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventInAir();
+    virtual int GetEventType() const { return CEventTypes::EVENT_IN_AIR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventInAir(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventVehicleDied : public CEvent
 {
     CVehicle *m_pDeadVehicle;
-    mutable bool m_bLeavingVehicle;  // set by AffectsPed (const); DWARF doesn't record mutable
+    mutable bool m_bLeavingVehicle;  // set by AffectsPed (const)
 public:
     CEventVehicleDied(CVehicle *);
-    virtual ~CEventVehicleDied();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DIED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventVehicleDied(m_pDeadVehicle); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventVehicleDied();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DIED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventVehicleDied(m_pDeadVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CVehicle *GetDeadVehicle() { return m_pDeadVehicle; }
 };
 
@@ -1257,48 +1234,48 @@ class CEventHealthLow : public CEventEditableResponse
 {
 public:
     CEventHealthLow() {}
-    virtual ~CEventHealthLow() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_HEALTH_LOW; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventHealthLow(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventHealthLow() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_HEALTH_LOW; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventHealthLow(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventHealthReallyLow : public CEventEditableResponse
 {
 public:
     CEventHealthReallyLow() {}
-    virtual ~CEventHealthReallyLow() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_HEALTH_REALLY_LOW; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventHealthReallyLow(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventHealthReallyLow() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_HEALTH_REALLY_LOW; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventHealthReallyLow(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventLowAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventLowAngerAtPlayer() {}
-    virtual ~CEventLowAngerAtPlayer() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_LOW_ANGER_AT_PLAYER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventLowAngerAtPlayer(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventLowAngerAtPlayer() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_LOW_ANGER_AT_PLAYER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventLowAngerAtPlayer(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventHighAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventHighAngerAtPlayer() {}
-    virtual ~CEventHighAngerAtPlayer() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_HIGH_ANGER_AT_PLAYER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventHighAngerAtPlayer(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventHighAngerAtPlayer() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_HIGH_ANGER_AT_PLAYER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventHighAngerAtPlayer(); }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventLeaderEnteredCarAsDriver : public CEventEditableResponse
@@ -1311,19 +1288,19 @@ public:
         if (m_pVehicle)
             REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
-    virtual ~CEventLeaderEnteredCarAsDriver()  // vtable 0
+    virtual ~CEventLeaderEnteredCarAsDriver()
     {
         if (m_pVehicle)
             CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventLeaderEnteredCarAsDriver(m_pVehicle); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const { return false; }  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventLeaderEnteredCarAsDriver(m_pVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const { return false; }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
     // the body is from its inlined copy (CGroupEventHandler::ComputeResponseLeaderEnteredCar)
     CVehicle *GetVehicle() const { return m_pVehicle; }
 };
@@ -1332,45 +1309,41 @@ class CEventLeaderExitedCarAsDriver : public CEventEditableResponse
 {
 public:
     CEventLeaderExitedCarAsDriver() {}
-    // the PC's destructor stores the vtable, so it's declared
-    virtual ~CEventLeaderExitedCarAsDriver() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_EXITED_CAR_AS_DRIVER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventLeaderExitedCarAsDriver(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const { return false; }  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventLeaderExitedCarAsDriver() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_EXITED_CAR_AS_DRIVER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventLeaderExitedCarAsDriver(); }
+    virtual bool AffectsPed(CPed *pPed) const { return false; }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
 };
 
 class CEventLeaderQuitEnteringCarAsDriver : public CEvent
 {
 public:
     CEventLeaderQuitEnteringCarAsDriver() {}
-    // the PC's destructor stores the vtable, so it's declared
-    virtual ~CEventLeaderQuitEnteringCarAsDriver() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_QUIT_ENTERING_CAR_AS_DRIVER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventLeaderQuitEnteringCarAsDriver(); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return false; }  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventLeaderQuitEnteringCarAsDriver() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_QUIT_ENTERING_CAR_AS_DRIVER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventLeaderQuitEnteringCarAsDriver(); }
+    virtual bool AffectsPed(CPed *pPed) const { return false; }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
 };
 
 class CEventOnFire : public CEvent
 {
 public:
     CEventOnFire() {}
-    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor; after the
-    // constructor, where libGTASA's DWARF declares it (Events.h:2090)
-    virtual ~CEventOnFire() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_ON_FIRE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    virtual ~CEventOnFire() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_ON_FIRE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventOnFire(); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 60.0f; }
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse
@@ -1378,13 +1351,13 @@ class CEventVehicleOnFire : public CEventEditableResponse
     CVehicle *m_pVehicleOnFire;
 public:
     CEventVehicleOnFire(CVehicle *);
-    virtual ~CEventVehicleOnFire();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_ON_FIRE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventVehicleOnFire(m_pVehicleOnFire); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    virtual ~CEventVehicleOnFire();
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_ON_FIRE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventVehicleOnFire(m_pVehicleOnFire); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 60.0f; }
     CVehicle *GetVehicleOnFire() const { return m_pVehicleOnFire; }
 };
 
@@ -1396,13 +1369,13 @@ public:
         : CEventBuildingCollision(0, 0.0f, pBuilding, vNormal, vPos, iMoveState)
     {
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING; }
+    virtual int GetEventPriority() const;
     virtual CEvent *Clone() const
     {
         return new CEventPotentialWalkIntoBuilding(m_pBuilding, m_vNormal, m_vPos, m_iMoveState);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
 };
 
 class CEventHitByWaterCannon : public CEvent
@@ -1411,13 +1384,13 @@ class CEventHitByWaterCannon : public CEvent
     CVector m_vVel;
 public:
     CEventHitByWaterCannon(const CVector &, const CVector &);
-    virtual ~CEventHitByWaterCannon();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_HIT_BY_WATER_CANNON; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventHitByWaterCannon(m_vPos, m_vVel); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
+    virtual ~CEventHitByWaterCannon();
+    virtual int GetEventType() const { return CEventTypes::EVENT_HIT_BY_WATER_CANNON; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventHitByWaterCannon(m_vPos, m_vVel); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 55.0f; }
     const CVector &GetPosition() const { return m_vPos; }
     const CVector &GetVelocity() const { return m_vVel; }
 };
@@ -1427,13 +1400,13 @@ class CEventInWater : public CEvent
     float m_fBuoyancyFraction;
 public:
     CEventInWater(float);
-    virtual ~CEventInWater();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_IN_WATER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventInWater(m_fBuoyancyFraction); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventInWater();
+    virtual int GetEventType() const { return CEventTypes::EVENT_IN_WATER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventInWater(m_fBuoyancyFraction); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     float GetBuoyancyFraction() { return m_fBuoyancyFraction; }
 };
 
@@ -1442,14 +1415,14 @@ class CEventStuckInAir : public CEvent
     CPed *m_pPed;
 public:
     CEventStuckInAir(CPed *);
-    virtual ~CEventStuckInAir();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_STUCK_IN_AIR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventStuckInAir(m_pPed); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    virtual ~CEventStuckInAir();
+    virtual int GetEventType() const { return CEventTypes::EVENT_STUCK_IN_AIR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventStuckInAir(m_pPed); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
 };
 
 class CEventSignalAtPed : public CEvent
@@ -1466,20 +1439,20 @@ public:
         m_initialPause = initialPause;
         m_playAnimAtEnd = playAnimAtEnd;
     }
-    virtual ~CEventSignalAtPed()  // vtable 0
+    virtual ~CEventSignalAtPed()
     {
         if (m_pPed)
             CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_SIGNAL_AT_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual int GetEventType() const { return CEventTypes::EVENT_SIGNAL_AT_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventSignalAtPed(m_pPed, m_initialPause, m_playAnimAtEnd);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
+    }
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
+    virtual bool IsValid(CPed *pPed) const;
 };
 
 class CEventLeanOnVehicle : public CEvent
@@ -1494,17 +1467,17 @@ public:
         if (m_pVehicle)
             REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
-    virtual ~CEventLeanOnVehicle()  // vtable 0
+    virtual ~CEventLeanOnVehicle()
     {
         if (m_pVehicle)
             CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_LEAN_ON_CAR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventLeanOnVehicle(m_pVehicle, m_time); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
+    virtual int GetEventType() const { return CEventTypes::EVENT_LEAN_ON_CAR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventLeanOnVehicle(m_pVehicle, m_time); }
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
+    virtual bool IsValid(CPed *pPed) const;
 };
 
 class CEventPassObject : public CEvent
@@ -1519,17 +1492,17 @@ public:
             REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
         m_isPasser = isPasser;
     }
-    virtual ~CEventPassObject()  // vtable 0
+    virtual ~CEventPassObject()
     {
         if (m_pPed)
             CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_PASS_OBJECT; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventPassObject(m_pPed, m_isPasser); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-    virtual bool IsValid(CPed *pPed) const;  // vtable 14
+    virtual int GetEventType() const { return CEventTypes::EVENT_PASS_OBJECT; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventPassObject(m_pPed, m_isPasser); }
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
+    virtual bool IsValid(CPed *pPed) const;
 };
 
 class CEventCreatePartnerTask : public CEvent
@@ -1548,19 +1521,19 @@ public:
         if (m_pPartner)
             REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     }
-    virtual ~CEventCreatePartnerTask()  // vtable 0
+    virtual ~CEventCreatePartnerTask()
     {
         if (m_pPartner)
             CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_CREATE_PARTNER_TASK; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual int GetEventType() const { return CEventTypes::EVENT_CREATE_PARTNER_TASK; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *Clone() const
     {
         return new CEventCreatePartnerTask(m_type, m_pPartner, m_isLeader, m_meetDist);
-    }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
+    }
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
 };
 
 class CEventCopCarBeingStolen : public CEvent
@@ -1569,12 +1542,12 @@ class CEventCopCarBeingStolen : public CEvent
     CVehicle *m_pTargetVehicle;
 public:
     CEventCopCarBeingStolen(CPed *, CVehicle *);
-    virtual ~CEventCopCarBeingStolen();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_COP_CAR_BEING_STOLEN; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventCopCarBeingStolen(m_pCriminal, m_pTargetVehicle); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventCopCarBeingStolen();
+    virtual int GetEventType() const { return CEventTypes::EVENT_COP_CAR_BEING_STOLEN; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventCopCarBeingStolen(m_pCriminal, m_pTargetVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CPed *GetCriminal() const { return m_pCriminal; }
     CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
 };
@@ -1587,13 +1560,13 @@ protected:
     eWeaponType m_eWeaponUsed;
 public:
     CEventVehicleDamage(CVehicle *, CEntity *, const eWeaponType);
-    virtual ~CEventVehicleDamage();  // vtable 0
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
-    virtual CEntity *GetSourceEntity() const;  // vtable 10
-    virtual bool IsCriminalEvent() const;  // vtable 7
+    virtual ~CEventVehicleDamage();
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 55.0f; }
+    virtual CEntity *GetSourceEntity() const;
+    virtual bool IsCriminalEvent() const;
     CVehicle *GetVehicle() const { return m_pVehicle; }
     CEntity *GetInflictor() const { return m_pInflictor; }
     eWeaponType GetWeaponUsed() const { return m_eWeaponUsed; }
@@ -1606,12 +1579,12 @@ public:
         : CEventVehicleDamage(pVehicle, pInflictor, weaponUsed)
     {
     }
-    virtual ~CEventVehicleDamageCollision() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION; }  // vtable 1
+    virtual ~CEventVehicleDamageCollision() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventVehicleDamageCollision(m_pVehicle, m_pInflictor, m_eWeaponUsed);
-    }  // vtable 16
+    }
 };
 
 class CEventVehicleDamageWeapon : public CEventVehicleDamage
@@ -1621,24 +1594,24 @@ public:
         : CEventVehicleDamage(pVehicle, pInflictor, weaponUsed)
     {
     }
-    virtual ~CEventVehicleDamageWeapon() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON; }  // vtable 1
+    virtual ~CEventVehicleDamageWeapon() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventVehicleDamageWeapon(m_pVehicle, m_pInflictor, m_eWeaponUsed);
-    }  // vtable 16
+    }
 };
 
 class CEventSpecial : public CEventEditableResponse
 {
 public:
     CEventSpecial();
-    virtual ~CEventSpecial();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SPECIAL; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventSpecial(); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
+    virtual ~CEventSpecial();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SPECIAL; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventSpecial(); }
+    virtual bool AffectsPed(CPed *pPed) const { return true; }
 };
 
 class CEventGotKnockedOverByCar : public CEventEditableResponse
@@ -1646,14 +1619,14 @@ class CEventGotKnockedOverByCar : public CEventEditableResponse
     CVehicle *m_pVehicle;
 public:
     CEventGotKnockedOverByCar(CVehicle *);
-    virtual ~CEventGotKnockedOverByCar();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_GOT_KNOCKED_OVER_BY_CAR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventGotKnockedOverByCar(m_pVehicle); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual float GetLocalSoundLevel() const { return 55.0f; }  // vtable 12
-    virtual CEntity *GetSourceEntity() const;  // vtable 10
+    virtual ~CEventGotKnockedOverByCar();
+    virtual int GetEventType() const { return CEventTypes::EVENT_GOT_KNOCKED_OVER_BY_CAR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventGotKnockedOverByCar(m_pVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual float GetLocalSoundLevel() const { return 55.0f; }
+    virtual CEntity *GetSourceEntity() const;
     CVehicle *GetVehicle() const { return m_pVehicle; }
 };
 
@@ -1662,12 +1635,12 @@ class CEventCarUpsideDown : public CEvent
     CVehicle *m_pVehicle;
 public:
     CEventCarUpsideDown(CVehicle *);
-    virtual ~CEventCarUpsideDown();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_CAR_UPSIDE_DOWN; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventCarUpsideDown(m_pVehicle); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual ~CEventCarUpsideDown();
+    virtual int GetEventType() const { return CEventTypes::EVENT_CAR_UPSIDE_DOWN; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventCarUpsideDown(m_pVehicle); }
+    virtual bool AffectsPed(CPed *pPed) const;
     CVehicle *GetVehicle() const { return m_pVehicle; }
 };
 
@@ -1679,15 +1652,15 @@ class CEventPotentialWalkIntoFire : public CEventEditableResponse
     int m_iMoveState;
 public:
     CEventPotentialWalkIntoFire(const CVector &, const float, const int);
-    virtual ~CEventPotentialWalkIntoFire();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_FIRE; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventPotentialWalkIntoFire();
+    virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_FIRE; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventPotentialWalkIntoFire(m_vFirePos, m_fStrength, m_iMoveState);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
     const CVector &GetFirePos() const { return m_vFirePos; }
     float GetStrength() const;
     float GetFireRadius() const { return m_fFireRadius; }
@@ -1699,13 +1672,13 @@ class CEventFireNearby : public CEventEditableResponse
     CVector m_vFirePos;
 public:
     CEventFireNearby(const CVector &);
-    virtual ~CEventFireNearby();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_FIRE_NEARBY; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventFireNearby(m_vFirePos); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventFireNearby();
+    virtual int GetEventType() const { return CEventTypes::EVENT_FIRE_NEARBY; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventFireNearby(m_vFirePos); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     const CVector &GetFirePos() const;
 };
 
@@ -1714,16 +1687,16 @@ class CEventGunShotWhizzedBy : public CEventGunShot
 public:
     static float ms_fThresholdDist;
     CEventGunShotWhizzedBy(CEntity *, const CVector &, const CVector &, const bool);
-    virtual ~CEventGunShotWhizzedBy();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual ~CEventGunShotWhizzedBy();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventGunShotWhizzedBy(m_pFiringEntity, m_vShotOrigin, m_vShotTarget, m_bSilent);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
 };
 
 class CEventSoundLoud : public CEventEditableResponse
@@ -1738,18 +1711,18 @@ public:
         if (m_pEntityMakingSound)
             REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
-    virtual ~CEventSoundLoud()  // vtable 0
+    virtual ~CEventSoundLoud()
     {
         if (m_pEntityMakingSound)
             CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_LOUD; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventSoundLoud(*m_pEntityMakingSound, m_Volume); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pEntityMakingSound; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return m_Volume; }  // vtable 12
+    virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_LOUD; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventSoundLoud(*m_pEntityMakingSound, m_Volume); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pEntityMakingSound; }
+    virtual float GetLocalSoundLevel() const { return m_Volume; }
     const float GetVolume() const;
 };
 
@@ -1775,22 +1748,22 @@ public:
             m_vTargetPosAtHeardTime = m_pEntityMakingSound->GetPosition();
         }
     }
-    virtual ~CEventSoundQuiet()  // vtable 0
+    virtual ~CEventSoundQuiet()
     {
         if (m_pEntityMakingSound)
             CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
-    virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_QUIET; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_QUIET; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
     virtual CEvent *CloneEditable() const
     {
         return new CEventSoundQuiet(m_pEntityMakingSound, m_Volume, m_iTimeHeard, m_vTargetPosAtHeardTime);
-    }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pEntityMakingSound; }  // vtable 10
-    virtual float GetLocalSoundLevel() const { return m_Volume; }  // vtable 12
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pEntityMakingSound; }
+    virtual float GetLocalSoundLevel() const { return m_Volume; }
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
     float GetVolume() const;
     int GetTimeHeard() const { return m_iTimeHeard; }
     const CVector &GetTargetPosAtHeardTime() const { return m_vTargetPosAtHeardTime; }
@@ -1801,13 +1774,13 @@ class CEventSeenPanickedPed : public CEventEditableResponse
     CPed *m_pPanickedPed;
 public:
     CEventSeenPanickedPed(CPed *);
-    virtual ~CEventSeenPanickedPed();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_PANICKED_PED; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventSeenPanickedPed(m_pPanickedPed); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual CEntity *GetSourceEntity() const { return m_pPanickedPed; }  // vtable 10
+    virtual ~CEventSeenPanickedPed();
+    virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_PANICKED_PED; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventSeenPanickedPed(m_pPanickedPed); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual CEntity *GetSourceEntity() const { return m_pPanickedPed; }
 };
 
 class CEventAreaCodes : public CEvent
@@ -1816,13 +1789,13 @@ protected:
     CPed *m_pTargetPed;
 public:
     CEventAreaCodes(CPed *);
-    virtual ~CEventAreaCodes();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_AREA_CODES; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventAreaCodes(m_pTargetPed); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventAreaCodes();
+    virtual int GetEventType() const { return CEventTypes::EVENT_AREA_CODES; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventAreaCodes(m_pTargetPed); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     CPed *GetTargetPed() const { return m_pTargetPed; }
 };
 
@@ -1833,13 +1806,13 @@ public:
         : CEventAreaCodes(pTargetPed)
     {
     }
-    virtual ~CEventLeaderEntryExit() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_ENTRY_EXIT; }  // vtable 1
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventLeaderEntryExit(m_pTargetPed); }  // vtable 4
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
-    virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
+    virtual ~CEventLeaderEntryExit() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_ENTRY_EXIT; }
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventLeaderEntryExit(m_pTargetPed); }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
+    virtual bool CanBeInterruptedBySameEvent() const { return true; }
 };
 
 class CEventPlayerCommandToGroup : public CEventEditableResponse
@@ -1849,15 +1822,15 @@ protected:
     CPed *m_pPed;
 public:
     CEventPlayerCommandToGroup(const int, CPed *);
-    virtual ~CEventPlayerCommandToGroup();  // vtable 0
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual bool AffectsPed(CPed *pPed) const { return false; }  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual CEntity *GetSourceEntity() const { return m_pPed; }  // vtable 10
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual ~CEventPlayerCommandToGroup();
+    virtual int GetLifeTime() const { return 0; }
+    virtual bool AffectsPed(CPed *pPed) const { return false; }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual CEntity *GetSourceEntity() const { return m_pPed; }
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     int GetCommandType() const { return m_iType; }
     CPed *GetSourcePed() const { return m_pPed; }
-    // m_iType's commands: the DWARF's anonymous enum in the class (Events.h:3275), as Android's Events.h has it
+    // m_iType's commands
     enum
     {
         GROUP_COMMAND_ATTACK,
@@ -1873,11 +1846,11 @@ public:
         : CEventPlayerCommandToGroup(GROUP_COMMAND_ATTACK, pPed)
     {
     }
-    virtual ~CEventPlayerCommandToGroupAttack() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupAttack(m_pPed); }  // vtable 16
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
+    virtual ~CEventPlayerCommandToGroupAttack() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupAttack(m_pPed); }
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
 };
 
 class CEventPlayerCommandToGroupGather : public CEventPlayerCommandToGroup
@@ -1887,21 +1860,21 @@ public:
         : CEventPlayerCommandToGroup(GROUP_COMMAND_GATHER, pPed)
     {
     }
-    virtual ~CEventPlayerCommandToGroupGather() {}  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupGather(m_pPed); }  // vtable 16
+    virtual ~CEventPlayerCommandToGroupGather() {}
+    virtual int GetEventType() const { return CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER; }
+    virtual int GetEventPriority() const;
+    virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupGather(m_pPed); }
 };
 
 class CEventEscalator : public CEvent
 {
 public:
-    virtual int GetEventType() const { return CEventTypes::EVENT_ON_ESCALATOR; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventEscalator(); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual int GetEventType() const { return CEventTypes::EVENT_ON_ESCALATOR; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventEscalator(); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
 };
 
 class CEventDanger : public CEventEditableResponse
@@ -1910,23 +1883,18 @@ class CEventDanger : public CEventEditableResponse
     float m_dangerRadius;
 public:
     CEventDanger(CEntity *, float);
-    virtual ~CEventDanger();  // vtable 0
-    virtual int GetEventType() const { return CEventTypes::EVENT_DANGER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *CloneEditable() const { return new CEventDanger(m_pDangerousEntity, m_dangerRadius); }  // vtable 16
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
-    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual CEntity *GetSourceEntity() const;  // vtable 10
+    virtual ~CEventDanger();
+    virtual int GetEventType() const { return CEventTypes::EVENT_DANGER; }
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *CloneEditable() const { return new CEventDanger(m_pDangerousEntity, m_dangerRadius); }
+    virtual bool AffectsPed(CPed *pPed) const;
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;
+    virtual CEntity *GetSourceEntity() const;
     CEntity *GetDangerousEntity() const { return m_pDangerousEntity; }
 };
 
-// The priorities are defined out of their classes, after all of them, in the original's order: libGTASA's DWARF has
-// them at Events.h:3532-3612, as Android's Events.h does. That's why the original writes a GetEventPriority copy
-// after its class's other virtual copies (Events.obj: CEventGunShot 4ac6b0-4ac700, then 4ac710), and after every
-// class's copies in a unit whose constructors are inline (PedIntelligence.obj 5ff870-5ff910, in this order).
-// Each body here costs one more symbol number than one in its class, so the seventy move every later symbol by +6;
-// the queues' declarations taken back above pay for it.
+// the priorities are defined out of their classes, after all of them
 inline int CEventDanger::GetEventPriority() const { return 20; }
 inline int CEventEscalator::GetEventPriority() const { return 56; }
 inline int CEventVehicleOnFire::GetEventPriority() const { return 54; }

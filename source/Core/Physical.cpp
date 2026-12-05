@@ -1,4 +1,4 @@
-#include "../Maths/matrix.h"  // first, by the original's layout: CMatrix::Rotate 541e90 ahead of ColModel.h's 541eb0
+#include "../Maths/matrix.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "Camera.h"
@@ -65,11 +65,11 @@ float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
-// Android's, nothing here reads them
+// nothing here reads them
 float TEST_AI_LIGHTING_DAY_MULT = 1.0f;
 float TEST_AI_LIGHTING_DAY_ADD = 0.1f;
 
-// Android's TweakFloats: const, as the original loads 0.98 as a float for CMaths::Pow, where a literal folds to a double
+// const, so 0.98 is a float for CMaths::Pow
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
 static const float POOL_BALL_POCKET_WIDTH = 0.06f;
@@ -106,7 +106,6 @@ CPhysical::CPhysical()
         m_aCollisionRecordPtrs[loop] = NULL;
     }
 
-    // before the impulse here, where Android has it after the vectors: the original stores it right after the loop
     m_nDamagedPieceType = 0;
     m_fDamageImpulseMagnitude = 0.0f;
     m_pDamageEntity = NULL;
@@ -217,7 +216,7 @@ void CPhysical::RemoveAndAdd()
         {
             CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
 
-            // no default and no null test of pList, unlike Android
+            // no default and no null test of pList
             switch (m_info.nType)
             {
             case ENTITY_TYPE_VEHICLE:
@@ -251,8 +250,7 @@ void CPhysical::RemoveAndAdd()
         }
     }
 
-    // the original's DWARF declares this loop's pList, pNode and pOldInfoNode in its block, so the loop walks
-    // pInfoNode and the copy to delete is a pOldInfoNode of its own (Android's text swaps the two names)
+    // the loop walks pInfoNode and the copy to delete is pOldInfoNode
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {
@@ -329,7 +327,7 @@ void CPhysical::ApplyTurnForce(CVector vecForce, CVector vecOffset)
         return;
 
     CVector vecCOM(0.0f, 0.0f, 0.0f);
-    float fTurnMass;  // unused: libGTASA's DWARF declares it
+    float fTurnMass;  // unused
     if (!m_nPhysicalFlags.bHangingPhysics)
         vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
 
@@ -514,9 +512,6 @@ void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
     }
 }
 
-// SetWasPostponed(false) here and in ProcessControl, where Android clears the bit itself: the original has
-// CEntity::SetWasPostponed's copy (542020) among this file's, between GetIsInSafePosition's and SetHasHitWall's, and
-// these two are the only places this file writes the bit (#3751)
 void CPhysical::SkipPhysics()
 {
     if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
@@ -599,10 +594,7 @@ bool CPhysical::GetHasCollidedWithAnyObject()
 
 bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
-    // The three named constants come first, as the original numbers three more locals ahead of the ped branch (fmb,
-    // 2026-11-24; was FAKEMATCH #1153's three unused locals): with fewer, its dot product loads m_vecMoveSpeed.x and
-    // multiplies by the normal's x, where the original loads the normal first. A vehicle hit on a steep slope (a normal
-    // below fSteepNormalZ) keeps only part of the force's z
+    // a vehicle hit on a steep slope (a normal below fSteepNormalZ) keeps only part of the force's z
     const float fSteepNormalZ = 0.7f;
     const float fSteepForceMult = 0.3f;
     const float fRelVelSqr = 1.0f;
@@ -654,8 +646,7 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
     }
 }
 
-// Android returns false in the non-wheel arm's `else`; here it only zeroes the impulse and the test below returns
-// false, which puts that arm after the `return true` as the original has it
+// the non-wheel arm only zeroes the impulse and the test below returns false
 bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
     if (m_nPhysicalFlags.bPedPhysics)
@@ -685,7 +676,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 
     float fSpeedAlongNormal = DotProduct(vecSpeed, vecCollisionNormal);
 
-    float fTurnMass;  // unused: libGTASA's DWARF declares it
+    float fTurnMass;  // unused
     CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOM = CVector(0.0f, 0.0f, 0.0f);
@@ -730,16 +721,11 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                      float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
 {
-    // bracketed as in ApplySpringCollisionAlt: libGTASA's 3622 has the subtraction at 29, one character after
-    // `\tfloat fCompression = 1.0f ` (the body's tab depth from 3629's MIN at 19 and 3635's ApplyForce at 2)
     float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
 
     float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
-    // the original's product is Android's,
-    // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * (fCompression * m_fMass * fSpringStrength * 0.016f) * fSuspensionBias;
 
     CVector vecForce = vecDirection * -fImpulseMagnitude;
@@ -747,9 +733,6 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
     return true;
 }
 
-// The parentheses round fCompression's value give the original's y, z, x order of the dot product's terms (without
-// them cl sums z, y, x). They're the original's: libGTASA's 3646 has the subtraction at 29, one character after
-// `\tfloat fCompression = 1.0f ` (the body's tab depth from 3657's MIN at 19), as in ApplySpringCollision's 3622
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
@@ -762,9 +745,6 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
         vecColNormal *= -1.0f;
 
     float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
-    // the original's product is Android's,
-    // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * m_fMass * fCompression * fSpringStrength * fSuspensionBias * 0.016f;
     if (m_nPhysicalFlags.bExtraHeavy)
         fImpulseMagnitude *= 0.75f;
@@ -819,7 +799,6 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     return true;
 }
 
-// `(timeStep * m_fMass)` gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
@@ -1155,7 +1134,6 @@ void CPhysical::ApplyAirResistance()
     }
 }
 
-// Android's TweakFloats, in .rdata here
 static const float OBJECT_SPEED_LIMIT = 1.3f;
 static const float OBJECT_IMPULSE_MULT = -0.98f;
 static const float UPSIDEDOWN_SPEED_LIMIT = 1.4f;
@@ -1211,7 +1189,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
 
         if (fSpeedAlongNormal < 0.0f)
         {
-            float fTurnMass = m_fTurnMass;  // unused: libGTASA's DWARF declares it
+            float fTurnMass = m_fTurnMass;  // unused
             CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
             if (m_nPhysicalFlags.bHangingPhysics)
                 vecCOM = CVector(0.0f, 0.0f, 0.0f);
@@ -1254,7 +1232,6 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
                 fSpeedForAudio = 0.0f;
             }
 
-            // the bike arm before the upside-down one, where Android has them the other way round
             if (nMaybeDoLessBouncyCollision == 3 && CMaths::Abs(m_vecMoveSpeed.x) < fSpeedLimit &&
                 CMaths::Abs(m_vecMoveSpeed.y) < fSpeedLimit && CMaths::Abs(m_vecMoveSpeed.z) < 2.0f * fSpeedLimit)
             {
@@ -1427,8 +1404,6 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
     return true;
 }
 
-// Every DotProduct and Magnitude here takes its x87 order from Vector.h: with the bracketed sum inside Magnitude's
-// Sqrt, Android's text matches with no brackets round the calls
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
@@ -1577,13 +1552,7 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
         float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        // static here, and the bound is worked out at run time from two of them, which libGTASA's clang folds into one
-        // literal (0.1414, Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD). MULT's value is Android's. libGTASA's DWARF
-        // declares the three as function-local statics (their DIEs come before the parameters) in the order MULT 4139,
-        // DOTPROD 4140, SPEED 4141, none with a location. Which of DOTPROD and SPEED holds 0.707 and which 0.2 rests on
-        // meaning only (0.707 is cos 45 degrees, a dot-product bound; libGTASA's folded bound is 0.707f * 0.2f, so SPEED
-        // is a real factor): PC's .data doesn't keep declaration order (in Main.cpp's statics, the first declared sits
-        // higher), so 8cd7c4/8cd7c8/8cd7cc don't tell them apart
+        // static here, and the bound is worked out at run time from two of them (0.707 is cos 45 degrees, a dot-product bound)
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
         static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
         static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
@@ -1636,12 +1605,11 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
 bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
 {
-    // first of this function's statics in .data (8cd7d0)
     static float PHYSICAL_SHIFT_SPEED_DAMP = 1.5f;
     CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     CVector vecShiftIncrement;
-    CPtrList *pList;  // not set to NULL here, unlike Android: the original stores nothing to it before the switch
+    CPtrList *pList;
     bool bApplyShift = false;
     bool bSkipTest = false;
     bool bSwitchOffCol = false;
@@ -1784,8 +1752,7 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
         CVector vec = GetPosition() + vecShiftIncrement;
         SetPosition(vec);
 
-        // PC tests a tweak of its own (PHYSICAL_SHIFT_SPEED_DAMP, 1.5f, no name in Android) and multiplies by a literal, where
-        // Android multiplies by TEST_ADD_SPEED_IN_DIRN_SHIFT (0.008f)
+        // tests a tweak of its own (PHYSICAL_SHIFT_SPEED_DAMP) and multiplies by a literal
         if (GetIsTypeVehicle() && PHYSICAL_SHIFT_SPEED_DAMP > 0.0f)
         {
             if (vecAveNormal.z < 0.0f)
@@ -1800,7 +1767,6 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
 }
 
 
-// Android's TweakFloats, in .rdata here
 static const float DUMPTRUCK_DETATCH_IMPULSE = 500.0f;
 static const float DUMPTRUCK_DETATCH_MAXSPEED = 0.3f;
 static const float FORKLIFT_DETACH_OBJECT_IMPULSE = 0.1f;
@@ -1849,9 +1815,6 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     CColPoint tempColPt;
     tempColPt.SetNormal(vecColNormal);
 
-    // each arm copies into vecColPt and sets the position from it: libGTASA's rows put the copy at 5516:12 (`=`, two
-    // tabs in, a braced arm) and its one inlined SetPosition at 5523, the line after the else arm's -= (5522), where
-    // clang sank both arms' stores; Android's single SetPosition after the brace would be 5524
     if (pVecColPos)
     {
         vecColPt = *pVecColPos;
@@ -1934,7 +1897,6 @@ void CPhysical::PositionAttachedEntity()
 
     if (m_pAttachToEntity->GetIsTypeVehicle() && (GetIsTypeObject() || GetIsTypeVehicle()))
     {
-        // the `||` leads the second line at the if's column (libGTASA's two compares at 5810:3)
         if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER
         || m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
         {
@@ -2197,7 +2159,6 @@ void CPhysical::ApplySpeed()
                  fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
             fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
 
-        // the original reads CTimer::ms_fTimeStep here, where Android has fTimeStep
         if (fCrossTimeZ >= -CTimer::GetTimeStep())
         {
             CTimer::SetTimeStep(fCrossTimeZ);
@@ -2252,8 +2213,7 @@ void CPhysical::UnsetIsInSafePosition()
 
 void CPhysical::ApplyFriction()
 {
-    // locals in Android's: here they're in .data, statics of this function, as the original has them among the
-    // function statics after ApplySpeed's
+    // statics of this function
     static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
     static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
     static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
@@ -2307,15 +2267,8 @@ void CPhysical::ProcessControl()
     }
 }
 
-// Android's, with PC's names and cheat index and the PC forms the asm shows: MassMultB starts at 1.0f (the door arm
-// stores nothing), MAX(0.0f, ...), an infinite-mass static object returns first, the object's impulse is worked out
-// per GetHasHitWall() as in ApplySoftCollision(CEntity *), the ped-ped branch and the two one-ped branches each have
-// their own `return false` (without it the second ReportCollision of each loads AudioEngine after its last push), the
-// branch where only pPhysical is a ped zeroes vecForceB.z before the 0.01 test (with Android's order vecSpeedB and
-// vecForceB sit at the top of the frame, 12 bytes from the original's), and the other car's normal is tested as
-// `z * -1.0f < 0.7f`. The infinite-mass test sets bPhysicalMovingInfiniteMass before clearing
-// bThisStandingOnPhysical, as the original stores them.
-// ProcessCollisionSectorList only matches with this compiled above it.
+// MassMultB starts at 1.0f (the door arm stores nothing), an infinite-mass static object returns first, and the
+// object's impulse is worked out per GetHasHitWall() as in ApplySoftCollision(CEntity *)
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2331,7 +2284,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     float E;
     float Mb, Ma;
     float TurnMassA, TurnMassB;
-    float MassMultA = 1.0f; // libGTASA's location list starts at 1.0f, as the r15c splice of this initialiser gives (crF)
+    float MassMultA = 1.0f;
     float MassMultB = 1.0f;
     bool bThisStandingOnPhysical = false;
     bool bPhysicalStandingOnThis = false;
@@ -2385,10 +2338,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
     CVector vecCOMb = Multiply3x3(pPhysical->GetMatrix(), pPhysical->m_vecCOM);
-    // bPhysicalStatic and fSmashImpulse below name values the text uses: without them the x term of three
-    // DotProduct(m_vecMoveSpeed, normal) and one MagnitudeSqr's sum come out in another order (cl orders them on its
-    // count of the function's valued locals and temporaries, as in #1153). They replace FAKEMATCH #2116's dead CVector
-    // temporary (pad2, 2026-11-24)
+    // bPhysicalStatic and fSmashImpulse below name values the text uses
 
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOMa = CVector(0.0f, 0.0f, 0.0f);
@@ -2434,7 +2384,6 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                         {
                             pPhysical->SetIsStatic(false);
                             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                         }
                     }
                     else
@@ -2460,7 +2409,6 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                     {
                         pPhysical->SetIsStatic(false);
                         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                     }
                     else
                         return ApplyCollision((CEntity *)pPhysical, colPoint, fImpulseMagnitudeA);
@@ -2891,14 +2839,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     return false;
 }
 
-// Android's with PC's mass multiplier and impulse forms. Every branch but the last has its own `return false` (as in
-// ApplyCollision(CPhysical *)): with those the last two branches share one pair of ReportCollision calls, as the
-// original does. The branch where only pPhysical is a ped zeroes vecForceB.z before the 0.01 test, and the other car's
-// normal is tested as `z * -1.0f < 0.7f`. Android declares TurnMassA and TurnMassB and never uses them; here each holds
-// the cross product's term of its mass, which is what gives the ped-ped branch's dot product the original's operand
-// order (one more valued local each) and keeps the last branch's second CrossProduct call inside its scheduling
-// region (docs/symptoms/2026-11-13-0407-a-declared-local).
-// ProcessCollisionSectorList only matches with this compiled above it.
+// TurnMassA and TurnMassB hold the cross product's term of each mass
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
@@ -2987,7 +2928,6 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                 {
                     pPhysical->SetIsStatic(false);
                     CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                    CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                 }
             }
             else
@@ -3376,11 +3316,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
     return false;
 }
 
-// Android's, with ProcessShiftSectorList's pList (no default, a dead `pList++`) and PC's differences: piece A tested
-// twice in the last soft-collision test, nNoOfSoftCollisions zeroed before the `nNoOfCollisions > 0` test, the boat
-// test's SetDamagedPieceRecord written in both arms, `nDone > 0` and `this == FindPlayerPed(-1)`. The two bounding
-// boxes are read through CModelInfo::GetBoundingBox(index): with Android's GetModelInfo(index)->GetBoundingBox(), the
-// reciprocal of nDone and the fAdhesiveLimit products are scheduled differently (two bytes long)
+// piece A is tested twice in the last soft-collision test
 bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 {
     static CColPoint aColPoints[MAX_COLLISION_POINTS];
@@ -3812,7 +3748,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                         {
                             for (i = 0; i < nNoOfCollisions; i++)
                             {
-                                // PC tests piece A twice, where Android tests it once
+                                // tests piece A twice
                                 if (bForceSoftCollision ||
                                     (aColPoints[i].GetPieceTypeA() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
                                      aColPoints[i].GetPieceTypeA() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL) ||
@@ -4395,10 +4331,7 @@ bool CPhysical::TestCollision(bool bApplySpeed)
 }
 
 
-// Android's with if/else chains where it has switches (on the status and on the vehicle type). The wheel ratios are
-// reset with a literal 1.0f: with Android's BILLS_EXTENSION_LIMIT (a static const) cl loads it from .rdata into the
-// register the unrolled loop stores, where the original has `mov ecx, 3f800000h`. The ped test checks
-// bTestForBlockedPositions before bIsStanding, as the original does
+// the ped test checks bTestForBlockedPositions before bIsStanding
 void CPhysical::ProcessCollision()
 {
     m_fTrueDistanceTravelled = 0.0f;

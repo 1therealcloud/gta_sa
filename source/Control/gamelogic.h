@@ -5,29 +5,29 @@
 #include "../Maths/Vector.h"
 
 // AfterDeathStartPoints' size. Real names unknown here and below: Android has the literals
-#define MAX_AFTER_DEATH_START_POINTS 16  // real name unknown
+#define MAX_AFTER_DEATH_START_POINTS 16
 
 // the restart after a death or a mission's end (Update, ResetStuffUponResurrection,
 // RestorePlayerStuffDuringResurrection, ForceDeathRestart): waits in ms, fades in seconds
-#define RESTART_WAIT_BEFORE_FADE 3000  // real name unknown: from the death or the mission's end to the fade out
-#define RESTART_FADE_OUT_TIME 2.0f  // real name unknown
-#define RESTART_FADE_IN_TIME 3.0f  // real name unknown
-#define RESTART_CLEAR_AREA_RANGE 4000.0f  // real name unknown: ClearExcitingStuffFromArea's range
-#define RESTART_PASS_TIME_MINUTES 720  // real name unknown: the 12 game hours a death takes
-#define FORCE_DEATH_TIME_PAST_EVENT 3001  // real name unknown: just past RESTART_WAIT_BEFORE_FADE
-#define FORCE_DEATH_FADE_OUT_TIME 4.0f  // real name unknown
+#define RESTART_WAIT_BEFORE_FADE 3000  // from the death or the mission's end to the fade out
+#define RESTART_FADE_OUT_TIME 2.0f
+#define RESTART_FADE_IN_TIME 3.0f
+#define RESTART_CLEAR_AREA_RANGE 4000.0f  // ClearExcitingStuffFromArea's range
+#define RESTART_PASS_TIME_MINUTES 720  // the 12 game hours a death takes
+#define FORCE_DEATH_TIME_PAST_EVENT 3001  // just past RESTART_WAIT_BEFORE_FADE
+#define FORCE_DEATH_FADE_OUT_TIME 4.0f
 
-#define DEATH_HOSPITAL_FEE 100  // real name unknown
+#define DEATH_HOSPITAL_FEE 100
 
-#define PASS_TIME_PICKUP_MS_PER_MINUTE 1000  // real name unknown: what PassTime hands CPickups::PassTime per minute
+#define PASS_TIME_PICKUP_MS_PER_MINUTE 1000  // what PassTime hands CPickups::PassTime per minute
 
 // the forbidden territories: the test line's length, the areas' point counts, the 32-frame cycle's frame and the
 // height above which the player is in an interior
-#define LINE_AREA_TEST_LINE_LENGTH 1000000.0f  // real name unknown
-#define NUM_AREA_SANFRAN_POINTS 9  // real name unknown
-#define NUM_AREA_LASVEGAS_POINTS 10  // real name unknown
-#define FORBIDDEN_TERRITORIES_FRAME_MASK 31  // real name unknown
-#define FORBIDDEN_TERRITORIES_FRAME 18  // real name unknown
+#define LINE_AREA_TEST_LINE_LENGTH 1000000.0f
+#define NUM_AREA_SANFRAN_POINTS 9
+#define NUM_AREA_LASVEGAS_POINTS 10
+#define FORBIDDEN_TERRITORIES_FRAME_MASK 31
+#define FORBIDDEN_TERRITORIES_FRAME 18
 
 class CPed;
 class CPlayerPed;

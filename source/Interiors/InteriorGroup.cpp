@@ -14,7 +14,6 @@
 #include "../Peds/Ped.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f440-84f4e0, #383)
 #include "../Vehicles/handlingMgr.h"
 #include <stddef.h>
 
@@ -161,9 +160,6 @@ bool8 InteriorGroup_c::ArePathsLoaded()
     return ThePaths.AreNodesLoadedForArea(bbMinWld.x, bbMaxWld.x, bbMinWld.y, bbMaxWld.y);
 }
 
-// Where PC's code differs from Android's source, read off the asm: the three side doors' links are tested `!= -1`
-// (`je`; the main door's are `> -1`, `jle`), and each door's node is noted (mainNode, leftNode, topNode, rightNode)
-// ahead of the door address being set, not after it (`test al, al / mov [esp+4Ch], edi / jne`).
 void InteriorGroup_c::SetupPaths()
 {
     if (!ArePathsLoaded())
@@ -211,8 +207,6 @@ void InteriorGroup_c::SetupPaths()
             }
         }
 
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-        // node isn't in libGTASA's DWARF; Android goes on with nodeOffset (3407 bytes differ)
         int32 node = nodeOffset;
         int32 numNodes = 0;
         int32 nodeIds[16];
@@ -498,11 +492,6 @@ void InteriorGroup_c::SetupPaths()
                         RwV3d vec;
                         RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
 
-                        // The sum written out, where Android has RwV3dDotProduct(&vec, &vec) (#2159): the original's line
-                        // table (libGTASA.so, InteriorGroup.cpp:942) has the multiplies and adds at their own columns,
-                        // 7 apart (27, 34, 41, 48), which r15c clang gives `vec.x*vec.x + vec.y*vec.y + vec.z*vec.z`
-                        // with no bracket, and not a macro (all at one column) or an inline. The macro's bracket round
-                        // the first two terms makes cl sum y, x, z; the original sums z, y, x, as the bare sum gives
                         float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
 
                         if (distSq < closestDistSq)
@@ -532,9 +521,6 @@ void InteriorGroup_c::SetupPaths()
     }
 }
 
-// libGTASA's braced form: its DWARF puts blockIndex and pAnimBlock in a block (1500/1519, block from 1502), the body's
-// rows are one tab deeper (1502:7, 1520:7, 1526:4, 1527:22), and the test's two columns (1498:7 then :6) are a `!` on
-// the member (an r15c splice of this form into Android's file gives the same scopes and rows; `== false` gives one)
 void InteriorGroup_c::ReferenceAnims()
 {
     if (!m_animsReferenced)
@@ -560,9 +546,6 @@ void InteriorGroup_c::ReferenceAnims()
     }
 }
 
-// The braced form as ReferenceAnims has it: blockIndex is in a DWARF block (1542, block from 1544), the body's rows are
-// one tab deeper (1544:7, 1561:3, 1562:21), and the test has one column (1540:6: no `!`, and `== true` gives r15c other
-// code)
 void InteriorGroup_c::DereferenceAnims()
 {
     if (m_animsReferenced)
@@ -595,8 +578,6 @@ void InteriorGroup_c::CalcIsVisible()
     }
 }
 
-// Equivalent: right but for the padding before the loop: the original has six single nops, where cl gives a 6-byte lea ebx, [ebx]. It's the
-// only such padding in this file, and __asm _emit in front of the loop costs the function its register allocation.
 bool8 InteriorGroup_c::ContainsInteriorType(int32 interiorType)
 {
     for (int32 i = 0; i < 8; i++)

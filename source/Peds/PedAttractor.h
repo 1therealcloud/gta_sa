@@ -13,7 +13,7 @@ class CPed;
 class CPedAttractor;
 class CTask;
 
-// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (the DWARF has it in PedAttractor.h)
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's
 class CPedTaskPair
 {
 public:
@@ -41,13 +41,12 @@ public:
     void Flush();
 };
 
-// Android's SArray is this build's std::vector (16 bytes: an empty allocator, then first, last and end): the attractors'
-// arrays are its instantiations, with their "vector<T> too long" string
+// SArray is std::vector here
 
 // 0xc4 bytes, the pool's storage size
 class CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager reads the attractors' members
+    // the manager reads the attractors' members
     friend class CPedAttractorManager;
 
 protected:
@@ -69,7 +68,6 @@ protected:
     CVector m_vUseDir;  // 0x74
     int m_iMoveState;  // 0x80
     char m_scriptName[64];  // 0x84
-    // has a destructor, so it's left to the "Static initializers" chunk (PR #548): c0985c
     static std::vector<const CTask *> ms_tasks;
 public:
     static void Shutdown() { ms_tasks.clear(); }
@@ -84,27 +82,23 @@ public:
     CPed *GetHeadOfQueue() const;
     CPed *GetTailOfQueue() const;
     int GetQueueSlot(const CPed *pPed) const;
-    virtual int GetType() const = 0;  // vtable 0
+    virtual int GetType() const = 0;
     const char *GetScriptName() const { return m_scriptName; }
-    // declared here and defined in PedAttractor.cpp, as libGTASA's DWARF has them (PedAttractor.h:74-75, the
-    // definitions at PedAttractor.cpp:523), so this header doesn't need Pools.h: the original's copies of the two are
-    // PedAttractor.obj's own (5eafd0, 5eafe0), and the units that include PedGroup.h have Pools.h's copies after its
-    // (Events.obj's CPedGroupIntelligence::GetCurrentEvent 4abf70, then CPools::GetEventPool 4abf80)
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
 protected:
     CPedAttractor(C2dEffect *, CEntity *, const int, const int, const float, const float, const float, const float,
                   const float, const float, const float);
-    virtual ~CPedAttractor()  // vtable 1
+    virtual ~CPedAttractor()
     {
         if (m_pEntity)
             CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
     bool HasEmptySlot() const { return GetNoOfRegisteredPeds() < m_iMaxNoOfPeds; }
-    virtual bool IsAtHeadOfQueue(CPed *pPed) const;  // vtable 2
+    virtual bool IsAtHeadOfQueue(CPed *pPed) const;
     int GetNoOfRegisteredPeds() const;
-    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;  // vtable 3
-    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;  // vtable 4
+    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;
+    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;
     void ComputeAttractTime(const int iSlot, bool bHasArrived, float &fAttractTime) const;
     int ComputeFreeSlot() const;
     float ComputeDeltaPos() const;
@@ -112,14 +106,14 @@ protected:
     bool RegisterPed(CPed *pPed);
     bool DeRegisterPed(CPed *pPed);
     bool BroadcastArrival(CPed *pPed);
-    virtual bool BroadcastDeparture(CPed *pLeavingPed);  // vtable 5
+    virtual bool BroadcastDeparture(CPed *pLeavingPed);
     bool IsRegisteredWithPed(const CPed *pPed) const;
     void SetTaskForPed(CPed *pPed, CTask *pTask);
 };
 
 class CPedAtmAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -143,7 +137,7 @@ private:
 
 class CPedSeatAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -167,7 +161,7 @@ private:
 
 class CPedStopAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -191,7 +185,7 @@ private:
 
 class CPedPizzaAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -206,7 +200,7 @@ class CPedPizzaAttractor : public CPedAttractor
 public:
     virtual ~CPedPizzaAttractor() {}
     virtual int GetType() const { return 3; }
-    virtual float GetHeadOfQueueWaitTime() { return ms_fPizzaOrderTime; }  // vtable 6
+    virtual float GetHeadOfQueueWaitTime() { return ms_fPizzaOrderTime; }
 private:
     CPedPizzaAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMoveState)
         : CPedAttractor(pEffect, pEntity, iMoveState, ms_iMaxSlots, ms_fSpacing, ms_fAchieveQueueTime,
@@ -217,7 +211,7 @@ private:
 
 class CPedShelterAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -228,7 +222,6 @@ class CPedShelterAttractor : public CPedAttractor
     static const float ms_fHeadingRange;
     static const float ms_fDeltaPos;
     static const float ms_fDeltaHeading;
-    // has a destructor, so it's left to the "Static initializers" chunk (PR #548)
     static std::vector<CVector> ms_displacements;
 public:
     virtual ~CPedShelterAttractor() {}
@@ -239,16 +232,16 @@ private:
                         ms_fAchieveQueueShuffleTime, ms_fArriveRange, ms_fHeadingRange, ms_fDeltaPos, ms_fDeltaHeading)
     {
     }
-    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;  // vtable 3
-    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;  // vtable 4
-    virtual bool BroadcastDeparture(CPed *pLeavingPed);  // vtable 5
-    virtual bool IsAtHeadOfQueue(CPed *pPed) const;  // vtable 2
+    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;
+    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;
+    virtual bool BroadcastDeparture(CPed *pLeavingPed);
+    virtual bool IsAtHeadOfQueue(CPed *pPed) const;
     static const CVector &GetDisplacement(const int iSlot);
 };
 
 class CPedTriggerScriptAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -272,7 +265,7 @@ private:
 
 class CPedLookAtAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -296,7 +289,7 @@ private:
 
 class CPedScriptedAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -320,7 +313,7 @@ private:
 
 class CPedParkAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -344,7 +337,7 @@ private:
 
 class CPedStepAttractor : public CPedAttractor
 {
-    // not in the DWARF (friends never are): the manager creates attractors
+    // the manager creates attractors
     friend class CPedAttractorManager;
 
     static const int ms_iMaxSlots;
@@ -391,7 +384,6 @@ public:
     bool BroadcastDeparture(CPed *pPed, CPedAttractor *pAttractor);
     bool IsPedRegisteredWithEffect(CPed *pPed) const;
     bool IsPedRegisteredWithEffect(CPed *pPed, const C2dEffect *pEffect, const CEntity *pEntity) const;
-    // not const here (Android's is), as Entity.cpp's alias row has it
     bool HasEmptySlot(const C2dEffect *pEffect, const CEntity *pEntity);
     bool DeRegisterPed(CPed *pPed, CPedAttractor *pAttractor);
     bool RemoveEffect(const C2dEffect *pEffect) const;
@@ -422,7 +414,7 @@ private:
                                               const std::vector<CPedAttractor *> &attractors) const;
     CPedAttractorManager() {}
 
-    // not in the DWARF (friends never are): the only creator
+    // the only creator
     friend CPedAttractorManager *GetPedAttractorManager();
 };
 // defined in PedAttractor.cpp

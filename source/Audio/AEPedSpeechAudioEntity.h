@@ -129,8 +129,8 @@ public:
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     virtual void AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, Bool8 OverideSilence,
-                                   Bool8 bForceAudible, Bool8 bFrontEnd);  // vtable 1
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+                                   Bool8 bForceAudible, Bool8 bFrontEnd);
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
     static void StaticInitialise();
     static void Service();
     static void Reset();
@@ -147,21 +147,21 @@ public:
                           Int16 nWellDressed);
     static Bool8 IsCJDressedInForGangSpeech();
     void Initialise(CEntity *pPed);
-    virtual void Terminate();  // vtable 2
-    virtual void PlayLoadedSound();  // vtable 3
+    virtual void Terminate();
+    virtual void PlayLoadedSound();
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
     void DisablePedSpeechForScriptSpeech(Int16 Curtail);
     void EnablePedSpeechForScriptSpeech();
     Bool8 CanPedHoldConversation();
-    virtual Int16 GetAllocatedVoice();  // vtable 4
+    virtual Int16 GetAllocatedVoice();
     Bool8 IsSpeechDisabled() { return m_bSpeechDisabled; }
     Bool8 IsSpeechDisabledForScriptedSpeech() { return m_bSpeechDisabledForScriptSpeech; }
-    virtual Bool8 WillPedChatAboutTopic(Int16 ConversationTopic);  // vtable 5
-    virtual Int16 GetPedType();  // vtable 6
+    virtual Bool8 WillPedChatAboutTopic(Int16 ConversationTopic);
+    virtual Int16 GetPedType();
     Int16 GetLastUsedGlobalSpeechContext();
-    virtual Bool8 IsPedFemaleForAudio();  // vtable 7
+    virtual Bool8 IsPedFemaleForAudio();
     void StopCurrentSpeech();
     Bool8 GetVoiceAndTypeFromModel(Int32 iModel);
     Bool8 GetVoiceAndTypeForSpecialPed(uint32 HashKey);
@@ -202,15 +202,15 @@ public:
     virtual void AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, Bool8 OverideSilence,
                                    Bool8 bForceAudible, Bool8 bFrontEnd)
     {
-    }  // vtable 1
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+    }
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
     void Initialise();
-    virtual void Terminate();  // vtable 2
-    virtual void PlayLoadedSound();  // vtable 3
-    virtual Int16 GetAllocatedVoice() { return -1; }  // vtable 4
-    virtual Bool8 WillPedChatAboutTopic(Int16 ConversationTopic) { return false; }  // vtable 5
-    virtual Int16 GetPedType() { return -1; }  // vtable 6
-    virtual Bool8 IsPedFemaleForAudio() { return false; }  // vtable 7
+    virtual void Terminate();
+    virtual void PlayLoadedSound();
+    virtual Int16 GetAllocatedVoice() { return -1; }
+    virtual Bool8 WillPedChatAboutTopic(Int16 ConversationTopic) { return false; }
+    virtual Int16 GetPedType() { return -1; }
+    virtual Bool8 IsPedFemaleForAudio() { return false; }
 private:
     void StopCurrentSpeech();
 };

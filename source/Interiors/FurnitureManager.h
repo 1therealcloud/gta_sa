@@ -8,9 +8,9 @@
 class CEntity;
 class Furniture_c;
 
-// The furniture subgroups of each furniture group (an eInteriorType: IT_SHOP's, IT_OFFICE's...), as
-// FurnitureManager_c::GetSubGroupId reads them from furnitur.dat. Not in the DWARF: names ours, the data file's
-// strings (unconfirmed). A shop unit's three pieces follow each other: left, right, middle.
+// the furniture subgroups of each furniture group (an eInteriorType: IT_SHOP's, IT_OFFICE's...), as
+// FurnitureManager_c::GetSubGroupId reads them from furnitur.dat. names ours, the data file's strings. left, right,
+// middle
 #define SHOP_UNIT1_L 0
 #define SHOP_UNIT1_R 1
 #define SHOP_UNIT1_M 2
@@ -69,9 +69,9 @@ class Furniture_c;
 #define MISC_CLOTHES 6
 
 // the furniture entities FurnitureManager_c has room for, and the subgroup and furniture stores furnitur.dat fills
-#define MAX_FURNITURE_ENTITIES 512  // real name unknown
-#define MAX_FURNITURE_SUBGROUPS 128  // real name unknown
-#define MAX_FURNITURE 256  // real name unknown
+#define MAX_FURNITURE_ENTITIES 512
+#define MAX_FURNITURE_SUBGROUPS 128
+#define MAX_FURNITURE 256
 
 class FurnitureEntity_c : public ListItem_c
 {

@@ -467,11 +467,6 @@ public:
     static char *GetStatID(UInt16 index);
     static bool8 GetStatType(UInt16 index);
     static float GetStatValue(UInt16 index);
-    static void ModifyStat(UInt16 index, float amount);
-    // no stat gain in mp; kept for script callers
-    static void IncrementStat(UInt16 index, float amount) {}
-    static void DecrementStat(UInt16 index, float amount) {}
-    static void SetNewRecordStat(UInt16 index, float value) {}
     static void SetStatValue(UInt16 index, float NewValue);
     static bool8 PopulateFavoriteRadioStationList();
     static float GetFavoriteRadioStationList(Int32 station);
@@ -481,9 +476,6 @@ public:
     static void Init();
     static bool Save();
     static bool Load();
-    // no stat messages in mp
-    static void DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, float fValue) {}
-    static void CheckForStatsMessage() {}
     static void LoadActionReactionStats();
     static Int32 FindMaxNumberOfGroupMembers();
     static void UpdateFatAndMuscleStats(uint32 nExerciseRate);

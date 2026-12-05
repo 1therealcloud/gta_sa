@@ -24,15 +24,15 @@ typedef struct
 
 #define NUM_COL_SLOTS 20000  // SA-MP increases the collision file pool capacity
 // CColStore's quad tree (over WORLD_HALF_SIZE's square): the tree's depth
-#define COLSTORE_QUADTREE_DEPTH 3  // real name unknown
+#define COLSTORE_QUADTREE_DEPTH 3
 // BoundingBoxesPostProcess grows each slot's box by COLDEF_BOX_GROWTH. A slot of another area than the current one is
 // required only COLDEF_OTHER_AREA_INSET inside that box, and LoadCollision, RequestCollision and HasCollisionLoaded
 // load one only COLDEF_LOAD_INSET inside it (negative: DoesIntersect's margin)
-#define COLDEF_BOX_GROWTH 120.0f  // real name unknown
-#define COLDEF_OTHER_AREA_INSET -80.0f  // real name unknown
-#define COLDEF_LOAD_INSET -110.0f  // real name unknown
+#define COLDEF_BOX_GROWTH 120.0f
+#define COLDEF_OTHER_AREA_INSET -80.0f
+#define COLDEF_LOAD_INSET -110.0f
 // LoadCollision looks this many time steps ahead of the player's vehicle
-#define COLSTORE_VEHICLE_LOOKAHEAD 20.0f  // real name unknown
+#define COLSTORE_VEHICLE_LOOKAHEAD 20.0f
 
 class CColStore
 {

@@ -151,7 +151,7 @@ public:
             TransformPoint(v, m_transform, vec);
         return v;
     }
-    virtual ~CPlaceable();  // vtable 0
+    virtual ~CPlaceable();
     void SetMatrix(const CMatrix &mat);
     void SetPosition(float x, float y, float z)
     {

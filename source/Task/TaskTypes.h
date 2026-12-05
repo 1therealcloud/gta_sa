@@ -6,7 +6,6 @@
 class CTaskTypes
 {
 public:
-    // libGTASA's DWARF declares this (TaskTypes.h:10); no libGTASA unit defines it
     CTaskTypes();
     enum eTaskType
     {
@@ -399,18 +398,17 @@ public:
 class CTask;
 
 // ComputeTaskCategory's results, besides 0 (no task): any task, a ped following another, and one killing or fleeing
-// another (the original asks IsKillPedTask for all three). Real names unknown: Android has the literals
-#define TASK_CATEGORY_ANY 1  // real name unknown
-#define TASK_CATEGORY_FOLLOW 2  // real name unknown
-#define TASK_CATEGORY_KILL_OR_FLEE 4  // real name unknown
+// another
+#define TASK_CATEGORY_ANY 1
+#define TASK_CATEGORY_FOLLOW 2
+#define TASK_CATEGORY_KILL_OR_FLEE 4
 
 class CTaskCategories
 {
 public:
-    // libGTASA's DWARF declares this (TaskTypes.h:495); no libGTASA unit defines it
     CTaskCategories();
     static uint8 ComputeTaskCategory(const CTask *pTask);
-    // the DWARF has these private; CPlayerRelationshipRecorder::RecordRelationshipWithPlayer calls them
+    // CPlayerRelationshipRecorder::RecordRelationshipWithPlayer calls them
     friend class CPlayerRelationshipRecorder;
 
 private:
@@ -419,7 +417,7 @@ private:
     static void IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bool &bIsFleePlayerTask);
 
 public:
-    // ComputeTaskCategory's results: the DWARF's anonymous enum in the class (TaskTypes.h:482); it pays for the count-fragile units' header moves (#3499)
+    // ComputeTaskCategory's results
     enum
     {
         TASK_CATEGORY_NONE,

@@ -116,8 +116,6 @@ public:
         OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD,
         OBJECT_RUNNING_SCRIPT_BRAIN,
     };
-    bool Save();
-    bool Load();
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
     UInt8 ObjectMessage;  // 0x13d
@@ -192,7 +190,7 @@ public:
     CObject(CDummyObject *pDummy);
     static void *operator new(size_t nSize);
     static void *operator new(size_t nSize, int32 index);
-    virtual ~CObject();  // vtable 0
+    virtual ~CObject();
     static CObject *Create(int32 nModelIndex, bool CreateRWObject);
     static CObject *Create(CDummyObject *pDummy);
     void ProcessGarageDoorBehaviour();
@@ -235,19 +233,19 @@ public:
     void DoBurnEffect();
     void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }
     static void operator delete(void *pVoid);
-    virtual bool SetupLighting();  // vtable 19
-    virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void CreateRwObject();  // vtable 7
-    virtual void ProcessControl();  // vtable 10
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual bool SetupLighting();
+    virtual void RemoveLighting(bool reset);
+    virtual void CreateRwObject();
+    virtual void ProcessControl();
+    virtual void PreRender();
+    virtual void Render();
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                                 bool &bSkipCol, bool &bForceBuildingCol,
-                                                bool &bForceSoftCol);  // vtable 15
+                                                bool &bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
-    virtual void SetIsStatic(bool bIsStatic);  // vtable 4
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+                                                  bool &bDoPreCheckAtHalfSpeed);
+    virtual void SetIsStatic(bool bIsStatic);
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
 };
 
 // the object pool's slot, 0x19c bytes: CObject plus the removed CCutsceneObject's members, kept for the pool's stride

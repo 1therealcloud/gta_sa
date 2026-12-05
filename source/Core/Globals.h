@@ -1,5 +1,4 @@
-// Globals.cpp's globals that other units read and no other header declares (gamelogic.h has the riot flags, as
-// Android's does). Android declares these where it uses them; this is their home.
+// Globals.cpp's globals that other units read and no other header declares (gamelogic.h has the riot flags)
 #pragma once
 
 extern float gfLaRiotsLightMult;

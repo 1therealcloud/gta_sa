@@ -40,8 +40,7 @@ bool CPedPlacement::FindZCoorForPed(CVector *pCoors)
     CColPoint TestColPoint;
     CEntity *TestEntity;
     CVector vecLineStart, vecLineEnd;
-    // both start at -100 here: PC sets them before the first probe. vecLineEnd is unused: libGTASA's DWARF declares
-    // it, with no location
+    // both start at -100: set before the first probe
     float Z1 = -100.0f, Z2 = -100.0f, MaxZ;
 
     vecLineStart = *pCoors + CVector(0.0f, 0.0f, 0.5f);
@@ -58,7 +57,6 @@ bool CPedPlacement::FindZCoorForPed(CVector *pCoors)
                                     false, true, false, NULL))
         Z2 = TestColPoint.GetPosition().z;
 
-    // MAX, not CMaths::Max: libGTASA's DWARF has no inlined call here, and row 143 has the vmax at one column (9)
     MaxZ = MAX(Z1, Z2);
 
     if (MaxZ > -99.0f)

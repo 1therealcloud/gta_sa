@@ -10,77 +10,76 @@ class CEntity;
 class CGarage;
 class CObject;
 class CPed;
-class CPtrList;  // FindDoorsEntitiesSectorList's parameter (Android's garages.h declares it)
+class CPtrList;  // FindDoorsEntitiesSectorList's parameter
 class CVector;
 class CVehicle;
 
 // the garages' array size, a garage's name (7 characters and the terminator) and the message's text key. Real names
-// unknown: Android has the literals
-#define MAX_NUM_GARAGES 50  // real name unknown
-#define GARAGE_NAME_SIZE 8  // real name unknown
-#define GARAGE_NAME_MAX_LENGTH 7  // real name unknown: what AddOne copies
-#define GARAGE_MESSAGE_ID_SIZE 8  // real name unknown
+// unknown
+#define MAX_NUM_GARAGES 50
+#define GARAGE_NAME_SIZE 8
+#define GARAGE_NAME_MAX_LENGTH 7
+#define GARAGE_MESSAGE_ID_SIZE 8
 
 // AddOne's FlagsFromMax bits
-#define GARAGE_FLAG_ROTATING_DOOR 1  // real name unknown: Flags.bRotatyDoor
-#define GARAGE_FLAG_INVERT_ROTATION 2  // real name unknown: Flags.bInvertRotation
-#define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4  // real name unknown: Flags.bLeaveCameraAlone
+#define GARAGE_FLAG_ROTATING_DOOR 1  // flags.bRotatyDoor
+#define GARAGE_FLAG_INVERT_ROTATION 2  // flags.bInvertRotation
+#define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4  // flags.bLeaveCameraAlone
 
 // the doors: Openness per time step, the openness a rotating door loses its collision above and the one the controls
 // come back at, how a door moves with Openness (a rotating door rises by this share of its height, the others rise by
 // their height over 1.1), the height's margin, and how far outside a garage a door may be to belong to it
-#define GARAGE_DOOR_OPEN_SPEED 0.011f  // real name unknown
-#define GARAGE_DOOR_CLOSE_SPEED 0.013f  // real name unknown
-#define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f  // real name unknown
-#define GARAGE_CONTROLS_BACK_OPENNESS 0.5f  // real name unknown
-#define GARAGE_ROTATING_DOOR_RISE 0.48f  // real name unknown
-#define GARAGE_DOOR_RISE_DIVISOR 1.1f  // real name unknown
-#define GARAGE_DOOR_HEIGHT_MARGIN 0.1f  // real name unknown
-#define GARAGE_DOOR_SEARCH_MARGIN 7.0f  // real name unknown
+#define GARAGE_DOOR_OPEN_SPEED 0.011f
+#define GARAGE_DOOR_CLOSE_SPEED 0.013f
+#define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f
+#define GARAGE_CONTROLS_BACK_OPENNESS 0.5f
+#define GARAGE_ROTATING_DOOR_RISE 0.48f
+#define GARAGE_DOOR_RISE_DIVISOR 1.1f
+#define GARAGE_DOOR_HEIGHT_MARGIN 0.1f
+#define GARAGE_DOOR_SEARCH_MARGIN 7.0f
 
 // CGarages::Update tidies one garage every 16 frames, closely when the camera is near it; the camera's margins; the
 // height above which the player is in an interior; the messages' time and the wait before a closed garage reopens (ms)
-#define GARAGE_TIDY_FRAME_MASK 0xf  // real name unknown
-#define GARAGE_TIDY_FRAME 12  // real name unknown
-#define GARAGE_TIDY_CLOSE_RANGE 40.0f  // real name unknown
-#define GARAGE_CAMERA_INSIDE_MARGIN 0.25f  // real name unknown
-#define GARAGE_CAMERA_ZONE_MARGIN 0.5f  // real name unknown
-#define GARAGE_MESSAGE_TIME 4000  // real name unknown
-#define GARAGE_REOPEN_DELAY 2000  // real name unknown
+#define GARAGE_TIDY_FRAME_MASK 0xf
+#define GARAGE_TIDY_FRAME 12
+#define GARAGE_TIDY_CLOSE_RANGE 40.0f
+#define GARAGE_CAMERA_INSIDE_MARGIN 0.25f
+#define GARAGE_CAMERA_ZONE_MARGIN 0.5f
+#define GARAGE_MESSAGE_TIME 4000
+#define GARAGE_REOPEN_DELAY 2000
 
 // CGarage::Update's distances (from the garage's centre or, as squares, its rectangle), the frames it tests on and
 // the margins
-#define GARAGE_CLOSE_DISTANCE 30.0f  // real name unknown: a garage closes once the player is further away
-#define GARAGE_CLOSE_CHECK_FRAME_MASK 31  // real name unknown
-#define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f  // real name unknown
+#define GARAGE_CLOSE_DISTANCE 30.0f  // a garage closes once the player is further away
+#define GARAGE_CLOSE_CHECK_FRAME_MASK 31
+#define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f
 
 // the respray's price (and its stat), the health below which a respray is charged for, the
 // police's call-off area, and the respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
 // rise)
-#define RESPRAY_COST 100  // real name unknown
-#define RESPRAY_COST_STAT 100.0f  // real name unknown: SPRAYING_BUDGET's increment
-#define RESPRAY_CHARGE_HEALTH 970.0f  // real name unknown
-#define RESPRAY_CALL_OFF_CHASE_DIST_SQR 64.0f  // real name unknown
-#define RESPRAY_CALL_OFF_CHASE_MARGIN 10.0f  // real name unknown
-#define RESPRAY_SMOKE_ALPHA 0.6f  // real name unknown
-#define RESPRAY_SMOKE_SIZE 0.7f  // real name unknown
-#define RESPRAY_SMOKE_LIFE 0.4f  // real name unknown
-#define RESPRAY_SMOKE_NUM_PARTICLES 10  // real name unknown
-#define RESPRAY_SMOKE_SPREAD 3.0f  // real name unknown
-#define RESPRAY_SMOKE_MAX_RISE 0.05f  // real name unknown
+#define RESPRAY_COST 100
+#define RESPRAY_COST_STAT 100.0f  // SPRAYING_BUDGET's increment
+#define RESPRAY_CHARGE_HEALTH 970.0f
+#define RESPRAY_CALL_OFF_CHASE_DIST_SQR 64.0f
+#define RESPRAY_CALL_OFF_CHASE_MARGIN 10.0f
+#define RESPRAY_SMOKE_ALPHA 0.6f
+#define RESPRAY_SMOKE_SIZE 0.7f
+#define RESPRAY_SMOKE_LIFE 0.4f
+#define RESPRAY_SMOKE_NUM_PARTICLES 10
+#define RESPRAY_SMOKE_SPREAD 3.0f
+#define RESPRAY_SMOKE_MAX_RISE 0.05f
 
 // the car checks: a static car's speed, the push out of a closing garage and an upside-down car's up.z
-#define GARAGE_STATIC_CAR_MAX_SPEED 0.01f  // real name unknown
-#define GARAGE_STATIC_CAR_MAX_SPEED_SQR 0.0001f  // real name unknown
-#define GARAGE_THROW_OUT_ACCEL 0.02f  // real name unknown
-#define GARAGE_TIDY_UPSIDE_DOWN_UP_Z 0.5f  // real name unknown
+#define GARAGE_STATIC_CAR_MAX_SPEED 0.01f
+#define GARAGE_STATIC_CAR_MAX_SPEED_SQR 0.0001f
+#define GARAGE_THROW_OUT_ACCEL 0.02f
+#define GARAGE_TIDY_UPSIDE_DOWN_UP_Z 0.5f
 
-// PrintMessages' layout (on the 640 x 448 screen) and how old a repeated message is made (ms)
-#define GARAGE_MESSAGE_SCALE_X 0.5f  // real name unknown
-#define GARAGE_MESSAGE_SCALE_Y 1.4f  // real name unknown
-#define GARAGE_MESSAGE_SIDE_MARGIN 230.0f  // real name unknown
-#define GARAGE_MESSAGE_Y 155.0f  // real name unknown
-#define GARAGE_MESSAGE_REPEAT_AGE 500  // real name unknown
+#define GARAGE_MESSAGE_SCALE_X 0.5f
+#define GARAGE_MESSAGE_SCALE_Y 1.4f
+#define GARAGE_MESSAGE_SIDE_MARGIN 230.0f
+#define GARAGE_MESSAGE_Y 155.0f
+#define GARAGE_MESSAGE_REPEAT_AGE 500
 
 struct CGarageFlags
 {
@@ -94,7 +93,6 @@ struct CGarageFlags
     UInt8 bFreeResprays : 1;
 };
 
-// 0xd8 bytes
 class CGarage
 {
 public:
@@ -200,9 +198,7 @@ public:
     void OpenThisGarage();
     void CloseThisGarage();
     float CalcDistToGarageRectangleSquared(float X, float Y);
-    // libGTASA's DWARF declares this (garages.h:247); no libGTASA unit defines it: a payment (#3499)
     void FindDoorsEntities();
-    // libGTASA's DWARF declares this (garages.h:248); no libGTASA unit defines it
     void FindDoorsEntitiesSectorList(CPtrList &, bool);
     void TidyUpGarage();
     void TidyUpGarageClose();
@@ -216,7 +212,7 @@ public:
     UInt8 GetState() { return State; }
 };
 
-// 0x50 bytes: what a save keeps of a CGarage
+// what a save keeps of a CGarage
 class CSaveGarage
 {
 public:

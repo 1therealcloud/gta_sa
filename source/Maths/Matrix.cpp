@@ -102,10 +102,6 @@ CMatrix &CMatrix::operator+=(const CMatrix &m)
 
 void CMatrix::SetUnity()
 {
-    // the twelve stores written out, three to a line, as libGTASA's rows give them: SetUnity's own lines (Matrix.cpp
-    // 216 to 219, each with stores at :5 and :27, two `xx = 0.0f; ` widths apart), not ResetOrientation's (222 to 227),
-    // which Android's call would put there. Calling ResetOrientation, defined below, made cl hold SetUnity to the
-    // unit's end; the original has it in place (59ae70, ahead of ResetOrientation at 59aea0)
     xx = 1.0f; yx = 0.0f; zx = 0.0f;
     xy = 0.0f; yy = 1.0f; zy = 0.0f;
     xz = 0.0f; yz = 0.0f; zz = 1.0f;
@@ -157,10 +153,7 @@ void CMatrix::SetScale(float sx, float sy, float sz)
     tz = 0.0f;
 }
 
-// libGTASA's DWARF names the parameters tx, ty and tz, after the members they set, so the members are reached through
-// this->. SetTranslate has no inlined ResetOrientation or SetTranslateOnly: its stores are on its own lines, three
-// to a line (`xx = 1.0f; yx = 0.0f; zx = 0.0f;`), then `this->tx = tx; ...` (the stm at 250:11, the column of `=`
-// after `this->tx`). An r15c splice of this text into Android's file gives libGTASA's rows exactly.
+// its stores are on its own lines, three to a line (`xx = 1.0f; yx = 0.0f; zx = 0.0f;`), then `this->tx = tx; ...`
 void CMatrix::SetTranslate(float tx, float ty, float tz)
 {
     xx = 1.0f;
@@ -268,8 +261,7 @@ void CMatrix::SetRotate(float ax, float ay, float az)
     xx = cay * caz - saz_x_sax * say;
     yx = cay * saz + caz_x_sax * say;
     zx = -cax * say;
-    // not -cax * saz: its fneg would be shared with zx's (fneg + fmul on arm64, where the original has two fnmul);
-    // which spelling is unconfirmed (-(cax * saz) gives the same code)
+    // not -cax * saz: its fneg would be shared with zx's
     xy = -saz * cax;
     yy = cax * caz;
     zy = sax;
@@ -285,7 +277,6 @@ void CMatrix::RotateX(float a)
 {
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
-    // The original wrote two statements per line (402-405); the second one's products sit at columns 42 (sa) and 52 (ca)
     float tmp[8];
     tmp[0] = ca * yx - sa * zx;
     tmp[1] = sa * yx + ca * zx;
@@ -311,8 +302,6 @@ void CMatrix::RotateY(float a)
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
 
-    // The original wrote two statements per line (424-427); the columns put a unary minus before the second one's
-    // sa (its operators sit one column further right than RotateX's), which gives Reassociate the xx * sa order
     float tmp[8];
     tmp[0] = ca * xx + sa * zx;
     tmp[1] = -sa * xx + ca * zx;
@@ -337,7 +326,6 @@ void CMatrix::RotateZ(float a)
 {
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
-    // The original wrote two statements per line (446-449); the second one's products sit at columns 42 (sa) and 52 (ca)
     float tmp[8];
     tmp[0] = ca * xx - sa * yx;
     tmp[1] = sa * xx + ca * yx;
@@ -360,7 +348,7 @@ void CMatrix::RotateZ(float a)
 
 void CMatrix::Rotate(float ax, float ay, float az)
 {
-    // The DWARF's locals: the rotation in mat, the product in tmp, then stored
+    // the rotation in mat, the product in tmp, then stored
     float cax = CMaths::Cos(ax);
     float sax = CMaths::Sin(ax);
     float cay = CMaths::Cos(ay);
@@ -452,7 +440,6 @@ void CMatrix::Reorthogonalise()
 
 void CMatrix::ForceUpVector(CVector NewUp)
 {
-    // the arm64 line table's columns: the original aligns the y rows under the other rows' leading minus signs
     CVector TempRight, TempForward;
 
     TempRight.x = -NewUp.y * zy + NewUp.z * yy;
@@ -474,11 +461,7 @@ void CMatrix::ForceUpVector(CVector NewUp)
     zz = NewUp.z;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #3016; closed as unimprovable, maintainer 2026-11-19)
-// MatrixReturnThis is the copy of a thiscall function of an unknown class that returns its object
-// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
-// and `__fastcall` passes its object in ecx as `this` would be.
-// real name unknown: named from what it does; nothing calls it (was sub_59B890)
+// named from what it does; nothing calls it
 void *__fastcall MatrixReturnThis(void *p)
 {
     return p;
@@ -569,8 +552,7 @@ CMatrix operator+(const CMatrix &m1, const CMatrix &m2)
     return mat;
 }
 
-// The right and forward axes are kept as signed bytes scaled by 127 (they're unit vectors); the up axis is their
-// cross product, and Reorthogonalise squares the three up again
+// the up axis is their cross product, and Reorthogonalise squares the three up again
 void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix &Matrix)
 {
     CVector ThirdVec;
@@ -607,11 +589,6 @@ void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix &Matrix)
     CoorZ = Matrix.tz;
 }
 
-// Update, UpdateRW, operator= and SetRotate(const CQuaternion &) are defined here, after the functions they call, as
-// the original's addresses have them (59bb60 to 59bbf0, after CompressFromFullMatrix and ahead of the constructors).
-// Android and libGTASA define them higher up (Matrix.cpp 118, 146, 175 and 344), where cl holds the first three to the
-// unit's end on the callees below them; without the precompiled header (#3750) nothing holds SetRotate there, and it
-// came out ahead of its place
 void CMatrix::Update()
 {
     UpdateMatrix(m_pRwMat);
@@ -625,7 +602,7 @@ void CMatrix::UpdateRW() const
 
 CMatrix &CMatrix::operator=(const CMatrix &m)
 {
-    // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag (UpdateRW copies them into it)
+    // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag
     memcpy(this, &m, sizeof(RwMatrix));
     UpdateRW();
     return *this;
@@ -633,12 +610,6 @@ CMatrix &CMatrix::operator=(const CMatrix &m)
 
 void CMatrix::SetRotate(const CQuaternion &q)
 {
-    // Android reads q's members in each product. The original copies q.z and q.w to stack slots with integer moves
-    // before any arithmetic, which is how cl initialises float locals from memory: local copies of the members, as
-    // docs/symptoms/2026-11-12-1732's operand kinds expect where Android's text can't give the code
-    // libGTASA's DWARF declares each local on a line of its own and names the products xx ... wz, which shadow the
-    // members, so the stores go through GetRight(), GetForward() and GetUp(): an r15c splice of this form gives
-    // libGTASA's rows and columns exactly (`this->xx = ...` puts every store at another column)
     float x = q.x;
     float y = q.y;
     float z = q.z;

@@ -24,7 +24,7 @@ protected:
     CEvent *m_events[MAX_NUM_EVENTS];
 public:
     CEventGroup(CPed *);
-    virtual ~CEventGroup();  // vtable 0
+    virtual ~CEventGroup();
     CEvent *Add(CEvent &rEvent, const bool bForcePersistence);
     void Remove(CEvent *pEvent);
     bool HasEventOfType(const CEvent *pEvent) const;
@@ -47,7 +47,7 @@ public:
 class CEventGlobalGroup : public CEventGroup
 {
 public:
-    virtual ~CEventGlobalGroup();  // vtable 0
+    virtual ~CEventGlobalGroup();
     void AddEventsToPed(CPed *pPed);
     void AddEventsToGroup(CPedGroup *pPedGroup);
     float GetSoundLevel(CEntity *pCause, CVector &vecPos);

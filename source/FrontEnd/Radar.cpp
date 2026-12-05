@@ -5,7 +5,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
-#include "../Core/Pad.h" // PC's mouse reads (Android's Radar.cpp has none); its place changes no byte
+#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -24,12 +24,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
-// specialfx.h after Camera.h and Vehicle.h's handlingMgr.h, at Android's place (its Radar.cpp:37-41). Radar.cpp is
-// built under the empty .pch (tools/build.py's EMPTY_PCH_UNITS), so it parses COLMISSIONMARKER itself, and cl 13 writes
-// the unit's plain .rdata section in definition order (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50,
-// COLMISSIONMARKER) and after RadarBlipSpriteFilenames' strings, as the original's 86695c. Under precompiled.h the
-// precompiled COLMISSIONMARKER pulls that section ahead of the strings whatever the order here
-// (docs/journal/2026-11-29-*-rdx-*)
 #include "../Renderer/specialfx.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
@@ -43,10 +37,8 @@
 #include "../Core/ModelIds.h"
 #include "../Network/nethooks.h"
 
-// in the reverse of the original's .bss order (ba8300-ba86bb), as the precompiled header lays out the last defined
-// first
 UInt16 CRadar::MapLegendCounter;
-// Slots in the txd store, where Android's has textures
+// slots in the txd store
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
 struct sAirStripStruct
@@ -57,7 +49,6 @@ struct sAirStripStruct
     float length;
 };
 
-// the file's .data, in the original's order (8d06e0), before m_radarRect; the values are Android's
 sAirStripStruct airstrip_table[RADAR_AIRSTRIP_MAX] = {
     {1750.0f, -2494.0f, 180.0f, 1000.0f},
     {-1373.0f, 120.0f, 315.0f, 1500.0f},
@@ -146,8 +137,6 @@ uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 
 // the radar's size and position are given for a 640 x 448 screen (skeleton.h's SCREEN_SCALE_X and SCREEN_SCALE_Y)
-// Maths.h's DEGTORAD: libGTASA's rows 1169:38 and 1325:98 put the multiply and the divide in one column (was written
-// out, `x * PI / 180.0f`)
 
 void CRadar::DrawRadarMask()
 {
@@ -209,9 +198,6 @@ void CRadar::Shutdown()
     RemoveRadarSections();
 }
 
-// between Shutdown and AddBlipToLegendList, as libGTASA's :471 between :248 and :1410 and the original's 585960. It
-// calls CalculateCachedSinCos, defined further down, so it waits, and comes out with the file's held functions in
-// definition order: after Shutdown (585940), ahead of AddBlipToLegendList (5859f0)
 void CRadar::InitFrontEndMap()
 {
     CalculateCachedSinCos();
@@ -324,9 +310,8 @@ int32 CRadar::GetActualBlipArrayIndex(int32 Index)
     return -1;
 }
 
-// PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
-// 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).
-// The cases are in the order the original lays out their code, which is also the order of its strings.
+// prints the entry's name next to its icon. Original bug: the sprites without a name (0 to 2, 4 and 56) leave pText
+// unset, and PrintString still gets it
 void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num)
 {
     char *pText;
@@ -619,12 +604,8 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     }
 }
 
-// ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in the file.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
 {
-    // Android's ternary is int-typed and converted to int16 afterwards, which gives the second and fourth tests' converted
-    // limit a C2 temporary numbered 33 higher (tv228 for tv195), whose hash sorts the sum ahead of the scale; converting
-    // each value as it's assigned, as here (or with both arms int16), keeps the original's order.
     int16 limit_amount;
     if (!FrontEndMenuManager.InOptionsMenu)
         limit_amount = MAP_LIMIT_HALF_SIZE;
@@ -822,8 +803,6 @@ void CRadar::ChangeBlipColour(int32 nIndex, UInt32 nNewColour)
         ms_RadarTrace[ActualIndex].nColour = nNewColour;
 }
 
-// Android's `default: return false;` inside the interior switch (no return after the if/else) keeps the first case's
-// `return true` where the original has it, and each group's tests in one `||` stop cl turning the last into a setcc.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)
@@ -1065,8 +1044,6 @@ void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
     // drew script debug lines, which were empty
 }
 
-// Android's, with each colour's two calls as an if: case 7's test is for bFriend, as the original falls into colour 13's
-// call (which case 2 jumps to) and jumps to case 0's colour 0
 UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8 bFriend)
 {
     switch (nColourIndex)
@@ -1132,7 +1109,7 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPo
 
 void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
 {
-    // unused: libGTASA's DWARF declares the four sizes (no location), each on its own line
+    // unused
     uint32 SizeX;
     uint32 SizeY;
 
@@ -1176,9 +1153,6 @@ void CRadar::SetupRadarRect(int32 x, int32 y)
 {
     int32 tx, ty;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
-    // the original has `ty = 11 - y` and subtracts 3000 on each side, as Android does (86 bytes off),
-    // so the 3000 is folded into tx and ty here
     tx = x - RADAR_NUM_TILES / 2;
     ty = (RADAR_NUM_TILES / 2 - 1) - y;
 
@@ -1227,10 +1201,6 @@ void CRadar::RequestMapSection(int32 x, int32 y)
     }
 }
 
-// libGTASA's early return: its DWARF declares tex at function scope (3210), five lines after the range test (3205), and
-// the test of the slot is at depth 1 (3217:6), its body one tab deeper (3218:3, 3219:23); an r15c splice of this form
-// into Android's file gives the same scope and depths. Of the folded range test only the first `||` has a column
-// (3205:11, `if(x < 0 ||`); the other operands are undetermined
 void CRadar::RemoveMapSection(int32 x, int32 y)
 {
     if (x < 0 || x > 11 || y < 0 || y > 11)
@@ -1271,15 +1241,10 @@ bool IsPointInsideRadar(const CVector2D &pt)
     return true;
 }
 
-// Android's, with the -3000 of its world coordinates folded into tx and ty (x - 6 and 5 - y, where Android has x and
-// 11 - y and subtracts 3000 from each product): Android's constants give other code, and these the original's
 void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
 {
     int32 tx, ty;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
-    // the original has `ty = 11 - y` (Radar.cpp:3294's rsb) and subtracts 3000 at each corner, as
-    // Android does; that form is 107 bytes off, so the 3000 is folded into tx and ty here
     tx = x - RADAR_NUM_TILES / 2;
     ty = (RADAR_NUM_TILES / 2 - 1) - y;
 
@@ -1293,7 +1258,7 @@ void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
     pVerts[3].y = (ty + 1) * RADAR_TILE_SIZE;
 }
 
-// the radar box's edge a line leaves it by (LineRadarBoxCollision), Android's
+// the radar box's edge a line leaves it by (LineRadarBoxCollision)
 enum
 {
     NO_CLIP = -1,
@@ -1305,13 +1270,6 @@ enum
 
 int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVector2D &end)
 {
-    // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
-    // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
-    // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2503).
-    // the DWARF has y and x in each block and result = CVector2D(...) third in each inner block (its
-    // operator= at 3338, 3355, 3372, 3389); per-block y and x fail with the CVectors and every result form, and the
-    // result as the third statement fails with y and x here too
     CVector vecFinalPosition;
     CVector vecFinalNormal;
     float y, x;
@@ -1378,8 +1336,6 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-// Two statements differ from Android's: prevClip is set before num's increment after the first clip, and the corners
-// are copied with pClipVerts[num++] where Android copies pClipVerts[i] and sets num = 4 after the loop
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -1419,11 +1375,6 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                     {
                         for (j = 3; j >= i; j--)
                         {
-                            // beforeClip again: libGTASA's location list has it in lr from right after the call
-                            // (0x4436ae) and prevClip only after the loop, with `if (j == 0)` at 3451 and the else
-                            // arm's call at 3454 as its rows. This text, with pVerts[j] in both arms, gives r15c
-                            // libGTASA's code and location lists exactly (pVerts[0] in the first doesn't).
-                            // Android sets prevClip from one call with `before = j == 0 ? 3 : j - 1;` (0x37a bytes)
                             if (j == 0)
                                 beforeClip = LineRadarBoxCollision(temp, pVerts[j], pVerts[3]);
                             else
@@ -1569,8 +1520,6 @@ void CRadar::Draw3dMarkers()
                     }
                 }
                 break;
-            // unconfirmed which: three or four empty cases here are needed for the original's block order (literal
-            // pool), and the line table leaves about eight lines between the contact and car cases
             case BLIPTYPE_UNUSED:
             case BLIPTYPE_COORDS:
             case BLIPTYPE_SEARCHLIGHT:
@@ -1585,8 +1534,6 @@ void CRadar::Draw3dMarkers()
                     float fArrowSize = 2.0f;
                     float fVehicleTop = pVehicle->GetColModel().GetBoundBoxMax().z;
                     CVector vecPos = pVehicle->GetPosition();
-                    // the original multiplies in each arm and adds the result straight in, where Android scales
-                    // fVehicleTop first (libGTASA's select row 1646:12 is an if's condition; its braces are undetermined)
                     if (pVehicle->GetModelIndex() == MODEL_NEVADA)
                         vecPos.z += fVehicleTop * 0.6f + fArrowSize;
                     else
@@ -1638,14 +1585,12 @@ void CRadar::Draw3dMarkers()
                     }
                     else
                     {
-                        fVehicleTop = 2.0f;  // Android sets it with the declaration, but the original stores it here
+                        fVehicleTop = 2.0f;
                         ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[nTrace].PoolIndex);
                         if (ActualPickupIndex >= 0)
                             vecPos = CPickups::aPickUps[ActualPickupIndex].GetCoors();
                     }
 
-                    // the original has the whole sum in each arm, its constants folded to 1.8 and 1.6; Android adds 1.0 or 0.8
-                    // to fVehicleTop first
                     if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)
                         vecPos.z += fVehicleTop + 1.0f + fArrowSize;
                     else
@@ -1979,13 +1924,8 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
     }
 }
 
-// The runway's angles go through DEGTORAD (x87c): its inner brackets round the direction are a #615 scheduler node
-// between the angle's `fld` and `fmul`, which delays the fmul three cycles, so the runway lights convert offset_pos
-// (movsx / mov) before the multiply, as the original does; written out as `direction * PI / 180.0f` (Android's
-// Radar.cpp) the fmul issued with the movsx and the function was 15 bytes off. The macro is the one Android's other
-// files define.
-// PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
-// come from the radar widget, and the airstrip transforms its point once more before moving it along the runway.
+// the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled, and the airstrip
+// transforms its point once more before moving it along the runway
 void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     CPed *pPed;
@@ -2216,11 +2156,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
                         if (FrontEndMenuManager.DisplayingMap)
                         {
-                            // San Fierro's runway isn't turned (Android has it as a select)
-                            // The bracket is the original's: libGTASA's 1325 has its DrawRotatingRadarSprite call at
-                            // column 10 (depth 9) and 1324's test at 14 (`if (`), so 1323's index at 38 and member at
-                            // 57 are one column past the bare form's (r15c gives 37 and 56 for it), and a space there
-                            // would compile as the bare form, which copies through edx
+                            // San Fierro's runway isn't turned
                             float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != RADAR_AIRSTRIP_SF)
                                 dir -= 90.0f;
@@ -2382,11 +2318,6 @@ void CRadar::ClearActualBlip(int32 ActualIndex)
     }
 }
 
-// The first TransformRadarPointToScreenSpace takes a temporary CVector2D(0, 0), not radarPt (Android sets radarPt's
-// members first). The Steam exe's VC10 copy (5a59f0) passes an 8-byte object of its own there (its frame is 0x90,
-// radarPt's form gives 0x88 and 576 bytes off), and with the temporary VC10 gives its code byte for byte (only
-// FrontEndMenuManager's members sit 4 bytes apart in Steam's CMenuManager). cl 13 then matches too: the
-// temporary leaves the inliner's pool as num2 required (steamdr, 2026-11-15).
 void CRadar::DrawBlips()
 {
     CVector2D radarPt;
@@ -2408,9 +2339,6 @@ void CRadar::DrawBlips()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2658).
-    // A temporary where Android passes radarPt; chosen with the Steam witness (Steam's frame has a slot
-    // of its own here), which is weak evidence
     TransformRadarPointToScreenSpace(screenPt, CVector2D(0.0f, 0.0f));
 
     if (!FrontEndMenuManager.DisplayingMap)
@@ -2528,7 +2456,6 @@ void CRadar::DrawBlips()
 
                     PlayerHeading = FindPlayerHeading(Player);
 
-                    // assigned, where Android initialises it with a select: the original copies each byte
                     CRGBA PlayerBlipColour;
                     if (CWorld::Players[Player].pPed->IsHidden())
                         PlayerBlipColour = CRGBA(50, 50, 80, 255);

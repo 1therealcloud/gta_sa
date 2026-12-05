@@ -1,4 +1,4 @@
-// PC only: event.cpp's input device setup, which Main.cpp calls. Android has no event.cpp; this is its home.
+// event.cpp's input device setup, which Main.cpp calls
 #pragma once
 
 #include <rwcore.h>

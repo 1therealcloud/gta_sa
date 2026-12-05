@@ -12,7 +12,6 @@
 
 #include "../RwStuff/handy.h"
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 static uint8 currentCarPlateDesign;
 static RpMaterial *pPlateMaterial;
 static uint8 *pLockedCharsetRaster;
@@ -109,8 +108,7 @@ void CCustomCarPlateMgr::Shutdown()
 
 uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
 {
-    uint8 plateDesign = 0;  // unused: libGTASA's DWARF (610, const 0)
-    // no case for SF here, which the default covers: with it, cl makes a jump table where the original compares
+    uint8 plateDesign = 0;  // unused
     switch (CWeather::WeatherRegion)
     {
     case WEATHERREGION_LA:
@@ -123,7 +121,7 @@ uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
     return CARPLATE_DESIGN_SF;
 }
 
-// PC returns the character's cell in the charset, which the caller scales, where Android returns the byte offsets
+// returns the character's cell in the charset, which the caller scales
 static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
 {
     int32 px, py;
@@ -337,7 +335,6 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
         if (pLine[0] == ';')
             continue;
 
-        // PC clears the count before splitting the line, where Android does it after
         tokenCount = 0;
         char seps[] = " \t";
         char *token = strtok(pLine, seps);
@@ -376,7 +373,6 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
 
         rgba.alpha = 128;
 
-        // packed by hand where Android reads the struct as a uint32, which keeps it in memory here
         const uint32 elem = (rgba.alpha << 24) | (rgba.blue << 16) | (rgba.green << 8) | rgba.red;
         pDestPal[pDestPalCount++] = elem;
         lineCount++;
@@ -387,7 +383,7 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
     return TRUE;
 }
 
-// PC's has no palette and doesn't set rwRASTERDECALZ, and the charset raster stays locked from Initialise
+// no palette, doesn't set rwRASTERDECALZ, and the charset raster stays locked from Initialise
 static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pPalette1555, RwRaster *pPlateRaster)
 {
     uint8 *pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
@@ -417,8 +413,6 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
 
         for (int32 j = 0; j < CARPLATE_CHAR_HEIGHT; j++)
         {
-            // a row through two cursors, where Android writes pDst[k] = pSrc[k]: with that, cl merges the two
-            // addresses into one pointer and their difference, and spills the letter index, which the original doesn't
             uint8 *_src8 = Src;
             uint8 *_dst8 = Dst;
             for (int32 k = 0; k < CARPLATE_CHAR_BYTES; k++)
@@ -444,7 +438,7 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlatebackTexture(RpMaterial *pMater
     return pMaterial;
 }
 
-// PC's picks the region's design itself, makes a 24-bit raster and has no flag 0x1000
+// picks the region's design itself, makes a 24-bit raster and has no flag 0x1000
 RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDesign)
 {
     if (plateDesign == CARPLATE_DESIGN_DEFAULT)

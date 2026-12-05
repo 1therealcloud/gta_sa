@@ -21,14 +21,12 @@
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
-// the upgrade id's bits (VEH_UPGRADE_* or a CAR_* node), MI_UPGRADE_ID_SHIFT up. Real name unknown
-#define MI_UPGRADE_ID_MASK 0x7c00  // real name unknown
-// SetupVehicleUpgradeFlags' name prefixes, each table ended by a NULL. Real names unknown: Android has the literals
-#define NUM_UPGRADE_PREFIXES 13  // real name unknown
-#define NUM_REPLACEMENT_PREFIXES 8  // real name unknown
+// the upgrade id's bits (VEH_UPGRADE_* or a CAR_* node), MI_UPGRADE_ID_SHIFT up
+#define MI_UPGRADE_ID_MASK 0x7c00
+// SetupVehicleUpgradeFlags' name prefixes, each table ended by a NULL. Real names unknown
+#define NUM_UPGRADE_PREFIXES 13
+#define NUM_REPLACEMENT_PREFIXES 8
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CAtomicModelInfo : public CBaseModelInfo
 {
 public:
@@ -112,7 +110,6 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    // libGTASA's DWARF declares this (AtomicModelInfo.h:103); no libGTASA unit defines it
     void SetIsCrane(uint32);
     uint32 GetIsDisplayInWetOnly() const
     {
@@ -149,7 +146,6 @@ public:
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
     virtual void Init();
     void SetDamagedAtomic(RpAtomic *pAtomic);
-    // libGTASA's DWARF declares this (AtomicModelInfo.h:136); no libGTASA unit defines it
     RpAtomic *GetDamagedAtomic();
     virtual RwObject *CreateInstance();
     virtual RwObject *CreateInstance(RwMatrix *pMatrix);

@@ -1753,24 +1753,7 @@ void CStreaming::DeleteFarAwayRwObjects(const CVector &posn)
 
 void CStreaming::DeleteAllRwObjects()
 {
-    CVector cameraPosn;
-    int32 posnSectorX, posnSectorY;
-    int32 nLeft, nBottom, nRight, nTop;
-    int32 i;
-
-    cameraPosn = TheCamera.GetPosition();
-    posnSectorX = floor(cameraPosn.x / 50.0f + 60.0f);
-    posnSectorY = floor(cameraPosn.y / 50.0f + 60.0f);
-
-    for (i = 0; i < NUM_SECTORS_X; i++)
-    {
-        for (int32 j = 0; j < NUM_SECTORS_Y; j++)
-        {
-            DeleteRwObjectsInSectorList(CWorld::GetSector(i, j).GetOverlapBuildingPtrList());
-            DeleteRwObjectsInSectorList(CWorld::GetRepeatSector(i, j).GetOverlapObjectPtrList());
-            DeleteRwObjectsInSectorList(CWorld::GetSector(i, j).GetOverlapDummyPtrList());
-        }
-    }
+    // sa-mp: no-op, deleting every rw object would drop the server's objects
 }
 
 void CStreaming::DeleteRwObjectsAfterDeath(const CVector &posn)

@@ -269,7 +269,7 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
     float farClip = CTimeCycle::FindFarClipForCoors(posn);
     RwCameraSetFarClipPlane(TheCamera, farClip);
     CStreaming::FlushRequestList();
-    CStreaming::DeleteRwObjectsAfterDeath(posn);
+    // sa-mp: no DeleteRwObjectsAfterDeath, it would drop the server's objects
     CStreaming::RemoveUnusedModelsInLoadedList();
     CGame::DrasticTidyUpMemory(true);
     CStreaming::LoadSceneCollision(posn);

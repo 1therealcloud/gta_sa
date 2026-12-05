@@ -86,3 +86,6 @@ void NetSetRequiredVehicleModels(const BYTE byteCounts[212]);
 // RemoveBuildingForPlayer: out of the world until the next gmx or disconnect
 void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius);
 void NetRestoreRemovedBuildings();
+
+// sa-mp scales the streaming memory budget by physical memory
+unsigned int NetGetStreamingBudget();

@@ -1,4 +1,5 @@
 #include "FileLoader.h"
+unsigned int NetGetStreamingBudget(); // sa-mp (netutil.cpp)
 #include "FileMgr.h"
 #include "KeyGen.h"
 #include "ModelIndices.h"
@@ -3553,7 +3554,8 @@ void CStreaming::Init2()
     ms_streamingBufferSize /= 2;
     ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
 
-    ms_memoryAvailable = 50 * 1024 * 1024;
+    // sa-mp: streaming budget scaled by physical memory
+    ms_memoryAvailable = NetGetStreamingBudget();
     desiredNumVehiclesLoaded = 22;
 
     ms_rwObjectInstances.Init(1000);

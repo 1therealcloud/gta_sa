@@ -97,6 +97,7 @@ int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCod
 RwBool videoModeNotSelected = TRUE;
 RwBool ForegroundApp = TRUE;
 static RwInt32 GcurSelVM = -1;
+static RwBool s_bSaveDialogMode;  // the device dialog chose a new mode
 extern "C" char *AppClassName = "Grand theft auto San Andreas";
 RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
 // real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
@@ -1842,12 +1843,13 @@ RwBool psSelectDevice()
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
 
-        // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again
+        // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
+        // WinMain once the controls are read back, as saving here would write the default controls
         if (!multiMonitor && GcurSelVM >= 0 &&
             (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
         {
             FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
-            FrontEndMenuManager.SaveSettings();
+            s_bSaveDialogMode = TRUE;
         }
 
         RwEngineGetVideoModeInfo(&vm, GcurSelVM);
@@ -3849,6 +3851,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     }
 
     CFileMgr::SetDir("");
+
+    if (s_bSaveDialogMode)
+        FrontEndMenuManager.SaveSettings();
 
     SetErrorMode(SEM_FAILCRITICALERRORS);
 

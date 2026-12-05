@@ -1,6 +1,6 @@
 #pragma once
 
-// small native widget layer replacing the dxut controls samp used
+// gui primitives drawn through the game's 2d path, the widgets live in guicontrols.h
 
 #include <windows.h>
 #include <rwcore.h>
@@ -49,94 +49,4 @@ int GuiGetCursorMode();
 void GuiUpdateMouse();
 void GuiDrawCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
-
-class CGuiControl
-{
-public:
-    int m_nX, m_nY, m_nWidth, m_nHeight;
-    bool m_bVisible, m_bEnabled;
-
-    CGuiControl() : m_nX(0), m_nY(0), m_nWidth(0), m_nHeight(0), m_bVisible(true), m_bEnabled(true) {}
-    virtual ~CGuiControl() {}
-    void SetLocation(int x, int y) { m_nX = x, m_nY = y; }
-    void SetSize(int w, int h) { m_nWidth = w, m_nHeight = h; }
-    void SetVisible(bool v) { m_bVisible = v; }
-    void SetEnabled(bool e) { m_bEnabled = e; }
-    bool GetVisible() const { return m_bVisible; }
-    bool ContainsPoint(float px, float py, int ox, int oy) const;
-};
-
-class CGuiButton : public CGuiControl
-{
-public:
-    std::string m_text;
-    void Draw(CGuiFont *font, int ox, int oy);
-    // true on click release over the button
-    bool Update(int ox, int oy);
-};
-
-class CGuiEditBox : public CGuiControl
-{
-public:
-    char m_szText[256];
-    int m_nMaxLength;
-    int m_nCaret;
-    bool m_bPassword;
-    bool m_bFocus;
-    DWORD m_dwTextColor, m_dwCaretColor, m_dwBackColor, m_dwBorderColor;
-
-    CGuiEditBox();
-    const char *GetText() const { return m_szText; }
-    void SetText(const char *text, bool selectAll = false);
-    void SetPasswordMode(bool p) { m_bPassword = p; }
-    void OnChar(unsigned char c);
-    // returns true when the key was used
-    bool OnKeyDown(UINT key);
-    void Draw(CGuiFont *font, int ox, int oy);
-};
-
-class CGuiListBox : public CGuiControl
-{
-public:
-    struct Item
-    {
-        std::string text[4];
-        DWORD color;
-    };
-    std::vector<Item> m_items;
-    int m_nSelected, m_nTop;
-    int m_nColumnCount;  // extra columns besides the first
-    int m_nColumnWidths[4];
-    int m_nBorder;
-    DWORD m_dwSelColor;
-    bool m_bDoubleClicked;
-
-    CGuiListBox();
-    void RemoveAllItems();
-    void AddItem(const char *text, DWORD color = 0xffffffff);
-    void SetSubItemText(int row, int col, const char *text);
-    int GetSelectedIndex() const { return m_nSelected; }
-    void SelectItem(int i);
-    int VisibleRows(CGuiFont *font) const;
-    bool OnKeyDown(UINT key, CGuiFont *font);
-    void Update(int ox, int oy, CGuiFont *font);
-    void Draw(CGuiFont *font, int ox, int oy);
-};
-
-class CGuiScrollBar : public CGuiControl
-{
-public:
-    int m_nStart, m_nEnd, m_nPosition, m_nPageSize;
-    bool m_bDragging;
-    float m_fDragOffset;
-
-    CGuiScrollBar();
-    void SetTrackRange(int start, int end);
-    void SetPageSize(int size) { m_nPageSize = size; Cap(); }
-    void SetTrackPos(int pos) { m_nPosition = pos; Cap(); }
-    int GetTrackPos() const { return m_nPosition; }
-    void Scroll(int delta) { m_nPosition += delta; Cap(); }
-    void Cap();
-    void Update(int ox, int oy);
-    void Draw(int ox, int oy);
-};
+void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, DWORD argb);

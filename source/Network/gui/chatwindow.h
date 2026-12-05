@@ -5,6 +5,7 @@
 
 class CFontRender;
 class CGuiScrollBar;
+class CGuiDialog;
 
 #define CHAT_WINDOW_MODE_OFF 0
 #define CHAT_WINDOW_MODE_LIGHT 1
@@ -40,6 +41,7 @@ public:
     bool m_bTimestamps;
     BOOL m_bDoesLogExist;
     char m_szLogPath[MAX_PATH];
+    CGuiDialog *m_pDialog;
     CGuiScrollBar *m_pScrollbar;
     DWORD m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;

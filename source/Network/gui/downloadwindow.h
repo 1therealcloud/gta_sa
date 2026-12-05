@@ -4,6 +4,8 @@
 #include <vector>
 #include <string>
 
+class CGuiDialog;
+
 // custom model / texture download progress (artwork downloads)
 struct DownloadRecord
 {
@@ -21,8 +23,10 @@ public:
     BOOL m_bVisible;
     DWORD m_dwMode;
     std::vector<DownloadRecord> m_records;
+    CGuiDialog *m_pDialog;
 
     CDownloadWindow();
+    ~CDownloadWindow();
 
     int GetFilesCount() { return (int)m_records.size(); }
     DownloadRecord *GetRecord(DWORD index) { return index < m_records.size() ? &m_records[index] : nullptr; }
@@ -30,7 +34,7 @@ public:
     void ClearRecords() { m_records.clear(); }
     void UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char *detail);
     void Show(DWORD mode);
-    void Hide() { m_bVisible = FALSE; }
+    void Hide();
     void GetRect(RECT *out);
     void Draw();
 };

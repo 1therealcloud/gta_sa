@@ -1,6 +1,6 @@
 #include "downloadwindow.h"
 #include "fontrender.h"
-#include "guibase.h"
+#include "guidialog.h"
 
 #include <stdio.h>
 
@@ -8,6 +8,17 @@ CDownloadWindow *pDownloadWindow;
 
 CDownloadWindow::CDownloadWindow() : m_bVisible(FALSE), m_dwMode(0)
 {
+    m_pDialog = new CGuiDialog;
+    m_pDialog->EnableCaption(true);
+    m_pDialog->SetCaptionFont(GUI_FONT_SMALL);
+    m_pDialog->SetCaptionText("Downloading server files");
+    m_pDialog->EnableMouseInput(false);
+    m_pDialog->SetVisible(false);
+}
+
+CDownloadWindow::~CDownloadWindow()
+{
+    delete m_pDialog;
 }
 
 int CDownloadWindow::FindRecord(DWORD id)
@@ -41,6 +52,13 @@ void CDownloadWindow::Show(DWORD mode)
 {
     m_dwMode = mode;
     m_bVisible = TRUE;
+    m_pDialog->SetVisible(true);
+}
+
+void CDownloadWindow::Hide()
+{
+    m_bVisible = FALSE;
+    m_pDialog->SetVisible(false);
 }
 
 void CDownloadWindow::GetRect(RECT *out)
@@ -58,25 +76,34 @@ void CDownloadWindow::Draw()
         return;
     RECT r;
     GetRect(&r);
-    CGuiFont *font = pDefaultFont->m_pSmallFont;
-    GuiDrawRect((float)r.left, (float)r.top, (float)(r.right - r.left), (float)(r.bottom - r.top), 0xdc000000);
-    int lh = font->GetHeight();
-    font->DrawText("Downloading server files", (float)r.left + 10, (float)r.top + 6, 0xffa9c4e4);
+    int lh = pDefaultFont->m_pSmallFont->GetHeight();
+    m_pDialog->SetLocation(r.left, r.top);
+    m_pDialog->SetSize(r.right - r.left, r.bottom - r.top);
+    m_pDialog->SetCaptionHeight(lh + 8);
 
-    // newest records at the bottom, as many as fit
-    int rows = (r.bottom - r.top - lh - 20) / (lh + 6);
-    int first = (int)m_records.size() > rows ? (int)m_records.size() - rows : 0;
-    float y = (float)r.top + lh + 14;
-    for (int i = first; i < (int)m_records.size(); i++)
+    // one progress bar per visible record, newest at the bottom
+    int rows = (m_pDialog->ClientHeight() - 8) / (lh + 6);
+    while (m_pDialog->GetControlCount() < rows)
     {
-        const DownloadRecord &rec = m_records[i];
-        float pct = rec.total ? (float)rec.downloaded / rec.total : (rec.status == 2 ? 1.0f : 0.0f);
-        float bw = (float)(r.right - r.left - 20);
-        GuiDrawRect((float)r.left + 10, y, bw, (float)lh + 2, 0xff202020);
-        GuiDrawRect((float)r.left + 10, y, bw * pct, (float)lh + 2, rec.status == 3 ? 0xff802020 : 0xff284050);
+        int i = m_pDialog->GetControlCount();
+        m_pDialog->AddProgressBar(i, 10, 6 + i * (lh + 6), r.right - r.left - 20, lh + 2);
+    }
+    int first = (int)m_records.size() > rows ? (int)m_records.size() - rows : 0;
+    for (int i = 0; i < m_pDialog->GetControlCount(); i++)
+    {
+        CGuiProgressBar *bar = (CGuiProgressBar *)m_pDialog->GetControlAt(i);
+        int index = first + i;
+        bar->SetVisible(i < rows && index < (int)m_records.size());
+        if (!bar->GetVisible())
+            continue;
+        const DownloadRecord &rec = m_records[index];
+        bar->SetValue(rec.total ? (float)rec.downloaded / rec.total : (rec.status == 2 ? 1.0f : 0.0f));
+        bar->m_dwFillColor = rec.status == 3 ? 0xff802020 : 0xff284050;
         char text[256];
         sprintf_s(text, "%s %u/%u KB", rec.detail.c_str(), rec.downloaded >> 10, rec.total >> 10);
-        font->DrawText(text, (float)r.left + 14, y + 1, 0xffffffff);
-        y += lh + 6;
+        bar->SetText(text);
+        bar->SetLocation(10, 6 + i * (lh + 6));
+        bar->SetSize(r.right - r.left - 20, lh + 2);
     }
+    m_pDialog->OnRender();
 }

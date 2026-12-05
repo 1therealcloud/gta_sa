@@ -1220,6 +1220,12 @@
     <ClCompile Include="Network\gui\guibase.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
+    <ClCompile Include="Network\gui\guicontrols.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\guidialog.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
     <ClCompile Include="Network\gui\helpdialog.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
@@ -2355,6 +2361,12 @@
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\guibase.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\guicontrols.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\guidialog.h">
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\helpdialog.h">

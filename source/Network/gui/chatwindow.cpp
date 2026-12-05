@@ -1,7 +1,7 @@
 #include "chatwindow.h"
 #include "cmdwindow.h"
 #include "fontrender.h"
-#include "guibase.h"
+#include "guidialog.h"
 #include "gui.h"
 #include "../../Text/messages.h"
 
@@ -35,14 +35,18 @@ CChatWindow::CChatWindow(CFontRender *fonts, const char *logPath)
             fclose(file);
         }
     }
-    m_pScrollbar = new CGuiScrollBar;
+    // the scroll bar beside the chat, usable while typing
+    m_pDialog = new CGuiDialog;
+    m_pDialog->m_dwBackColor = 0;
+    m_pDialog->SetVisible(false);
+    m_pScrollbar = m_pDialog->AddScrollBar(0, 0, 0, 0, 0);
     RecalcFontSize();
     UpdateScrollbar();
 }
 
 CChatWindow::~CChatWindow()
 {
-    delete m_pScrollbar;
+    delete m_pDialog;
 }
 
 void CChatWindow::SwitchMode()
@@ -70,6 +74,7 @@ void CChatWindow::UpdateScrollbar()
         return;
     m_pScrollbar->SetLocation(10, 40);
     m_pScrollbar->SetSize(20, (m_nCharHeight + 1) * m_nPageSize - 60);
+    m_pDialog->SetSize(40, 40 + (m_nCharHeight + 1) * m_nPageSize);
     m_pScrollbar->SetTrackRange(1, MAX_MESSAGES);
     m_pScrollbar->SetPageSize(m_nPageSize);
     m_pScrollbar->SetTrackPos(MAX_MESSAGES - m_nPageSize);
@@ -284,12 +289,11 @@ void CChatWindow::Draw()
 {
     bool inputOpen = pCmdWindow && pCmdWindow->IsActive();
     bool atBottom = m_pScrollbar->GetTrackPos() >= MAX_MESSAGES - (int)m_nPageSize;
-    m_pScrollbar->SetVisible(m_nMode && (!atBottom || inputOpen));
+    m_pDialog->SetVisible(m_nMode && (!atBottom || inputOpen));
+    m_pDialog->EnableMouseInput(inputOpen);
     if (!m_nMode)
         return;
-    if (inputOpen)
-        m_pScrollbar->Update(0, 0);
-    m_pScrollbar->Draw(0, 0);
+    m_pDialog->OnRender();
     Render();
 }
 

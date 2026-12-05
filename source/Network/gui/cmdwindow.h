@@ -2,7 +2,9 @@
 
 #include <windows.h>
 
+class CGuiDialog;
 class CGuiEditBox;
+class CGuiControl;
 
 typedef void (*CMDPROC)(char *params);
 typedef CMDPROC InputCommand;
@@ -15,15 +17,13 @@ typedef CMDPROC InputCommand;
 class CCmdWindow
 {
 public:
+    CGuiDialog *m_pDialog;
     CGuiEditBox *m_pEditbox;
     CMDPROC m_pCommandProc[MAX_CMDS];
     char m_szCommandName[MAX_CMDS][MAX_CMD_STRLEN + 1];
     int m_nCommandCount;
     BOOL m_bEnabled;
     char m_szInput[MAX_CMD_INPUT + 1];
-    char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT + 1];
-    char m_szCurrentBuffer[MAX_CMD_INPUT + 1];
-    int m_nCurrentRecall, m_nTotalRecall;
     CMDPROC m_pDefaultCommand;
     // sends an unknown /command to the server (RPC_ServerCommand), set by the netcode
     CMDPROC m_pSendCommand;
@@ -34,9 +34,6 @@ public:
     void Open();
     void Close();
     void Draw();
-    void AddRecall(const char *text);
-    void RecallUp();
-    void RecallDown();
     void EnableCursor();
     CMDPROC GetCommandHandler(const char *name);
     void SetDefaultCommand(CMDPROC command) { m_pDefaultCommand = command; }
@@ -48,6 +45,9 @@ public:
     void ProcessInput();
     bool IsActive() { return m_bEnabled != FALSE; }
     DWORD GetEnabledState() { return m_bEnabled; }
+
+private:
+    static void OnEvent(UINT event, int id, CGuiControl *control, void *context);
 };
 
 // the reconstruction's class name

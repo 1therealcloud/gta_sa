@@ -85,7 +85,6 @@ class CWorldPeds { public: };
 
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../Animation/RpAnimBlend.h"
-#include "Init_overlay.h"
 #include "../win/event.h"
 #include "../RwStuff/RwCam.h"
 #include "../win/protCheck.h"

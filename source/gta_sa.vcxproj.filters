@@ -162,9 +162,6 @@
     <ClCompile Include="Animation\AnimManagerData.cpp">
       <Filter>Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Animation\AnimManagerData_overlay.cpp">
-      <Filter>Animation</Filter>
-    </ClCompile>
     <ClCompile Include="Animation\MemoryHeap.cpp">
       <Filter>Animation</Filter>
     </ClCompile>
@@ -286,9 +283,6 @@
       <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Audio\AudioEngine.cpp">
-      <Filter>Audio</Filter>
-    </ClCompile>
-    <ClCompile Include="Audio\AudioEngineInit_overlay.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Audio\AudioFileQT.cpp">
@@ -421,9 +415,6 @@
     <ClCompile Include="Core\FileLoader.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\FileLoader_overlay.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="Core\FileMgr.cpp">
       <Filter>Core</Filter>
     </ClCompile>
@@ -440,9 +431,6 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\inifile.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Core\Init_overlay.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\KeyGen.cpp">
@@ -605,9 +593,6 @@
       <Filter>Interiors</Filter>
     </ClCompile>
     <ClCompile Include="Interiors\InteriorGroup.cpp">
-      <Filter>Interiors</Filter>
-    </ClCompile>
-    <ClCompile Include="Interiors\InteriorInit_overlay.cpp">
       <Filter>Interiors</Filter>
     </ClCompile>
     <ClCompile Include="Interiors\InteriorKitchen.cpp">
@@ -1636,9 +1621,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\inifile.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\Init_overlay.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\KeyGen.h">

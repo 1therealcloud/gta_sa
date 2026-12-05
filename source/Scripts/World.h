@@ -12,6 +12,7 @@ public:
 
 private:
     static void InitMain();
+    static void CreatePlayer(const CVector &pos);
     static void InitInitial();
     static void InitInitil2();
     static void InitPlayer();

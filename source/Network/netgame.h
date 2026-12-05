@@ -189,6 +189,8 @@ extern CNetGame *pNetGame;
 
 // startup and per frame entry points called by the engine
 void NetGameStartup();
+// -c -h -p -n [-z] on the command line
+bool NetIsNetworkLaunch();
 void NetGameProcess();
 void NetGameShutdown();
 

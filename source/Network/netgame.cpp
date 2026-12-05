@@ -1000,36 +1000,53 @@ void NetSendRcon(const char *szCommand)
     pNetGame->GetRakClient()->Send(&bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
-// startup: -h host -p port -n name -z password, connects only when -h is given
+// startup like sa-mp's launcher: -c -h host -p port -n name [-z password]; without them there's no network
 
 static bool bNetStartupDone = false;
 static void NetGuiSetup();
 
-static void ReadCommandLine(char *szHost, char *szName, char *szPass, int *piPort)
+struct NetLaunchArgs
+{
+    bool bConnect = false;
+    char szHost[256] = "";
+    char szName[MAX_PLAYER_NAME + 1] = "Player";
+    char szPass[256] = "";
+    int iPort = 7777;
+};
+
+static void ReadCommandLine(NetLaunchArgs &args)
 {
     int argc = 0;
     LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!argv)
         return;
-    for (int i = 1; i + 1 < argc; i++)
+    for (int i = 1; i < argc; i++)
     {
         if (argv[i][0] != L'-' || !argv[i][1] || argv[i][2])
             continue;
+        // -c takes no value
+        if (argv[i][1] == L'c')
+        {
+            args.bConnect = true;
+            continue;
+        }
+        if (i + 1 >= argc)
+            break;
         char szValue[256];
         WideCharToMultiByte(CP_ACP, 0, argv[i + 1], -1, szValue, sizeof(szValue), nullptr, nullptr);
         switch (argv[i][1])
         {
         case L'h':
-            strcpy_s(szHost, 256, szValue);
+            strcpy_s(args.szHost, szValue);
             break;
         case L'p':
-            *piPort = atoi(szValue);
+            args.iPort = atoi(szValue);
             break;
         case L'n':
-            strncpy_s(szName, MAX_PLAYER_NAME + 1, szValue, _TRUNCATE);
+            strncpy_s(args.szName, szValue, _TRUNCATE);
             break;
         case L'z':
-            strcpy_s(szPass, 256, szValue);
+            strcpy_s(args.szPass, szValue);
             break;
         default:
             continue;
@@ -1039,19 +1056,28 @@ static void ReadCommandLine(char *szHost, char *szName, char *szPass, int *piPor
     LocalFree(argv);
 }
 
+bool NetIsNetworkLaunch()
+{
+    static int s_iNetwork = -1;
+    if (s_iNetwork < 0)
+    {
+        NetLaunchArgs args;
+        ReadCommandLine(args);
+        s_iNetwork = args.bConnect && args.szHost[0] && args.szName[0];
+    }
+    return s_iNetwork != 0;
+}
+
 void NetGameStartup()
 {
     bNetStartupDone = true;
-    char szHost[256] = "", szName[MAX_PLAYER_NAME + 1] = "Player", szPass[256] = "";
-    int iPort = 7777;
-    ReadCommandLine(szHost, szName, szPass, &iPort);
-    if (!szHost[0])
+    NetLaunchArgs args;
+    ReadCommandLine(args);
+    if (!NetIsNetworkLaunch())
         return;
     // the gui must exist before the first rpc lands in the chat window
     NetGuiSetup();
-    if (!NetGetLocalPed())
-        CPlayerPed::SetupPlayerPed(0);
-    pNetGame = new CNetGame(szHost, iPort, szName, szPass);
+    pNetGame = new CNetGame(args.szHost, args.iPort, args.szName, args.szPass);
 }
 
 void NetGameProcess()

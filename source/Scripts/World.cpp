@@ -11,6 +11,7 @@
 #include "../Core/Clock.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
+#include "../Network/netgame.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -360,10 +361,14 @@ void CScriptWorld::Init()
     ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
     CPopulation::PedDensityMultiplier = 0.0f;
 
-    // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over
-    CPad::GetPad(0)->DisableControlsScript();
-    TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
-    TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
+    // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over; a plain start
+    // without the launcher's arguments stays a normal game
+    if (NetIsNetworkLaunch())
+    {
+        CPad::GetPad(0)->DisableControlsScript();
+        TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
+        TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
+    }
 }
 
 // main.scm's create_player: the camera and everything after init need player 0

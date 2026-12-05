@@ -110,6 +110,9 @@ CPlayerPed *NetCreatePlayerPed(int iSlot, int iSkin, const CVector &vecPos, floa
     if (!pPed)
         return nullptr;
     pPed->SetCharCreatedBy(MISSION_CHAR);
+    // sa-mp: no critical hits, explosion proof
+    pPed->m_nPedFlags.bNoCriticalHits = true;
+    pPed->m_nPhysicalFlags.bIgnoresExplosions = true;
     CPlayerPed::DeactivatePlayerPed(iSlot);
     CVector vecPlace = vecPos;
     vecPlace.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();

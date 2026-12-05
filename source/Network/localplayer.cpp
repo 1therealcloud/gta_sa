@@ -1183,6 +1183,7 @@ bool CLocalPlayer::Spawn()
     if (!m_bFirstSpawn)
         pPed->SetInitialState();
     m_bFirstSpawn = false;
+    pPed->m_nPedFlags.bNoCriticalHits = true;
     #pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer) and sets the ped's spawn info")
     if (NetPedIsCuffed(pPed))
         NetPedSetCuffed(pPed, false);

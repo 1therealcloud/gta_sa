@@ -15,6 +15,8 @@
 #include "../Core/Timer.h"
 #include "../Renderer/Draw.h"
 #include "../FrontEnd/Radar.h"
+#include "../Core/Pools.h"
+#include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
@@ -236,7 +238,8 @@ void CRemotePlayer::Process()
     if (m_byteState != PLAYER_STATE_WASTED)
         m_pPlayerPed->m_nHealth = 1000.0f;
 
-    // todo: head look task towards aim front every 200ms (m_dwLastHeadUpdate)
+    if (!m_bIsNPC && m_byteState != PLAYER_STATE_WASTED)
+        NetPedProcessHead(m_pPlayerPed, m_aimSync.vecAimf1, 1000);
 }
 
 void CRemotePlayer::HandleVehicleEntryExit()
@@ -263,7 +266,7 @@ void CRemotePlayer::PutInCurrentVehicle()
             CVector vecPos = pLocal->GetPosition();
             vecPos.z += 1.0f;
             NetTeleportPed(pLocal, vecPos);
-            // todo: show "~r~Car Jacked~w~!" game text
+            NetShowGameText("~r~Car Jacked~w~!", 1000, 5);
         }
         CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
         task.SetIsWarpingPedIntoCar();
@@ -768,9 +771,19 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector *vecPos, float fRota
     memset(&s_LastKeys[iSlot], 0, sizeof(CControllerState));
     memset(&s_PrevKeys[iSlot], 0, sizeof(CControllerState));
     s_KeysFrame[iSlot] = ~0u;
-    // todo: fighting style when != 4, ped arrow blip when markers mode is on
-    (void)byteFightingStyle;
+    if (byteFightingStyle != 4)
+        NetPedSetFightingStyle(pPed, byteFightingStyle);
     ResetAllSyncAttributes();
+    // ped arrow blip when the server shows player markers
+    if (m_iArrowMarker != -1)
+        CRadar::ClearBlip(m_iArrowMarker);
+    m_iArrowMarker = -1;
+    if (pNetGame->GetSettings()->iShowPlayerMarkers)
+    {
+        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 0,
+                                               BLIPDISPLAY_BLIPONLY, (Char *)"");
+        CRadar::ChangeBlipColour(m_iArrowMarker, GetPlayerColorAsRGBA());
+    }
     m_vecOnFootTargetPos = *vecPos;
     m_dwLastRecvTick = NetGetTickCount();
     m_byteState = PLAYER_STATE_SPAWNED;
@@ -779,6 +792,9 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector *vecPos, float fRota
 
 void CRemotePlayer::Remove()
 {
+    if (m_iArrowMarker != -1)
+        CRadar::ClearBlip(m_iArrowMarker);
+    m_iArrowMarker = -1;
     if (m_iGameSlot >= 0)
     {
         NetDestroyPlayerPed(m_iGameSlot);
@@ -837,6 +853,8 @@ void CRemotePlayer::SetPlayerColor(DWORD dwColor)
     m_dwPlayerColor = dwColor;
     if (m_iGlobalMarker != -1)
         CRadar::ChangeBlipColour(m_iGlobalMarker, dwColor);
+    if (m_iArrowMarker != -1)
+        CRadar::ChangeBlipColour(m_iArrowMarker, dwColor);
 }
 
 DWORD CRemotePlayer::GetPlayerColorAsRGBA()

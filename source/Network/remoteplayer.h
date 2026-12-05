@@ -132,6 +132,7 @@ private:
     bool m_bShowGlobalMarker;
     short m_sGlobalMarkerPos[3];
     int m_iGlobalMarker;
+    int m_iArrowMarker = -1;
 
     // saved local state while ApplyControlState is in effect
     BYTE m_SavedPad[0x130];

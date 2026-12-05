@@ -4,6 +4,7 @@
 
 class CPed;
 class CControllerState;
+class CVector;
 
 // held object types as sa-mp numbers them
 #define NET_STUFF_NONE 0
@@ -50,6 +51,13 @@ void NetPedSetHandsUp(CPed *pPed, bool bOn);
 bool NetPedHasDriveBy(CPed *pPed);
 bool NetPedStartDriveBy(CPed *pPed);
 void NetPedStopDriveBy(CPed *pPed);
+
+// sa-mp's ProcessHead: refresh the look direction from the aim front each second, re-issue the
+// "FollowPedSA" look-at every 200ms (iTime is how long each look lasts)
+void NetPedProcessHead(CPed *pPed, const CVector &vecAimFront, int iTime);
+
+// as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR ped style 6
+void NetPedSetFightingStyle(CPed *pPed, int iStyle);
 
 // drops everything above, for respawn / ped destruction
 void NetPedResetState(CPed *pPed);

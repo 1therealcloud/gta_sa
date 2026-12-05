@@ -1339,8 +1339,8 @@ void CLocalPlayer::ProcessSpectating()
 
 void CLocalPlayer::SetPlayerColor(DWORD dwColor)
 {
+    // sa-mp only stores it in its colour table; our blips take the rgba directly
     m_dwPlayerColor = dwColor;
-    // todo: local radar blip colour (sa-mp patches the player blip colour)
 }
 
 DWORD CLocalPlayer::GetPlayerColorAsRGBA()
@@ -1495,7 +1495,8 @@ void CLocalPlayer::ProcessOnFootWorldBounds()
     {
         pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
         NetTeleportPed(pPed, vecPos);
-        // todo: sa-mp shows "Stay within the ~r~world boundries" as gametext
+        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+        NetShowGameText("Stay within the ~r~world boundries", 1000, 5);
     }
 }
 
@@ -1521,6 +1522,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
     {
         vecSpeed.z = 0.1f;
         pVehicle->SetMoveSpeed(vecSpeed);
+        NetShowGameText("Stay within the ~r~world boundries", 1000, 5);
     }
 }
 
@@ -1550,6 +1552,8 @@ bool CLocalPlayer::Process()
         if (m_byteSpecialAction == SPECIAL_ACTION_USEJETPACK && !pPed->GetPedIntelligence()->GetTaskJetPack())
             m_byteSpecialAction = SPECIAL_ACTION_NONE;
         ProcessSpecialActions();
+        if (!m_bIsSpectating)
+            NetPedProcessHead(pPed, TheCamera.Cams[0].Front, 2000);
 
         // server's zone names flag, once the spawn delay is over
         if ((int)dwNow >= (int)m_dwZoneDisplayTick)

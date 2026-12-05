@@ -19,6 +19,7 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Ragdoll/IKChain.h"
 #include <string.h>
 
 struct NetPedState
@@ -32,6 +33,9 @@ struct NetPedState
     int iLastDanceMove;
     bool bCuffed;
     bool bCarry;
+    CVector vecHeadDir;
+    DWORD dwHeadDirTick;
+    DWORD dwHeadTaskTick;
 };
 
 static NetPedState s_States[NET_MAX_GAME_SLOTS];
@@ -394,6 +398,35 @@ void NetPedStopDriveBy(CPed *pPed)
 {
     if (NetPedHasDriveBy(pPed))
         pPed->GetPedIntelligence()->GetTaskManager().SetTask(nullptr, TASK_PRIORITY_PRIMARY, false);
+}
+
+void NetPedProcessHead(CPed *pPed, const CVector &vecAimFront, int iTime)
+{
+    NetPedState *s = GetState(pPed);
+    if (!s || s->iStuffType)
+        return;
+    DWORD dwNow = NetGetTickCount();
+    if (dwNow - s->dwHeadDirTick > 1000)
+    {
+        s->dwHeadDirTick = dwNow;
+        s->vecHeadDir = vecAimFront * 20.0f;
+    }
+    if (dwNow - s->dwHeadTaskTick > 200)
+    {
+        s->dwHeadTaskTick = dwNow;
+        CVector vecTarget = pPed->GetPosition() + s->vecHeadDir;
+        RwV3d target = {vecTarget.x, vecTarget.y, vecTarget.z};
+        char szID[] = "FollowPedSA";
+        g_ikChainMan.LookAt(szID, pPed, nullptr, iTime, -1, &target, false, 0.1f, 500, 3, false);
+    }
+}
+
+void NetPedSetFightingStyle(CPed *pPed, int iStyle)
+{
+    if (!pPed)
+        return;
+    pPed->m_nExtraMeleeCombo = (uint8)iStyle;
+    pPed->m_nExtraMeleeComboFlags = 6;
 }
 
 void NetPedResetState(CPed *pPed)

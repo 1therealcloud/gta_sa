@@ -14,6 +14,8 @@
 #include "../Renderer/Streaming.h"
 
 #include <math.h>
+#include <string.h>
+#include "../Text/messages.h"
 
 #define NET_MAX_MODELS 20000
 
@@ -299,4 +301,15 @@ bool NetIsTrailerModel(int iModel)
 {
     return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 ||
            iModel == 608 || iModel == 610 || iModel == 611;
+}
+
+void NetShowGameText(const char *szText, int iTime, int iStyle)
+{
+    if (iStyle < 0 || iStyle > 6 || !szText)
+        return;
+    // AddBigMessage keeps the pointer
+    static char s_szText[7][513];
+    CMessages::ClearMessages(false);
+    strncpy_s(s_szText[iStyle], szText, _TRUNCATE);
+    CMessages::AddBigMessage(s_szText[iStyle], iTime, (UInt16)iStyle);
 }

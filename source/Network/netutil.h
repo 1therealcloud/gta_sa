@@ -56,3 +56,6 @@ inline DWORD NetRGBAtoARGB(DWORD rgba)
 }
 
 DWORD NetGetTickCount();
+
+// sa-mp's CGame::DisplayGameText: clears the big messages then shows text in style row 0-6
+void NetShowGameText(const char *szText, int iTime, int iStyle);

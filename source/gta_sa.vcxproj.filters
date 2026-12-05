@@ -1173,6 +1173,9 @@
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="Network\audiostream.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="Network\objectpool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -2439,6 +2442,9 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\audiostream.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\objectpool.h">

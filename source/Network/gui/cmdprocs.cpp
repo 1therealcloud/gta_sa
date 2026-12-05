@@ -12,6 +12,7 @@
 #include "../../Maths/Maths.h"
 #include "netapi.h"
 #include "../guiinterface.h"
+#include "../audiostream.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,6 +155,11 @@ void cmdInterior(char *)
         pChatWindow->AddDebugMessage("Current Interior: %u", ped->GetAreaCode());
 }
 
+static void cmdAudioMsg(char *)
+{
+    NetAudioStreamToggleMessages();
+}
+
 static void cmdSendChat(char *text)
 {
     NetSendChat(text);
@@ -181,4 +187,5 @@ void SetupCommands()
     pCmdWindow->AddCommand("fpslimit", cmdFpsLimit);
     pCmdWindow->AddCommand("mem", cmdMem);
     pCmdWindow->AddCommand("interior", cmdInterior);
+    pCmdWindow->AddCommand("audiomsg", cmdAudioMsg);
 }

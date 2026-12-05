@@ -671,10 +671,54 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
     pVehicle->SetMoveSpeed(vecSpeed);
 }
 
+// sa-mp's UpdateBullet: arm the weapon and fire it from the synced origin at the synced hit for the effects
 void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA *pData)
 {
-    // todo: fire the weapon from vecOrigin to vecHitPos for effects
-    (void)pData;
+    if (!m_pPlayerPed || !pNetGame)
+        return;
+    CEntity *pTarget = nullptr;
+    if (pData->byteHitType != BULLET_HIT_TYPE_NONE)
+    {
+        const CVector &o = pData->vecOffsets;
+        if (fabsf(o.x) > 300.0f || fabsf(o.y) > 300.0f || fabsf(o.z) > 300.0f)
+            return;
+        if (pData->byteHitType == BULLET_HIT_TYPE_PLAYER)
+        {
+            CPlayerPool *pPool = pNetGame->GetPlayerPool();
+            if (pData->wHitID == pPool->GetLocalPlayerID())
+                pTarget = NetGetLocalPed();
+            else
+            {
+                if (pData->wHitID == m_wPlayerID)
+                    return;
+                CRemotePlayer *pRemote = pPool->GetAt(pData->wHitID);
+                if (pRemote)
+                    pTarget = pRemote->GetPlayerPed();
+            }
+        }
+        else if (pData->byteHitType == BULLET_HIT_TYPE_VEHICLE)
+            pTarget = pNetGame->GetVehiclePool()->GetAt(pData->wHitID);
+    }
+    BYTE byteWeapon = pData->byteWeaponID;
+    if (byteWeapon >= WEAPONTYPE_LAST_WEAPONTYPE)
+        return;
+    ArmSyncedWeapon(byteWeapon);
+    CWeapon *pWeapon = m_pPlayerPed->GetWeapon();
+    if ((BYTE)pWeapon->m_eWeaponType != byteWeapon)
+        return;
+    // fire whatever the synced reload state says, then put it back
+    eWeaponState eState = pWeapon->m_eState;
+    int32 nClip = pWeapon->m_nAmmoInClip;
+    uint32 nTimer = pWeapon->m_nTimer;
+    pWeapon->m_eState = WEAPONSTATE_READY;
+    if (pWeapon->m_nAmmoInClip < 1)
+        pWeapon->m_nAmmoInClip = 1;
+    CVector vecOrigin = pData->vecOrigin;
+    CVector vecHit = pData->vecHitPos;
+    pWeapon->Fire(m_pPlayerPed, &vecOrigin, &vecOrigin, pTarget, &vecHit, nullptr);
+    pWeapon->m_eState = eState;
+    pWeapon->m_nAmmoInClip = nClip;
+    pWeapon->m_nTimer = nTimer;
 }
 
 void CRemotePlayer::ShowGlobalMarker(short sX, short sY, short sZ)

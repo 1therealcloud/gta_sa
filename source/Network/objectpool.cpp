@@ -1,5 +1,7 @@
 #include "objectpool.h"
 #include "vehiclepool.h"
+#include "playerpool.h"
+#include "localplayer.h"
 #include "netutil.h"
 #include "objectmaterial.h"
 #include "../Core/World.h"
@@ -87,6 +89,8 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     pObject->SetOrientation(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z));
     pObject->UpdateRwMatrix();
     pObject->UpdateRwFrame();
+    // sa-mp's SetBackendHighFlag, bit 31 of the entity flags
+    pObject->m_nFlags.bTunnelTransition = true;
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
     CWorld::Add(pObject);
@@ -209,7 +213,12 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
     else
         pNet->bRotationEnabled = false;
     pNet->fMoveDistance = (vecTarget - pObject->GetPosition()).Magnitude();
-#pragma todo("sa-mp's Move also runs the local player's ProcessSurfing and sets a z turn speed while rotating")
+    if (CPlayerPool *pPlayers = pNetGame->GetPlayerPool())
+        if (CLocalPlayer *pLocal = pPlayers->GetLocalPlayer())
+            pLocal->ProcessSurfing();
+    // sa-mp's ClearBackendFlag8, bit 3 of the physical flags
+    pObject->m_nPhysicalFlags.bInfiniteMassFixed = false;
+#pragma todo("sa-mp's Process sets a z turn speed while rotating")
 }
 
 void CNetObjectPool::StopObject(WORD wObjectID)

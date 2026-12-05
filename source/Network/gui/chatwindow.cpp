@@ -91,15 +91,16 @@ void CChatWindow::SetPageSize(int size)
     }
 }
 
+// samp also refuses while its ime composes, there is no ime here so paging works while typing
 void CChatWindow::PageUp()
 {
-    if (m_nMode && !GuiIsMenuVisible() && !(pCmdWindow && pCmdWindow->IsActive()))
+    if (m_nMode && !GuiIsMenuVisible())
         m_pScrollbar->Scroll(-(int)m_nPageSize);
 }
 
 void CChatWindow::PageDown()
 {
-    if (m_nMode && !GuiIsMenuVisible() && !(pCmdWindow && pCmdWindow->IsActive()))
+    if (m_nMode && !GuiIsMenuVisible())
         m_pScrollbar->Scroll(m_nPageSize);
 }
 

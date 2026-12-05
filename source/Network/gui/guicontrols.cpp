@@ -608,7 +608,9 @@ bool CGuiEditBox::HandleKeyboard(UINT msg, WPARAM wparam, LPARAM lparam)
         if (wparam < 32)
             return true;
         char text[8] = {0};
-        if (wparam > 0xff || IsWindowUnicode(GetFocus()))
+        // samp: the ansi window's bytes go in as they come (the input codepage), only wide chars are converted;
+        // asking IsWindowUnicode breaks once an overlay subclasses the window with a wide procedure
+        if (wparam > 0xff)
         {
             wchar_t wide[2] = {(wchar_t)wparam, 0};
             WideCharToMultiByte(CP_ACP, 0, wide, 1, text, sizeof(text) - 1, nullptr, nullptr);

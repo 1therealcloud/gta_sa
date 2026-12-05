@@ -187,6 +187,8 @@ RwBool RsAlwaysOnTop(RwBool alwaysOnTop);
 RwBool RsRegisterImageLoader();
 void RsMouseSetVisibility(RwBool visible);
 void RsMouseSetPos(RwV2d *pos);
+// sa-mp: its cursor modes turn RsMouseSetPos into a ret (0x6194a0)
+extern bool gbMouseSetPosDisabled;
 RwBool RsSelectDevice();
 RsEventStatus RsKeyboardEventHandler(RsEvent event, void *param);
 RsEventStatus RsMouseEventHandler(RsEvent event, void *param);

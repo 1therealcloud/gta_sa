@@ -34,4 +34,3 @@ void GuiRecreateFonts();
 bool GuiIsMenuVisible();
 // true while a gui element owns the keyboard
 bool GuiIsInputActive();
-const char *GuiGetVersionString();

@@ -512,5 +512,10 @@ public:
 
 extern CPad Pads[];
 
+// sa-mp: what its SetCursorMode patches out of the pad update
+extern bool gbPadKeyboardDisabled;      // UpdatePads' AffectPadFromKeyBoard call (0x541df5)
+extern bool gbPadMouseDisabled;         // UpdateMouse's device read (0x53f417)
+extern bool gbPadMousePointersDisabled; // UpdateMouse's movement and wheel stores (0x53f47a)
+
 // Pad.cpp's debug key test, which the renderers call
 void LittleTest();

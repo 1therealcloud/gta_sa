@@ -229,6 +229,10 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     return MouseSetUp;
 }
 
+bool gbPadKeyboardDisabled;
+bool gbPadMouseDisabled;
+bool gbPadMousePointersDisabled;
+
 void CPad::UpdateMouse()
 {
     if (!IsForeground())
@@ -245,7 +249,8 @@ void CPad::UpdateMouse()
     }
 
     DIMOUSESTATE2 state;
-    if (DInput8_GetMouseState(&state) < 0)
+    // sa-mp: while its cursor is up the read is skipped and the last state stays
+    if (gbPadMouseDisabled || DInput8_GetMouseState(&state) < 0)
         return;
 
     int32 xSign = 1;
@@ -258,9 +263,13 @@ void CPad::UpdateMouse()
             xSign = -1;
     }
 
-    PCTempMouseControllerState.m_AmountMoved.x = state.lX * xSign;
-    PCTempMouseControllerState.m_AmountMoved.y = state.lY * ySign;
-    PCTempMouseControllerState.m_fWheelMoved = state.lZ;
+    // sa-mp: cursor mode 4 sends these three stores to a dummy
+    if (!gbPadMousePointersDisabled)
+    {
+        PCTempMouseControllerState.m_AmountMoved.x = state.lX * xSign;
+        PCTempMouseControllerState.m_AmountMoved.y = state.lY * ySign;
+        PCTempMouseControllerState.m_fWheelMoved = state.lZ;
+    }
     PCTempMouseControllerState.m_bLeftButton = state.rgbButtons[0] & PAD_DI_BUTTON_DOWN;
     PCTempMouseControllerState.m_bRightButton = state.rgbButtons[1] & PAD_DI_BUTTON_DOWN;
     PCTempMouseControllerState.m_bMiddleButton = state.rgbButtons[2] & PAD_DI_BUTTON_DOWN;
@@ -1941,7 +1950,9 @@ void CPad::UpdatePads()
     CapturePad(0);
 
     ControlsManager.ClearSimButtonPressCheckers();
-    ControlsManager.AffectPadFromKeyBoard();
+    // sa-mp: the chat, dialogs and class selection keep the keyboard from the pad
+    if (!gbPadKeyboardDisabled)
+        ControlsManager.AffectPadFromKeyBoard();
     ControlsManager.AffectPadFromMouse();
 
     Pads[0].Update(0);

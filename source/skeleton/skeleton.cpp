@@ -156,9 +156,12 @@ void RsMouseSetVisibility(RwBool visible)
     psMouseSetVisibility(visible);
 }
 
+bool gbMouseSetPosDisabled;
+
 void RsMouseSetPos(RwV2d *pos)
 {
-    psMouseSetPos(pos);
+    if (!gbMouseSetPosDisabled)
+        psMouseSetPos(pos);
 }
 
 RwBool RsSelectDevice()

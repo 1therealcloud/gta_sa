@@ -9,11 +9,6 @@
 static bool s_initialised;
 static int s_fontScreenWidth;
 
-const char *GuiGetVersionString()
-{
-    return "0.3.DL-R1";
-}
-
 bool GuiIsMenuVisible()
 {
     return FrontEndMenuManager.m_field5c != 0;
@@ -59,6 +54,11 @@ void GuiInitialise()
     pDownloadWindow = new CDownloadWindow;
     pHelpDialog = new CHelpDialog;
     SetupCommands();
+
+    // samp's ClientInstallWindowProcedure: dxut wants double clicks
+    HWND window = GuiGetWindow();
+    if (window)
+        SetClassLongA(window, GCL_STYLE, GetClassLongA(window, GCL_STYLE) | CS_DBLCLKS);
 }
 
 void GuiShutdown()
@@ -125,16 +125,26 @@ void GuiPreRender()
     TextDrawPrepareModelPreviews();
 }
 
+static void GuiEndRender()
+{
+    GuiDrawCursor();
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+}
+
+// samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
 void GuiRender()
 {
     GuiInitialise();
     if (GuiScreenWidth() != s_fontScreenWidth)
         GuiRecreateFonts();
 
+    // samp calls it where the game called Render2dStuff, ahead of the present
+    GuiProcessInputEnabling();
+
     GuiUpdateMouse();
     if (GuiIsMenuVisible())
         return;
-    bool wheelUsed = CGuiDialog::ProcessMouse();
+    CGuiDialog::ProcessMouse();
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -143,108 +153,277 @@ void GuiRender()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
-    // world space first, the windows draw over them
+    #pragma todo("sa-mp's present sets the hud every frame: off for the scoreboard, F5, F10 and drunk > 5000, else on with the chat mode")
     if (pNetGame)
     {
-        pObjectEdit->Process();
-        pObjectSelection->Process();
-        pTextDrawSelection->Process();
-        CLabelPool *labels = pNetGame->GetLabelPool();
-        if (labels)
-            labels->Draw();
-        pChatBubble->Draw();
-        ClientDrawPlayerTags();
-        ClientDrawLabels();
-        ClientDrawDebugLabels();
+        // samp draws the textdraws after Render2dStuff, the tags and labels ahead of the scoreboard
         CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
         if (textDraws)
         {
             textDraws->Draw();
             CFont::RenderFontBuffer();
         }
+        ClientDrawPlayerTags();
+        ClientDrawLabels();
+        ClientDrawDebugLabels();
+
+        // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn
+        if (pScoreBoard->m_bToggle)
+        {
+            pScoreBoard->Draw();
+            GuiEndRender();
+            return;
+        }
+        pNetStats->m_bVisible = GetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        if (pNetStats->m_bVisible)
+        {
+            pNetStats->Draw();
+            GuiEndRender();
+            return;
+        }
+        pSvrNetStats->m_bVisible = GetAsyncKeyState(VK_F10) != 0;
+        if (pSvrNetStats->m_bVisible)
+        {
+            pSvrNetStats->Draw();
+            GuiEndRender();
+            return;
+        }
+        if (GetAsyncKeyState(VK_F1))
+            pHelpDialog->Show();
+
+        pChatBubble->Draw();
+        CLabelPool *labels = pNetGame->GetLabelPool();
+        if (labels)
+            labels->Draw();
     }
 
-    pDeathWindow->Draw();
-    pSpawnScreen->Draw();
-
-    // mouse wheel scrolls the chat while typing
-    if (pCmdWindow->IsActive() && g_guiMouse.wheel != 0.0f && !wheelUsed)
-        pChatWindow->Scroll((int)g_guiMouse.wheel);
     pChatWindow->Draw();
+    pCmdWindow->EnableCursor();
+    pDeathWindow->Draw();
+    if (pNetGame)
+    {
+        pDialog->Draw();
+        pDownloadWindow->Draw();
+    }
     pCmdWindow->Draw();
-    pScoreBoard->Draw();
-    pNetStats->Draw();
-    pSvrNetStats->Draw();
-    pDialog->Draw();
-    pDownloadWindow->Draw();
-    GuiDrawCursor();
-
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    pSpawnScreen->Draw();
+    pObjectEdit->Process();
+    pObjectSelection->Process();
+    pTextDrawSelection->Process();
+    GuiEndRender();
 }
 
+// a press outside the chat input or the scoreboard closes it on the release
+static bool s_inputOutsideClick, s_scoreboardOutsideClick;
+
+// samp's ClientHandleCharacter
+static void GuiHandleCharacter(WPARAM character)
+{
+    if (pCmdWindow->IsActive())
+    {
+        if (character == VK_ESCAPE)
+            pCmdWindow->Close();
+    }
+    else if (pScoreBoard->m_bToggle)
+    {
+        if (character == VK_ESCAPE)
+            pScoreBoard->Close(true);
+    }
+    else if (pDialog->IsActive())
+    {
+        if (character == VK_ESCAPE)
+            pDialog->Close(0);
+    }
+    else if ((character == 'T' || character == 't' || character == '`') && !GuiIsMenuVisible())
+        pCmdWindow->Open();
+}
+
+// samp's ClientHandleKeyRelease; ime composition never blocks here, there is no ime
+static void GuiHandleKeyRelease(WPARAM key)
+{
+    switch (key)
+    {
+    case VK_RETURN:
+        if (pDialog->IsActive())
+            pDialog->Close(1);
+        break;
+    case VK_ESCAPE:
+        if (pCmdWindow->IsActive())
+            pCmdWindow->Close();
+        break;
+    case VK_PRIOR:
+        if (pNetGame)
+            pChatWindow->PageUp();
+        break;
+    case VK_NEXT:
+        if (pNetGame)
+            pChatWindow->PageDown();
+        break;
+    case VK_UP:
+        if (pCmdWindow->IsActive())
+            pCmdWindow->RecallUp();
+        break;
+    case VK_DOWN:
+        if (pCmdWindow->IsActive())
+            pCmdWindow->RecallDown();
+        break;
+    case VK_F6:
+        if (!pCmdWindow->IsActive())
+            pCmdWindow->Open();
+        else
+            pCmdWindow->Close();
+        break;
+    case VK_F7:
+        pChatWindow->SwitchMode();
+        break;
+    case VK_F8:
+        #pragma todo("sa-mp takes a screenshot on F8 (ClientCaptureScreenshot, screens\\sa-mp-%03i.png)")
+        break;
+    case VK_F9:
+        pDeathWindow->ToggleEnabled();
+        break;
+    }
+}
+
+// samp's ClientWindowProcedure, true where it returns 0 instead of calling the game's procedure
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!s_initialised || GuiIsMenuVisible())
+    if (!s_initialised)
         return false;
+    bool menu = GuiIsMenuVisible();
 
-    // modal elements first, in samp's order
-    if (pDialog->MsgProc(message, wparam, lparam))
+    // the dxut dialogs see every mouse message, the gui builds its frame mouse from them
+    GuiMouseMessage(message, wparam, lparam);
+
+    if (message == WM_ACTIVATEAPP && wparam == 1 && !menu && !GuiGetCursorMode())
+        GuiShowCursor(false);
+
+    // the chat input while open, else the scoreboard's tab and list
+    if (pCmdWindow->IsActive() && !menu)
+    {
+        if (pCmdWindow->MsgProc(message, wparam, lparam))
+            return true;
+        if ((message == WM_KEYUP || message == WM_KEYDOWN) && wparam == VK_RETURN)
+            return true;
+        if (message == WM_CHAR && wparam == 10)
+            return true;
+    }
+    else
+    {
+        if (!menu && message == WM_KEYUP && wparam == VK_TAB)
+        {
+            if (!pScoreBoard->m_bToggle)
+            {
+                // samp's scoreboard is drawn only with a netgame
+                if (pNetGame)
+                    pScoreBoard->Enable();
+            }
+            else
+                pScoreBoard->Close(true);
+        }
+        // its result is ignored, the game keeps the keys
+        if (pScoreBoard->m_bToggle && !menu)
+            pScoreBoard->MsgProc(message, wparam, lparam);
+    }
+    if (pSpawnScreen->IsVisible() && !menu)
+        pSpawnScreen->MsgProc(message, wparam, lparam);
+    if (pDialog->IsActive() && !pScoreBoard->m_bToggle && !pCmdWindow->IsActive() && !menu &&
+        pDialog->MsgProc(message, wparam, lparam))
+    {
+        // the input box takes escape's character, the dialog closes on it here
+        if (message == WM_CHAR && wparam == VK_ESCAPE)
+            pDialog->Close(0);
         return true;
-    if (pCmdWindow->MsgProc(message, wparam, lparam))
-        return true;
-    if (pScoreBoard->MsgProc(message, wparam, lparam))
-        return true;
+    }
     if (pObjectEdit->MsgProc(message, wparam, lparam))
         return true;
+    if (pObjectEdit->IsActive() && message == WM_CHAR && wparam == VK_ESCAPE)
+    {
+        pObjectEdit->Disable(FALSE);
+        return true;
+    }
     if (pObjectSelection->MsgProc(message, wparam, lparam))
         return true;
+    if (pObjectSelection->IsActive() && message == WM_CHAR && wparam == VK_ESCAPE)
+    {
+        pObjectSelection->Enable(FALSE);
+        return true;
+    }
     if (pTextDrawSelection->MsgProc(message, wparam, lparam))
         return true;
-    if (pSpawnScreen->MsgProc(message, wparam, lparam))
+    if (pTextDrawSelection->IsActive() && message == WM_CHAR && wparam == VK_ESCAPE)
+    {
+        pTextDrawSelection->Disable();
         return true;
-
-    if (message == WM_KEYDOWN)
-    {
-        switch (wparam)
-        {
-        case VK_PRIOR:
-            pChatWindow->PageUp();
-            return false;
-        case VK_NEXT:
-            pChatWindow->PageDown();
-            return false;
-        case VK_TAB:
-            if (pNetGame && !pDialog->IsActive())
-                pScoreBoard->Show(TRUE);
-            return false;
-        }
     }
-    else if (message == WM_KEYUP)
+
+    switch (message)
     {
-        switch (wparam)
+    case WM_KILLFOCUS:
+        pScoreBoard->Close(true);
+        pCmdWindow->Close();
+        if (pSpawnScreen->IsVisible())
+            GuiSetCursorMode(0, TRUE);
+        GuiProcessInputEnabling();
+        break;
+    case WM_KEYDOWN:
+        // escape would open the pause menu
+        if (wparam == VK_ESCAPE &&
+            (pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() ||
+             pObjectEdit->IsActive() || pObjectSelection->IsActive() || pTextDrawSelection->IsActive()))
+            return true;
+        break;
+    case WM_KEYUP:
+        GuiHandleKeyRelease(wparam);
+        break;
+    case WM_CHAR:
+        GuiHandleCharacter(wparam);
+        break;
+    case WM_LBUTTONUP:
+        if (s_inputOutsideClick)
         {
-        case 'T':
-        case VK_F6:
-            // opened on release so the key's WM_CHAR does not land in the box
-            if (!pDialog->IsActive() && pChatWindow->GetMode())
+            pCmdWindow->Close();
+            s_inputOutsideClick = false;
+            return true;
+        }
+        if (s_scoreboardOutsideClick)
+        {
+            pScoreBoard->Close(true);
+            s_scoreboardOutsideClick = false;
+            return true;
+        }
+        break;
+    case WM_LBUTTONDOWN:
+    {
+        POINT point = GuiMessagePoint(lparam);
+        RECT rect;
+        if (pScoreBoard->m_bToggle)
+        {
+            pScoreBoard->GetRect(&rect);
+            if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
             {
-                pCmdWindow->Open();
+                s_scoreboardOutsideClick = true;
                 return true;
             }
-            return false;
-        case VK_F1:
-            pHelpDialog->Show();
-            return false;
-        case VK_F5:
-            pNetStats->Toggle();
-            return false;
-        case VK_F7:
-            pChatWindow->SwitchMode();
-            return false;
-        case VK_F9:
-            pDeathWindow->ToggleEnabled();
-            return false;
         }
+        else if (pCmdWindow->IsActive() && !pObjectEdit->IsActive() && !pObjectSelection->IsActive())
+        {
+            pCmdWindow->GetRect(&rect);
+            if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
+            {
+                s_inputOutsideClick = true;
+                return true;
+            }
+        }
+        break;
+    }
+    case WM_MOUSEWHEEL:
+        if (pCmdWindow->IsActive() && pChatWindow->GetMode())
+        {
+            pChatWindow->Scroll((short)HIWORD(wparam) / WHEEL_DELTA);
+            return true;
+        }
+        break;
     }
     return false;
 }

@@ -76,11 +76,11 @@ public:
     void HandleClassSelection();
     void HandleClassSelectionOutcome(bool bOutcome);
     void ProcessClassSelection();
-    // class selection actions, shared by the keyboard and the spawn screen buttons
+    // samp's PrevClass and NextClass, the keys and the spawn screen's buttons
     void SelectPrevClass();
     void SelectNextClass();
-    void RequestSpawnFromSelection();
     void HandleSpawnScreenButton(int iButton);
+    void CloseClassSelection();
     void ReturnToClassSelection() { m_bWantsAnotherClass = true; }
     bool IsInRCMode() { return m_bInRCMode; }
 
@@ -129,6 +129,8 @@ public:
     bool m_bHasSpawnInfo;
     bool m_bClearedToSpawn;
     bool m_bWaitingForSpawnRequestReply;
+    // samp: the spawn screen is up, set by the first ProcessClassSelection
+    bool m_bClassSelectionActive;
     bool m_bWantsAnotherClass;
     int m_iSelectedClass;
     DWORD m_dwLastSpawnSelectionTick;
@@ -198,7 +200,6 @@ private:
     BYTE m_byteSpecialAction;
     DWORD m_dwPlayerColor;
     bool m_bFirstSpawn;
-    bool m_bClassSelectionActive;
     DWORD m_dwLastSurfTick;
     BYTE m_byteSurfMode; // 1 vehicle, 2 object
     DWORD m_dwTrainCamTick;

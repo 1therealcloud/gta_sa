@@ -98,7 +98,7 @@ void CScoreBoard::Show(BOOL show)
         Recalc();
         m_nPlayerCount = -1;
         m_bToggle = TRUE;
-        // samp: mode 3, mouse only, the player can still move
+        // samp: mode 3, the cursor takes the mouse and the keyboard still moves the player
         GuiSetCursorMode(3, FALSE);
         m_pDialog->SetVisible(true);
         m_pDialog->BringToFront();
@@ -113,10 +113,12 @@ void CScoreBoard::Show(BOOL show)
 
 void CScoreBoard::Close(bool restoreCursor)
 {
-    m_bToggle = FALSE;
+    if (!m_bToggle)
+        return;
     m_pDialog->SetVisible(false);
     if (restoreCursor)
-        GuiSetCursorMode(0, TRUE);
+        GuiSetCursorMode(0, FALSE);
+    m_bToggle = FALSE;
 }
 
 void CScoreBoard::SendNotification()
@@ -184,27 +186,13 @@ void CScoreBoard::UpdateList()
     m_nPlayerCount = (int)rows.size();
 }
 
+// samp's scoreboard dialog MsgProc: the list takes its keys, the caller ignores the result so the
+// game keeps the keyboard (tab, escape and outside clicks are the window procedure's)
 BOOL CScoreBoard::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bToggle)
         return FALSE;
-    if (message == WM_KEYDOWN)
-    {
-        if (wparam == VK_RETURN)
-        {
-            SendNotification();
-            return TRUE;
-        }
-        if (wparam == VK_ESCAPE || wparam == VK_TAB)
-        {
-            Close(true);
-            return TRUE;
-        }
-        return m_pDialog->MsgProc(message, wparam, lparam) ? TRUE : FALSE;
-    }
-    if (message == WM_KEYUP && (wparam == VK_ESCAPE || wparam == VK_RETURN || wparam == VK_TAB))
-        return TRUE;
-    return FALSE;
+    return m_pDialog->MsgProc(message, wparam, lparam) ? TRUE : FALSE;
 }
 
 void CScoreBoard::Draw()

@@ -8,6 +8,7 @@
 #include "pedattachments.h"
 #include "actorpool.h"
 #include "guiinterface.h"
+#include "gui/guibase.h"
 #include "netanims.h"
 #include "netpedstate.h"
 
@@ -200,6 +201,7 @@ CLocalPlayer::CLocalPlayer()
     m_iSelectedClass = 0;
     m_bWaitingForSpawnRequestReply = false;
     m_bClearedToSpawn = false;
+    m_bClassSelectionActive = false;
     m_dwInitialSelectionTick = NetGetTickCount();
     m_dwLastSpawnSelectionTick = NetGetTickCount();
     memset(&m_SpawnInfo, 0, sizeof(m_SpawnInfo));
@@ -1173,12 +1175,7 @@ bool CLocalPlayer::Spawn()
     if (!pPed)
         return false;
 
-    if (m_bClassSelectionActive)
-    {
-        m_bClassSelectionActive = false;
-        if (pSpawnScreen)
-            pSpawnScreen->Show(FALSE);
-    }
+    CloseClassSelection();
     TheCamera.RestoreWithJumpCut();
     DisplayHud(true);
     SetPlayerControllable(true);
@@ -1236,10 +1233,14 @@ void CLocalPlayer::RequestClass(int iClass)
     Rak()->RPC(&RPC_RequestClass, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
+// samp: only from the class selection, the reply decides
 void CLocalPlayer::RequestSpawn()
 {
+    if (!m_bClassSelectionActive)
+        return;
     RakNet::BitStream bs;
     Rak()->RPC(&RPC_RequestSpawn, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    m_bWaitingForSpawnRequestReply = true;
 }
 
 static void OnSpawnScreenButton(int iButton)
@@ -1249,7 +1250,7 @@ static void OnSpawnScreenButton(int iButton)
         pLocal->HandleSpawnScreenButton(iButton);
 }
 
-// sa-mp's PrepareForClassSelection, the spawn screen opens in ProcessClassSelection
+// samp's PrepareForClassSelection, the spawn screen comes up in ProcessClassSelection
 void CLocalPlayer::HandleClassSelection()
 {
     m_bClearedToSpawn = false;
@@ -1267,6 +1268,7 @@ void CLocalPlayer::HandleClassSelection()
     m_dwLastSpawnSelectionTick = NetGetTickCount();
 }
 
+// samp's PrepareForClassSelection_Outcome: a refused class leaves the permission as it is
 void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
 {
     if (!bOutcome)
@@ -1280,14 +1282,27 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     m_bClearedToSpawn = true;
 }
 
+void CLocalPlayer::CloseClassSelection()
+{
+    if (!m_bClassSelectionActive)
+        return;
+    m_bClassSelectionActive = false;
+    if (pSpawnScreen)
+        pSpawnScreen->Show(FALSE);
+    GuiSetCursorMode(0, FALSE);
+}
+
+// samp's ProcessClassSelection: the cursor (mode 2) keeps the keyboard and mouse from the game,
+// the keys are read straight from the system
 void CLocalPlayer::ProcessClassSelection()
 {
     if (!GuiIsMenuVisible())
+    {
         DisplayHud(false);
-    #pragma todo("sa-mp also sets cursor mode 2 here every frame")
+        GuiSetCursorMode(2, FALSE);
+    }
     if (pDialog && pDialog->IsActive())
         return;
-
     if (!m_bClassSelectionActive)
     {
         if (pSpawnScreen)
@@ -1299,75 +1314,60 @@ void CLocalPlayer::ProcessClassSelection()
         RequestClass(m_iSelectedClass);
         return;
     }
-
     DWORD dwNow = NetGetTickCount();
     if (dwNow - m_dwInitialSelectionTick < 2000)
         return;
-
     if (!m_bWaitingForSpawnRequestReply)
     {
         if (!m_bClearedToSpawn)
             return;
-        if ((CPad::NewKeyState.kLSHIFT || CPad::NewKeyState.kRSHIFT) && !(pCmdWindow && pCmdWindow->IsActive()))
+        if (GetAsyncKeyState(VK_SHIFT) < 0 && !(pCmdWindow && pCmdWindow->IsActive()))
         {
-            RequestSpawnFromSelection();
+            RequestSpawn();
             return;
         }
     }
     if (!m_bClearedToSpawn)
         return;
-    DWORD dwElapsed = dwNow - m_dwLastSpawnSelectionTick;
-    if (CPad::NewKeyState.kLEFT && dwElapsed > 250)
+    DWORD dwElapsed = NetGetTickCount() - m_dwLastSpawnSelectionTick;
+    if (GetAsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = dwNow;
+        m_dwLastSpawnSelectionTick = NetGetTickCount();
         SelectPrevClass();
         return;
     }
-    if (CPad::NewKeyState.kRIGHT && dwElapsed > 250)
+    if (GetAsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = dwNow;
+        m_dwLastSpawnSelectionTick = NetGetTickCount();
         SelectNextClass();
     }
 }
 
-// sa-mp's CLocalPlayer::RequestSpawn
-void CLocalPlayer::RequestSpawnFromSelection()
-{
-    if (!m_bClassSelectionActive)
-        return;
-    RequestSpawn();
-    m_bWaitingForSpawnRequestReply = true;
-}
-
+// samp's NextClass, no spawn permission until the server answers the request
 void CLocalPlayer::SelectNextClass()
 {
-    if (!m_bClassSelectionActive)
+    int iSpawns = pNetGame->m_iSpawnsAvailable;
+    if (!m_bClassSelectionActive || iSpawns <= 0)
         return;
     m_bClearedToSpawn = false;
-    DWORD dwSelected = (DWORD)m_iSelectedClass;
-    if (dwSelected == (DWORD)(pNetGame->m_iSpawnsAvailable - 1))
-        dwSelected = 0;
-    else
-        dwSelected++;
-    m_iSelectedClass = (int)dwSelected;
+    m_iSelectedClass = m_iSelectedClass >= iSpawns - 1 ? 0 : m_iSelectedClass + 1;
     PlaySound(1052);
     RequestClass(m_iSelectedClass);
 }
 
+// samp's PrevClass
 void CLocalPlayer::SelectPrevClass()
 {
-    if (!m_bClassSelectionActive)
+    int iSpawns = pNetGame->m_iSpawnsAvailable;
+    if (!m_bClassSelectionActive || iSpawns <= 0)
         return;
     m_bClearedToSpawn = false;
-    DWORD dwSelected = (DWORD)m_iSelectedClass;
-    if (!dwSelected)
-        dwSelected = (DWORD)pNetGame->m_iSpawnsAvailable;
-    m_iSelectedClass = (int)(dwSelected - 1);
+    m_iSelectedClass = (m_iSelectedClass <= 0 ? iSpawns : m_iSelectedClass) - 1;
     PlaySound(1053);
     RequestClass(m_iSelectedClass);
 }
 
-// sa-mp's spawn screen buttons call straight through, no settle time
+// samp's ClientGuiSpawnEvent: the buttons act at once, without the keys' waits
 void CLocalPlayer::HandleSpawnScreenButton(int iButton)
 {
     switch (iButton)
@@ -1379,7 +1379,7 @@ void CLocalPlayer::HandleSpawnScreenButton(int iButton)
         SelectNextClass();
         break;
     case SPAWN_BUTTON_SPAWN:
-        RequestSpawnFromSelection();
+        RequestSpawn();
         break;
     }
 }
@@ -1889,12 +1889,7 @@ bool CLocalPlayer::Process()
 
     if (m_bIsSpectating && !m_bIsActive)
     {
-        if (m_bClassSelectionActive)
-        {
-            m_bClassSelectionActive = false;
-            if (pSpawnScreen)
-                pSpawnScreen->Show(FALSE);
-        }
+        CloseClassSelection();
         ProcessSpectating();
         return true;
     }

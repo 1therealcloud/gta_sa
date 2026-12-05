@@ -54,7 +54,8 @@ public:
     // per axis, from the projected line: drag direction flipped, line closer to vertical
     BOOL m_bReverse[3];
     BOOL m_bVertical[3];
-    float m_fAnchorX, m_fAnchorY;
+    // samp's drag anchor (screen, the cursor goes back to it after every step) and press point (client)
+    POINT m_ptDragAnchor, m_ptDragStart;
     int m_nHovered;
     CGuiFont *m_pSmallFont, *m_pLargeFont;
 
@@ -77,6 +78,7 @@ private:
     void DrawButton(int control, float x, float y);
     BOOL RenderControls(const CMatrix &matrix, float axisSize);
     void TryChangeProcessType();
+    void ResetMousePos();
     void ProcessMouseMove();
     void ApplyChanges(int axis, float difference);
     void ApplyObjectChanges(int axis, float difference);

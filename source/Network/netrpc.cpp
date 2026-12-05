@@ -12,6 +12,7 @@
 #include "pickuppool.h"
 #include "labelpool.h"
 #include "actorpool.h"
+#include "netpedstate.h"
 
 #include "../Core/Clock.h"
 #include "../Core/Stats.h"
@@ -155,10 +156,18 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
         pChatWindow->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)wPlayerID);
         return;
     }
-    // todo: per-ped weapon skills from wSkills (CPed::SetWeaponSkill wants a level, not a stat)
+    CPlayerPed *pPed = pRemote->GetPlayerPed();
+    if (pPed)
+        for (int i = 0; i < NET_NUM_WEAPON_SKILLS; i++)
+            NetPedSetWeaponSkill(pPed, i, wSkills[i]);
     if (byteTeam != 0xFF)
         pRemote->SetTeam(byteTeam);
-    // todo: npc immunities (CPed::SetImmunities equivalent)
+    // npcs are fire and explosion proof (COMMAND_SET_CHAR_PROOFS 0 1 1 0 0)
+    if (pPed && pRemote->IsNPC())
+    {
+        pPed->m_nPhysicalFlags.bNotDamagedByFlames = true;
+        pPed->m_nPhysicalFlags.bIgnoresExplosions = true;
+    }
 }
 
 static void ScrWorldVehicleAdd(RPCParameters *p)
@@ -208,7 +217,7 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
     CPlayerPed *pLocalPed = NetGetLocalPed();
     if (pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle)
         NetRemovePedFromVehicle(pLocalPed);
-    // todo: clear the local player's surfing state when it surfs this vehicle (needs CLocalPlayer::ClearSurfing)
+    pPlayerPool->GetLocalPlayer()->ClearSurfing(pVehicle);
 
     for (WORD i = 0; i < MAX_PLAYERS; i++)
     {
@@ -633,9 +642,13 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
     CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
     if (!pPlayerPool || iSkill < 0 || iSkill > 10)
         return;
+    CPed *pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL + iSkill, (float)wValue);
-    // todo: remote peds keep their own skill level (sa-mp's per-ped skill hook)
+        pPed = NetGetLocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    if (pPed)
+        NetPedSetWeaponSkill(pPed, iSkill, wValue);
 }
 
 static void ScrCreate3DTextLabel(RPCParameters *p)

@@ -779,7 +779,7 @@ void CLocalPlayer::SendStatsUpdate()
 {
     RakNet::BitStream bs;
     int iMoney = CWorld::Players[0].Score;
-    DWORD dwDrunk = CWorld::Players[0].PlayerPedData.m_nDrunkenness;
+    DWORD dwDrunk = NetGetDrunkLevel();
     bs.Write((BYTE)ID_NET_STATS_UPDATE);
     bs.Write(iMoney);
     bs.Write(dwDrunk);
@@ -1353,6 +1353,15 @@ DWORD CLocalPlayer::GetPlayerColorAsARGB()
     return NetRGBAtoARGB(m_dwPlayerColor);
 }
 
+void CLocalPlayer::ClearSurfing(CEntity *pEntity)
+{
+    if (pEntity && pEntity != m_pSurfingEntity)
+        return;
+    m_pSurfingEntity = nullptr;
+    m_wSurfingID = INVALID_VEHICLE_ID;
+    m_byteSurfMode = 0;
+}
+
 void CLocalPlayer::ProcessSurfing()
 {
     CPlayerPed *pPed = GetPed();
@@ -1543,6 +1552,8 @@ bool CLocalPlayer::Process()
                     SendInCarFullSyncData();
             }
             SendWastedNotification();
+            NetSetDrunkLevel(0);
+            NetProcessDrunk(pPed);
             m_bIsActive = false;
             m_bIsWasted = true;
             m_pSurfingEntity = nullptr;
@@ -1552,6 +1563,7 @@ bool CLocalPlayer::Process()
         if (m_byteSpecialAction == SPECIAL_ACTION_USEJETPACK && !pPed->GetPedIntelligence()->GetTaskJetPack())
             m_byteSpecialAction = SPECIAL_ACTION_NONE;
         ProcessSpecialActions();
+        NetProcessDrunk(pPed);
         if (!m_bIsSpectating)
             NetPedProcessHead(pPed, TheCamera.Cams[0].Front, 2000);
 
@@ -1677,6 +1689,12 @@ bool CLocalPlayer::Process()
                 pChatWindow->AddInfoMessage("Returning to class selection after next death");
         }
         return true;
+    }
+
+    if (NetGetDrunkLevel())
+    {
+        NetSetDrunkLevel(0);
+        NetProcessDrunk(pPed);
     }
 
     if (m_bIsWasted)

@@ -1,5 +1,6 @@
 #include "netutil.h"
 #include "netpedstate.h"
+#include "netanims.h"
 
 #include "../Clothes/clothes.h"
 #include "../Core/World.h"
@@ -328,14 +329,13 @@ void NetShowGameText(const char *szText, int iTime, int iStyle)
 
 // as sa-mp's CPed::ApplyAnimation: name checks, the SEX library refused, the block loaded synchronously, then
 // COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
-// todo: switch the name check to the 1812 anim table (netanims) once it is on master
 bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
                           bool bLockY, bool bFreeze, int iTime)
 {
     if (!pPed || !szLib || !szName)
         return false;
-    size_t libLen = strlen(szLib), nameLen = strlen(szName);
-    if (libLen < 1 || libLen > 15 || nameLen < 1 || nameLen > 23 || !_stricmp(szLib, "SEX"))
+    // only anims in sa-mp's table, never the SEX library
+    if (NetFindAnimation(szLib, szName) == 0xffff || !_stricmp(szLib, "SEX"))
         return false;
 
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLib);

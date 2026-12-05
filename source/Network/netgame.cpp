@@ -27,6 +27,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/player.h"
+#include "../Core/Wanted.h"
 #include "../Core/Stats.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/entryexits.h"
@@ -791,6 +792,7 @@ void CNetGame::ShutdownForGameModeRestart()
     SetDefaultSettings(&m_Settings);
     m_bZoneNames = false;
     CHud::bScriptDontDisplayAreaName = true;
+    FindPlayerWanted()->SetWantedLevel(0);
 
     CPlayerPed *pPed = NetGetLocalPed();
     if (pPed)

@@ -13,11 +13,13 @@
 #include "audiostream.h"
 #include "netutil.h"
 #include "guiinterface.h"
+#include "netpedstate.h"
 
 #include <StringCompressor.h>
 
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/Wanted.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Peds/Ped.h"
@@ -140,7 +142,7 @@ static void ScrSetPlayerPos(RPCParameters *rpcParams)
     CPlayerPed *pPed = LocalPed();
     if (!pPed)
         return;
-    // todo: clear local surfing entity (no CLocalPlayer setter)
+    LocalPlayer()->ClearSurfing();
     NetTeleportPed(pPed, vecPos);
 }
 
@@ -153,8 +155,10 @@ static void ScrSetPlayerPosFindZ(RPCParameters *rpcParams)
     bsData.Read(vecPos.z);
     vecPos.z = CWorld::FindGroundZForCoord(vecPos.x, vecPos.y) + 1.5f;
     CPlayerPed *pPed = LocalPed();
-    if (pPed)
-        NetTeleportPed(pPed, vecPos);
+    if (!pPed)
+        return;
+    LocalPlayer()->ClearSurfing();
+    NetTeleportPed(pPed, vecPos);
 }
 
 static void ScrSetPlayerHealth(RPCParameters *rpcParams)
@@ -295,8 +299,8 @@ static void ScrSetPlayerDrunkLevel(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwLevel;
     bsData.Read(dwLevel);
-    // todo: sa-mp keeps a 0..50000 drunk level of its own; this only feeds the engine's visual drunkenness
-    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)(dwLevel > 255 ? 255 : dwLevel);
+    // the local player's drunk level drives visuals and steering (NetProcessDrunk)
+    NetSetDrunkLevel(dwLevel);
 }
 
 static void ScrSetPlayerDrunkVisuals(RPCParameters *rpcParams)
@@ -443,7 +447,9 @@ static void ScrSetPlayerWantedLevel(RPCParameters *rpcParams)
     SCRIPT_BS;
     BYTE byteLevel;
     bsData.Read(byteLevel);
-    // todo: wanted system removed from this build
+    // only the hud stars are left of the wanted system
+    if (CWanted *pWanted = FindPlayerWanted())
+        pWanted->SetWantedLevel(byteLevel);
 }
 
 static void ScrSetPlayerSpecialAction(RPCParameters *rpcParams)
@@ -603,9 +609,11 @@ static void ScrApplyAnimation(RPCParameters *rpcParams)
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
         pPed = LocalPed();
     else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+    {
         pPed = pRemote->GetPlayerPed();
-    // todo: sa-mp also sets the remote player's scripted-anim state (set here, cleared by ClearAnimations) so its sync
-    // doesn't replace the anim; needs a CRemotePlayer setter from the ped-sync side
+        // keeps the sync from replacing the anim until ClearAnimations
+        pRemote->SetScriptedAnimation(true);
+    }
     if (pPed)
         NetApplyPedAnimation(pPed, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
@@ -620,7 +628,10 @@ static void ScrClearAnimations(RPCParameters *rpcParams)
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
         pPed = LocalPed();
     else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+    {
         pPed = pRemote->GetPlayerPed();
+        pRemote->SetScriptedAnimation(false);
+    }
     // teleporting to the own position drops anims and tasks
     if (pPed)
         NetTeleportPed(pPed, pPed->GetPosition());
@@ -824,7 +835,8 @@ static void ScrDestroyObject(RPCParameters *rpcParams)
     WORD wObjectID;
     bsData.Read(wObjectID);
     auto *pObjectPool = pNetGame->GetObjectPool();
-    // todo: clear local surfing when it is this object (no CLocalPlayer setter)
+    if (CEntity *pObject = pObjectPool->GetAt(wObjectID))
+        LocalPlayer()->ClearSurfing(pObject);
     pObjectPool->Delete(wObjectID);
 }
 

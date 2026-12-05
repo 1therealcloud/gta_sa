@@ -49,3 +49,6 @@ void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fD
 
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();
+
+// Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (netpedstate.cpp)
+bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);

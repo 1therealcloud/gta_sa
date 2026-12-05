@@ -104,6 +104,8 @@ public:
     WORD GetAimedActor() { return m_wAimedActor; }
     void ProcessSurfing();
     CEntity *GetSurfingEntity() { return m_pSurfingEntity; }
+    // stops surfing; with pEntity only when surfing that one (it is going away)
+    void ClearSurfing(CEntity *pEntity = nullptr);
 
     // engine notifications (see nethooks.h)
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);

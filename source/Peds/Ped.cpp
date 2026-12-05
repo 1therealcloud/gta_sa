@@ -38,6 +38,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Core/SurfaceTable.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
@@ -3222,11 +3223,13 @@ int8 CPed::GetWeaponSkill(eWeaponType weaponType)
         if (IsPlayer())
         {
             int32 nWeaponStatIndex = CWeaponInfo::GetSkillStatIndex(weaponType);
+            float fStat;
+            if (!NetHook_PedWeaponSkillStat(this, nWeaponStatIndex, &fStat)) // sa-mp
+                fStat = CStats::GetStatValue(nWeaponStatIndex);
 
-            if (CStats::GetStatValue(nWeaponStatIndex) >=
-                CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))
+            if (fStat >= CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))
                 return WEAPONSKILL_PRO;
-            else if (CStats::GetStatValue(nWeaponStatIndex) >=
+            else if (fStat >=
                      CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_STD))
                 return WEAPONSKILL_STD;
             else

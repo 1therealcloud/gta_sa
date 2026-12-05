@@ -7,6 +7,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Effects/fx.h"
@@ -20,6 +21,13 @@
 #include "../Task/TaskTypes.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/mblur.h"
+#include "../Core/Stats.h"
+#include "nethooks.h"
+#include "../Vehicles/Vehicle.h"
+#include "gui/clientconfig.h"
+#include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 struct NetPedState
@@ -36,9 +44,16 @@ struct NetPedState
     CVector vecHeadDir;
     DWORD dwHeadDirTick;
     DWORD dwHeadTaskTick;
+    bool bHasSkills;
+    float fSkills[NET_NUM_WEAPON_SKILLS];
 };
 
 static NetPedState s_States[NET_MAX_GAME_SLOTS];
+
+// sa-mp's own drunk level, local ped only
+static DWORD s_dwDrunkLevel;
+static DWORD s_dwDrunkVehicleTick;
+static int s_iDrunkShake;
 
 static const char *s_szDanceLibs[4] = {"WOP", "GFUNK", "RUNNINGMAN", "STRIP"};
 static const char *s_szDanceLoops[4] = {"DANCE_LOOP", "DANCE_LOOP", "DANCE_LOOP", "STR_Loop_B"};
@@ -171,7 +186,9 @@ bool NetPedApplyStuff(CPed *pPed, bool bLocal, bool bFire)
     }
     NetApplyAnimation(pPed, "BAR", IsFemale(pPed) ? "dnk_stndF_loop" : "dnk_stndM_loop", 4.0f, false, false, false,
                       false, -1);
-    // todo: beer and wine add 1250 to sa-mp's drunk level (capped at 50000), the drunk level lives in scriptrpc
+    // sprunk doesn't make you drunk
+    if (s->iStuffType != NET_STUFF_SPRUNK)
+        NetSetDrunkLevel(s_dwDrunkLevel + 1250 > 50000 ? 50000 : s_dwDrunkLevel + 1250);
     return true;
 }
 
@@ -403,7 +420,7 @@ void NetPedStopDriveBy(CPed *pPed)
 void NetPedProcessHead(CPed *pPed, const CVector &vecAimFront, int iTime)
 {
     NetPedState *s = GetState(pPed);
-    if (!s || s->iStuffType)
+    if (!s || s->iStuffType || !g_bHeadMove)
         return;
     DWORD dwNow = NetGetTickCount();
     if (dwNow - s->dwHeadDirTick > 1000)
@@ -427,6 +444,107 @@ void NetPedSetFightingStyle(CPed *pPed, int iStyle)
         return;
     pPed->m_nExtraMeleeCombo = (uint8)iStyle;
     pPed->m_nExtraMeleeComboFlags = 6;
+}
+
+DWORD NetGetDrunkLevel()
+{
+    return s_dwDrunkLevel;
+}
+
+void NetSetDrunkLevel(DWORD dwLevel)
+{
+    s_dwDrunkLevel = dwLevel;
+}
+
+// as COMMAND_SET_PLAYER_DRUNKENNESS, only touched on change so scripted drunk visuals survive at 0
+static void SetDrunkShake(int iShake)
+{
+    if (iShake == s_iDrunkShake)
+        return;
+    s_iDrunkShake = iShake;
+    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)iShake;
+    CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
+    if (!iShake)
+        CMBlur::ClearDrunkBlur();
+}
+
+void NetProcessDrunk(CPed *pPed)
+{
+    int iLevel = (int)s_dwDrunkLevel;
+    if (iLevel <= 2000)
+    {
+        if (iLevel > 0)
+            s_dwDrunkLevel--;
+        SetDrunkShake(0);
+        return;
+    }
+    int iShake = (int)(iLevel * 0.02f);
+    if (iShake > 250)
+        iShake = 250;
+    else if (iShake < 5)
+        iShake = 0;
+    SetDrunkShake(iShake);
+
+    // drunk steering: random yaw kicks on the driven vehicle every 200ms
+    if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
+    {
+        CVehicle *pVehicle = pPed->m_pMyVehicle;
+        DWORD dwNow = NetGetTickCount();
+        if (!s_dwDrunkVehicleTick || dwNow - s_dwDrunkVehicleTick > 200)
+        {
+            float fDelta = 0.0f;
+            int iOutcome = rand() % 40;
+            if (iOutcome >= 20)
+            {
+                fDelta = iLevel < 5000 ? 0.012f : 0.015f;
+                if (iOutcome <= 30)
+                    fDelta = -fDelta;
+            }
+            const CVector &vecMove = pVehicle->GetMoveSpeed();
+            if (fabsf(vecMove.x) > 0.05f || fabsf(vecMove.y) > 0.05f)
+            {
+                CVector vecTurn = pVehicle->GetTurnSpeed();
+                vecTurn.z += fDelta;
+                pVehicle->SetTurnSpeed(vecTurn);
+            }
+            s_dwDrunkVehicleTick = NetGetTickCount();
+        }
+    }
+    s_dwDrunkLevel--;
+}
+
+void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
+{
+    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS)
+        return;
+    if (pPed == NetGetLocalPed())
+    {
+        CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL + iSkill, (float)wValue);
+        return;
+    }
+    NetPedState *s = GetState(pPed);
+    if (!s)
+        return;
+    if (!s->bHasSkills)
+    {
+        // skills never sent keep the local ones, as sa-mp's per player copy starts from them
+        for (int i = 0; i < NET_NUM_WEAPON_SKILLS; i++)
+            s->fSkills[i] = CStats::GetStatValue(WEAPONTYPE_PISTOL_SKILL + i);
+        s->bHasSkills = true;
+    }
+    s->fSkills[iSkill] = (float)wValue;
+}
+
+bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue)
+{
+    int iSkill = iStatIndex - WEAPONTYPE_PISTOL_SKILL;
+    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS || pPed == NetGetLocalPed())
+        return false;
+    NetPedState *s = GetState(pPed);
+    if (!s || !s->bHasSkills)
+        return false;
+    *pfValue = s->fSkills[iSkill];
+    return true;
 }
 
 void NetPedResetState(CPed *pPed)

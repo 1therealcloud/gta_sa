@@ -16,7 +16,8 @@ enum GuiFontId
 {
     GUI_FONT_INHERIT = -1,  // the dialog's font
     GUI_FONT_MAIN = 0,      // chat font
-    GUI_FONT_SMALL = 1      // ui font, two pixels smaller
+    GUI_FONT_SMALL = 1,     // ui font, two pixels smaller
+    GUI_FONT_DIALOG = 2     // samp's dxut dialog font, FontGetDialogHeight
 };
 CGuiFont *GuiGetFont(int id);
 
@@ -228,7 +229,8 @@ public:
     void ResetHistoryPosition() { m_nHistoryPos = -1; }
 
     DWORD m_dwBackColor, m_dwBorderColor, m_dwCaretColor, m_dwSelBackColor, m_dwSelTextColor;
-    int m_nBorder;
+    // dxut's border and inner text spacing
+    int m_nBorder, m_nSpacing;
 
 private:
     void PlaceCaret(int pos, bool extend);

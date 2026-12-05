@@ -8,6 +8,8 @@ CGuiFont *GuiGetFont(int id)
 {
     if (!pDefaultFont)
         return nullptr;
+    if (id == GUI_FONT_DIALOG)
+        return pDefaultFont->m_pDialogFont;
     return id == GUI_FONT_SMALL ? pDefaultFont->m_pSmallFont : pDefaultFont->m_pFont;
 }
 
@@ -406,7 +408,7 @@ void CGuiScrollBar::Render()
 
 CGuiEditBox::CGuiEditBox(CGuiDialog *dialog)
     : CGuiControl(dialog, GUI_CONTROL_EDITBOX), m_dwBackColor(0xf0050505), m_dwBorderColor(0xc8808080),
-      m_dwCaretColor(0xff969696), m_dwSelBackColor(0xff28508c), m_dwSelTextColor(0xffffffff), m_nBorder(5),
+      m_dwCaretColor(0xff969696), m_dwSelBackColor(0xff28508c), m_dwSelTextColor(0xffffffff), m_nBorder(5), m_nSpacing(4),
       m_nCaret(0), m_nSelStart(0), m_nFirstVisible(0), m_nMaxLength(128), m_bPassword(false), m_bMouseDrag(false),
       m_dwCaretBlinkStart(0), m_nHistorySize(0), m_nHistoryPos(-1)
 {
@@ -716,7 +718,7 @@ int CGuiEditBox::HitTest(int x) const
     if (!font)
         return m_nCaret;
     std::string shown = DisplayText();
-    int local = x - (m_nX + m_nBorder);
+    int local = x - (m_nX + m_nBorder + m_nSpacing);
     int pos = m_nFirstVisible, len = (int)shown.size();
     while (pos < len)
     {
@@ -772,7 +774,8 @@ void CGuiEditBox::Render()
     std::string shown = DisplayText();
     const char *text = shown.c_str();
     int len = (int)shown.size();
-    int inner = m_nWidth - m_nBorder * 2;
+    int pad = m_nBorder + m_nSpacing;
+    int inner = m_nWidth - pad * 2;
 
     // scroll so the caret stays visible
     if (m_nFirstVisible > m_nCaret)
@@ -791,7 +794,7 @@ void CGuiEditBox::Render()
         end = next;
     }
 
-    float tx = x + m_nBorder;
+    float tx = x + pad;
     float ty = (float)(int)(y + (m_nHeight - font->GetHeight()) / 2.0f);
     auto offset = [&](int pos) {
         pos = pos < m_nFirstVisible ? m_nFirstVisible : pos > end ? end : pos;
@@ -806,9 +809,25 @@ void CGuiEditBox::Render()
             GuiDrawRect(tx + sx0, ty, sx1 - sx0, (float)font->GetHeight(), m_dwSelBackColor);
     }
     font->DrawText(text + m_nFirstVisible, tx, ty, m_dwTextColor, false, end - m_nFirstVisible);
+    if (selMin != selMax && m_bHasFocus)
+    {
+        // selected text redrawn in the selection text colour like dxut
+        int s0 = GuiMax(selMin, m_nFirstVisible), s1 = GuiMin(selMax, end);
+        if (s1 > s0)
+            font->DrawText(text + s0, tx + offset(s0), ty, m_dwSelTextColor, false, s1 - s0);
+    }
 
-    if (m_bHasFocus && ((GetTickCount() - m_dwCaretBlinkStart) / 500) % 2 == 0)
-        GuiDrawRect(tx + offset(m_nCaret), ty, 2, (float)font->GetHeight(), m_dwCaretColor);
+    // dxut caret: 2px wide, spans the text rect, blinks at the system rate
+    UINT blink = GetCaretBlinkTime();
+    if (!blink || blink == INFINITE)
+        blink = 500;
+    if (m_bHasFocus && ((GetTickCount() - m_dwCaretBlinkStart) / blink) % 2 == 0)
+    {
+        float cy = y + pad, ch = (float)(m_nHeight - pad * 2);
+        if (ch < font->GetHeight())
+            cy = ty, ch = (float)font->GetHeight();
+        GuiDrawRect(tx + offset(m_nCaret) - 1, cy, 2, ch, m_dwCaretColor);
+    }
 }
 
 // list box

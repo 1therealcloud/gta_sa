@@ -19,12 +19,18 @@ CCmdWindow::CCmdWindow()
     // samp's chat input: a bare dxut dialog holding one edit box
     m_pDialog = new CGuiDialog;
     m_pDialog->m_dwBackColor = 0;
-    m_pDialog->SetFont(GUI_FONT_MAIN);
+    m_pDialog->SetFont(GUI_FONT_DIALOG);
     m_pDialog->SetCallback(OnEvent, this);
     m_pDialog->SetVisible(false);
     m_pEditbox = m_pDialog->AddEditBox(0, "", 0, 0, 0, 0);
     m_pEditbox->SetMaxLength(MAX_CMD_INPUT);
     m_pEditbox->SetHistorySize(MAX_RECALLS);
+    // samp's edit box colours
+    m_pEditbox->SetTextColor(0xffffffff);
+    m_pEditbox->m_dwBackColor = 0xf0050505;
+    m_pEditbox->m_dwCaretColor = 0xff969696;
+    m_pEditbox->m_dwSelBackColor = 0xffb92228;
+    m_pEditbox->m_dwSelTextColor = 0xff0a0a0f;
 }
 
 CCmdWindow::~CCmdWindow()
@@ -45,7 +51,8 @@ void CCmdWindow::Open()
     int width = (int)(GuiScreenWidth() * 0.6f);
     if (width > 800)
         width = 800;
-    int height = pDefaultFont->m_nFontHeight + 14;
+    // samp: 14 - (int)(dialog font height * -1.5f)
+    int height = 14 + (int)(FontGetDialogHeight() * 1.5f);
     int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 120;
     m_pDialog->SetLocation(40, bottom);
     m_pDialog->SetSize(width, height);

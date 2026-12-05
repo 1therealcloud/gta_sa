@@ -695,7 +695,7 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
-    char NewTempChars[256];
+    char NewTempChars[1024];  // sa-mp: long textdraws (original 256)
     bool8 FirstWord;
     Int16 NumberSpaces = 0;
     float LastWordEndx;
@@ -787,7 +787,13 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
                 if (NewLine)
                     LastCharOfLine += 3;
 
-                GxtCharStrcat(NewTempChars, LastCharOfLine);
+                // sa-mp: bounded, the rest of a long line may not fit
+                size_t nUsed = strlen(NewTempChars);
+                size_t nRest = strlen(LastCharOfLine);
+                if (nUsed + nRest >= sizeof(NewTempChars))
+                    nRest = sizeof(NewTempChars) - 1 - nUsed;
+                memmove(NewTempChars + nUsed, LastCharOfLine, nRest);
+                NewTempChars[nUsed + nRest] = '\0';
                 pNewStringChars = NewTempChars;
 
                 PreviousColourTokenUsed = 0;

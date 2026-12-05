@@ -115,6 +115,7 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_byteSeatID = 0;
     m_bPassengerDriveByMode = false;
     m_byteUpdateFromNetwork = 0;
+    m_dwLastNetworkTimestamp = pNetGame ? pNetGame->GetTime() : 0;
 }
 
 CVehicle *CRemotePlayer::GetVehicle()
@@ -164,20 +165,16 @@ void CRemotePlayer::Process()
         if (PedIsInVehicle(m_pPlayerPed) && dwNow - m_dwWaitForEntryExitAnims > 1000)
             NetRemovePedFromVehicle(m_pPlayerPed);
 
-        if (m_byteUpdateFromNetwork)
+        // the position is corrected once per packet, between packets the ped runs on its synced keys
+        if (m_byteUpdateFromNetwork && !PedIsInVehicle(m_pPlayerPed))
         {
             m_byteUpdateFromNetwork = 0;
-            CMatrix mat;
-            NetMatrixFromQuat(&m_ofSync.quat, &mat);
-            m_pPlayerPed->GetMatrix().GetRight() = mat.GetRight();
-            m_pPlayerPed->GetMatrix().GetForward() = mat.GetForward();
-            float fHeading = atan2f(-mat.GetForward().x, mat.GetForward().y);
-            NetSetPedHeading(m_pPlayerPed, fHeading * (180.0f / 3.14159265f));
+            UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
             if (!GetSurfingEntity())
-                UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
-            ProcessSpecialActions(m_ofSync.byteSpecialAction);
-            HandleAnimations();
+                UpdateOnFootTargetPosition();
             ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
+            HandleAnimations();
+            ProcessSpecialActions(m_ofSync.byteSpecialAction);
             // sa-mp drops collision while riding a vehicle and while entering one
             if (GetSurfingEntity())
             {
@@ -187,11 +184,22 @@ void CRemotePlayer::Process()
             else
                 m_pPlayerPed->SetUsesCollision(m_ofSync.byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE);
         }
-        CEntity *pSurf = GetSurfingEntity();
-        if (pSurf)
-            ApplySurfingMatrix(pSurf);
-        else
-            UpdateOnFootTargetPosition();
+        if (!PedIsInVehicle(m_pPlayerPed))
+        {
+            UpdateOnFootRotation();
+            CEntity *pSurf = GetSurfingEntity();
+            if (pSurf)
+                ApplySurfingMatrix(pSurf);
+            const CVector &vecSpeed = m_ofSync.vecMoveSpeed;
+            if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
+                m_pPlayerPed->SetMoveSpeed(vecSpeed);
+            // stale sync: stop in place at the last synced position
+            if (dwNow - m_dwLastRecvTick > 3000)
+            {
+                m_pPlayerPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                m_pPlayerPed->SetPosition(m_ofSync.vecPos);
+            }
+        }
     }
     else if (m_byteState == PLAYER_STATE_DRIVER || m_byteState == PLAYER_STATE_PASSENGER)
     {
@@ -221,6 +229,11 @@ void CRemotePlayer::Process()
         }
         if (m_byteState == PLAYER_STATE_DRIVER && !bTrain)
             UpdateVehicleRotation();
+        // npc drivers stop dead on a zero synced speed
+        const CVector &vecIcSpeed = m_icSync.vecMoveSpeed;
+        if (m_byteState == PLAYER_STATE_DRIVER && m_bIsNPC && vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f &&
+            vecIcSpeed.z == 0.0f)
+            pVehicle->SetMoveSpeed(vecIcSpeed);
         if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && PedIsInVehicle(m_pPlayerPed))
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
@@ -294,15 +307,44 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
         return;
     CVector vecPos = m_pPlayerPed->GetPosition();
     CVector vecDelta = m_vecOnFootTargetPos - vecPos;
-    m_vecPositionInaccuracy = vecDelta;
-
-    if (fabsf(vecDelta.x) > 2.0f || fabsf(vecDelta.y) > 2.0f || fabsf(vecDelta.z) > 1.0f)
+    m_vecPositionInaccuracy = CVector(fabsf(vecDelta.x), fabsf(vecDelta.y), fabsf(vecDelta.z));
+    const CVector &d = m_vecPositionInaccuracy;
+    if (d.x <= 0.00001f && d.y <= 0.00001f && d.z <= 0.00001f)
+        return;
+    // past 2 (z 1) the matrix position is just set, a teleport would flush the ped's tasks
+    if (d.x > 2.0f || d.y > 2.0f || d.z > 1.0f)
     {
-        NetTeleportPed(m_pPlayerPed, m_vecOnFootTargetPos);
+        m_pPlayerPed->SetPosition(m_vecOnFootTargetPos);
         return;
     }
-    if (vecDelta.MagnitudeSqr() > 0.00001f)
-        m_pPlayerPed->SetMoveSpeed(m_vecOnFootTargetSpeed + vecDelta * 0.1f);
+    CVector vecSpeed = m_pPlayerPed->GetMoveSpeed();
+    if (d.x > 0.00001f)
+        vecSpeed.x += vecDelta.x * 0.1f;
+    if (d.y > 0.00001f)
+        vecSpeed.y += vecDelta.y * 0.1f;
+    if (d.z > 0.00001f)
+        vecSpeed.z += vecDelta.z * 0.1f;
+    m_pPlayerPed->SetMoveSpeed(vecSpeed);
+}
+
+// every frame: slerp a quarter of the way to the synced rotation, then set the heading from it
+void CRemotePlayer::UpdateOnFootRotation()
+{
+    CMatrix &mat = m_pPlayerPed->GetMatrix();
+    NetQuaternion qCur, qOut;
+    NetQuatFromMatrix(mat, &qCur);
+    NetQuatSlerp(&qOut, &m_ofSync.quat, &qCur, 0.75f);
+    CMatrix matRot;
+    NetMatrixFromQuat(&qOut, &matRot);
+    mat.GetRight() = matRot.GetRight();
+    mat.GetForward() = matRot.GetForward();
+    mat.GetUp() = matRot.GetUp();
+    float fHeading = RADTODEG(atan2f(-mat.GetForward().x, mat.GetForward().y));
+    if (fHeading < 0.0f)
+        fHeading += 360.0f;
+    else if (fHeading >= 360.0f)
+        fHeading -= 360.0f;
+    NetSetPedHeading(m_pPlayerPed, fHeading);
 }
 
 void CRemotePlayer::UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed)
@@ -542,7 +584,10 @@ void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)
 
 void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA *pData, DWORD dwTime)
 {
-    (void)dwTime;
+    // drop packets older than the last one applied
+    if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
+        return;
+    m_dwLastNetworkTimestamp = dwTime;
     memcpy(&m_ofSync, pData, sizeof(ONFOOT_SYNC_DATA));
     m_fReportedHealth = pData->byteHealth;
     m_fReportedArmour = pData->byteArmour;
@@ -553,7 +598,9 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA *pData, DWORD dwTime)
 
 void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA *pData, DWORD dwTime)
 {
-    (void)dwTime;
+    if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
+        return;
+    m_dwLastNetworkTimestamp = dwTime;
     memcpy(&m_icSync, pData, sizeof(INCAR_SYNC_DATA));
     m_VehicleID = pData->VehicleID;
     m_fReportedHealth = pData->bytePlayerHealth;

@@ -86,6 +86,7 @@ public:
 private:
     void UpdateOnFootPositionAndSpeed(CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateOnFootTargetPosition();
+    void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateInCarTargetPosition();
     void UpdateVehicleRotation();
@@ -117,6 +118,7 @@ private:
     float m_fReportedHealth;
     float m_fReportedArmour;
     DWORD m_dwLastRecvTick;
+    DWORD m_dwLastNetworkTimestamp;
     DWORD m_dwLastHeadUpdate;
     DWORD m_dwWaitForEntryExitAnims;
     DWORD m_dwPlayerColor;

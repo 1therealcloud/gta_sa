@@ -273,57 +273,34 @@ bool NetIsValidUpgradeModel(int iModel)
     return iModel >= 1000 && iModel <= 1193 && IsModelOfType(iModel, MI_TYPE_ATOMIC);
 }
 
+static float QuatTerm(float fTerm, float fSign)
+{
+    float f = sqrtf(fTerm < 0.0f ? 0.0f : fTerm) * 0.5f;
+    return fSign < 0.0f ? -f : f;
+}
+
+// sa-mp's GameMatrixComponentsToQuaternion: the wire quaternion is the conjugate of the standard one (w >= 0),
+// normalised as sa-mp does after every conversion
 void NetQuatFromMatrix(const CMatrix &mat, NetQuaternion *q)
 {
     const CVector &r = mat.GetRight();
     const CVector &u = mat.GetForward();
     const CVector &a = mat.GetUp();
-    float trace = r.x + u.y + a.z;
-    if (trace > 0.0f)
-    {
-        float s = sqrtf(trace + 1.0f) * 2.0f;
-        q->w = 0.25f * s;
-        q->x = (u.z - a.y) / s;
-        q->y = (a.x - r.z) / s;
-        q->z = (r.y - u.x) / s;
-    }
-    else if (r.x > u.y && r.x > a.z)
-    {
-        float s = sqrtf(1.0f + r.x - u.y - a.z) * 2.0f;
-        q->w = (u.z - a.y) / s;
-        q->x = 0.25f * s;
-        q->y = (u.x + r.y) / s;
-        q->z = (a.x + r.z) / s;
-    }
-    else if (u.y > a.z)
-    {
-        float s = sqrtf(1.0f + u.y - r.x - a.z) * 2.0f;
-        q->w = (a.x - r.z) / s;
-        q->x = (u.x + r.y) / s;
-        q->y = 0.25f * s;
-        q->z = (a.y + u.z) / s;
-    }
-    else
-    {
-        float s = sqrtf(1.0f + a.z - r.x - u.y) * 2.0f;
-        q->w = (r.y - u.x) / s;
-        q->x = (a.x + r.z) / s;
-        q->y = (a.y + u.z) / s;
-        q->z = 0.25f * s;
-    }
+    q->w = QuatTerm(r.x + u.y + a.z + 1.0f, 1.0f);
+    q->x = QuatTerm(r.x + 1.0f - u.y - a.z, a.y - u.z);
+    q->y = QuatTerm(1.0f - r.x + u.y - a.z, r.z - a.x);
+    q->z = QuatTerm(1.0f - r.x - u.y + a.z, u.x - r.y);
+    NetQuatNormalise(q);
 }
 
+// sa-mp's GameQuaternionComponentsToMatrix
 void NetMatrixFromQuat(const NetQuaternion *q, CMatrix *mat)
 {
     float w = q->w, x = q->x, y = q->y, z = q->z;
-    float n = x * x + y * y + z * z + w * w;
-    float s = n > 0.0f ? 2.0f / n : 0.0f;
-    float xx = x * x * s, yy = y * y * s, zz = z * z * s;
-    float xy = x * y * s, xz = x * z * s, yz = y * z * s;
-    float wx = w * x * s, wy = w * y * s, wz = w * z * s;
-    mat->GetRight() = CVector(1.0f - (yy + zz), xy + wz, xz - wy);
-    mat->GetForward() = CVector(xy - wz, 1.0f - (xx + zz), yz + wx);
-    mat->GetUp() = CVector(xz + wy, yz - wx, 1.0f - (xx + yy));
+    float ww = w * w, xx = x * x, yy = y * y, zz = z * z;
+    mat->GetRight() = CVector(xx - yy - zz + ww, 2.0f * (x * y - w * z), 2.0f * (w * y + x * z));
+    mat->GetForward() = CVector(2.0f * (w * z + x * y), yy - xx - zz + ww, 2.0f * (y * z - w * x));
+    mat->GetUp() = CVector(2.0f * (x * z - w * y), 2.0f * (w * x + y * z), zz - (xx + yy) + ww);
 }
 
 DWORD NetGetTickCount()

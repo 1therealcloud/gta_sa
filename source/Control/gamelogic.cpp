@@ -363,17 +363,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     CTimeCycle::StopExtraColour(false);
     CPostEffects::EffectsOff();
 
-    bool bRebuildPlayer = false;  // unused: libGTASA's DWARF (1188, const 0)
-    CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
-
-    if (pClothes->GetModel(CLOTHES_EXTRA1))
-    {
-        pClothes->SetTextureAndModel((UInt32)0, (UInt32)0, CLOTHES_TEX_EXTRA1);
-        CClothes::RebuildPlayer(pPlayerPed);
-    }
-    else
-        CClothes::RebuildPlayerIfNeeded(pPlayerPed);
-
     CAudioZones::Update(true, NewCoors);
     CWaterLevel::FindNearestWaterAndItsFlow();
     TheCamera.DistanceToWater = 99999.9f;

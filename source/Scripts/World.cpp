@@ -8,9 +8,7 @@
 #include "../Control/pathfind.h"
 #include "../Control/restart.h"
 #include "ScriptState.h"
-#include "../Control/shopping.h"
 #include "../Core/Clock.h"
-#include "../Core/KeyGen.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -146,7 +144,6 @@ static const tGarageType s_garageTypes[] = {
     {"BODLAWN", 38}, {"MODLAST", 36}, {"MDSSFSE", 38}, {"MDS1SFS", 37}, {"VECMOD", 38},
 };
 
-static bool s_bPlayerInitDone;
 static UInt32 s_nNextStatReset;
 
 // opcode helpers: each mirrors its handler in Control/script*.cpp
@@ -348,7 +345,6 @@ bool CScriptWorld::IsStuntBonusEnabled()
 
 void CScriptWorld::Init()
 {
-    s_bPlayerInitDone = false;
     s_nNextStatReset = 0;
 
     InitMain();
@@ -368,8 +364,6 @@ void CScriptWorld::Init()
     CPad::GetPad(0)->DisableControlsScript();
     TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
     TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
-
-    // clothes are rebuilt on the first frame, when the scm did it
 }
 
 // main.scm's create_player: the camera and everything after init need player 0
@@ -382,8 +376,14 @@ void CScriptWorld::CreatePlayer(const CVector &pos)
         CStreaming::RequestSpecialModel(0, "player", STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
         CStreaming::LoadAllRequestedModels(true);
     }
+    // player.dff is only a skeleton: cj's body is built from player.img once, before the ped takes the clump
+    CPedClothesDesc clothesDesc;
+    CClothes::BuildDefaultPlayer(clothesDesc);
     CPlayerPed::SetupPlayerPed(0);
     CPlayerPed *pPed = CWorld::Players[0].pPed;
+    *CWorld::Players[0].PlayerPedData.m_pClothes = clothesDesc;
+    CWorld::Players[0].MaxHealth += 100;
+    pPed->m_nHealth = CWorld::Players[0].MaxHealth;
     pPed->SetCharCreatedBy(MISSION_CHAR);
     CPlayerPed::DeactivatePlayerPed(0);
     float z = pos.z <= SCRIPT_FIND_GROUND_Z ? CWorld::FindGroundZForCoord(pos.x, pos.y) : pos.z;
@@ -569,32 +569,8 @@ void CScriptWorld::InitInitil2()
     }
 }
 
-// MAIN's block for a playing player: default clothes, max health and the wanted multiplier
-void CScriptWorld::InitPlayer()
-{
-    CPlayerInfo *pPlayer = &CWorld::Players[0];
-    if (s_bPlayerInitDone || !pPlayer->pPed || pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING)
-        return;
-    s_bPlayerInitDone = true;
-
-    static const char *s_clothes[][2] = {
-        {"VEST", "VEST"}, {"JEANSDENIM", "JEANS"}, {"SNEAKERBINCBLK", "SNEAKER"}, {"PLAYER_FACE", "HEAD"}};
-    static const Int32 s_clothesTypes[] = {0, 2, 3, 1};
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_clothesTypes); i++)
-    {
-        pPlayer->PlayerPedData.m_pClothes->SetTextureAndModel(s_clothes[i][0], s_clothes[i][1], s_clothesTypes[i]);
-        CShopping::SetPlayerHasBought(CKeyGen::GetUppercaseKey(s_clothes[i][0]));
-    }
-
-    pPlayer->MaxHealth += 100;
-    pPlayer->pPed->m_nHealth = pPlayer->MaxHealth;
-    CClothes::RebuildPlayer(pPlayer->pPed);
-    CShopping::StoreClothesState();
-}
-
 void CScriptWorld::Process()
 {
-    InitPlayer();
     ProcessStatReset();
     ProcessStuntBonus();
 }

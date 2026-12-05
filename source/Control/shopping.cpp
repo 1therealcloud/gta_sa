@@ -24,7 +24,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-static CPedClothesDesc gStoredClothesState;
 int32 CShopping::ms_numItemsInShop;
 char CShopping::ms_shopLoaded[24];
 int32 CShopping::ms_shopType;
@@ -38,7 +37,6 @@ CShopping::PriceModifier CShopping::ms_priceModifiers[20];
 uint32 CShopping::ms_keys[560];
 CShopping::StatModifier CShopping::ms_statModifiers[560];
 bool CShopping::ms_bHasBought[560];
-static bool gClothesHaveBeenStored;
 static CMultiBuilding *gpCurrentProperty;
 static int16 gStoredVehicleMods[15];
 static int8 gComponentDamageState[MAX_CAR_NODES];
@@ -62,7 +60,6 @@ void CShopping::Init()
     ms_numPrices = 0;
     ms_numPriceModifiers = 0;
     ms_numBuyableItems = 0;
-    gClothesHaveBeenStored = false;
 
     memset(ms_keys, 0, sizeof(ms_keys));
     memset(ms_bHasBought, 0, sizeof(ms_bHasBought));
@@ -662,21 +659,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
         break;
     case CarPaintJobPrices:
         break;
-    case ClothesPrices:
-    {
-        pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
-                                                                 ms_prices[index].clothes.type);
-
-        break;
-    }
-    case HaircutPrices:
-
-        pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
-                                                                 ms_prices[index].clothes.type);
-        break;
-    case TattoosPrices:
-        pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, 0, ms_prices[index].tattoos.type1);
-        break;
     case GiftsPrices:
         pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
         break;
@@ -699,20 +681,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 void CShopping::SetCurrentProperty(CMultiBuilding *pProperty)
 {
     gpCurrentProperty = pProperty;
-}
-
-void CShopping::StoreClothesState()
-{
-    CPlayerPed *pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
-    gStoredClothesState = *pPlayer->GetPlayerData()->m_pClothes;
-    gClothesHaveBeenStored = true;
-}
-
-void CShopping::RestoreClothesState()
-{
-    CPlayerPed *pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
-    *pPlayer->GetPlayerData()->m_pClothes = gStoredClothesState;
-    gClothesHaveBeenStored = false;
 }
 
 void CShopping::StoreVehicleMods()
@@ -851,11 +819,4 @@ bool CShopping::HasPlayerBought(uint32 key)
     int32 index = GetItemIndex(key);
 
     return ms_bHasBought[index];
-}
-
-void CShopping::SetPlayerHasBought(uint32 key)
-{
-    int32 index = GetItemIndex(key);
-
-    ms_bHasBought[index] = true;
 }

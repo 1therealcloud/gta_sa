@@ -1,22 +1,17 @@
 #include "clothes.h"
 #include "ClothesBuilder.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/RpAnimBlend.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
-#include "../Core/player.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Peds/PlayerPed.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../Core/ModelIds.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
-#include "../Task/Task.h"
-#include <stdlib.h>
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
 #include "../Vehicles/handlingMgr.h"
@@ -28,8 +23,6 @@
 uint32 CClothes::ms_clothesRules[MAX_CLOTHES_RULES];
 uint32 CClothes::ms_numRuleTags;
 int32 CClothes::ms_clothesImageId;
-// libGTASA DWARF: clothes.cpp:35, a file static there (was PlayerClothes, the label's name)
-CPedClothesDesc gOldClothesState;
 
 void CPedClothesDesc::Initialise()
 {
@@ -39,8 +32,6 @@ void CPedClothesDesc::Initialise()
         modelsKeyArray[i] = 0;
     for (i = 0; i < CLOTHES_MAX_TEXTURES; i++)
         texturesKeyArray[i] = 0;
-    m_fatStat = 0.0f;
-    m_strengthStat = 0.0f;
 }
 
 void CPedClothesDesc::SetModel(uint32 model, int32 modelType)
@@ -308,8 +299,6 @@ void CPedClothesDesc::SetTextureAndModel(const char *pTex, const char *pModel, i
 
 void CClothes::Init()
 {
-    for (int32 i = 0; i < CLOTHES_MAX_TEXTURES; i++)
-        gOldClothesState.SetTextureAndModel(0xffffffff, 0xffffffff, i);
     ms_numRuleTags = 0;
     ms_clothesImageId = CStreaming::AddImageToList("MODELS\\PLAYER.IMG", false);
     LoadClothesFile();
@@ -349,8 +338,7 @@ AssocGroupId CClothes::GetDefaultPlayerMotionGroup()
     return groupId;
 }
 
-void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, const CPedClothesDesc *pOldClothesDesc,
-                                 bool bCutsceneVersion)
+void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc)
 {
     CTimer::Suspend();
 
@@ -360,7 +348,7 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, c
     RwTexDictionary *pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
 
     RpClump *pPedClump =
-        CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc, pOldClothesDesc, bCutsceneVersion);
+        CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc);
     if (pPedClump)
     {
         RequestMotionGroupAnims();
@@ -374,94 +362,12 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, c
     CTimer::Resume();
 }
 
-void CClothes::RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId)
+void CClothes::BuildDefaultPlayer(CPedClothesDesc &clothesDesc)
 {
-    pPlayer->GetPlayerData()->m_pClothes->SetFatStat(CStats::GetStatValue(STAT_FAT));
-    pPlayer->GetPlayerData()->m_pClothes->SetStrengthStat(CStats::GetStatValue(STAT_MUSCLE));
-    ConstructPedModel(modelId, *pPlayer->GetPlayerData()->m_pClothes, NULL, true);
-}
-
-bool CClothes::bRebuildDisabled = false;
-
-void CClothes::RebuildPlayer(CPlayerPed *pPlayer)
-{
-    // sa-mp turns this into a ret on the first skin change, after the startup cj is built
-    if (bRebuildDisabled || !pPlayer)
-        return;
-
-    CAnimBlendAssociation *pAnims = RpAnimBlendClumpExtractAssociations((RpClump *)pPlayer->GetRwObject());
-    CTask *pTask = pPlayer->GetPedIntelligence()->GetTaskSecondaryIK();
-    if (pTask)
-        pTask->MakeAbortable(pPlayer, CTask::ABORT_PRIORITY_IMMEDIATE, NULL);
-
-    pPlayer->DeleteRwObject();
-    CWorld::Remove(pPlayer);
-    pPlayer->GetPlayerData()->m_pClothes->SetFatStat(CStats::GetStatValue(STAT_FAT));
-    pPlayer->GetPlayerData()->m_pClothes->SetStrengthStat(CStats::GetStatValue(STAT_MUSCLE));
-    ConstructPedModel(pPlayer->GetModelIndex(), *pPlayer->GetPlayerData()->m_pClothes, &gOldClothesState, false);
-    pPlayer->Dress();
-    RpAnimBlendClumpGiveAssociations((RpClump *)pPlayer->GetRwObject(), pAnims);
-    gOldClothesState = *pPlayer->GetPlayerData()->m_pClothes;
-}
-
-void CClothes::RebuildPlayerIfNeeded(CPlayerPed *pPlayer)
-{
-    if (pPlayer->GetPlayerData()->m_pClothes->GetFatStat() != CStats::GetStatValue(STAT_FAT) ||
-        pPlayer->GetPlayerData()->m_pClothes->GetStrengthStat() != CStats::GetStatValue(STAT_MUSCLE))
-        RebuildPlayer(pPlayer);
-}
-
-void SetFatStat(float fat)
-{
-    CStats::SetStatValue(STAT_FAT, fat);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
-}
-
-void SetMuscleStat(float muscle)
-{
-    CStats::SetStatValue(STAT_MUSCLE, muscle);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
-}
-
-void TryClothes(const char *pTex, const char *pModel, const char *pSection)
-{
-    CPlayerPedData *pData = CWorld::Players[0].pPed->GetPlayerData();
-
-    if (!strcmp(pTex, "-"))
-        pTex = NULL;
-    if (!strcmp(pModel, "-"))
-        pModel = NULL;
-    if (!strcmp(pSection, "torso"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_SHIRT);
-    if (!strcmp(pSection, "legs"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_TROUSERS);
-    if (!strcmp(pSection, "feet"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_SHOES);
-    if (!strcmp(pSection, "head"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_HEAD);
-    if (!strcmp(pSection, "necklace"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_NECKLACE);
-    if (!strcmp(pSection, "watch"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_WATCH);
-    if (!strcmp(pSection, "glasses"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_GLASSES);
-    if (!strcmp(pSection, "hat"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_HAT);
-    if (!strcmp(pSection, "extra1"))
-        pData->m_pClothes->SetTextureAndModel(pTex, pModel, CLOTHES_TEX_EXTRA1);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
-}
-
-void TryTattoo(const char *pTex, const char *pTattoo)
-{
-    CPlayerPedData *pData = CWorld::Players[0].pPed->GetPlayerData();
-
-    if (!strcmp(pTex, "-"))
-        pTex = NULL;
-    int32 tattoo = atoi(pTattoo);
-    if (tattoo < 1 || tattoo > 8)
-        return;
-
-    pData->m_pClothes->SetTextureAndModel(pTex, NULL, tattoo + CLOTHES_TEX_TATTOOS1 - 1);
-    CClothes::RebuildPlayer(CWorld::Players[0].pPed);
+    clothesDesc.Initialise();
+    clothesDesc.SetTextureAndModel("VEST", "VEST", CLOTHES_TEX_SHIRT);
+    clothesDesc.SetTextureAndModel("JEANSDENIM", "JEANS", CLOTHES_TEX_TROUSERS);
+    clothesDesc.SetTextureAndModel("SNEAKERBINCBLK", "SNEAKER", CLOTHES_TEX_SHOES);
+    clothesDesc.SetTextureAndModel("PLAYER_FACE", "HEAD", CLOTHES_TEX_HEAD);
+    ConstructPedModel(0, clothesDesc);
 }

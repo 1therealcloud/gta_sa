@@ -103,11 +103,8 @@ public:
     // inline: its users' copies are at shopping.h:103
     static const char *GetPriceSectionName(int32 i) { return ms_sectionNames[i]; }
     static void SetCurrentProperty(CMultiBuilding *pProperty);
-    static void StoreClothesState();
-    static void RestoreClothesState();
     static void StoreVehicleMods();
     static void RestoreVehicleMods();
-    static void SetPlayerHasBought(uint32 key);
     static bool HasPlayerBought(uint32 key);
     static void AddPriceModifier(const char *pName, const char *pSection, int32 price);
     static void AddPriceModifier(uint32 key, int32 price);

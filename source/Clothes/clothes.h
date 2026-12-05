@@ -5,7 +5,6 @@
 #include "../Core/dma.h"
 
 class CPedClothesDesc;
-class CPlayerPed;
 
 enum ePlayerClothesModels
 {
@@ -67,8 +66,6 @@ class CPedClothesDesc
 {
     uint32 modelsKeyArray[CLOTHES_MAX_MODELS];
     uint32 texturesKeyArray[CLOTHES_MAX_TEXTURES];
-    float m_fatStat;
-    float m_strengthStat;
 public:
     CPedClothesDesc();
     void Initialise();
@@ -80,13 +77,8 @@ public:
     uint32 GetTexture(int32 tex) const { return texturesKeyArray[tex]; }
     uint32 *GetModelKeyArray() { return modelsKeyArray; }
     uint32 *GetTextureKeyArray() { return texturesKeyArray; }
-    void SetFatStat(float value) { m_fatStat = value; }
-    float GetFatStat() const { return m_fatStat; }
-    void SetStrengthStat(float value) { m_strengthStat = value; }
-    float GetStrengthStat() const { return m_strengthStat; }
     bool GetIsWearingBalaclava();
     bool HasVisibleNewHairCut(int nType);
-    bool operator!=(const CPedClothesDesc &) const;
 };
 
 class CClothesBuilder;
@@ -100,14 +92,9 @@ class CClothes
     static uint32 ms_numRuleTags;
     static int32 ms_clothesImageId;
 public:
-    static bool bRebuildDisabled;
-    static void RebuildPlayer(CPlayerPed *pPlayer);
-    static void RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId);
-    static void ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, const CPedClothesDesc *pOldClothesDesc,
-                                  bool bCutsceneVersion);
-    static void Test();
-    static void RenderTest();
-    static void RebuildPlayerIfNeeded(CPlayerPed *pPlayer);
+    static void ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc);
+    // sa-mp's default cj, built once at startup into the player model
+    static void BuildDefaultPlayer(CPedClothesDesc &clothesDesc);
     static void Init();
     static AssocGroupId GetDefaultPlayerMotionGroup();
     static AssocGroupId GetPlayerMotionGroupToLoad();

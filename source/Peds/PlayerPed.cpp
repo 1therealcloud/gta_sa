@@ -1242,8 +1242,14 @@ void CPlayerPed::ProcessAnimGroups()
         int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
         requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED);
     }
-    // sa-mp: keep the skin's walk style, the motion group isn't taken from weapon/stats
-    (void)requiredMotionGroup;
+    // sa-mp skips this store unless the server set UsePlayerPedAnims, the ped then walks as its skin
+    if (!NetHook_UsePlayerPedAnims())
+        requiredMotionGroup = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
+    if (m_motionAnimGroup != requiredMotionGroup)
+    {
+        m_motionAnimGroup = requiredMotionGroup;
+        ReApplyMoveAnims();
+    }
 
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
     bool bRemoveStdMeleeCombo = false;

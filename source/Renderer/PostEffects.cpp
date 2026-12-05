@@ -667,42 +667,7 @@ void CPostEffects::Render()
         Radiosity(m_DarknessFilterRadiosityIntensityLimit, 0, 2, 255);
     }
 
-    if (m_bSpeedFXTestMode)
-        SpeedFXManualSpeedForThisFrame(1.0f);
-
-    if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
-    {
-        CVehicle *pVehicle = FindPlayerVehicle();
-
-        if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
-        {
-            if (pVehicle)
-            {
-                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
-                {
-                    CAutomobile *pCar = (CAutomobile *)pVehicle;
-                    if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0)
-                    {
-                        float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
-                        if (fFwdSpeed > 0.2f)
-                        {
-                            fFwdSpeed = fFwdSpeed * (pCar->GetGasPedal() + 1.0f) * 2.0f;
-                            if (fFwdSpeed > 1.0f)
-                                fFwdSpeed = 1.0f;
-                            SpeedFXManualSpeedForThisFrame(fFwdSpeed);
-                            goto manualSpeed;
-                        }
-                    }
-                }
-            }
-            // samp: no high-speed blur (nos blur stays)
-        }
-        else
-        {
-        manualSpeed:
-            SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
-        }
-    }
+    // sa-mp: no speed fx at all, nos blur included
 
     m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
     m_bSpeedFXUserFlagCurrentFrame = true;

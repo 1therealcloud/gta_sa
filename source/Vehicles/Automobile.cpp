@@ -5386,6 +5386,9 @@ void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo *pModelInf
 // PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
+    if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+        return 0;
+
     if (GetStatus() != STATUS_SIMPLE)
     {
         m_nVehicleFlags.bVehicleColProcessed = true;

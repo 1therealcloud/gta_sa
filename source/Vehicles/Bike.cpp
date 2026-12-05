@@ -53,6 +53,7 @@
 #include "../Weapons/explosion.h"
 #include <stdio.h>
 #include "../Core/ModelIds.h"
+#include "../Network/nethooks.h" // sa-mp
 
 // maths.h's DEGTORAD
 
@@ -2431,6 +2432,9 @@ void CBike::Render()
 
 int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
+    if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+        return 0;
+
     if (GetStatus() != STATUS_SIMPLE)
         m_nVehicleFlags.bVehicleColProcessed = true;
 

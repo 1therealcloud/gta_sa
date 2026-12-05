@@ -39,6 +39,9 @@ bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor);
 // Vehicles/Vehicle.cpp, Automobile.cpp, AEVehicleAudioEntity.cpp: true for a server vehicle created with a siren (vehiclepool.cpp)
 bool NetHook_VehicleHasSiren(const CVehicle *pVehicle);
 
+// Vehicles/Automobile.cpp, Bike.cpp, Core/Physical.cpp ProcessEntityCollision: true when two driven vehicles must not collide (vehiclepool.cpp)
+bool NetHook_BlockVehicleCollision(CEntity *pThis, CEntity *pOther);
+
 // Text/Text.cpp CText::Get: text for the SAMPHED/SAMPRW1/SAMPRW2/SAMPcrr menu keys, null for any other key (menupool.cpp)
 char *NetHook_MenuText(const char *szKey);
 

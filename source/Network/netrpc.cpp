@@ -21,6 +21,7 @@
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Hud.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"

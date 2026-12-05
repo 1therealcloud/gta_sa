@@ -2150,7 +2150,8 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
 
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
 {
-    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * CTimer::GetTimeStep();
+    // sa-mp repoints the step's time step operand to a constant 2.0, so the slew is the same on every frame
+    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * 2.0f;
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)
         m_vecMoveCommand.y += maxAccel;

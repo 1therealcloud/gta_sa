@@ -1878,10 +1878,11 @@ bool CLocalPlayer::Process()
                 SendOnFootFullSyncData();
             }
 
-            // fire or aim held: the firing rate with lag compensation mode 2, else 100ms
+            // fire or aim held: 100ms with lag compensation (sa-mp's shot comp mode 0/1), the firing rate without (mode 2)
+            int iLagComp = pNetGame->GetSettings()->iLagCompensation;
             DWORD dwAimRate = !(wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 1000
-                              : pNetGame->GetSettings()->iLagCompensation == 2 ? (DWORD)iNetModeFiringSendRate
-                                                                                 : 100;
+                              : (iLagComp == 1 || iLagComp == 2) ? 100
+                                                                  : (DWORD)iNetModeFiringSendRate;
             if (dwNow - m_dwLastAimSendTick > dwAimRate)
             {
                 m_dwLastAimSendTick = dwNow;

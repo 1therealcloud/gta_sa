@@ -1,6 +1,7 @@
 // Not Android's include order (Android Stats.cpp:18-48): in that order the header constants' initialisers this file
 // emits (84e620-) come out in another order (pay10: 31 bytes differ), so the original read them in this one
 #include "Stats.h"
+#include "../Network/nethooks.h"
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
@@ -116,6 +117,9 @@ float CStats::GetStatValue(UInt16 index)
 
 void CStats::SetStatValue(UInt16 index, float NewValue)
 {
+    // sa-mp: SetMaxStats leaves 55a070 a bare ret
+    if (NetHook_StatsLocked())
+        return;
     if (index < MAX_FLOAT_STATS)
         StatTypesFloat[index] = NewValue;
     else

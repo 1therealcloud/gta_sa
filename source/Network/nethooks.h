@@ -66,6 +66,7 @@ bool NetHook_UsePlayerPedAnims();
 bool NetHook_CameraFadeDisabled();
 // FrontEnd/hud.cpp CHud::Draw: the hud and the radar are off while sa-mp's EnableHUD(FALSE) state holds (gui.cpp)
 bool NetHook_HudHidden();
+bool NetHook_StatsLocked();
 bool NetHook_GuiCursorVisible();
 // Core/Renderer.cpp CObject::SetupLighting: false when /togobjlight turned script object lighting off (cmdprocs.cpp)
 bool NetHook_ObjectLighting(CObject *pObject);

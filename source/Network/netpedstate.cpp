@@ -788,7 +788,7 @@ void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
         return;
     if (pPed == NetGetLocalPed())
     {
-        CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL + iSkill, (float)wValue);
+        CStats::StatTypesFloat[WEAPONTYPE_PISTOL_SKILL + iSkill] = (float)wValue;  // sa-mp writes the stat directly
         return;
     }
     NetPedState *s = GetState(pPed);

@@ -832,7 +832,7 @@ void CNetGame::ShutdownForGameModeRestart()
     ApplyHeldWorldTime();
     // sa-mp's ResetLocalSkills: every weapon skill back to hitman
     for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
-        CStats::SetStatValue((uint16)i, 999.0f);
+        CStats::StatTypesFloat[i] = 999.0f;
     NetRestoreRemovedBuildings();
     NetCameraRestore();
     NetRemoveAllAttachedObjects();
@@ -1117,6 +1117,24 @@ bool NetCheckClientFiles()
     return false;
 }
 
+static bool s_bStatsLocked = false;
+
+bool NetHook_StatsLocked()
+{
+    return s_bStatsLocked;
+}
+
+// sa-mp's CGame::SetMaxStats: the vehicle (4399d0) and weapon (439940) skill cheats, then 55a070 returns at once
+static void NetSetMaxStats()
+{
+    static const uint16 aVehicleStats[] = {160, 223, 229, 230};
+    for (uint16 stat : aVehicleStats)
+        CStats::SetStatValue(stat, 1000.0f);
+    for (uint16 stat = WEAPONTYPE_PISTOL_SKILL; stat <= WEAPONTYPE_SNIPERRIFLE_SKILL; stat++)
+        CStats::SetStatValue(stat, 1000.0f);
+    s_bStatsLocked = true;
+}
+
 void NetGameStartup()
 {
     bNetStartupDone = true;
@@ -1126,6 +1144,7 @@ void NetGameStartup()
         return;
     // the gui must exist before the first rpc lands in the chat window
     NetGuiSetup();
+    NetSetMaxStats();
     pNetGame = new CNetGame(args.szHost, args.iPort, args.szName, args.szPass);
 }
 

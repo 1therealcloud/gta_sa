@@ -8,6 +8,9 @@ class CDirectory;
 class CEntity;
 class CLoadedCarGroup;
 class CPtrList;
+// .img files streamed from; was 8, too few for sa-mp's extra images plus player.img
+#define STREAMING_MAX_IMAGES 16
+
 struct CStreamingFile;
 class CStreamingInfo;
 class CVector;
@@ -301,7 +304,7 @@ private:
     static bool ms_bLoadingBigModel;
     static CDirectory *ms_pExtraObjectsDir;
     static CLinkList<CEntity *> ms_rwObjectInstances;
-    static CStreamingFile ms_files[8];
+    static CStreamingFile ms_files[STREAMING_MAX_IMAGES];
     static bool m_bBoatsNeeded;
 public:
     static int32 ms_numPedsLoaded;

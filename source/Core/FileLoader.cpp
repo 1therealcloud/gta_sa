@@ -3047,10 +3047,8 @@ void CStreaming::LoadCdDirectory()
 
     ms_imageSize = GetGTA3ImgSize();
 
-    // original bug: the name is read before the bound is tested, so with all eight images in use it reads past
-    // ms_files
     i = 0;
-    while (ms_files[i].m_name[0] != '\0' && i < 8)
+    while (i < STREAMING_MAX_IMAGES && ms_files[i].m_name[0] != '\0')
     {
         if (ms_files[i].m_bRegister)
             LoadCdDirectory(ms_files[i].m_name, i);

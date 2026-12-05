@@ -44,9 +44,12 @@ int16 gBoneIndices[CLOTHES_MAX_MODELS][CLOTHES_MAX_BONES];
 static int32 LoadClothesTxd(uint32 key)
 {
     int32 txd = CClothesBuilder::RequestTexture(key);
-    if (txd != -1)
-        CStreaming::LoadAllRequestedModels(true);
-    return txd;
+    if (txd == -1)
+        return -1;
+    // at init the request list is long and one pass can stop before this txd
+    for (int32 i = 0; i < 16 && !CStreaming::HasModelLoaded(txd + RESOURCE_ID_TXD); i++)
+        CStreaming::LoadAllRequestedModels(false);
+    return CStreaming::HasModelLoaded(txd + RESOURCE_ID_TXD) ? txd : -1;
 }
 
 // a copy of the txd's named texture (or its first), the txd then dropped
@@ -434,9 +437,10 @@ void CClothesBuilder::ConstructGeometryArray(RpGeometry **ppGeometry, uint32 *pM
         if (pModelKeys[i] == 0)
             continue;
         RequestGeometry(i + MODEL_CLOTHES01, pModelKeys[i]);
-        CStreaming::LoadAllRequestedModels(true);
+        for (int32 j = 0; j < 16 && !CStreaming::HasModelLoaded(i + MODEL_CLOTHES01); j++)
+            CStreaming::LoadAllRequestedModels(false);
         CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(i + MODEL_CLOTHES01);
-        RpAtomic *pAtomic = GetAtomicWithName(pModelInfo->GetClump(), "normal");
+        RpAtomic *pAtomic = pModelInfo->GetClump() ? GetAtomicWithName(pModelInfo->GetClump(), "normal") : NULL;
         if (pAtomic)
         {
             ppGeometry[i] = RpAtomicGetGeometry(pAtomic);

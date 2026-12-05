@@ -157,7 +157,8 @@ int32 CStreaming::ms_oldSectorY;
 int32 CStreaming::ms_channelError;
 CStreaming::StreamChannel CStreaming::ms_channel[NUM_STREAMING_CHANNELS];
 bool CStreaming::ms_bLoadingBigModel;
-CStreamingFile CStreaming::ms_files[8];
+extern "C" __declspec(dllimport) void __stdcall OutputDebugStringA(const char *);
+CStreamingFile CStreaming::ms_files[STREAMING_MAX_IMAGES];
 CDirectory *CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity *> CStreaming::ms_rwObjectInstances;
 static RwStream gStreamingStream;
@@ -260,7 +261,7 @@ bool CStreaming::IsInitialised()
 
 void CStreaming::InitImageList()
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
         ms_files[i].m_name[0] = '\0';
         ms_files[i].m_lsn = 0;
@@ -274,7 +275,13 @@ void CStreaming::InitImageList()
 // and [edx + eax] here. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
 {
-    for (int32 i = 0; i < 8; i++)
+    // sa-mp's default.dat lists gta3.img again
+    for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
+    {
+        if (!_stricmp(ms_files[i].m_name, pImageName))
+            return i;
+    }
+    for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
         if (ms_files[i].m_name[0] == '\0')
         {
@@ -284,6 +291,9 @@ int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
             return i;
         }
     }
+    char szMsg[128];
+    sprintf_s(szMsg, "streaming: no image slot left for %s\n", pImageName);
+    OutputDebugStringA(szMsg);
     return 0;
 }
 

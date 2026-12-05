@@ -22,6 +22,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PedType.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/Automobile.h"
@@ -694,9 +695,6 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
     CPlayerPed *pPed = GetPed();
     if (!pVehicle || !pPed)
         return;
-    if ((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() > UNOCCUPIED_SYNC_RANGE)
-        return;
-
     UNOCCUPIED_SYNC_DATA unSync;
     memset(&unSync, 0, sizeof(unSync));
     CMatrix &mat = pVehicle->GetMatrix();
@@ -713,6 +711,55 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
     bs.Write((BYTE)ID_NET_UNOCCUPIED_SYNC);
     bs.Write((char *)&unSync, sizeof(unSync));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+}
+
+// sa-mp: a passenger syncs the vehicle it sits in, otherwise the closest player within 90 does
+bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
+{
+    CPlayerPed *pPed = GetPed();
+    if (!pVehicle || !pPed || NetIsTrainModel(pVehicle->GetModelIndex()))
+        return false;
+    float fLocalDist = (pVehicle->GetPosition() - pPed->GetPosition()).Magnitude();
+    CVector vecSpeed = pVehicle->GetMoveSpeed();
+    bool bStill = vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f;
+    if ((pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bInVehicle) || fLocalDist > UNOCCUPIED_SYNC_RANGE ||
+        bStill || pVehicle->m_pTowingVehicle)
+        return false;
+    // the first local player passenger
+    for (int i = 0; i < 8; i++)
+    {
+        CPed *pPassenger = pVehicle->pPassengers[i];
+        if (pPassenger && pPassenger->GetPedType() == PEDTYPE_PLAYER1)
+        {
+            if (pPassenger != pPed)
+                return false;
+            SendUnoccupiedData(wVehicleID, (BYTE)(i + 1));
+            return true;
+        }
+    }
+    CPlayerPool *pPool = pNetGame->GetPlayerPool();
+    WORD wLocal = pPool->GetLocalPlayerID();
+    WORD wClosest = wLocal;
+    float fBest = fLocalDist;
+    for (WORD i = 0; i < MAX_PLAYERS; i++)
+    {
+        if (i == wLocal || !pPool->GetSlotState(i))
+            continue;
+        CRemotePlayer *pRemote = pPool->GetAt(i);
+        CPlayerPed *pRemotePed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        if (!pRemotePed)
+            continue;
+        float fDist = (pVehicle->GetPosition() - pRemotePed->GetPosition()).Magnitude();
+        if (fDist < fBest)
+        {
+            fBest = fDist;
+            wClosest = i;
+        }
+    }
+    if (wClosest != wLocal)
+        return false;
+    SendUnoccupiedData(wVehicleID, 0);
+    return true;
 }
 
 void CLocalPlayer::SendSpectatorData()

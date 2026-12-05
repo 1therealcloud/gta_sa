@@ -97,6 +97,7 @@ public:
     void ApplySpecialAction(BYTE byteSpecialAction);
     BYTE GetSpecialAction();
     void ProcessSpecialActions();
+    bool ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle);
     DWORD m_dwAnimation = 0;
     bool m_bAnimationSent = false;
     WORD GetAimedPlayer() { return m_wAimedPlayer; }

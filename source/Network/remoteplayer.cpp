@@ -639,8 +639,36 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA *pData)
 
 void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
 {
-    // todo: unoccupied vehicle ownership and correction (teleport > 6)
-    (void)pData;
+    WORD wID = pData->VehicleID;
+    if (!wID || wID == 0xffff || !pNetGame)
+        return;
+    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
+    if (!pVehicle || pVehicle->pDriver || pVehicle->m_pTowingVehicle)
+        return;
+    CVector vecCur = pVehicle->GetPosition();
+    CVector vecDelta = pData->vecPos - vecCur;
+    if (fabsf(vecDelta.x) <= 0.1f && fabsf(vecDelta.y) <= 0.1f && fabsf(vecDelta.z) <= 0.1f)
+        return;
+    CMatrix &mat = pVehicle->GetMatrix();
+    mat.GetRight() = pData->vecRoll;
+    mat.GetForward() = pData->vecDirection;
+    *(CVector *)&mat.xz = CrossProduct(pData->vecRoll, pData->vecDirection);
+    pVehicle->SetTurnSpeed(pData->vecTurnSpeed.x, pData->vecTurnSpeed.y, pData->vecTurnSpeed.z);
+    // teleport past 6 (z 3), else 6% speed correction
+    if (fabsf(vecDelta.x) > 6.0f || fabsf(vecDelta.y) > 6.0f || fabsf(vecDelta.z) > 3.0f)
+    {
+        pVehicle->SetPosition(pData->vecPos);
+        pVehicle->SetMoveSpeed(pData->vecMoveSpeed);
+        return;
+    }
+    CVector vecSpeed = pData->vecMoveSpeed;
+    if (fabsf(vecDelta.x) > 0.05f)
+        vecSpeed.x += vecDelta.x * 0.06f;
+    if (fabsf(vecDelta.y) > 0.05f)
+        vecSpeed.y += vecDelta.y * 0.06f;
+    if (fabsf(vecDelta.z) > 0.05f)
+        vecSpeed.z += vecDelta.z * 0.06f;
+    pVehicle->SetMoveSpeed(vecSpeed);
 }
 
 void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA *pData)

@@ -75,7 +75,6 @@ void NetProcessCamera();
 // InitGame's per-model vehicle counts (400..611)
 void NetSetRequiredVehicleModels(const BYTE byteCounts[212]);
 
-// RemoveBuildingForPlayer: hidden until the next gmx or disconnect
+// RemoveBuildingForPlayer: out of the world until the next gmx or disconnect
 void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius);
-void NetProcessRemovedBuildings();
 void NetRestoreRemovedBuildings();

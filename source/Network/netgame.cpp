@@ -315,7 +315,6 @@ void CNetGame::ProcessGameStuff()
         m_pObjectPool->Process();
 
     NetCheckpointsProcess();
-    NetProcessRemovedBuildings();
     NetProcessCamera();
     NetProcessAttachedObjects();
     NetAudioStreamProcess();

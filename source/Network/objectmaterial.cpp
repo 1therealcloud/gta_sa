@@ -57,15 +57,16 @@ static void UpdateRegistration(NetObject *pNet)
 }
 
 // sa-mp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10)
-static void GetMaterialSize(BYTE byteSize, int *w, int *h)
+static bool GetMaterialSize(BYTE byteSize, int *w, int *h)
 {
     static const int sizes[14][2] = {{32, 32},   {64, 32},   {64, 64},   {128, 32},  {128, 64},  {128, 128}, {256, 32},
                                      {256, 64},  {256, 128}, {256, 256}, {512, 64},  {512, 128}, {512, 256}, {512, 512}};
     int i = byteSize / 10 - 1;
-    if (i < 0 || i >= 14)
-        i = 7;  // sa-mp's default, 256x128
+    if (byteSize % 10 || i < 0 || i >= 14)
+        return false;
     *w = sizes[i][0];
     *h = sizes[i][1];
+    return true;
 }
 
 // windows font faces onto the game's four fonts
@@ -164,7 +165,9 @@ static void LoadTexture(NetObjectMaterial *pMat)
 static void CreateTextTexture(NetObjectMaterial *pMat)
 {
     int w, h;
-    GetMaterialSize(pMat->byteMaterialSize, &w, &h);
+    // an unknown size gets no text texture, as sa-mp's ConstructMaterialText
+    if (!GetMaterialSize(pMat->byteMaterialSize, &w, &h))
+        return;
     RwRaster *pRaster = RwRasterCreate(w, h, 32, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
     if (!pRaster)
         return;
@@ -373,7 +376,7 @@ static RpAtomic *SwapAtomicMaterials(RpAtomic *pAtomic, void *data)
     {
         SavedGeometry saved = {pGeometry, RpGeometryGetFlags(pGeometry)};
         s_savedGeometries.push_back(saved);
-        RpGeometrySetFlags(pGeometry, saved.flags | rpGEOMETRYMODULATEMATERIALCOLOR);
+        RpGeometrySetFlags(pGeometry, (saved.flags | rpGEOMETRYMODULATEMATERIALCOLOR) & ~rpGEOMETRYPRELIT);
     }
     return pAtomic;
 }

@@ -101,7 +101,7 @@ class CWorldPeds { public: };
 #define LOAD_FADE_IN_TIME 3.0f
 #define FADE_RECT_MARGIN 5
 // Idle: the least time (ms) between two frames
-#define MIN_FRAME_TIME 14
+#define MIN_FRAME_TIME 2 // sa-mp: 14 -> 2 (0x53e94c)
 
 // nothing reads it
 uint8 MainUnusedBss[16];

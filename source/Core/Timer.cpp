@@ -186,7 +186,8 @@ uint32 CTimer::GetCyclesPerFrame()
 
 uint32 CTimer::GetCurrentTimeInCycles()
 {
-    return (uint32)(timerDef.GetTime() - oldTimerValue);
+    // timerDef.GetTime is always the millisecond timer, and isn't set yet for the first calls
+    return (uint32)(GetMillisecondTime() - oldTimerValue);
 }
 
 void CTimer::Stop()

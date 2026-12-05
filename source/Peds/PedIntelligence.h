@@ -478,9 +478,6 @@ public:
     // the vector constructor
     ~CDecisionMaker() {}
     CDecisionMaker &operator=(const CDecisionMaker &src);
-    // empty: libGTASA's DWARF has it at PedIntelligence.h:1032-1035, a declaration, braces and a blank. Its copy is
-    // PedIntelligence.obj's (5fec80)
-    void ClearDecisions() {}
     void AddDecision(const int index, const CDecision &decision);
     void FlushDecision(const int index);
     void AddEventResponse(const int index, const int iTaskType, float *pProbs, int *pBools);

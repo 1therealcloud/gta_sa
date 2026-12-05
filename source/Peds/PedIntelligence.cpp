@@ -2101,9 +2101,6 @@ int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, cons
 // PC's tests the file for being positive, and returns early when it isn't
 bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker)
 {
-    // FAKEMATCH (#4255): no source says which code called ClearDecisions. PC has its copy (5fec80) at its place
-    // among PedIntelligence.obj's, so this unit referred to it; an empty inline's call leaves no code
-    decisionMaker.ClearDecisions();
     char line[512];
 
     CFileMgr::SetDir("data\\decision\\allowed\\");

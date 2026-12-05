@@ -400,8 +400,6 @@ public:
     void SetJump();
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
     virtual void SetMoveAnim();  // vtable 23
-    virtual bool Save() { return false; }  // vtable 24; savegames removed
-    virtual bool Load() { return false; }  // vtable 25; savegames removed
     void SetRadioStation();
     void SetCharCreatedBy(const UInt8 a);
     Bool8 GetPedTalking();

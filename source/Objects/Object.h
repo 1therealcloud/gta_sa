@@ -116,8 +116,6 @@ public:
         OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD,
         OBJECT_RUNNING_SCRIPT_BRAIN,
     };
-    bool Save();
-    bool Load();
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
     UInt8 ObjectMessage;  // 0x13d

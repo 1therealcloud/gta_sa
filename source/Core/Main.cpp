@@ -118,26 +118,8 @@ CRGBA gColourTop;
 CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
-// real name unknown: two bytes of 1 nothing reads, with no Android or libGTASA counterpart; named from their place,
-// first in Main.cpp's .data, ahead of NewTileRendererCB's statics (was 8cd4d0). They follow LoadMonitor.cpp's copy of
-// the movie tool's table, so they're Main.cpp's or LoadMonitor.cpp's; nothing says which
-uint8 MainUnusedData[2] = {1, 1};
-
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha);
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
-// EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
-// invented names:
-// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
-// put them here. The first, 53d480, is Draw.h's CDraw::InitialiseFog (called from somewhere in Main.cpp)
-void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
-{
-}
-
-void EmptyMainFunction3() // real name unknown: an empty function nothing calls (was sub_53D5E0)
-{
-}
 
 void IdleThread(void *pData)
 {
@@ -782,10 +764,6 @@ void InitialiseGame()
     char *MultiPlayerMapDatFiles[8];
 
     version_number = 78;
-
-    // Main.obj's copy of InitialiseFog (53d480) shows some code in Main.cpp called it, but an empty inline's call
-    // leaves no bytes, so nothing shows where: this call may not be the original's, only one that gives its copy
-    CDraw::InitialiseFog();
 
     CGame::Initialise("DATA\\GTA.DAT");
 

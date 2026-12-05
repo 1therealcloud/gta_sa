@@ -177,13 +177,6 @@ static void SetPlayerControllable(bool bControllable)
     CWorld::Players[0].MakePlayerSafe(!bControllable, 10.0f);
 }
 
-static void DisplayHud(bool bShow)
-{
-    // sa-mp's CGame::EnableHUD: 0xba6769 and the radar flag 0xbaa3fb
-    CScriptState::bDisplayHud = bShow;
-    CHud::bScriptDontDisplayRadar = !bShow;
-}
-
 // sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209
 static int CountUsedPlayerSlots()
 {
@@ -1179,7 +1172,6 @@ bool CLocalPlayer::Spawn()
 
     CloseClassSelection();
     TheCamera.RestoreWithJumpCut();
-    DisplayHud(true);
     SetPlayerControllable(true);
     if (!m_bFirstSpawn)
         pPed->SetInitialState();
@@ -1303,7 +1295,6 @@ void CLocalPlayer::ProcessClassSelection()
 {
     if (!GuiIsMenuVisible())
     {
-        DisplayHud(false);
         GuiSetCursorMode(2, FALSE);
     }
     if (pDialog && pDialog->IsActive())
@@ -1468,7 +1459,6 @@ void CLocalPlayer::ProcessSpectating()
         }
     }
 
-    DisplayHud(false);
     if (!pPed)
         return;
     pPed->m_nHealth = 100.0f;

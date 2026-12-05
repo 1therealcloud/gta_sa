@@ -765,7 +765,6 @@ void CNetGame::SpawnScreen()
     TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
     TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
     CWeather::ForceWeatherNow(1);
-    CScriptState::bDisplayHud = false;
 }
 
 void CNetGame::ShutdownForGameModeRestart()

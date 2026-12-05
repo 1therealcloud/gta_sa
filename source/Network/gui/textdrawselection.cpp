@@ -94,7 +94,5 @@ void CTextDrawSelection::Process()
     if (!m_bEnabled)
         return;
     GuiSetCursorMode(2, FALSE);
-    CScriptState::bDisplayHud = false;
-    CHud::bScriptDontDisplayRadar = true;
     UpdateHovered();
 }

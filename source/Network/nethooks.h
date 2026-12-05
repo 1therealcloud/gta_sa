@@ -54,6 +54,8 @@ void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fD
 // NetHook_HudScaleFixEnd must be called (cmdprocs.cpp)
 bool NetHook_HudScaleFixBegin(bool bCrossHair);
 void NetHook_HudScaleFixEnd();
+// FrontEnd/hud.cpp CHud::Draw: the hud and the radar are off while sa-mp's EnableHUD(FALSE) state holds (gui.cpp)
+bool NetHook_HudHidden();
 // Core/Renderer.cpp CObject::SetupLighting: false when /togobjlight turned script object lighting off (cmdprocs.cpp)
 bool NetHook_ObjectLighting(CObject *pObject);
 

@@ -505,7 +505,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
             case ZONE_OFF:
-                if ((!CScriptState::bPlayerIsOffTheMap && CScriptState::bDisplayHud) ||
+                if ((!CScriptState::bPlayerIsOffTheMap && CScriptState::bDisplayHud && !NetHook_HudHidden()) ||
                     CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
                 {
                     m_ZoneState = ZONE_FADEIN;
@@ -736,7 +736,7 @@ void CHud::DrawVehicleName()
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, VehicleNameTextAlpha));
                 CFont::SetDropColor(CRGBA(0, 0, 0, VehicleNameTextAlpha));
 
-                if (CScriptState::bDisplayHud)
+                if (CScriptState::bDisplayHud && !NetHook_HudHidden())
                     CFont::PrintString(RsGlobal.screenWidth - HUD_SCALE_X(32.0f), RsGlobal.screenHeight - HUD_SCALE_Y(104.0f),
                                        m_pVehicleNameToPrint);
 
@@ -1009,7 +1009,7 @@ void CHud::Draw()
         if (bScaleFix)
             NetHook_HudScaleFixEnd();
 
-        if (FrontEndMenuManager.m_PrefsDisplayHud && CScriptState::bDisplayHud)
+        if (FrontEndMenuManager.m_PrefsDisplayHud && CScriptState::bDisplayHud && !NetHook_HudHidden())
         {
             DrawPlayerInfo();
             DrawWanted();
@@ -1019,7 +1019,7 @@ void CHud::Draw()
             DrawVehicleName();
     }
 
-    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn)
+    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !NetHook_HudHidden())
     {
         // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
         bool bScaleFix = NetHook_HudScaleFixBegin(false);

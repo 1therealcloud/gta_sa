@@ -31,6 +31,7 @@
 #include "../Text/messages.h"
 #include "../Renderer/Streaming.h"
 #include "../Scripts/ScriptState.h"
+#include "../Control/shopping.h"
 
 #include <string.h>
 
@@ -320,7 +321,20 @@ static void ScrSetPlayerFightingStyle(RPCParameters *rpcParams)
     BYTE byteStyle;
     bsData.Read(wPlayerID);
     bsData.Read(byteStyle);
-    // todo: CPed has no fighting style member yet
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    // as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR(style, 6); sa-mp styles are the melee combo ids
+    // 4 normal .. 7 kneehead, 15 grabkick, 16 elbow; anything else would index past the combo table
+    bool bValid = (byteStyle >= 4 && byteStyle <= 7) || byteStyle == 15 || byteStyle == 16;
+    if (pPed && bValid)
+    {
+        pPed->m_nExtraMeleeCombo = byteStyle;
+        pPed->m_nExtraMeleeComboFlags = 6;
+    }
 }
 
 static void ScrSetPlayerTeam(RPCParameters *rpcParams)
@@ -468,7 +482,10 @@ static void ScrSetPlayerShopName(RPCParameters *rpcParams)
     char szShop[33];
     bsData.Read(szShop, 32);
     szShop[32] = 0;
-    // todo: shop name (CShopping / entry exit shop load)
+    // sa-mp loads the shop section (names over 8 chars are skipped like sa-mp does)
+    if (szShop[0] && strlen(szShop) <= 8)
+        CShopping::LoadShop(szShop);
+    // todo: sa-mp also points the ped's last entry exit at the name so shop scripts see it
 }
 
 static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)

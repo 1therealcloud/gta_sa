@@ -178,8 +178,9 @@ static void SetPlayerControllable(bool bControllable)
 
 static void DisplayHud(bool bShow)
 {
-    // opcode 0826
+    // sa-mp's CGame::EnableHUD: 0xba6769 and the radar flag 0xbaa3fb
     CScriptState::bDisplayHud = bShow;
+    CHud::bScriptDontDisplayRadar = !bShow;
 }
 
 // sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209

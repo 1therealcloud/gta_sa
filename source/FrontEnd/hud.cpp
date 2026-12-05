@@ -108,7 +108,6 @@ Int32 CHud::m_WeaponState;
 Int32 CHud::m_ClockState;
 UInt32 CHud::m_LastBreathTime;
 bool8 CHud::bScriptDontDisplayRadar;
-bool8 CHud::bScriptForceDisplayWithCounters;
 bool8 CHud::bScriptDontDisplayVehicleName;
 bool8 CHud::bScriptDontDisplayAreaName;
 float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
@@ -117,10 +116,6 @@ float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
 Int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
-bool8 CounterOnLastFrame[NUM_ONSCREEN_COUNTERS];
-Int16 CounterFlashTimer[NUM_ONSCREEN_COUNTERS];
-bool8 TimerOnLastFrame;
-Int16 TimerFlashTimer;
 
 void CHud::Shutdown()
 {
@@ -161,16 +156,7 @@ void CHud::ReInitialise()
     for (Counter = 0; Counter < NUM_BIG_MESSAGE_ROWS; Counter++)
         BigMessageInUse[Counter] = 0.0f;
 
-    for (Counter = 0; Counter < NUM_ONSCREEN_COUNTERS; Counter++)
-    {
-        CounterOnLastFrame[Counter] = false;
-        CounterFlashTimer[Counter] = 0;
-    }
-    TimerOnLastFrame = false;
-    TimerFlashTimer = 0;
-
     bScriptDontDisplayRadar = false;
-    bScriptForceDisplayWithCounters = false;
     bScriptDontDisplayVehicleName = false;
     bScriptDontDisplayAreaName = false;
     m_ItemToFlash = -1;
@@ -800,138 +786,6 @@ void CHud::DrawVehicleName()
     }
 }
 
-// From the asm (PC only: Android draws its timers with a widget). cl only emits the inline copy of
-// COnscreenCounterEntry::GetColourID (588820) for this function.
-// Three things the code doesn't show at a glance (2026-11-13-0617): the counters' loop index is 16 bits, as the first
-// loop's is (two walking pointers and a count of 4 kept apart from the index, where an int gives scaled indexing and
-// `cmp edi, 4`); the entry has a reference of its own (the order of the two pointers' increments); and each key's text
-// is fetched into a local first, as DrawScriptText does (the original calls CText::Get before any of PrintString's
-// other arguments, where a call in the argument list has part of the x sum worked out ahead of it).
-void CHud::DrawMissionTimers()
-{
-    char string[200];
-
-    if (m_BigMessage[BIG_MESSAGE_5][0] && !bScriptForceDisplayWithCounters)
-        return;
-
-    if (CGarages::MessageIDString[0])
-        return;
-
-    float TimerY = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f), 12), 12);
-    float CounterY =
-        GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f) + SCREEN_SCALE_Y(20.0f), 12), 12);
-
-    if (CWorld::Players[1].pPed)
-    {
-        TimerY += SCREEN_SCALE_Y(72.0f);
-        CounterY += SCREEN_SCALE_Y(72.0f);
-    }
-
-    CFont::SetProportional(true);
-    CFont::SetBackground(false, false);
-    CFont::SetScale(SCREEN_SCALE_X(0.5f), RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT);
-    CFont::SetOrientation(FO_RIGHT);
-    CFont::SetRightJustifyWrap(0.0f);
-    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-    CFont::SetWrapx(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-    CFont::SetEdge(2);
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-
-    if (CWorld::Players[1].pPed && !CUserDisplay::OnscnTimer.TimerEntry[0].Clock)
-        TimerOnLastFrame = false;
-
-    for (UInt16 i = 0; i < NUM_ONSCREEN_COUNTERS; i++)
-    {
-        if (!CUserDisplay::OnscnTimer.CounterEntry[i].Counter)
-            CounterOnLastFrame[i] = false;
-    }
-
-    if (CUserDisplay::OnscnTimer.ClockOrCountersToDisplay == true)
-    {
-        if (CUserDisplay::OnscnTimer.TimerEntry[0].Clock == true)
-        {
-            if (!TimerOnLastFrame)
-                TimerFlashTimer = 1;
-
-            TimerOnLastFrame = true;
-
-            if (TimerFlashTimer != 0)
-            {
-                if (++TimerFlashTimer > 50)
-                    TimerFlashTimer = 0;
-            }
-
-            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
-
-            if (CTimer::m_FrameCounter & 4 || TimerFlashTimer == 0)
-            {
-                AsciiToGxtChar(CUserDisplay::OnscnTimer.TimerEntry[0].ClockString, string);
-                CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), TimerY, string);
-
-                if (CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey[0])
-                {
-                    char *pString = TheText.Get(CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey);
-                    CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f) - SCREEN_SCALE_X(90.0f), TimerY, pString);
-                }
-            }
-        }
-        else
-        {
-            CounterY = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f), 12), 12);
-
-            if (CWorld::Players[1].pPed)
-                CounterY += SCREEN_SCALE_Y(72.0f);
-        }
-
-        for (UInt16 i = 0; i < NUM_ONSCREEN_COUNTERS; i++)
-        {
-            COnscreenCounterEntry &entry = CUserDisplay::OnscnTimer.CounterEntry[i];
-            if (entry.Counter == true)
-            {
-                if (!CounterOnLastFrame[i] && entry.bFlashWhenFirstDisplayed == true)
-                    CounterFlashTimer[i] = 1;
-
-                CounterOnLastFrame[i] = true;
-
-                if (CounterFlashTimer[i] != 0)
-                {
-                    if (++CounterFlashTimer[i] > 50)
-                        CounterFlashTimer[i] = 0;
-                }
-
-                if (CTimer::m_FrameCounter & 4 || CounterFlashTimer[i] == 0)
-                {
-                    CFont::SetColor(HudColour.GetRGBA(entry.GetColourID()));
-
-                    float y = CounterY + SCREEN_SCALE_Y(SCREEN_SCALE_Y(20.0f) * i);
-
-                    if (entry.CounterDisplayMethod != COUNTER_DISPLAY_BAR)
-                    {
-                        AsciiToGxtChar(entry.CounterString, string);
-                        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), y, string);
-                    }
-                    else
-                    {
-                        Int16 value = atoi(entry.CounterString);
-
-                        CSprite2d::DrawBarChart(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f) - SCREEN_SCALE_X(61.0f), y + SCREEN_SCALE_Y(6.0f),
-                                                SCREEN_SCALE_X(61.0f), SCREEN_SCALE_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
-                                                HudColour.GetRGBA(entry.GetColourID()),
-                                                CRGBA(0, 0, 0, 0));
-                    }
-
-                    if (entry.CounterTextKey[0])
-                    {
-                        char *pString = TheText.Get(entry.CounterTextKey);
-                        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f) - SCREEN_SCALE_X(90.0f), y, pString);
-                    }
-                }
-            }
-        }
-    }
-}
-
-
 void CHud::DrawScriptText(Bool8 bBeforeFade)
 {
     char TempString[400];
@@ -1207,8 +1061,6 @@ void CHud::Draw()
 
         if (!bScriptDontDisplayVehicleName)
             DrawVehicleName();
-
-        DrawMissionTimers();
     }
 
     if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn)

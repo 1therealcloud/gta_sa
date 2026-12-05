@@ -5,7 +5,6 @@
 // sorted by path, so its order says nothing of the original's
 #include "../Core/player.h"
 #include "carctrl.h"
-#include "record.h"
 #include "trafficlights.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -496,9 +495,6 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
     float Distance, Vel;
     float dX1, dY1, dX2, dY2, Length1, Length2;
     float DeltaX, DeltaY, Length;
-
-    if (pVehicle->AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[pVehicle->AutoPilot.RecordingNumber])
-        return;
 
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
         return;

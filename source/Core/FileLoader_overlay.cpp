@@ -20,7 +20,6 @@
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
-#include "../Control/record.h"
 #include "../Scripts/ScriptState.h"
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
@@ -2146,10 +2145,6 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
             else if (!strnicmp(pDot + 1, "IFP", 3))
             {
                 index = CAnimManager::RegisterAnimBlock(info.name) + RESOURCE_ID_IFP;
-            }
-            else if (!strnicmp(pDot + 1, "RRR", 3))
-            {
-                index = CVehicleRecording::RegisterRecordingFile(info.name) + RESOURCE_ID_RRR;
             }
             else
             {

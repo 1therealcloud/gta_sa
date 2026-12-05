@@ -32,7 +32,6 @@
 #include "../Control/carctrl.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
-#include "../Control/record.h"
 #include "../Effects/fx.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
@@ -1769,7 +1768,6 @@ void CWorld::Process()
 
     g_LoadMonitor.EndTimer(eCollision);
 
-    CVehicleRecording::SaveOrRetrieveDataForThisFrame();
 
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 

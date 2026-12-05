@@ -44,7 +44,6 @@
 #include "../FrontEnd/hud.h"
 #include "../Text/messages.h"
 #include "../Renderer/fluff.h"
-#include "../Control/onsctime.h"
 #include "../Control/pickups.h"
 #include "../Peds/PopCycle.h"
 #include "../Renderer/PostEffects.h"
@@ -54,7 +53,6 @@
 #include "../Renderer/skidmarks.h"
 #include "../Scripts/ScriptState.h"
 #include "user.h"
-#include "../Control/record.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Renderer/watercannon.h"
 #include "../Vehicles/WaterLevel.h"
@@ -487,7 +485,6 @@ gColourBottom.alpha = 255;
     CWaterCannons::Render();
     CSpecialFX::Render();
     CRopes::Render();
-    CVehicleRecording::Render();
 
     if (CHeli::GetNumberOfHeliSearchLights() || CScriptState::GetNumberOfSearchLights())
     {
@@ -678,7 +675,6 @@ void RenderEffects()
         FindPlayerPed()->DrawTriangleForMouseRecruitPed();
 
     CSpecialFX::Render();
-    CVehicleRecording::Render();
 
     CPointLights::RenderFogEffect();
 
@@ -757,7 +753,6 @@ void Render2dStuff()
     CHud::Draw();
 
     CSpecialFX::Render2DFXs();
-    CUserDisplay::OnscnTimer.ProcessForDisplay();
     CMessages::Display(true);
     CDarkel::DrawMessages();
     CGarages::PrintMessages();

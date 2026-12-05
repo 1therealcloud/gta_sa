@@ -14,7 +14,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
 
-#include "../Control/record.h"
 
 #include "../Collision/Collision.h"
 
@@ -576,11 +575,6 @@ bool CTrailer::BreakTowLink()
 void CTrailer::ScanForTowLink()
 {
     if (m_pTowingVehicle)
-    {
-        return;
-    }
-
-    if (CVehicleRecording::IsPlaybackGoingOnForCar(this))
     {
         return;
     }

@@ -9,7 +9,6 @@
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
-#include "../Control/record.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -220,10 +219,6 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
     AutoPilot.SlowingDownForCar = false;
     AutoPilot.SlowingDownForPed = false;
 
-    if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
-    {
-        return false;
-    }
 
     m_vecCOM = pHandling->CentreOfMass;
 

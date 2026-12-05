@@ -366,9 +366,6 @@
     <ClCompile Include="Control\garages.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\onsctime.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\pathfind.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -376,9 +373,6 @@
       <Filter>Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\pickups.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\record.cpp">
       <Filter>Control</Filter>
     </ClCompile>
       <Filter>Control</Filter>
@@ -1574,9 +1568,6 @@
     <ClInclude Include="Control\garages.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\onsctime.h">
-      <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\pathfind.h">
       <Filter>Control</Filter>
     </ClInclude>
@@ -1584,9 +1575,6 @@
       <Filter>Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\pickups.h">
-      <Filter>Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\record.h">
       <Filter>Control</Filter>
     </ClInclude>
       <Filter>Control</Filter>

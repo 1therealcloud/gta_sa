@@ -19,7 +19,6 @@
 #include "Timer.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/record.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
 #include "../Objects/BreakObject.h"
@@ -344,7 +343,6 @@ bool CGame::Init1(const char *pDatFile)
     CMessages::Init();
 
     CMessages::ClearAllMessagesDisplayedByGame(false);
-    CVehicleRecording::Init();
 
     CRestart::Initialise();
 
@@ -383,7 +381,6 @@ bool CGame::InitialiseCoreDataAfterRW()
     CPedStats::Initialise();
     CTimeCycle::Initialise(false);
     CPopCycle::Initialise();
-    CVehicleRecording::InitAtStartOfGame();
 
     if (!AudioEngine.Initialise())
         return false;

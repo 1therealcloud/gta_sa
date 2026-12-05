@@ -48,7 +48,6 @@
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
-#include "../Control/record.h"
 #include "../Control/restart.h"
 #include "../Scripts/ScriptState.h"
 #include "../Scripts/World.h"
@@ -517,7 +516,6 @@ bool CGame::Shutdown()
 
 
     CRopes::Shutdown();
-    CVehicleRecording::ShutDown();
 
 
 

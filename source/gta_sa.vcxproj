@@ -194,11 +194,9 @@
     <ClCompile Include="Control\entryexits.cpp" />
     <ClCompile Include="Control\gamelogic.cpp" />
     <ClCompile Include="Control\garages.cpp" />
-    <ClCompile Include="Control\onsctime.cpp" />
     <ClCompile Include="Control\pathfind.cpp" />
     <ClCompile Include="Control\pedpath.cpp" />
     <ClCompile Include="Control\pickups.cpp" />
-    <ClCompile Include="Control\record.cpp" />
     <ClCompile Include="Control\restart.cpp" />
     <ClCompile Include="Control\Route.cpp" />
     <ClCompile Include="Control\shopping.cpp" />
@@ -606,11 +604,9 @@
     <ClInclude Include="Control\entryexits.h" />
     <ClInclude Include="Control\gamelogic.h" />
     <ClInclude Include="Control\garages.h" />
-    <ClInclude Include="Control\onsctime.h" />
     <ClInclude Include="Control\pathfind.h" />
     <ClInclude Include="Control\pedpath.h" />
     <ClInclude Include="Control\pickups.h" />
-    <ClInclude Include="Control\record.h" />
     <ClInclude Include="Control\restart.h" />
     <ClInclude Include="Control\Route.h" />
     <ClInclude Include="Control\shopping.h" />

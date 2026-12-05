@@ -57,10 +57,6 @@
 // PedIntelligence.h ahead of VehicleModelInfo.h, as the original has its copies (420ff0-4210c0) ahead of
 // CVehicleModelInfo's (421110-421120); Events.h doesn't bring it in (Events.cpp)
 #include "../Peds/PedIntelligence.h"
-// record.h between them: the original's layout places it there, as it has CVehicleStateEachFrame's GetSpeedX/GetSpeedY
-// copies (4210d0, 4210f0) between those two runs, and GetSpeedX's constant (1 / 16383.5f, 858eac) after
-// CEventAcquaintancePedHate's vtable (858e68) in .rdata. Nothing else carctrl.cpp includes brings record.h in
-#include "record.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -3575,9 +3571,6 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
     float SteerAngle = 0.0f, GasPedal = 0.0f, BrakePedal = 0.0f;
     bool HandBrake = false;
 
-    if (pVehicle->AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[pVehicle->AutoPilot.RecordingNumber])
-        return;
-
     SwitchBetweenPhysicsAndGhost(pVehicle);
     pVehicle->AutoPilot.pObstructingEntity = NULL;
 
@@ -5280,120 +5273,10 @@ void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link
 void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                           float *pBrakePedal, bool *pHandBrake)
 {
-    Int32 Recording = pVehicle->AutoPilot.RecordingNumber;
-    if (Recording < 0)
-    {
-        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
-        *pHandBrake = false;
-        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
-        return;
-    }
-
-    if (CVehicleRecording::pPlaybackBuffer[Recording] == NULL)
-    {
-        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
-        *pHandBrake = false;
-        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
-        return;
-    }
-
-    if (CVehicleRecording::bPlaybackPaused[Recording])
-    {
-        *pSteerAngle = *pGasPedal = 0.0f;
-        *pBrakePedal = 0.5f;
-        *pHandBrake = false;
-        return;
-    }
-
-    CVehicleStateEachFrame *pVehState =
-        (CVehicleStateEachFrame *)&CVehicleRecording::pPlaybackBuffer[Recording]
-                                                                     [CVehicleRecording::PlaybackIndex[Recording]];
-    float Dist =
-        (pVehicle->GetPosition() - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
-    float NextDist =
-        (pVehicle->GetPosition() - CVector((pVehState + 1)->CoorsX, (pVehState + 1)->CoorsY, (pVehState + 1)->CoorsZ))
-            .Magnitude();
-    // move on through the recording past the frames within 10 m and those the next frame is closer than; the end of
-    // the recording stops the car
-    while (Dist < 10.0f || NextDist < Dist)
-    {
-        CVehicleRecording::PlaybackIndex[Recording] += sizeof(CVehicleStateEachFrame);
-        if (CVehicleRecording::PlaybackIndex[Recording] >=
-            CVehicleRecording::PlaybackBufferSize[Recording] - sizeof(CVehicleStateEachFrame))
-        {
-            CVehicleRecording::StopPlaybackWithIndex(Recording);
-            pVehicle->AutoPilot.RecordingNumber = -1;
-            *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
-            *pHandBrake = false;
-            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
-            return;
-        }
-        // original bug: this pVehState hides the one above, which keeps the frame the car started at: the steering and
-        // speed below follow that frame, not the one the loop moved on to
-        CVehicleStateEachFrame *pVehState =
-            (CVehicleStateEachFrame *)&CVehicleRecording::pPlaybackBuffer[Recording]
-                                                                         [CVehicleRecording::PlaybackIndex[Recording]];
-        Dist = (pVehicle->GetPosition() - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
-        NextDist = (pVehicle->GetPosition() -
-                    CVector((pVehState + 1)->CoorsX, (pVehState + 1)->CoorsY, (pVehState + 1)->CoorsZ))
-                       .Magnitude();
-    }
-
-    float CarOrientation =
-        CGeneral::GetATanOfXY(pVehicle->GetMatrix().GetForward().x, pVehicle->GetMatrix().GetForward().y);
-    float TargetOrientation = CGeneral::GetATanOfXY(pVehState->CoorsX - pVehicle->GetPosition().x,
-                                                    pVehState->CoorsY - pVehicle->GetPosition().y);
-
-    TargetOrientation = FindAngleToWeaveThroughTraffic(pVehicle, NULL, TargetOrientation, CarOrientation, 2.0f);
-    float AngleDiff = TargetOrientation - CarOrientation;
-
-    while (AngleDiff < -PI)
-        AngleDiff += TWOPI;
-    while (AngleDiff > PI)
-        AngleDiff -= TWOPI;
-
-    float MaxSteerAngle = FindMaxSteerAngle(pVehicle);
-    if (AngleDiff < -MaxSteerAngle)
-        AngleDiff = -MaxSteerAngle;
-    if (AngleDiff > MaxSteerAngle)
-        AngleDiff = MaxSteerAngle;
-
-    float RecordingSpeed =
-        CARCTRL_SPEED_SCALE * CVehicleRecording::PlaybackSpeed[Recording] *
-        CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY());
-
-    if (CVehicleRecording::PlaybackIndex[Recording] <= RECORDING_START_FRAMES * sizeof(CVehicleStateEachFrame))
-    {
-        RecordingSpeed = MAX(RecordingSpeed, RECORDING_START_MIN_SPEED);
-    }
-
-    float Speed = CMaths::Sqrt(pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
-                               pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y) *
-                  CARCTRL_SPEED_SCALE;
-
-    float SpeedDiff = RecordingSpeed - Speed;
-
-    *pBrakePedal = 0.0f;
-
-    if (SpeedDiff > 0.0f)
-    {
-        if (Speed < 2.0f)
-        {
-            *pGasPedal = MIN(1.0f, SpeedDiff * 0.25f);
-        }
-        else
-        {
-            *pGasPedal = MIN(1.0f, SpeedDiff * 0.125f);
-        }
-    }
-    else
-    {
-        *pGasPedal = 0.0f;
-        *pBrakePedal = MIN(0.5f, SpeedDiff / -20.0f);
-    }
-
-    *pSteerAngle = AngleDiff;
+    // no vehicle recordings in multiplayer
+    *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
     *pHandBrake = false;
+    pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
 }
 
 // Unlike Android's: the BMX's vehicle type is tested before the speed difference

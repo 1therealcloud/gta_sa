@@ -128,7 +128,6 @@ public:
     static void DrawCrossHairs();
     static void DrawAreaName();
     static void DrawVehicleName();
-    static void DrawMissionTimers();
     static void DrawRadar();
     static void DrawScriptText(Bool8 bBeforeFade);
     static void DrawSubtitles();
@@ -177,7 +176,6 @@ public:
     static UInt32 m_LastBreathTime;
     static CSprite2d Sprites[HUD_END];
     static bool8 bScriptDontDisplayRadar;
-    static bool8 bScriptForceDisplayWithCounters;
     static bool8 bScriptDontDisplayVehicleName;
     static bool8 bScriptDontDisplayAreaName;
 

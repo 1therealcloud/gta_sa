@@ -19,7 +19,6 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/record.h"
 #include "../Control/carai.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -3655,9 +3654,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
     AutoPilot.SlowingDownForCar = false;
     AutoPilot.SlowingDownForPed = false;
-
-    if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
-        return false;
 
     if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
     {

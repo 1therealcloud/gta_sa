@@ -6,7 +6,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/record.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Fire.h"
@@ -691,8 +690,6 @@ void CScriptState::CleanUpThisVehicle(CVehicle *pVehicle)
             pVehicle->m_nPhysicalFlags.bInfiniteMass = FALSE;
             pVehicle->m_nPhysicalFlags.bCoorsFrozenByScript = FALSE;
             CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-
-            CVehicleRecording::StopPlaybackRecordedCar(pVehicle);
 
             pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
         }

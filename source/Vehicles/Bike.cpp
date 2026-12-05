@@ -17,7 +17,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
-#include "../Control/record.h"
 #include "../Event/EventGroup.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxManager.h"
@@ -1958,12 +1957,6 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
     AutoPilot.SlowingDownForCar = false;
     AutoPilot.SlowingDownForPed = false;
 
-    if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
-    {
-        nProcContFlags += 2;
-        return false;
-    }
-
     switch (GetStatus())
     {
     case STATUS_PLAYER:
@@ -2712,8 +2705,7 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
     fBikeSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
 
-    if (AutoPilot.RecordingNumber < 0 || CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
-        SetSteerAngle(fBikeSteerSquared * DEGTORAD(pHandling->fSteeringLock));
+    SetSteerAngle(fBikeSteerSquared * DEGTORAD(pHandling->fSteeringLock));
 
     if (m_nVehicleFlags.bComedyControls)
     {

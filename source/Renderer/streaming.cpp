@@ -90,7 +90,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Control/pathfind.h"
-#include "../Control/record.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
 #include "../Core/Directory.h"
@@ -1073,10 +1072,6 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         }
         CAnimManager::LoadAnimFile(pStream, true, NULL);
         CAnimManager::CreateAnimAssocGroups();
-    }
-    else if (index >= RESOURCE_ID_RRR && index < RESOURCE_ID_SCM)
-    {
-        CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size * CDSTREAM_SECTOR_SIZE);
     }
 
     RwStreamClose(pStream, &memInfo);

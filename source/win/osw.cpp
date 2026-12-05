@@ -1839,6 +1839,14 @@ RwBool psSelectDevice()
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
 
+        // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again
+        if (!multiMonitor && GcurSelVM >= 0 &&
+            (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
+        {
+            FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
+            FrontEndMenuManager.SaveSettings();
+        }
+
         RwEngineGetVideoModeInfo(&vm, GcurSelVM);
     }
 #endif

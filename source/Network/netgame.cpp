@@ -205,7 +205,7 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
 
     memset(m_iMapIcons, 0, sizeof(m_iMapIcons));
 
-    // todo: sa-mp also hides the hud clock here (EnableClock patch)
+    #pragma todo("sa-mp also hides the hud clock here (EnableClock patch)")
     CHud::bScriptDontDisplayAreaName = true;
 
     m_bDisableVehicleCollisions = false;
@@ -316,7 +316,6 @@ void CNetGame::ProcessGameStuff()
         m_pObjectPool->Process();
 
     NetCheckpointsProcess();
-    NetProcessRemovedBuildings();
     NetProcessCamera();
     NetProcessAttachedObjects();
     NetAudioStreamProcess();

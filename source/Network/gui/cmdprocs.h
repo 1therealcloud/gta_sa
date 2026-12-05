@@ -31,5 +31,8 @@ extern BOOL g_bCameraTargetLabels;
 extern BOOL g_bHudScaleFix;
 extern BOOL g_bObjectLighting;
 
+// /dl vehicle info and /ctd camera target labels, drawn with the world space gui
+void ClientDrawDebugLabels();
+
 // registers the commands above, plain text goes to NetSendChat and unknown commands to NetSendCommand
 void SetupCommands();

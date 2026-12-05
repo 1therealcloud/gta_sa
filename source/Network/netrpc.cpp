@@ -82,7 +82,7 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
     // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
-    // todo: lag comp modes 1/2 shot hooks (bullet hit offsets relative to the hit entity, sa-mp's GameRecordBulletHit)
+    // lag comp modes 1/2: bullet offsets in localplayer OnBulletFired, remote shots aimed in StoreBulletSyncData
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));
@@ -378,7 +378,7 @@ static void ClientCheck(RPCParameters *p)
     case 0x45: // samp.dll memory
         if (dwArg > 800000)
             return;
-        // todo: no samp.dll image; hashes our own module instead
+        #pragma todo("no samp.dll image; hashes our own module instead")
         byteResult = ChecksumMemory((BYTE *)GetModuleHandle(NULL) + dwArg, wOffset, wLength);
         SendClientCheckResponse(0x45, dwArg, byteResult);
         break;
@@ -449,7 +449,7 @@ static void EnterVehicle(RPCParameters *p)
     bs.Read(wVehicleID);
     bs.Read(bytePassenger);
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
-    // todo: sa-mp compares against its vehicle marker distance global
+    #pragma todo("sa-mp compares against its vehicle marker distance global")
     if (pRemote && pRemote->GetDistanceFromLocalPlayer() < 200.0f)
         pRemote->EnterVehicle(wVehicleID, bytePassenger != 0);
 }
@@ -987,7 +987,7 @@ static const NetRpcEntry s_RPCs[] = {
     {&RPC_ClientCheck, ClientCheck},
     {&RPC_ScrCreateActor, ScrCreateActor},
     {&RPC_ScrDestroyActor, ScrDestroyActor},
-    // todo: dl custom model rpcs (179 ModelInfo, 180 CustomModelsReset, 183 ModelFile, 185 FinishedDownloading)
+    #pragma todo("dl custom model rpcs (179 ModelInfo, 180 CustomModelsReset, 183 ModelFile, 185 FinishedDownloading)")
 };
 
 void RegisterRPCs(RakClientInterface *pRakClient)

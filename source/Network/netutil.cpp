@@ -25,6 +25,8 @@
 #include "../Core/Dummy.h"
 #include "../Buildings/Building.h"
 #include "../Objects/Object.h"
+#include "../Objects/DummyObject.h"
+#include "nethooks.h"
 
 #include <math.h>
 #include <string.h>
@@ -467,8 +469,11 @@ void NetSetRequiredVehicleModels(const BYTE byteCounts[212])
 }
 
 // ---- RemoveBuildingForPlayer ----
+// matching buildings and dummies (and a lod standing only for them) are taken out of the world and kept in a list
+// until the next gmx or disconnect; ipl entities streamed in later are checked before they are added
 // sa-mp 0.3.7 allows 1000 removals per player
 #define MAX_REMOVED_BUILDINGS 1000
+#define MAX_REMOVED_ENTITIES 8192
 
 struct NetRemovedBuilding
 {
@@ -479,7 +484,8 @@ struct NetRemovedBuilding
 
 static NetRemovedBuilding s_RemovedBuildings[MAX_REMOVED_BUILDINGS];
 static int s_iNumRemovedBuildings = 0;
-static DWORD s_dwLastRemovalScan = 0;
+static CEntity *s_pRemovedEntities[MAX_REMOVED_ENTITIES];
+static int s_iNumRemovedEntities = 0;
 
 static bool RemovalMatches(const NetRemovedBuilding &r, CEntity *pEntity)
 {
@@ -488,36 +494,72 @@ static bool RemovalMatches(const NetRemovedBuilding &r, CEntity *pEntity)
     return (pEntity->GetPosition() - r.vecPos).MagnitudeSqr() <= r.fRadius * r.fRadius;
 }
 
-static void SetEntityRemoved(CEntity *pEntity, bool bRemoved)
+static bool AnyRemovalMatches(CEntity *pEntity)
 {
-    pEntity->m_nFlags.bIsVisible = !bRemoved;
-    pEntity->m_nFlags.bUsesCollision = !bRemoved;
+    for (int i = 0; i < s_iNumRemovedBuildings; i++)
+        if (RemovalMatches(s_RemovedBuildings[i], pEntity))
+            return true;
+    return false;
 }
 
-// hides (or shows) every building, dummy and dummy-spawned object matching one removal
-static void ApplyRemoval(const NetRemovedBuilding &r, bool bRemoved)
+static bool IsEntityRemoved(CEntity *pEntity)
+{
+    for (int i = 0; i < s_iNumRemovedEntities; i++)
+        if (s_pRemovedEntities[i] == pEntity)
+            return true;
+    return false;
+}
+
+// bInWorld is false when the entity is already out of the world (an ipl entity not added yet, a dummy whose object
+// was just deleted)
+static void TakeOutOfWorld(CEntity *pEntity, bool bInWorld)
+{
+    if (IsEntityRemoved(pEntity) || s_iNumRemovedEntities >= MAX_REMOVED_ENTITIES)
+        return;
+    if (bInWorld)
+        CWorld::Remove(pEntity);
+    s_pRemovedEntities[s_iNumRemovedEntities++] = pEntity;
+
+    // a lod standing for this entity alone goes with it
+    CEntity *pLod = pEntity->GetLod();
+    if (pLod && pLod->GetNumLodChildren() == 1 && !IsEntityRemoved(pLod) && s_iNumRemovedEntities < MAX_REMOVED_ENTITIES)
+    {
+        CWorld::Remove(pLod);
+        s_pRemovedEntities[s_iNumRemovedEntities++] = pLod;
+    }
+}
+
+static void ApplyRemoval(const NetRemovedBuilding &r)
 {
     CBuildingPool &buildings = CPools::GetBuildingPool();
     for (int32 i = 0; i < buildings.GetSize(); i++)
     {
         CBuilding *pBuilding = buildings.GetSlot(i);
         if (pBuilding && RemovalMatches(r, pBuilding))
-            SetEntityRemoved(pBuilding, bRemoved);
+            TakeOutOfWorld(pBuilding, true);
+    }
+    // a dummy that became a real object is out of the world: the object is deleted and its dummy kept out
+    CObjectPool &objects = CPools::GetObjectPool();
+    for (int32 i = 0; i < objects.GetSize(); i++)
+    {
+        CObject *pObject = objects.GetSlot(i);
+        if (!pObject || pObject->ObjectCreatedBy != RANDOM_OBJECT || !RemovalMatches(r, pObject))
+            continue;
+        CDummyObject *pDummy = pObject->GetRelatedDummy();
+        if (!pDummy)
+            continue;
+        pDummy->m_nFlags.bIsVisible = true;
+        pDummy->UpdateFromObject(pObject);
+        CWorld::Remove(pObject);
+        delete pObject;
+        TakeOutOfWorld(pDummy, false);
     }
     CDummyPool &dummies = CPools::GetDummyPool();
     for (int32 i = 0; i < dummies.GetSize(); i++)
     {
         CDummy *pDummy = dummies.GetSlot(i);
         if (pDummy && RemovalMatches(r, pDummy))
-            SetEntityRemoved(pDummy, bRemoved);
-    }
-    // map objects (lamp posts, fences) come from dummies; script objects have no dummy
-    CObjectPool &objects = CPools::GetObjectPool();
-    for (int32 i = 0; i < objects.GetSize(); i++)
-    {
-        CObject *pObject = objects.GetSlot(i);
-        if (pObject && pObject->GetRelatedDummy() && RemovalMatches(r, pObject))
-            SetEntityRemoved(pObject, bRemoved);
+            TakeOutOfWorld(pDummy, true);
     }
 }
 
@@ -529,22 +571,52 @@ void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius)
     r.iModel = iModel;
     r.vecPos = vecPos;
     r.fRadius = fRadius;
-    ApplyRemoval(r, true);
+    ApplyRemoval(r);
 }
 
-void NetProcessRemovedBuildings()
+bool NetHook_IplEntityAdding(CEntity *pEntity)
 {
-    // ipls and dummy objects stream in later, so the removals are reapplied now and then
-    if (!s_iNumRemovedBuildings || NetGetTickCount() - s_dwLastRemovalScan < 1000)
-        return;
-    s_dwLastRemovalScan = NetGetTickCount();
-    for (int i = 0; i < s_iNumRemovedBuildings; i++)
-        ApplyRemoval(s_RemovedBuildings[i], true);
+    if (!s_iNumRemovedBuildings || !AnyRemovalMatches(pEntity))
+        return true;
+    TakeOutOfWorld(pEntity, false);
+    return false;
+}
+
+bool NetHook_IsEntityRemoved(CEntity *pEntity)
+{
+    return s_iNumRemovedEntities && IsEntityRemoved(pEntity);
+}
+
+void NetHook_EntityDeleting(CEntity *pEntity)
+{
+    for (int i = 0; i < s_iNumRemovedEntities; i++)
+    {
+        if (s_pRemovedEntities[i] == pEntity)
+        {
+            s_pRemovedEntities[i] = s_pRemovedEntities[--s_iNumRemovedEntities];
+            return;
+        }
+    }
+}
+
+static bool IsLiveWorldEntity(CEntity *pEntity)
+{
+    if (pEntity->GetIsTypeBuilding())
+        return CPools::GetBuildingPool().IsValidPtr((CBuilding *)pEntity);
+    if (pEntity->GetIsTypeDummy())
+        return CPools::GetDummyPool().IsValidPtr((CDummy *)pEntity);
+    return false;
 }
 
 void NetRestoreRemovedBuildings()
 {
-    for (int i = 0; i < s_iNumRemovedBuildings; i++)
-        ApplyRemoval(s_RemovedBuildings[i], false);
+    int iCount = s_iNumRemovedEntities;
+    s_iNumRemovedEntities = 0;
     s_iNumRemovedBuildings = 0;
+    for (int i = 0; i < iCount; i++)
+    {
+        CEntity *pEntity = s_pRemovedEntities[i];
+        if (IsLiveWorldEntity(pEntity))
+            CWorld::Add(pEntity);
+    }
 }

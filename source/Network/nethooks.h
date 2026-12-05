@@ -47,8 +47,21 @@ void NetHook_ObjectRenderEnd(CObject *pObject);
 // packed by sa-mp when no named anim task runs (netanims.cpp); fDelta < 0 keeps the last blend
 void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta);
 
+// FrontEnd/hud.cpp CHud::Draw: /hudscalefix around the radar and the crosshair; true when the scale changed and
+// NetHook_HudScaleFixEnd must be called (cmdprocs.cpp)
+bool NetHook_HudScaleFixBegin(bool bCrossHair);
+void NetHook_HudScaleFixEnd();
+// Core/Renderer.cpp CObject::SetupLighting: false when /togobjlight turned script object lighting off (cmdprocs.cpp)
+bool NetHook_ObjectLighting(CObject *pObject);
+
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();
 
 // Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (netpedstate.cpp)
 bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);
+// Buildings/IplStore.cpp: RemoveBuildingForPlayer (netutil.cpp). IplEntityAdding is false when a removal covers an
+// ipl entity being streamed in (it stays out of the world); IsEntityRemoved guards re-adds; EntityDeleting drops a
+// deleted entity from the removed list
+bool NetHook_IplEntityAdding(CEntity *pEntity);
+bool NetHook_IsEntityRemoved(CEntity *pEntity);
+void NetHook_EntityDeleting(CEntity *pEntity);

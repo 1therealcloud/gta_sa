@@ -142,8 +142,9 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
         }
         if (pVehicle)
         {
+            #pragma todo("also delete the driver ped the train spawned with")
             if (pVehicle->pDriver)
-                pVehicle->RemoveDriver(false); // todo: also delete the driver ped the train spawned with
+                pVehicle->RemoveDriver(false);
             m_pLastTrain = pVehicle;
         }
     }
@@ -494,7 +495,7 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
         if (nv->iObjectiveMarker == -1)
         {
             nv->iObjectiveMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0, BLIPDISPLAY_BOTH, (Char *)"");
-            // todo: sa-mp colour 1006 (objective) has no engine palette entry, using 0
+            #pragma todo("sa-mp colour 1006 (objective) has no engine palette entry, using 0")
             CRadar::ChangeBlipDisplay(nv->iObjectiveMarker, BLIPDISPLAY_BOTH);
         }
         return;
@@ -509,7 +510,7 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
     bool bShow = !pVehicle->pDriver && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
     if (bShow && nv->iMarker == -1)
     {
-        // todo: sa-mp colour 1004 (unoccupied vehicle) has no engine palette entry, using 0
+        #pragma todo("sa-mp colour 1004 (unoccupied vehicle) has no engine palette entry, using 0")
         nv->iMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0, BLIPDISPLAY_BLIPONLY, (Char *)"");
     }
     else if (!bShow && nv->iMarker != -1)

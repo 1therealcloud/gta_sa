@@ -27,6 +27,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Network/nethooks.h"
 // the original's file defines dinput.h's 51 GUIDs at 858634-858964, ahead of its MAX_HORIZ_MOUSE_ACCEL and right after
 // Building.cpp's .rdata, in its own .rdata's run: dinput.h read under INITGUID gives exactly those, in that order. cl
 // writes the last definition first and the file's plain .rdata where its last member is, so they're read after the
@@ -258,7 +259,9 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
                     pEntity->SetLod(NULL);
                 }
 
-                pEntity->Add();
+                // RemoveBuildingForPlayer keeps a covered entity out of the world
+                if (NetHook_IplEntityAdding(pEntity))
+                    pEntity->Add();
                 IncludeEntity(index, pEntity);
             }
         }
@@ -306,7 +309,9 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
                             pEntity->SetLod(NULL);
                         }
 
-                        pEntity->Add();
+                        // RemoveBuildingForPlayer keeps a covered entity out of the world
+                if (NetHook_IplEntityAdding(pEntity))
+                    pEntity->Add();
                         IncludeEntity(index, pEntity);
                         break;
                     }
@@ -388,7 +393,9 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
                 if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
                     pIplDef->largeIpl = true;
 
-                pEntity->Add();
+                // RemoveBuildingForPlayer keeps a covered entity out of the world
+                if (NetHook_IplEntityAdding(pEntity))
+                    pEntity->Add();
                 IncludeEntity(index, pEntity);
 
                 pIplDef->bb += pEntity->GetBoundRect();
@@ -447,7 +454,9 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
                         if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
                             pIplDef->largeIpl = true;
 
-                        pEntity->Add();
+                        // RemoveBuildingForPlayer keeps a covered entity out of the world
+                if (NetHook_IplEntityAdding(pEntity))
+                    pEntity->Add();
                         IncludeEntity(index, pEntity);
 
                         pIplDef->bb += pEntity->GetBoundRect();
@@ -478,6 +487,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CWorld::Remove(pEntity);
+            NetHook_EntityDeleting(pEntity);
             delete pEntity;
         }
     }
@@ -488,7 +498,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CObject *pObject = (CObject *)pEntity;
-            if (pObject->GetRelatedDummy())
+            if (pObject->GetRelatedDummy() && !NetHook_IsEntityRemoved(pObject->GetRelatedDummy()))
                 CWorld::Add(pObject->GetRelatedDummy());
             CWorld::Remove(pObject);
             delete pObject;
@@ -501,6 +511,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CWorld::Remove(pEntity);
+            NetHook_EntityDeleting(pEntity);
             delete pEntity;
         }
     }

@@ -318,7 +318,7 @@ static void ScrSetPlayerDrunkHandling(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwHandling;
     bsData.Read(dwHandling);
-    // todo: drunk vehicle handling (CPlayerPedData drunk steering)
+    #pragma todo("drunk vehicle handling (CPlayerPedData drunk steering)")
 }
 
 static void ScrSetPlayerFightingStyle(RPCParameters *rpcParams)
@@ -560,7 +560,7 @@ static void ScrPlayCrimeReport(RPCParameters *rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    // todo: police scanner (CAEPoliceScannerAudioEntity)
+    #pragma todo("police scanner (CAEPoliceScannerAudioEntity)")
 }
 
 static void ScrPlayAudioStream(RPCParameters *rpcParams)

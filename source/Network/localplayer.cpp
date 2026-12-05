@@ -1058,7 +1058,7 @@ bool CLocalPlayer::Spawn()
             pPed->GiveWeapon((eWeaponType)m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i], false);
         }
     }
-    // todo: disable random train traffic (sa-mp opcode 06d7), no engine switch found
+    #pragma todo("disable random train traffic (sa-mp opcode 06d7), no engine switch found")
 
     CVector vecPos = m_SpawnInfo.vecPos;
     vecPos.z += 0.5f;
@@ -1674,7 +1674,11 @@ bool CLocalPlayer::Process()
                 SendOnFootFullSyncData();
             }
 
-            DWORD dwAimRate = (wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 100 : 1000;
+            // without lag compensation sa-mp sends aim data at the firing rate
+            DWORD dwAimRate = !(wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 1000
+                              : !pNetGame->GetSettings()->iLagCompensation
+                                  ? (DWORD)iNetModeFiringSendRate
+                                  : 100;
             if (dwNow - m_dwLastAimSendTick > dwAimRate)
             {
                 m_dwLastAimSendTick = dwNow;
@@ -1792,6 +1796,11 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
 
 void CLocalPlayer::OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon)
 {
+    // lagcompmode 0: sa-mp has no shot hooks and sends no bullet sync
+    int iLagComp = pNetGame->GetSettings()->iLagCompensation;
+    if (!iLagComp)
+        return;
+
     BULLET_SYNC_DATA bullet;
     memset(&bullet, 0, sizeof(bullet));
     bullet.vecOrigin = vecOrigin;
@@ -1832,9 +1841,14 @@ void CLocalPlayer::OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, 
 
     if (bullet.byteHitType != BULLET_HIT_TYPE_NONE)
     {
-        // offset in the hit entity's space
-        CMatrix matInv = Invert(pHitEntity->GetMatrix());
-        bullet.vecOffsets = matInv * vecHit;
+        // lagcompmode 1: offset in the hit entity's space, 2: from its position only
+        if (iLagComp == 2)
+            bullet.vecOffsets = vecHit - pHitEntity->GetPosition();
+        else
+        {
+            CMatrix matInv = Invert(pHitEntity->GetMatrix());
+            bullet.vecOffsets = matInv * vecHit;
+        }
     }
     else
     {

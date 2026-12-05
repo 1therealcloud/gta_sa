@@ -871,10 +871,16 @@ public:
     bool TestForStealthKill(CPed *pTargetPed, bool bAboutToDoKill);
     bool8 HasInterestingEntites();
     bool8 IsInterestingEntity(CEntity *pEntity);
+    void LookAtInterestingEntities();
     void AddInterestingEntity(CEntity *pEntity);
     bool8 RemoveInterestingEntity(CEntity *pEntity);
     void RemoveAllInterestingEntities();
     friend class CDecisionMakerTypes;
+private:
+    static const uint32 ms_iNumCollisionFramesTolerance;
+    static const float ms_iStaticCountColPosToleranceSqr;
+private:
+    void ProcessStaticCounter();
 public:
     bool HasEventOfType(const CEvent *pEvent) const { return m_eventGroup.HasEventOfType(pEvent); }
     static void SortAndStaggerAllPedsEventScannerTimers();

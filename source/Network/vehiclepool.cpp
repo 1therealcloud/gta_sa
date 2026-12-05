@@ -507,7 +507,10 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
         nv->iObjectiveMarker = -1;
     }
 
-    bool bShow = !pVehicle->pDriver && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
+    bool bOccupied = pVehicle->pDriver != nullptr;
+    for (int p = 0; p < pVehicle->m_nMaxPassengers; p++)
+        bOccupied = bOccupied || pVehicle->pPassengers[p];
+    bool bShow = !bOccupied && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
     if (bShow && nv->iMarker == -1)
     {
         // samp colour 1004: faint grey-blue, alpha 0x40

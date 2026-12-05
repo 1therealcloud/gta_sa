@@ -1987,7 +1987,7 @@ void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, fl
         flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
     if (!bFreeze)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLibrary, flags, fDelta, iTime > 0 ? iTime : -1, false, false,
+    CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLibrary, flags, fDelta, iTime > 0 ? iTime : -1, true, false,
                                                false, false);
     pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
 }

@@ -18,8 +18,7 @@ void CIniFile::LoadIniFile()
         CFileMgr::ReadLine(fid, gString, 200);
         sscanf(gString, "%f", &PedNumberMultiplier);
 
-        // Android has MAX(x, 0.5f) and MIN(x, 3.0f), which load x first: here the constant is loaded first, as when it's
-        // written on the left
+        // here the constant is loaded first, as when it's written on the left
         if (0.5f > PedNumberMultiplier)
             PedNumberMultiplier = 0.5f;
         if (3.0f < PedNumberMultiplier)

@@ -10,88 +10,88 @@ struct RwMatrixTag;
 struct RwV3d;
 
 // the fire manager's fires. Real name unknown: Android has the literal
-#define MAX_NUM_FIRES 60  // real name unknown
+#define MAX_NUM_FIRES 60
 
 // StartFire's arguments as most of its callers pass them: the fire's size (StartFire doesn't read it), the burn time in
 // ms of an entity set alight, and the generations (how many times a fire may spread on). Real names unknown: Android
 // has the literals
-#define FIRE_DEFAULT_SIZE 0.8f  // real name unknown
-#define FIRE_ENTITY_BURN_TIME 7000  // real name unknown
-#define FIRE_DEFAULT_GENERATIONS 100  // real name unknown
+#define FIRE_DEFAULT_SIZE 0.8f
+#define FIRE_ENTITY_BURN_TIME 7000
+#define FIRE_DEFAULT_GENERATIONS 100
 // CFireManager::Init's m_nMaxGenerationsAllowed: no cap on a fire's generations. Real name unknown
-#define FIRE_NO_GENERATIONS_LIMIT 999999  // real name unknown
+#define FIRE_NO_GENERATIONS_LIMIT 999999
 // CFire::m_RemovalDist's default: from this far from the camera (2D) a fire burns down. Real name unknown
-#define FIRE_REMOVAL_DIST 60  // real name unknown
+#define FIRE_REMOVAL_DIST 60
 
 // a fire's strength: it grows by FIRE_STRENGTH_GROWTH a time step within its whole level (1, 2 or 3, the effect
 // CreateFxSysForStrength picks) up to FIRE_MAX_STRENGTH. When its burn time runs out it drops a level and burns
 // FIRE_LEVEL_BURN_TIME ms more, and its effect dies down over its last FIRE_FADE_TIME ms. Real names unknown: Android
 // has the literals
-#define FIRE_MAX_STRENGTH 3.0f  // real name unknown
-#define FIRE_STRENGTH_GROWTH 0.002f  // real name unknown
-#define FIRE_LEVEL_BURN_TIME 7000  // real name unknown
-#define FIRE_FADE_TIME 3500.0f  // real name unknown
+#define FIRE_MAX_STRENGTH 3.0f
+#define FIRE_STRENGTH_GROWTH 0.002f
+#define FIRE_LEVEL_BURN_TIME 7000
+#define FIRE_FADE_TIME 3500.0f
 
 // StartFire's burn times: an entity set alight burns FIRE_PLAYER_BURN_TIME ms if it's the player, and otherwise
 // FIRE_VEHICLE_BURN_TIME (a vehicle) or the caller's time (anything else), plus up to FIRE_BURN_TIME_RANDOM. A fire at
 // a place burns the caller's time scaled by up to FIRE_BURN_TIME_MAX_SCALE. Real names unknown: Android has the
 // literals
-#define FIRE_PLAYER_BURN_TIME 2333  // real name unknown
-#define FIRE_VEHICLE_BURN_TIME 3000  // real name unknown
-#define FIRE_BURN_TIME_RANDOM 1000  // real name unknown
-#define FIRE_BURN_TIME_MAX_SCALE 1.3f  // real name unknown
+#define FIRE_PLAYER_BURN_TIME 2333
+#define FIRE_VEHICLE_BURN_TIME 3000
+#define FIRE_BURN_TIME_RANDOM 1000
+#define FIRE_BURN_TIME_MAX_SCALE 1.3f
 // PlentyFiresAvailable: at least this many fires are free. Real name unknown
-#define FIRE_PLENTY_FREE_FIRES 6  // real name unknown
+#define FIRE_PLENTY_FREE_FIRES 6
 // ExtinguishPointWithWater: water of strength 1 takes away 1 of a fire's strength in this many time steps. Real name
 // unknown
-#define FIRE_WATER_EXTINGUISH_STEPS 50.0f  // real name unknown
+#define FIRE_WATER_EXTINGUISH_STEPS 50.0f
 
 // CFire::ProcessFire's tuning. Real names unknown: Android has the literals
 // - what the fire does to what's near it: the player catches fire within the square root of FIRE_PLAYER_CATCH_DIST_SQR,
 //   a vehicle within FIRE_VEHICLE_CATCH_DIST; objects within FIRE_OBJECT_DAMAGE_DIST take FIRE_OBJECT_DAMAGE a time
 //   step, and a burning vehicle FIRE_VEHICLE_DAMAGE. A burning ped's vehicle (not a fire truck) is kept at
 //   FIRE_PED_VEHICLE_HEALTH, and a fire on a car burns FIRE_ON_VEHICLE_HEIGHT above its headlights
-#define FIRE_PLAYER_CATCH_DIST_SQR 1.2f  // real name unknown
-#define FIRE_VEHICLE_CATCH_DIST 2.0f  // real name unknown
-#define FIRE_OBJECT_DAMAGE_DIST 3.0f  // real name unknown
-#define FIRE_OBJECT_DAMAGE 8.0f  // real name unknown
-#define FIRE_VEHICLE_DAMAGE 1.2f  // real name unknown
-#define FIRE_PED_VEHICLE_HEALTH 75.0f  // real name unknown
-#define FIRE_ON_VEHICLE_HEIGHT 0.15f  // real name unknown
+#define FIRE_PLAYER_CATCH_DIST_SQR 1.2f
+#define FIRE_VEHICLE_CATCH_DIST 2.0f
+#define FIRE_OBJECT_DAMAGE_DIST 3.0f
+#define FIRE_OBJECT_DAMAGE 8.0f
+#define FIRE_VEHICLE_DAMAGE 1.2f
+#define FIRE_PED_VEHICLE_HEALTH 75.0f
+#define FIRE_ON_VEHICLE_HEIGHT 0.15f
 // - spreading: while fewer than FIRE_MAX_FIRES_TO_SPREAD burn, a new creeping fire is tried FIRE_SPREAD_MIN_DIST to
 //   FIRE_SPREAD_MAX_DIST away, from FIRE_SPREAD_HEIGHT up and down to FIRE_SPREAD_MAX_DOWN_DIST below; a fire takes in
 //   a weak one within FIRE_MERGE_DIST of it
-#define FIRE_MAX_FIRES_TO_SPREAD 25  // real name unknown
-#define FIRE_SPREAD_MIN_DIST 2.0f  // real name unknown
-#define FIRE_SPREAD_MAX_DIST 3.0f  // real name unknown
-#define FIRE_SPREAD_HEIGHT 2.0f  // real name unknown
-#define FIRE_SPREAD_MAX_DOWN_DIST 10.0f  // real name unknown
-#define FIRE_MERGE_DIST 3.5f  // real name unknown
+#define FIRE_MAX_FIRES_TO_SPREAD 25
+#define FIRE_SPREAD_MIN_DIST 2.0f
+#define FIRE_SPREAD_MAX_DIST 3.0f
+#define FIRE_SPREAD_HEIGHT 2.0f
+#define FIRE_SPREAD_MAX_DOWN_DIST 10.0f
+#define FIRE_MERGE_DIST 3.5f
 // - the point light a burning fire adds
-#define FIRE_LIGHT_RADIUS 8.0f  // real name unknown
+#define FIRE_LIGHT_RADIUS 8.0f
 
 // CFireManager::Update's tuning. Real names unknown: Android has the literals
 // - the LA riots: every FIRE_RIOT_INTERVAL ms, riot smoke (ahead of the camera, past FIRE_RIOT_SMOKE_DOT, or at random)
 //   or a fire, FIRE_RIOT_MIN_DIST to FIRE_RIOT_MAX_DIST from the camera, on the ground found from FIRE_RIOT_HEIGHT up
-#define FIRE_RIOT_INTERVAL 500  // real name unknown
-#define FIRE_RIOT_MIN_DIST 35.0f  // real name unknown
-#define FIRE_RIOT_MAX_DIST 60.0f  // real name unknown
-#define FIRE_RIOT_HEIGHT 10.0f  // real name unknown
-#define FIRE_RIOT_SMOKE_DOT 0.2  // real name unknown
-#define FIRE_RIOT_MIN_SIZE 0.5f  // real name unknown
-#define FIRE_RIOT_MAX_SIZE 2.5f  // real name unknown
-#define FIRE_RIOT_BURN_TIME 30000  // real name unknown
-#define FIRE_RIOT_GENERATIONS 5  // real name unknown
+#define FIRE_RIOT_INTERVAL 500
+#define FIRE_RIOT_MIN_DIST 35.0f
+#define FIRE_RIOT_MAX_DIST 60.0f
+#define FIRE_RIOT_HEIGHT 10.0f
+#define FIRE_RIOT_SMOKE_DOT 0.2
+#define FIRE_RIOT_MIN_SIZE 0.5f
+#define FIRE_RIOT_MAX_SIZE 2.5f
+#define FIRE_RIOT_BURN_TIME 30000
+#define FIRE_RIOT_GENERATIONS 5
 // - fire groups: the fires within FIRE_GROUP_RADIUS (2D) of the strongest one; a group stronger than
 //   FIRE_GROUP_GLOW_STRENGTH casts a glow on the ground, and one stronger than FIRE_GROUP_CORONA_STRENGTH adds coronas
-#define FIRE_GROUP_RADIUS 6.0f  // real name unknown
-#define FIRE_GROUP_GLOW_STRENGTH 4.0f  // real name unknown
-#define FIRE_GROUP_CORONA_STRENGTH 6.0f  // real name unknown
+#define FIRE_GROUP_RADIUS 6.0f
+#define FIRE_GROUP_GLOW_STRENGTH 4.0f
+#define FIRE_GROUP_CORONA_STRENGTH 6.0f
 
 // CCreepingFire: a cell's x is the frame counter's low CRFIRE_GRIDSIZE_SHIFT bits (CRFIRE_GRIDSIZE is 1 << it), and
 // a creeping fire burns CREEPING_FIRE_BURN_TIME ms. Real names unknown: Android has the literals
-#define CRFIRE_GRIDSIZE_SHIFT 5  // real name unknown
-#define CREEPING_FIRE_BURN_TIME 20000  // real name unknown
+#define CRFIRE_GRIDSIZE_SHIFT 5
+#define CREEPING_FIRE_BURN_TIME 20000
 
 class CFire
 {

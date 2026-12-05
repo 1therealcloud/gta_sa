@@ -1,7 +1,7 @@
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Peds/PedGroup.h"
 #include "TaskCarAccessories.h"
-#include "TaskGoTo.h"  // after TaskCarAccessories.h, as the original's copies have it (645700)
+#include "TaskGoTo.h"
 #include "TaskCarUtils.h"
 #include "TaskAnims.h"
 #include "TaskBasic.h"
@@ -54,7 +54,7 @@ const float CTaskComplexGoToCarDoorAndStandStill::ms_fTargetRadius = 0.5f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fSlowDownDistance = 4.0f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fMaxSeekDistance = 50.0f;
 const int CTaskComplexGoToCarDoorAndStandStill::ms_iMaxSeekTime = 30000;
-const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f;  // 0x3c23d70b, one ulp above 0.01f
+const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f;  // one ulp above 0.01f
 
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(
     CVehicle *pTargetVehicle, const int iMoveState, const bool bIsDriver, const int iTargetSeat,
@@ -131,8 +131,6 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed *pPed, const int i
 
 bool CTaskComplexGoToCarDoorAndStandStill::IsVehicleInRange(const CPed &ped) const
 {
-    // both positions in references and FromSubtract, as libGTASA's DWARF has them (vVehiclePos, vPedPos, an inlined
-    // FromSubtract); Android has operator- inline
     const CVector &vVehiclePos = m_pTargetVehicle->GetPosition();
     const CVector &vPedPos = ped.GetPosition();
     CVector vDiff;
@@ -282,9 +280,6 @@ CTask *CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(const int iSubTaskTyp
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
-    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
-    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -481,7 +476,7 @@ void CTaskSimpleCarAlign::FixHeading(CPed *pPed)
         const float fDot = DotProduct(vCar, pPed->GetForward());
         if (fDot > 0.0f && fDot < CAR_ALIGN_FIX_HEADING_MAX_DOT)
         {
-            // PC calls GetForward for vPed and drops the result, then calls it again for alpha (Android dots vPed)
+            // the first GetForward's result is dropped
             CVector vPed = pPed->GetForward();
             const float alpha = DotProduct(vCar, pPed->GetForward());
             CVector APrime = vCar;
@@ -504,7 +499,6 @@ void CTaskSimpleCarAlign::StartAnim(const CPed *pPed)
 
     const CVector vecDoorPos = CCarEnterExit::GetPositionToOpenCarDoor(*m_pTargetVehicle, m_iTargetDoor);
     float fHeight = vecDoorPos.z - pPed->GetPosition().z;
-    // Android's MAX(fHeight, 0.0f) tests fHeight > 0, where PC tests fHeight < 0
     if (fHeight < 0.0f)
         fHeight = 0.0f;
     if (CAR_DOOR_LF == m_iTargetDoor || m_iTargetDoor == CAR_DOOR_LR)
@@ -604,7 +598,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed *pPed)
     {
         m_fDoorStartRatio = m_pTargetVehicle->GetDooorAngleOpenRatio((uint32)m_iTargetDoor);
         StartAnim(pPed);
-        // PC tests pPed, where Android doesn't
         if (m_pTargetVehicle && m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver->IsPlayer() &&
             m_bQuitAfterOpeningDoor && pPed && pPed->GetPedType() == PEDTYPE_COP)
         {
@@ -1062,8 +1055,8 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed *pPed)
             pPad = CPad::GetPad(1);
             break;
         }
-        // no default: Android sets pPad to NULL, and PC reads an unset stack slot
-        // PC clears it here, after picking the pad, and tests >= 225, not > 224
+        // no default: pPad stays unset
+        // cleared here, after picking the pad
         bEngineOnFire = false;
         if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
@@ -1154,7 +1147,6 @@ bool CTaskSimpleCarGetIn::MakeAbortable(CPed *pPed, const int iPriority, const C
     return false;
 }
 
-// Defined here in the original (DWARF lines 1948-1949), which sets their place in .data's $d order.
 float BMX_PUSHOFF_FORCE_MULT = 0.01f;
 float BMX_PUSHOFF_START_FRAME = 10.0f;
 
@@ -1189,8 +1181,7 @@ bool CTaskSimpleCarGetIn::SetPedPosition(CPed *pPed)
 
 void CTaskSimpleCarGetIn::StartAnim(const CPed *pPed)
 {
-    // Android starts from ANIM_VEH_GETIN_FRONT_LHS; PC has a case for the left front door instead and no default, so
-    // the default path reads an unset stack slot (the case blocks are in this order)
+    // no default: the default path reads animGroup unset
     int animGroup;
     int animID;
     switch (m_iTargetDoor)
@@ -1353,7 +1344,6 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(CPed *pPed)
         return true;
     if (m_iSlowType == DONT_WAIT)
         return true;
-    // pPed first: PC compares `cmp edi, [eax + 0x460]`
     if (m_pTargetVehicle->pDriver && !m_pTargetVehicle->pDriver->IsPlayer() && pPed == m_pTargetVehicle->pDriver)
     {
         m_pTargetVehicle->AutoPilot.CruiseSpeed = 0;
@@ -1391,7 +1381,6 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse()
 
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::IsValidTargetDoor(const int iTargetDoor)
 {
-    // PC compares LR, RR, LF, RF, where Android has RF, RR, LF, LR
     return iTargetDoor == CAR_DOOR_LR || iTargetDoor == CAR_DOOR_RR || iTargetDoor == CAR_DOOR_LF ||
            iTargetDoor == CAR_DOOR_RF || iTargetDoor == CAR_WINDSCREEN;
 }
@@ -1400,7 +1389,6 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed *pPed)
 {
     if (!m_pTargetVehicle)
         return true;
-    // Android's `return !IsCarDoorInUse(...)` gives `sbb eax, eax; inc eax`, where PC has `sbb al, al; inc al`
     return CCarEnterExit::IsCarDoorInUse(*m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOpposite) ? false : true;
 }
 
@@ -1471,13 +1459,12 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed *pPed)
     CVector vTarget;
     ComputeTarget(vTarget);
     m_pTaskGoToPoint->SetTarget(vTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
-    if (m_pTaskGoToPoint->ProcessPed(pPed))  // Android's `== true` gives `cmp al, 1`
+    if (m_pTaskGoToPoint->ProcessPed(pPed))
     {
         CTaskSimpleStandStill taskStandStill(-1, false, false, 8.0f);
         taskStandStill.ProcessPed(pPed);
         return true;
     }
-    // PC tests the result again (`test al, al; setne al`), where Android returns it
     if (m_pTaskWaitForDoor->ProcessPed(pPed))
         return true;
     return false;
@@ -1884,9 +1871,6 @@ bool CTaskSimpleCarJumpOut::MakeAbortable(CPed *pPed, const int iPriority, const
     return false;
 }
 
-// a constant of this file's own (86ec48, after ms_fMinHeightForJump) where Android has the literal 0.15f; everything
-// else shares 858fcc. libGTASA's DWARF has it as a TweakFloat of this file (no DW_AT_external) at 3601, right before
-// ProcessPed (3603)
 static TweakFloat PLANE_ROLLOUT_TIME = 0.15f;
 
 bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
@@ -1910,7 +1894,6 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
             pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
             pPed->m_nPedFlags.bFallenDown = true;
         }
-        // Android returns m_pAnim == NULL, which computes the bool in a zeroed eax here
         if (m_pAnim)
             return false;
         return true;
@@ -1963,7 +1946,6 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
 
 bool CTaskSimpleCarJumpOut::SetPedPosition(CPed *pPed)
 {
-    // Android returns false first; here the in-vehicle branch comes first and the false return last
     if (pPed->m_nPedFlags.bInVehicle)
     {
         pPed->SetPedPositionInCar();
@@ -2161,7 +2143,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
 {
     CVector vecNewPosition;
-    bool bAlreadySetMoveState = false;  // unused: libGTASA's DWARF (4082, const 0)
+    bool bAlreadySetMoveState = false;  // unused
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();
@@ -2214,7 +2196,6 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
     }
     pPed->ReplaceWeaponWhenExitingVehicle();
     pPed->m_nPedFlags.bHasJustLeftCar = true;
-    // PC stores the state directly, where Android calls SetPedState
     pPed->m_nPedState = PED_IDLE;
     if (m_pTargetVehicle && m_pTargetVehicle->m_nPhysicalFlags.bForceFullWaterCheck)
         pPed->m_nPhysicalFlags.bForceFullWaterCheck = true;
@@ -2264,8 +2245,6 @@ bool CTaskSimpleCarSlowDragPedOut::MakeAbortable(CPed *pPed, const int iPriority
 
 bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed *pPed)
 {
-    // the group as an AssocGroupId, as this binary has it: Android's compares the raw 15, 24 and 16, with 15 and 24 in
-    // one if, whose || would lay the shared return out last
     if (m_bIsFinished)
         return true;
     if (!m_pTargetVehicle)
@@ -2433,7 +2412,6 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(CPed *pPed)
         StartAnim(pPed);
         return false;
     }
-    // Android returns true first; here the in-vehicle branch comes first and the true return last
     if (pPed->m_nPedFlags.bInVehicle)
     {
         if (m_pAnim->GetCurrentTime() > SLOW_BE_DRAGGED_OUT_UNLINK_TIME)
@@ -2577,7 +2555,6 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed *pPed)
     if (!CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetVehicle, m_iTargetDoor, &vecAnimPos))
         pPed->PositionPedOutOfCollision(m_iTargetDoor, m_pTargetVehicle, true);
     pPed->m_nPedFlags.bHasJustLeftCar = true;
-    // PC stores the state directly, where Android calls SetPedState
     pPed->m_nPedState = PED_IDLE;
     pPed->m_eMoveStateAnim = PEDMOVE_STILL;
     pPed->SetMoveAnim();
@@ -2766,8 +2743,6 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTa
 // one body sent LEAVE_CAR to the GET_UP case's return and gave the default its own copy of the final return.
 CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
 {
-    // PC asks CreateSubTask for TASK_FINISHED where Android leaves NULL (its inlined copies give the getup task's EH
-    // state 8), and tests for death first (jnp to it)
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
@@ -2799,7 +2774,6 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed *pPed)
 {
-    // the ped first: PC compares cmp esi, eax
     if (pPed == FindPlayerPed(0))
     {
         if (pPed->m_pMyVehicle)
@@ -3020,7 +2994,6 @@ bool CTaskSimpleCarFallOut::ProcessPed(CPed *pPed)
         StartAnim(pPed);
         return false;
     }
-    // PC returns true at the end, where Android returns early when the ped's out
     if (pPed->m_nPedFlags.bInVehicle)
     {
         int animId, animGroupId;
@@ -3272,7 +3245,6 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
             TheCamera.IsSphereVisible(pPed->GetPosition(),
                                       CModelInfo::GetBoundingBox(pPed->GetModelIndex()).GetBoundRadius()))
             return true;
-        // Android compares with `!= true`, which is a cmp with 1 here
         if (!CPedPlacement::IsPositionClearForPed(pPed->GetPosition(), fNominalCarRadius, -1, NULL, true, true, true))
             return true;
     }
@@ -3367,10 +3339,9 @@ bool CTaskSimpleWaitUntilPedIsInCar::ProcessPed(CPed *pPed)
     return false;
 }
 
-// PC has a Say call in each branch, where Android picks the context first and has one
 bool SayJacked(CPed *pJackee, CVehicle *pVehicle, UInt32 StartTimeDelay)
 {
-    Int16 nSpeechVariant;  // unused: libGTASA's DWARF declares it here, with no location
+    Int16 nSpeechVariant;  // unused
     if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
         return (pJackee->Say(CONTEXT_GLOBAL_JACKED_CAR, StartTimeDelay, 1.0f, false, false, false) != -1) ? true
                                                                                                            : false;
@@ -3380,7 +3351,7 @@ bool SayJacked(CPed *pJackee, CVehicle *pVehicle, UInt32 StartTimeDelay)
 
 bool SayJacking(CPed *pJacker, CPed *pJackee, CVehicle *pVehicle, UInt32 StartTimeDelay)
 {
-    Int16 nSpeechVariant;  // unused: libGTASA's DWARF declares it here, with no location
+    Int16 nSpeechVariant;  // unused
     if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_BIKE)
         return (pJacker->Say(CONTEXT_GLOBAL_JACKING_BIKE, StartTimeDelay, 1.0f, false, false, false) != -1) ? true
                                                                                                              : false;

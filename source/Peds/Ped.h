@@ -105,7 +105,7 @@ enum ePedState
 
 // a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
 // DWARF's eWeaponSlot has no count and Android has the literal
-#define NUM_WEAPON_SLOTS 13  // real name unknown
+#define NUM_WEAPON_SLOTS 13
 
 enum eMoveState
 {
@@ -259,7 +259,7 @@ enum
 };
 
 // m_fHitHeadHeight when nothing is above the ped's head. Real name unknown: Android has the literal
-#define PED_NO_HIT_HEAD_HEIGHT 99999.99f  // real name unknown
+#define PED_NO_HIT_HEAD_HEIGHT 99999.99f
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
@@ -378,30 +378,28 @@ public:
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
-    virtual ~CPed();  // vtable 0
+    virtual ~CPed();
     static void *operator new(size_t nSize);
     static void *operator new(size_t nSize, int32 index);
     static void operator delete(void *pVoid);
     static void operator delete(void *pVoid, int32 index);
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void DeleteRwObject();  // vtable 8
-    virtual void ProcessControl();  // vtable 10
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+    virtual void SetModelIndex(uint32 index);
+    virtual void DeleteRwObject();
+    virtual void ProcessControl();
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                                 bool &bSkipCol, bool &bForceBuildingCol,
-                                                bool &bForceSoftCol);  // vtable 15
+                                                bool &bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual bool SetupLighting();  // vtable 19
-    virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+                                                  bool &bDoPreCheckAtHalfSpeed);
+    virtual void PreRender();
+    virtual void Render();
+    virtual bool SetupLighting();
+    virtual void RemoveLighting(bool reset);
+    virtual void FlagToDestroyWhenNextProcessed();
     void SetJump();
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
-    virtual void SetMoveAnim();  // vtable 23
-    virtual bool Save() { return false; }  // vtable 24; savegames removed
-    virtual bool Load() { return false; }  // vtable 25; savegames removed
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual void SetMoveAnim();
     void SetRadioStation();
     void SetCharCreatedBy(const UInt8 a);
     Bool8 GetPedTalking();

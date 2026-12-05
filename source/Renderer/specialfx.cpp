@@ -10,7 +10,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/General.h"
 #include "../Core/TimeCycle.h"
-// ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (855250)
+// ahead of Vehicle.h's handlingMgr.h
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Collision/ColStore.h"
@@ -37,9 +37,7 @@
 #include <math.h>
 #include <stdio.h>
 
-// Maths.h's DEGTORAD: its parentheses are what C3dMarkers::PlaceMarker's scheduling needs, and libGTASA's rows
-// 4085:18, 267:34, 3439:28 and 3515:41 put the multiply and the divide in one column (was written out,
-// `x * PI / 180.0f`)
+// maths.h's DEGTORAD
 
 CBulletTrace CBulletTraces::aTraces[MAX_NUM_BULLET_TRACES];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
@@ -48,15 +46,8 @@ CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 C3dMarker C3dMarkers::m_aMarkerArray[MAX_NUM_3DMARKERS];
 CCheckpoint CCheckpoints::m_aCheckPtArray[MAX_NUM_CHECKPOINTS];
 
-// CLightFxs's array (libGTASA's specialfx.cpp defines m_aLightFxArray here, after NumActiveCPts). PC has none of its
-// functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at c7f858-c80258, between m_aCheckPtArray and
-// ms_user3dMarkers, which no code reads (the only immediates in it are m_aCheckPtArray's loop ends). Defining it emits
-// CLightFx's implicit constructor's copy (its CVectors' empty constructors) at 720f90, between CCheckpoint's and
-// user3dMarkers'
 CLightFx CLightFxs::m_aLightFxArray[MAX_NUM_LIGHTFXS];
 
-// This file's plain .bss, defined in the reverse of the original's order (c7c5a8-c7c72b): with specialfx.h
-// precompiled, the last one defined comes first
 bool bFudgeNow;
 bool CMirrors::d3dRestored;
 bool CMirrors::bRenderingReflection;
@@ -70,9 +61,6 @@ bool CSpecialFX::bLiftCam;
 bool CSpecialFX::bVideoCam;
 RwRaster *CLightFxs::backBufferRas;
 bool8 C3dMarkers::IgnoreRenderLimit;
-// The file's .data (8d5d88-8d5e44) is in Android's definition order: m_colDiamond (Android's specialfx.cpp:61, PC's as
-// an RwRGBA, see specialfx.h), TrafficLights*, Screens8Track, MirrorIndex. The 4 zeros at 8d5dd4 are cl's padding
-// ahead of Screens8Track, which it puts on an 8-byte boundary
 RwRGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
 Int32 CBrightLights::NumBrightLights;
@@ -101,7 +89,6 @@ float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
-// after TrafficLights*, as Android defines it (its specialfx.cpp:2286) and the exe has it
 CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
                                        -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
@@ -155,7 +142,7 @@ void C3dMarkers::User3dMarkerDeleteAll()
 
 void C3dMarkers::User3dMarkersDraw()
 {
-    float fSize = 0.8f;  // Android's DWARF: 0.8f, unused
+    float fSize = 0.8f;  // 0.8f, unused
 
     bool bRenderStatesWereChanged = false;
 
@@ -216,8 +203,6 @@ RpAtomic *C3dMarkers::User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData)
     return NULL;
 }
 
-// Ahead of DirectionArrowsInit, as Android defines it (its specialfx.cpp:194): its implicit constructor's copy then
-// comes out between User3dMarkerAtomicCB's and DirectionArrowsInit's, at 7210f0 as the original's (#3750)
 C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[MAX_NUM_DIRECTION_ARROWS];
 
 void C3dMarkers::DirectionArrowsInit()
@@ -261,8 +246,6 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
     ms_directionArrows[n].bActive = true;
 }
 
-// Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
-// row index by 4, which also gives the original's frame (matrix below aMat)
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -453,9 +436,6 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
         if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
         {
-            // Android's `MatLTM = CMatrix(RwFrameGetLTM(...), false);` as an implicit conversion (matrix.h's default
-            // argument): cl pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the
-            // constructor's eax
             MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
@@ -621,8 +601,6 @@ void CBulletTraces::Init()
 }
 
 
-// sub_726af0, Android's first AddTrace: its callers fire bullets (FireOneInstantHitRound) and it calls the other
-// AddTrace, as Android's does
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
 {
     if (pFiredByEntity == FindPlayerPed() ||
@@ -667,73 +645,6 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
 }
 
 
-// (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of
-// m_cameraMatrix, which Android's Camera.h has and ten of its units call as TheCamera.GetMatrix()) and no dead blocks:
-// the getter's inlined level is what moved the rows' numbers the notes below measure, so the two dead debug blocks
-// (FAKEMATCH #2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
-// one's are y up and z forward, so the PC text was written differently here anyway.
-// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
-// shows what they do: reading the right row's z then y in the first one numbers right.y $46 against z's $44 (it was $54
-// against $55), which gives Point2's x sum y, z, x; its six statements, copied 16 times by the unroller, each open one
-// pool of late temporaries ahead of the up and forward rows' overflow pool (rows 677 -> 837, the $T members unmoved);
-// the second block's 60 statements move the rows to 965 and the y/z members up a pool, and Point1's up and forward sums
-// come out x, z, y with Point2's z, y, x. The probe script swept them (in a loop body, at the top, at the end).
-// It was a draft outside #ifdef NONMATCHING, as the other AddTrace (sub_726af0) only matches with its body in the file.
-// (asm3, 2026-11-15) A pad of 50 to 350 `float fDummyN = 0.0f; fDummyN++;` locals ahead of the camera-space points
-// leaves 36-39 bytes: locals don't open the globals' overflow pool, as ch22's requirement needs.
-// (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
-// is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
-// the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z
-// $418-$526), so tvhook has nothing to count. ch22's requirement still holds, shifted: the overflow pool has to open
-// 16 to 24 pools later (the up row's x at $1204-$1493 where it is $677), i.e. 500+ more symbols ahead of it.
-// (y2m, 2026-11-14) Header members can't give the numbers below: 1 to 32 declarations at file scope ahead of the unit
-// (structs with a static data member and a method, through /FI) leave this function's code exactly as it is, as the
-// camera rows' and temporaries' numbers are per function.
-// (solo63, 2026-11-14) line-diff.py: the two dB lines are `20.0f * CMaths::Log10(...)` in the original (its multiply's
-// row is 31 characters after the indentation, `fVolumeScalingFactorDB = 20.0f * `; Android's text has the constant last
-// too), so they're written so here: same code, still 36 bytes. Every other line's rows are the original's but for
-// spacing (the Dist line's columns, one character fewer per term) and the ReportFrontendAudioEvent lines' indentation,
-// both Android's too. The DWARF's locals and blocks are these (the block from Point1InCamSpace on, its seven locals in
-// this order and lines), so what's left is the dot products' term order, a matter of symbol numbers (ch22's note).
-// (ch8, 2026-11-13) The camera-space points have y up and z forward here, where Android's have y forward and z up:
-// the original's frame has each point's three floats in the order right, up, forward (Point2 at esp+4, 8 and 0xc,
-// Point1 at 0x10, 0x14 and a slot it never writes, as it keeps the forward one on the x87 stack), which is also the
-// order it works them out in, so a CVector's x, y and z. With that every stack slot is the original's (19 normalised
-// instructions to 13, in place). What's left is the order of the three products in three of the six dot products:
-// Point1's up and forward ones sum x, z, y and Point2's right one y, z, x, where this sums z, y, x in all six (as the
-// original does in the other three). The commute log has the terms as (mul TheCamera+N$706..714 $T+8$446), ranked by
-// 32 times the higher number plus 64 times the lower, in 16 bits: x, z, y comes out if Point1's y and z temporaries
-// are numbered from about 672 (the sum then wraps) or after its x, and y, z, x if Point2's y is numbered after its z.
-// Here the first difference's y and z get the numbers 418 and 442, the rest 444, 446, 512, 514... in order.
-// Not moved by: DotProduct's arguments the other way round, 1 to 32 float locals copied from and to SizeArg ahead.
-// (tiny4, 2026-11-12) fLinearVolumeScalingFactor is worked out in each arm of the IntersectionPoint.x test, after it,
-// as the original does (it keeps Dist in a stack slot for that), not before it as Android's is. Not moved by: every
-// order of each point's three dot products (36), every declaration order of the three CVectors and the float locals,
-// brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (ch17, 2026-11-13) 38 bytes to 36: the two Point1InCamSpace.z tests ahead of the audio events compare with a double
-// zero (fcomp qword ptr [859ef8]) where Android's and the function's other tests have 0.0f (858b50), so they're
-// written > 0.0 here. try-func said so above the byte count: "data at 0 of .rdata is at both 858b50 and 859ef8".
-// (ch22, 2026-11-13) It's the camera rows' numbers more than the temporaries'. The right row's members are $40, $54
-// and $55, in the globals' first pool, below every temporary, so the temporary is loaded and the row is the memory
-// operand, as in the original. The up and forward rows' don't fit that pool, which the two loops' unrolled
-// `&aTraces + n` addresses fill ($58 to $63), and are numbered z, y, x in the pool made when it overflows: $706 to
-// $714 here, above every temporary, so the row is loaded first, as in the original. A term ranks 32 times the row
-// member's number plus 64 times the temporary's, in 16 bits, so with the temporaries as they are (x 277, 283, 422
-// and 428, y and z 444 to 526) Point1's x, z, y and Point2's z, y, x both come out if the up row's x is numbered
-// 1204 to 1493 and the forward row's 1192 to 1481: y and z's terms wrap for both points, x's only for Point2. So the
-// overflow pool wants to be the 38th to 46th where it's the 22nd. Point2's right product (y, z, x) wants the right
-// row's y numbered two or more above its z. Measured (the six sums' orders read off the commute log, nothing else
-// compiled): without the two CVector copies into aTraces[C] the pool is the 37th (up $1185 to $1188, forward $1190
-// to $1193) and Point1's up and forward and Point2's forward are the original's, Point2's up isn't (x first). With
-// aTraces[C] named by a reference or a pointer the address symbols go, the up row is $61, $63 and $1024, and the
-// orders are z y x, x y z, x z y twice over. No change in any of the six: the timer's member for its getter, the
-// second loop as a for with a break, 0.0f for the two double zeros, Android's one fLinearVolumeScalingFactor, the
-// multiply written `LifeTimeArg = LifeTimeArg * 0.25f`, Magnitude2D() for Dist, IntersectionPoint's x and y worked
-// out by component, the copies member by member, two CVector locals copied from *pStart and *pEnd, one or two ints
-// copied from NumUsed. Android's y forward and z up with this statement order: 49 bytes, a slot moves.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;
@@ -857,8 +768,6 @@ void CBulletTraces::Render()
             RwIm3DVertexSetRGBA(&traceVertices[0], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[1], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[2], 255, 255, 128, 0);
-            // A direct float-to-byte conversion: arm64 converts it signed (fcvtzs), armv7 unsigned (vcvt.u32), as the
-            // original does; the macro's own conversion through RwUInt32 is unsigned on both (the cast's spelling is ours)
             RwIm3DVertexSetRGBA(&traceVertices[3], 255, 255, 128, (RwUInt8)traceAlpha);
             RwIm3DVertexSetRGBA(&traceVertices[4], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[5], 255, 255, 128, 0);
@@ -903,7 +812,7 @@ void CBulletTraces::Update()
 
 void CBulletTrace::Update()
 {
-    CVector Diff;  // unused: libGTASA's DWARF declares it here, with no location
+    CVector Diff;
     UInt32 TimeOnTheGo;
     TimeOnTheGo = CTimer::GetTimeInMilliseconds() - TimeCreated;
 
@@ -1111,7 +1020,7 @@ void CBrightLights::Render()
 
         if (aBrightLights[CurrentLight].DistToCam < BRIGHTLIGHT_FULL_DIST)
             Alpha = 255;
-        else // Android's, with the 255 last, as libGTASA's columns have it (1981; fm4, 2026-11-19); same bytes
+        else
             Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - BRIGHTLIGHT_FULL_DIST) * (1.0f / 15.0f)) * 255.0f;
 
         switch (CurrentType)
@@ -1138,8 +1047,7 @@ void CBrightLights::Render()
                 TempBufferRenderIndexList[TempBufferIndicesStored + Index] =
                     TempBufferVerticesStored + TrafficLightIndices[Index];
 
-            // the index count first: then both cases end alike and SimplifyCFG sinks their last index store into
-            // the shared tail, as in the original
+            // the index count first
             TempBufferIndicesStored += 12;
             TempBufferVerticesStored += 6;
             break;
@@ -1147,20 +1055,10 @@ void CBrightLights::Render()
         case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
         case CBrightLight::TRAFFICLIGHT_RED_SMALL:
         {
-            // a static, where Android's is a local: the original reads it from 8d5e48, a writable float right after
-            // C3dMarker::Render's static (8d5e44), and not the 0.1f literal
             static float Size = 0.1f;
 
             for (Vertex = 0; Vertex < 8; Vertex++)
             {
-                // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
-                // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
-                // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2206).
-                // the bracket round X's Sin call, which puts those two columns one further on. Its
-                // paren node is one more of C2's late temporaries, which the big light's member pointers above are
-                // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
-                // (and with Size first) the function differs
                 float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
                 float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
@@ -1244,7 +1142,7 @@ void CShinyTexts::Init()
 
 void CShinyTexts::Render()
 {
-    UInt8 Red, Green, Blue;  // at function level, as libGTASA's DWARF (2247)
+    UInt8 Red, Green, Blue;
     Int32 CurrentText;
     RwTexture *pCurrentTex = NULL;
 
@@ -1270,7 +1168,7 @@ void CShinyTexts::Render()
 
         switch (aShinyTexts[CurrentText].Type)
         {
-        case 1:  // CShinyText::HANDMAN (a number here: this unit's DWARF lacks the enum)
+        case 1:  // CShinyText::HANDMAN
             if (pCurrentTex != gpHandManTex)
             {
                 RenderOutGeometryBuffer();
@@ -1447,8 +1345,8 @@ void C3dMarker::DeleteMarkerObject()
 
 void C3dMarker::Render()
 {
-    // PC only, with no name: the alpha used last, which the next marker's is nudged away from
-    static UInt8 nLastMarkerAlpha = 255; // real name unknown: named from its use in C3dMarker::Render (was unk_8d5e44)
+    // the alpha used last, which the next marker's is nudged away from
+    static UInt8 nLastMarkerAlpha = 255;  // named from its use in C3dMarker::Render
 
     if (m_pRwObject == NULL)
         return;
@@ -1776,18 +1674,6 @@ void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector &vecPosition, flo
 }
 
 
-// Where this differs from Android's, each from this binary's code:
-// - the marker types are tested for an early return NULL, where Android's wraps the rest in the test: the original
-//   has that return right after the tests, and the first search loop laid out ahead of them;
-// - a marker that wasn't found returns pMarker, not NULL: the original returns the register there, not a zero;
-// - the alpha is stored in each arm, as m_fStdSize is, where Android's works it out into `a` and stores it once;
-// - the pulse is m_fStdSize * fPulseFrac * sin(0.0), worked out at run time, where Android's multiplies by 0.0f.
-//   Android's DWARF has fSizeMult at 0 for the whole function, with no use left for it, so it's taken to be the
-//   sine's argument (a literal 0.0f gives the same code);
-// - MARKER3D_CYLINDER2's water test is an `if` of its own, not the `else` of the torus and tube one;
-// - the arm for a marker that's already placed ends with its own copy of the normal's stores and the return: the
-//   original has both copies, scheduled differently;
-// - DEGTORAD's brackets, for the scheduling of the three sines and RotateZ's angle.
 C3dMarker *C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                    uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                    float normalX, float normalY, float normalZ, bool zCheck)
@@ -2237,11 +2123,6 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
     }
 }
 
-// The brackets round both sides of the type 7 and 8 distance tests and round `playerPos.z - 0.75f` are libGTASA's
-// (#2038): on 4158 the compare starts at :8 with the multiplies at :10/:14 and the add at :12, i.e. `((x*x+y*y)`, and
-// m_fSize's load at :41 puts a `(` after ` <= `; 4182 is the same with `>` (one column less); on 4188 playerPos.z is
-// at :48 and the add at :49, i.e. `(playerPos.z-0.75f)`. cl needs them: Android's unbracketed form gives the type 5
-// adds of pointDir.y and .z their operands the other way round (their order follows the function's temporaries).
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors();
@@ -2344,8 +2225,6 @@ void CCheckpoints::Render()
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 }
 
-// Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
-// returns esi, which a test of pCP round the stores gives
 CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
                                        float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                        float fPulseFrac, int16 nRotRate)
@@ -2451,8 +2330,6 @@ void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
     }
 }
 
-// With CMirrors's functions, as Android defines it (its specialfx.cpp:2306), and after ms_directionArrows as the
-// original's .bss has them (c802e8, c803d8)
 CVector CMirrors::MirrorNormal;
 
 void CMirrors::ShutDown()
@@ -2472,8 +2349,6 @@ void CMirrors::ShutDown()
     MirrorFlags = MIRROR_FLAGS_NONE;
 }
 
-// PC's also destroys the buffers, by calling ShutDown: its out-of-line copy (723050) comes after ShutDown's, and
-// CSpecialFX::Init has the same code inlined where Android calls it
 void CMirrors::Init()
 {
     ShutDown();
@@ -2571,9 +2446,6 @@ void CMirrors::BeforeMainRender()
 
         TheCamera.SetCameraUpForMirror();
 
-        // RV: libGTASA declares ClearColor as a CRGBA (DWARF line 5125; Android's CRGBA ClearColor(0, 0, 0, 255));
-        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
-        // call, so PC's source didn't have it
         RwRGBA ClearColor = {0, 0, 0, 255};
 
         if (AreStencilShadowsEnabled())

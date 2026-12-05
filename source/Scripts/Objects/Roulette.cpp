@@ -1692,11 +1692,6 @@ bool CRoulette::Process()
                             CVector Pos(0.0f, 0.0f, 0.0f);
                             AudioEngine.ReportMissionAudioEvent(ROULETTE_SOUND_SPIN, Pos);
                         }
-                        CStats::IncrementStat(35, (float)Staked);
-                        CStats::DisplayScriptStatUpdateMessage(true, 35, (float)Staked);
-                        const float fGambling = (float)Staked * 0.001f;
-                        CStats::IncrementStat(ROULETTE_GAMBLING_STAT, fGambling);
-                        CStats::DisplayScriptStatUpdateMessage(true, ROULETTE_GAMBLING_STAT, fGambling);
                         SpinStage++;
                     }
                     else if (AudioEngine.GetMissionAudioLoadingStatus(ROULETTE_AUDIO_SLOT) == 1)
@@ -1769,15 +1764,11 @@ bool CRoulette::Process()
                 CRGBA Colour = HudColour.GetRGBA(HUD_COLOUR_YELLOW);
                 Line.ScriptTextColor = CRGBA(Colour.red, Colour.green, Colour.blue, 255);
                 CScriptDraw::Text(320.0f, 155.333f, "WINNER", Net);
-                CStats::SetNewRecordStat(38, (float)Net);
-                CStats::DisplayScriptStatUpdateMessage(true, 38, (float)Net);
             }
             else
             {
                 Net = -Net;
                 CScriptDraw::Text(320.0f, 155.333f, "LOSER", Net);
-                CStats::SetNewRecordStat(39, (float)Net);
-                CStats::DisplayScriptStatUpdateMessage(true, 39, (float)Net);
             }
 
             // cross collects the winnings
@@ -1787,8 +1778,6 @@ bool CRoulette::Process()
                 {
                     m_CrossHeld = Now + 999999;
                     Player.Score += Won;
-                    CStats::IncrementStat(37, (float)Won);
-                    CStats::DisplayScriptStatUpdateMessage(true, 37, (float)Won);
                     Net = Won - Staked;
                     WinRun++;
                     if (Net > 0)

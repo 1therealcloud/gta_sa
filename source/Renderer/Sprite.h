@@ -6,17 +6,16 @@
 #include "../Maths/Rect.h"
 #include "color.h"
 
-// The shared immediate-mode buffers' sizes. Names ours, not the original's (unconfirmed)
+// the shared immediate-mode buffers' sizes
 #define TEMPBUFFERVERTSIZE 2048
 #define TEMPBUFFERINDEXSIZE 4096
-// the 2D half is 1536 vertices in the exe (TempVertexBuffer c4d958-c6a158, its m_2d at c5f958), where Android's has
-// TEMPBUFFERVERTSIZE; CSprite2d's buffer is full at 1532. Name ours (real name unknown)
+// the 2D half is 1536 vertices; CSprite2d's buffer is full at 1532
 #define TEMPBUFFER2DVERTSIZE 1536
 // CSprite's buffered quads: CheckSpriteBufferLoad flushes at this many (a quad is 4 vertices and 6 indices). Real name
 // unknown
-#define MAX_SPRITES_IN_BUFFER 384  // real name unknown
+#define MAX_SPRITES_IN_BUFFER 384
 // CalcHorizonCoors: the point on the horizon is this far ahead of the camera, at sea level. Real name unknown
-#define SPRITE_HORIZON_DIST 3000.0f  // real name unknown
+#define SPRITE_HORIZON_DIST 3000.0f
 
 typedef struct
 {
@@ -32,7 +31,6 @@ extern Int32 TempBufferVerticesStored;
 class CSprite
 {
 public:
-    // libGTASA's DWARF declares this (Sprite.h:99); no libGTASA unit defines it
     CSprite();
     static float m_f2DNearScreenZ;
     static float m_f2DFarScreenZ;
@@ -68,15 +66,11 @@ public:
                                                       uint8 Alpha);
     static void Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                                const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);
-    // declared as libGTASA's DWARF and Android's header have it (Sprite.h, after this Set4Vertices2D), without a body:
-    // no unit of libGTASA defines it, and this build has no code for it
     static void Set6Vertices2D(RwIm2DVertex *, const CRect &, const CRGBA &, const CRGBA &, const CRGBA &,
                                const CRGBA &);
     static void Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                                float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                                const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);
-    // the same for the float overload (libGTASA's DWARF Sprite.h:158, Android's Sprite.h:69): no unit of libGTASA defines
-    // it, and this build has no code for it
     static void Set6Vertices2D(RwIm2DVertex *, float, float, float, float, float, float, float, float, const CRGBA &,
                                const CRGBA &, const CRGBA &, const CRGBA &);
     static void RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,

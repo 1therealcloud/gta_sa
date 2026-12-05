@@ -3,7 +3,7 @@
 
 #define rwID_NODENAMEPLUGIN 0x0253F2FE
 
-// a frame's name in the plugin, terminator included (name ours, not the original's (unconfirmed))
+// a frame's name in the plugin, terminator included
 #define NODE_NAME_SIZE 24
 
 static RwInt32 gPluginOffset;
@@ -84,8 +84,6 @@ void SetFrameNodeName(RwFrame *pFrame, const char *pName)
     }
 }
 
-// libGTASA reads gPluginOffset on the declaration's line at the initialiser's column (131:19), the one column of a
-// macro, and has the epilogue on the closing brace (two returns): an r15c splice of this form gives every row
 const char *GetFrameNodeName(RwFrame *pFrame)
 {
     char *pExtData = RWPLUGINOFFSET(char, pFrame, gPluginOffset);

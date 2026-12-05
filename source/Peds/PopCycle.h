@@ -64,9 +64,9 @@ enum
 };
 
 // the population tables' time slots: two hours each. Real name unknown: Android has the literal
-#define POPCYCLE_TIMESLOTS 12  // real name unknown
+#define POPCYCLE_TIMESLOTS 12
 // ShouldDealerBeStreamedIn's least share of dealers. Real name unknown: Android has the literal
-#define POPCYCLE_MIN_DEALERS_TO_STREAM 0.03f  // real name unknown
+#define POPCYCLE_MIN_DEALERS_TO_STREAM 0.03f
 
 class CPopCycle
 {

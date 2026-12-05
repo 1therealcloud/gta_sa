@@ -17,7 +17,7 @@ enum eCopType
 };
 
 // the criminals a cop chases at once (m_aCriminalsImAfter). Real name unknown: Android has the literal
-#define NUM_COP_CRIMINALS 5  // real name unknown
+#define NUM_COP_CRIMINALS 5
 
 class CCopPed : public CPed
 {
@@ -33,8 +33,8 @@ protected:
 
 public:
     CCopPed(eCopType);
-    virtual ~CCopPed();  // vtable 0
-    virtual void ProcessControl();  // vtable 10
+    virtual ~CCopPed();
+    virtual void ProcessControl();
     void SetIAmDriver(bool b) { m_bIAmDriver = b; }
     bool IAmDriver() { return m_bIAmDriver; }
     void SetPartner(CCopPed *pPed);

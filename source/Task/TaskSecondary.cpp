@@ -29,10 +29,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/handy.h"
 
-// Named float constants of this file, which cl keeps in its .rdata (870a64 on, after the header constants) and loads
-// from there rather than as immediates. Android writes the literals; the names are libGTASA's DWARF const variables
-// (TaskSecondary.cpp:708-717), the same values in the same order. DUCK_MIN_MOVE_SPEED is defined at its own line
-// (1979), by SetMoveAnim, as the original's .rdata has it after CTaskSimpleDuck::ms_nLengthOfDuck (870a8c, 870a90).
+// named float constants of this file
 static const float DEFAULT_PICKUP_SLIDE_SPEED = 0.1f;
 static const float DEFAULT_PUTDOWN_TIME = 0.6f;
 static const float DEFAULT_PUTDOWN_TIME_05 = 11.0f / 30.0f;
@@ -143,16 +140,11 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 
         if (pAnim)
         {
-            // RV (#3296): libGTASA's inlined calls put SetFlag (338) before SetBlendDelta (339); PC stores the blend delta
-            // first, and cl keeps these two stores in source order (the swap gives other bytes)
             pAnim->SetBlendDelta(-4.0f);
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         }
         return true;
     }
-    // Android has else-ifs and a last return true. The original keeps the talking branch's return true as the copy the
-    // others jump to (`merge tail ... kept jmp@` the first), which cl only does when the function ends in this else,
-    // not in a top-level return (that keeps the last copy), so the else is the original's
     else
     {
         if (!m_timer.IsSet())
@@ -250,10 +242,7 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(FACIAL_PAUSE_TIME);
 }
 
-// The request arm tests a flag after the join: the original sets it to 1 (the 1 it keeps in ebx), clears it with
-// `xor bl, bl` behind the facial test and tests it after m_request is cleared on both paths, where Android has an
-// if/else with the clear in each arm. The stop-all arm clears m_stopAll before m_talkingLastFrame, as the original
-// stores them (Android has them the other way round).
+// the request arm tests a flag after the join
 CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 {
     if (!pPed->IsAlive())
@@ -358,10 +347,7 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
         if (pTask)
         {
             pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
-            // The redundant store keeps the original's bl for the urgent abort's false and the constant
-            // for this one (3 bytes at +37 without it). The single return is the original's: libGTASA's return row is
-            // 702:2, a return one tab in, where Android's four returns give the closing brace's row
+            // the redundant store is kept
             bReturn = false;
         }
         else
@@ -1083,9 +1069,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
                     else if (fInputDirn < fTargetHeading - PI)
                         fInputDirn += TWOPI;
 
-                    // PC takes the absolute value of the comparison, not of the difference: the asm turns the
-                    // compare into 0 or 1, loads it with fild, and tests its fabs against 0 (Android's has the
-                    // bracket after the difference)
+                    // takes the absolute value of the comparison, not of the difference
                     if (pPad->JumpJustDown() || pPad->SprintJustDown() ||
                         (fInputMag > PICKUP_ABORT_STICK_MAG && CMaths::Abs(fInputDirn - fTargetHeading > PI / 4.0f)))
                     {

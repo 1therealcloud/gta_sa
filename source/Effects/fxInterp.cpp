@@ -2,8 +2,7 @@
 
 #include <stddef.h>
 
-// libGTASA's rows put all of FxInterpInfoU255_c::GetVal's interpolation `a + d * (b - a)` at one column: a macro
-// (#2777). real name unknown: named from what it does
+// a macro. named from what it does
 #define FX_LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 
 FxInterpInfo_c::FxInterpInfo_c()
@@ -58,9 +57,6 @@ void FxInterpInfoFloat_c::GetVal(float *values, float t)
         values[v] = m_keys[v][m_numKeys - 1];
 }
 
-// The original uses i - 1 where Android has m_numKeys - 1, initialises count at the top (its 0.0f is loaded first thing) and
-// sets time1 before val1 in the second loop. The parentheses round the first loop's interpolation make cl pop the dead timeLast
-// with fxch st(1); fstp st(0) as the original does, where without them it stores val1 over it with fstp st(1)
 float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
 {
     float time1;

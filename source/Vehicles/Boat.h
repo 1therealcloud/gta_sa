@@ -12,26 +12,25 @@ class CEntity;
 class CPed;
 class FxSystem_c;
 
-// fLockedHeading while the boat's heading isn't locked. Real name unknown: Android has the literal
-#define BOAT_NO_LOCKED_HEADING (-9999.99f)  // real name unknown
+// fLockedHeading while the boat's heading isn't locked
+#define BOAT_NO_LOCKED_HEADING (-9999.99f)
 // a boat's wake: its points (the player's boat keeps all of them, a mission boat's up to point
-// BOAT_MISSION_LAST_WAKE_POINT, any other's up to BOAT_LAST_WAKE_POINT), the boats whose wakes a frame draws, and
-// the quadrants IsVertexAffectedByWake skips vertices by. Real names unknown: Android has the literals
-#define NUM_BOAT_WAKE_POINTS 32  // real name unknown
-#define BOAT_MISSION_LAST_WAKE_POINT 20  // real name unknown
-#define BOAT_LAST_WAKE_POINT 15  // real name unknown
-#define MAX_WAKE_GENERATING_BOATS 4  // real name unknown
-#define NUM_WAKE_QUADRANTS 4  // real name unknown
-// a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so;
-// a boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
-// BOAT_BLOW_UP_TIME ms. Real names unknown: Android has the literals
-#define BOAT_DAMAGE_IMPULSE_MIN 25.0f  // real name unknown
-#define BOAT_CRASH_SPEECH_IMPULSE 60.0f  // real name unknown
-#define BOAT_DAMAGE_SMOKE_HEALTH 460.0f  // real name unknown
-#define BOAT_DAMAGE_FX_RANGE 200.0f  // real name unknown
-#define BOAT_BLOW_UP_TIME 5000.0f  // real name unknown
+// BOAT_MISSION_LAST_WAKE_POINT, any other's up to BOAT_LAST_WAKE_POINT), the boats whose wakes a frame draws, and the
+// quadrants IsVertexAffectedByWake skips vertices by. Real names unknown
+#define NUM_BOAT_WAKE_POINTS 32
+#define BOAT_MISSION_LAST_WAKE_POINT 20
+#define BOAT_LAST_WAKE_POINT 15
+#define MAX_WAKE_GENERATING_BOATS 4
+#define NUM_WAKE_QUADRANTS 4
+// a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so; a
+// boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
+// BOAT_BLOW_UP_TIME ms. Real names unknown
+#define BOAT_DAMAGE_IMPULSE_MIN 25.0f
+#define BOAT_CRASH_SPEECH_IMPULSE 60.0f
+#define BOAT_DAMAGE_SMOKE_HEALTH 460.0f
+#define BOAT_DAMAGE_FX_RANGE 200.0f
+#define BOAT_BLOW_UP_TIME 5000.0f
 
-// 0x7e8 bytes
 class CBoat : public CVehicle
 {
 public:
@@ -71,23 +70,22 @@ public:
     static float WAKE_LIFETIME;
     CBoat(int, UInt8);
     // the virtuals are in the order of _ZTV5CBoat
-    virtual ~CBoat();  // vtable 0
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void ProcessControl();  // vtable 10
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
-    virtual bool IsComponentPresent(int32 component) const;  // vtable 26
+    virtual ~CBoat();
+    virtual void SetModelIndex(uint32 index);
+    virtual void ProcessControl();
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void PreRender();
+    virtual void Render();
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn);
+    virtual bool IsComponentPresent(int32 component) const;
     virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {
-    }  // vtable 28
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
+    }
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
     void SetupModelNodes();
     void DisplayHandlingData();
     void ModifyHandlingValue(const bool &bPlus);
-    // not declared: libGTASA's NextHandlingField and PrevHandlingField (its Boat.h:140, :147), which PC has nothing of
-    // (#2746, mvt)
+    // not declared
     void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);

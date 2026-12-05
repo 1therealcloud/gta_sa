@@ -711,10 +711,9 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                          pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
                         pObject->GetModelIndex() == MI_PICKUP_BRIBE ||
                         (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY &&
-                         (CScriptState::IsPlayerOnAMission() || !CLocalisation::KillFrenzy())) ||
+                         !CLocalisation::KillFrenzy()) ||
                         (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
-                        (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f) ||
-                        (Type == PICKUP_2P && CScriptState::IsPlayerOnAMission())))
+                        (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f)))
                     {
                         if (pObject->GetModelIndex() != MI_PICKUP_PROPERTY &&
                             pObject->GetModelIndex() != MI_PICKUP_PROPERTY_FORSALE && Type != PICKUP_2P)
@@ -977,7 +976,7 @@ bool CPickup::PickUpShouldBeInvisible()
 {
     if (MI == MI_PICKUP_KILLFRENZY)
     {
-        if (CScriptState::IsPlayerOnAMission() || !CLocalisation::KillFrenzy())
+        if (!CLocalisation::KillFrenzy())
             return true;
     }
 
@@ -1608,7 +1607,6 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
     }
     else if (MI == MI_PICKUP_BRIBE)
     {
-        CStats::IncrementStat(POLICE_BRIBES, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }

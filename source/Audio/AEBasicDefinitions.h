@@ -5,23 +5,22 @@ typedef int tAudioEvent;
 typedef short tSoundReference;
 
 // a volume (in dB) that is silence: CAEAudioUtility::AudioLog10's floor, and what the engine sets a sound or channel to
-// for none. Real name unknown: Android has the literal
-#define AE_VOLUME_SILENT -100.0f  // real name unknown
+// for none
+#define AE_VOLUME_SILENT -100.0f
 
-// frequency ratios for whole semitones up and down (2 to the power of n / 12), as sounds' pitch shifts. Real names
-// unknown: Android has the literals
-#define AE_SEMITONES_DOWN_4 0.7937005f  // real name unknown
-#define AE_SEMITONES_DOWN_3 0.8408964f  // real name unknown
-#define AE_SEMITONES_DOWN_2 0.8908987f  // real name unknown
-#define AE_SEMITONES_DOWN_1 0.9438743f  // real name unknown
-#define AE_SEMITONES_UP_1 1.0594631f  // real name unknown
-#define AE_SEMITONES_UP_2 1.122462f  // real name unknown
-#define AE_SEMITONES_UP_3 1.1892071f  // real name unknown
-#define AE_SEMITONES_UP_4 1.2599211f  // real name unknown
-#define AE_SEMITONES_UP_5 1.3348398f  // real name unknown
+// frequency ratios for whole semitones up and down (2 to the power of n / 12), as sounds' pitch shifts
+#define AE_SEMITONES_DOWN_4 0.7937005f
+#define AE_SEMITONES_DOWN_3 0.8408964f
+#define AE_SEMITONES_DOWN_2 0.8908987f
+#define AE_SEMITONES_DOWN_1 0.9438743f
+#define AE_SEMITONES_UP_1 1.0594631f
+#define AE_SEMITONES_UP_2 1.122462f
+#define AE_SEMITONES_UP_3 1.1892071f
+#define AE_SEMITONES_UP_4 1.2599211f
+#define AE_SEMITONES_UP_5 1.3348398f
 
 // a mission audio slot's position (each coordinate) while it has none, played in the front end. Real name unknown
-#define AE_NO_AUDIO_POSITION -1000.0f  // real name unknown
+#define AE_NO_AUDIO_POSITION -1000.0f
 
 // the vehicle audio types (tVehicleAudioSettings::VehicleAudioType)
 enum
@@ -39,8 +38,7 @@ enum
     AE_NO_VEHICLE
 };
 
-// the vehicle audio types for names (tVehicleAudioSettings::VehicleAudioTypeForName; anonymous in the DWARF,
-// Code/Audio/AEBasicDefinitions.h:114)
+// the vehicle audio types for names (tVehicleAudioSettings::VehicleAudioTypeForName)
 enum
 {
     AE_VAT_OFFROAD,

@@ -571,8 +571,6 @@ void CVideoPoker::ProcessBet()
         if (BetCoins == 9)
             BetCoins = 1;
         const int32 Bet = BetCoins * m_CoinValue;
-        CStats::IncrementStat(VIDPOK_STAT_SPENT, Bet);
-        CStats::IncrementStat(VIDPOK_STAT_GAMBLING, Bet * 0.001f);
         Stake = Bet;
         CWorld::Players[0].Score -= Bet;
         m_Step = 0;
@@ -934,18 +932,12 @@ void CVideoPoker::ProcessPayout()
         {
             PlayButtonSound(VIDPOK_SOUND_WIN);
             CWorld::Players[0].Score += m_Payout;
-            const int32 Profit = m_Payout - Stake;
-            CStats::IncrementStat(VIDPOK_STAT_WON, Profit);
             CStats::bShowUpdateStats = FALSE;
-            CStats::SetNewRecordStat(VIDPOK_STAT_BIGGEST_WIN, Profit);
-            CStats::DisplayScriptStatUpdateMessage(true, VIDPOK_STAT_BIGGEST_WIN, Profit);
             CStats::bShowUpdateStats = TRUE;
         }
         else
         {
             CStats::bShowUpdateStats = FALSE;
-            CStats::SetNewRecordStat(VIDPOK_STAT_BIGGEST_LOSS, Stake);
-            CStats::DisplayScriptStatUpdateMessage(true, VIDPOK_STAT_BIGGEST_LOSS, Stake);
             CStats::bShowUpdateStats = TRUE;
         }
         Stake = 0;

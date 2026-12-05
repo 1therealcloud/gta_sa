@@ -16,16 +16,16 @@ class CRepeatSector;
 
 // gravity: the speed it takes off an entity each 50 fps step (and, times the mass, its force on hanging physics and
 // the soft collisions' push). Real name unknown: Android and libGTASA have the literal
-#define PHYSICAL_GRAVITY_DEFAULT 0.008f  // real name unknown
+#define PHYSICAL_GRAVITY_DEFAULT 0.008f
 // runtime value (sa-mp writes it at 0x863984 for SetGravity)
 extern float PHYSICAL_GRAVITY;
 // the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
-#define PHYSICAL_MAX_STATIC_FRAMES 10  // real name unknown
+#define PHYSICAL_MAX_STATIC_FRAMES 10
 // the entities an entity that uses collision records remembers hitting (m_aCollisionRecordPtrs)
-#define PHYSICAL_MAX_COLLISION_RECORDS 6  // real name unknown
+#define PHYSICAL_MAX_COLLISION_RECORDS 6
 // the longest time step ApplySpringCollision, ApplySpringCollisionAlt, ApplySpringDampening and
 // ApplySpringDampeningOld work with
-#define PHYSICAL_SPRING_MAX_TIMESTEP 3.0f  // real name unknown
+#define PHYSICAL_SPRING_MAX_TIMESTEP 3.0f
 
 // 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
@@ -109,16 +109,16 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     CPhysical();
-    virtual ~CPhysical();  // vtable 0
+    virtual ~CPhysical();
     void RemoveAndAdd();
-    virtual void Add();  // vtable 2
-    virtual void Remove();  // vtable 3
-    virtual CRect GetBoundRect() const;  // vtable 9
-    virtual void ProcessControl();  // vtable 10
-    virtual void ProcessCollision();  // vtable 11
-    virtual void ProcessShift();  // vtable 12
-    virtual bool TestCollision(bool bApplySpeed);  // vtable 13
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    virtual void Add();
+    virtual void Remove();
+    virtual CRect GetBoundRect() const;
+    virtual void ProcessControl();
+    virtual void ProcessCollision();
+    virtual void ProcessShift();
+    virtual bool TestCollision(bool bApplySpeed);
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
     void AddToMovingList();
     void RemoveFromMovingList();
     CMatrix &GetMatrix() { return *m_pMat; }

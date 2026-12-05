@@ -22,16 +22,9 @@
 #include "../Renderer/2DEffect.h"
 #include "../Weapons/WeaponInfo.h"
 #include <rwcore.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f380-84f420, #383)
 #include "../Vehicles/handlingMgr.h"
 
 #include "../Peds/PedGeometryAnalyser.h"
-
-// PlaceFurniture, PlaceObject and GetTileCentre write a tile's offset from the box's centre out as
-// `(-m_box->m_width * 0.5f) + x`, not as a macro: libGTASA has the neg, the member, the product and the sums on
-// columns of their own, and an r15c splice of this text gives GetTileCentre's columns exactly (1812-1814) and
-// PlaceObject's and PlaceFurniture's with their `*`s aligned (1124-1126, 810-818: two spaces after m_width and
-// m_depth). Without the bracket cl makes x - width * 0.5f of it (#759)
 
 Interior_c::Interior_c()
 {
@@ -63,8 +56,8 @@ int32 Interior_c::Init(RwV3d *pos)
         else
         {
 #if defined(GTA_PORT)
-            // the ports (#4660): cl converts a float to an unsigned through __ftol2's 64-bit integer, so a negative seed
-            // (a position's product) wraps; clang leaves it undefined, and arm64 makes every negative one 0
+            // cl converts a float to an unsigned through __ftol2's 64-bit integer, so a negative seed (a position's product)
+            // wraps; clang leaves it undefined, and arm64 makes every negative one 0
             CGeneral::SetRandomSeed((uint32)(Int64)(entityMat.GetTranslate().x * entityMat.GetTranslate().y *
                                                         entityMat.GetTranslate().z +
                                                     m_box->m_seed));
@@ -119,9 +112,6 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
 {
     if (m_box->m_type == IT_SHOP || m_box->m_type == IT_OFFICE || m_box->m_type == IT_OFFLICENSE)
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-        // tileX and tileY aren't in libGTASA's DWARF; Android starts minX/minY/maxX/maxY from
-        // m_tileX/m_tileY and passes minX, minY (229 bytes differ)
         int32 tileX = pFurnitureEntity->m_tileX;
         int32 tileY = pFurnitureEntity->m_tileY;
 
@@ -152,7 +142,6 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
     return false;
 }
 
-// Equivalent: right but for its inlined GetTileStatus, which has [edi + edx + 0x68] where the original has the two registers swapped.
 void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int32 *minY, int32 *maxY, int32 *tileInfo)
 {
     if (x > 0 && GetTileStatus(x - 1, y) == TILE_FURNITURE && tileInfo[(x - 1) * MAX_INTERIOR_TILES + y] == 0)
@@ -214,8 +203,7 @@ void Interior_c::CalcMatrix(RwV3d *pos)
     RwMatrixRotate(&m_mat, &rotAxis, m_box->m_rot, rwCOMBINEREPLACE);
     RwMatrixTranslate(&m_mat, pos, rwCOMBINEPOSTCONCAT);
 
-    // RV (#3296): libGTASA copies m_mat into a TempMatrix first (DWARF 346, Android's text) and multiplies the copy;
-    // PC passes m_mat as both matrices and has no copy (with TempMatrix, 169 bytes differ: mac)
+    // m_mat is passed as both matrices
     RwMatrixMultiply(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
 }
 
@@ -329,8 +317,7 @@ void Interior_c::CalcExitPts()
                     break;
             }
 
-            // i starts at 1, so this never happens, but the original has it (with 1 where Android's copy has 0), and
-            // without it cl keeps -1 in a register for the whole function
+            // i starts at 1, so this never happens
             if (i == 0)
             {
                 m_exitPts[4].link1 = 1;
@@ -486,8 +473,6 @@ void Interior_c::Unfurnish()
     }
 }
 
-// The parentheses round trans's arguments give the try-level stores of rotMat's CMatrix temporaries the original's
-// order
 CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir,
                                     int32 *w, int32 *d, bool8 force)
 {
@@ -988,8 +973,6 @@ void Interior_c::SetCornerTiles(int32 wallId, int32 size, int32 status, bool8 fo
     }
 }
 
-// Equivalent, and not in #ifdef NONMATCHING, as other functions here inline it. Right but for one byte: this has
-// [eax + ecx + 0x68], and the original [ecx + eax + 0x68].
 int32 Interior_c::GetTileStatus(int32 x, int32 y)
 {
     if (x >= m_box->m_width || y >= m_box->m_depth || x < 0 || y < 0)

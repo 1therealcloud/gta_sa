@@ -2717,9 +2717,6 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterP
     if (vDiff.MagnitudeSqr() > ms_fMaxSolicitDistanceSqr)
         return false;
 
-    if (CScriptState::IsPlayerOnAMission())
-        return false;
-
     return true;
 }
 
@@ -3011,7 +3008,6 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             {
                 m_bFirstTime = false;
                 m_iShagTimeLeft = PROSTITUTE_SHAG_TIME;
-                CStats::IncrementStat(TIMES_VISITED_PROSTITUTE, 1.0f);
             }
 
             bool bPadQuitPressed = Pads[0].GetAccelerate() || Pads[0].GetBrake();
@@ -3119,7 +3115,6 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     {
                         pPlayerInfo->Score -= ms_iChargePerSec;
 
-                        CStats::IncrementStat(PROSTITUTE_BUDGET, ms_iChargePerSec);
 
                         pPed->m_MoneyCarried++;
                     }

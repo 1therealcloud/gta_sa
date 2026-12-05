@@ -51,8 +51,6 @@ public:
         y = -y;
         z = -z;
     }
-    // Android's and libGTASA's Add and Subtract declarations (Quaternion.h:54, 55) are left out: no file defines them
-    // and PC has no copy of either (they pay for CLightFxs in specialfx.h, its home, cs2)
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {
@@ -68,8 +66,6 @@ public:
         z *= f;
         w *= f;
     }
-    // The original's copies record the locals lenSqr and det, both at the body's top level (no block), and no
-    // Scale: an early return (FrameUpdateCallBackWithVelocityExtractionSkinned, quaternion.h:343-356)
     void Normalise()
     {
         float lenSqr = GetLengthSquared();

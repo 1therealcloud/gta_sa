@@ -52,7 +52,7 @@ public:
     int32 GetAnimGrp() { return m_animGrp; }
     bool IsValid() { return m_pAnimBlendSequences != NULL; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
-    // the DWARF's (AnimBlendAssociation.h:130-132, 136-137), with no use here
+    // unused
     void ClearFlag(uint32);
     uint32 GetFlags();
     void SetFlags(uint32);
@@ -65,7 +65,7 @@ private:
     void SetAnimGrp(int32 grp) { m_animGrp = grp; }
 };
 
-// m_bitsFlag bits, as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
+// m_bitsFlag bits
 enum
 {
     ABA_FLAG_ISPLAYING = 0x1,
@@ -79,9 +79,8 @@ enum
     ABA_FLAG_CANEXTRACTVELOCITY = 0x40,
     ABA_FLAG_CANEXTRACTXVELOCITY = 0x80,
     ABA_FLAG_USER1 = 0x100,
-    // the game's own bits. CTaskSimplePlayerOnFoot::PlayIdleAnimations marks its idle animations with USER2 (Android's
-    // ASSOC_IDLE); AnimBlendUpdate.cpp tests USER3 on partial animations, and TaskSecondary.cpp sets it (Android's
-    // ASSOC_PARTIAL_NO_BLEND_WEIGHT)
+    // the game's own bits. CTaskSimplePlayerOnFoot::PlayIdleAnimations marks its idle animations with USER2;
+    // AnimBlendUpdate.cpp tests USER3 on partial animations, and TaskSecondary.cpp sets it
     ABA_FLAG_USER2 = 0x200,
     ABA_FLAG_USER3 = 0x400,
     ABA_FLAG_USER4 = 0x800,
@@ -91,11 +90,8 @@ enum
     ABA_FLAG_FACIAL = 0x8000,
 };
 
-// UpdateTime's fade-out of an ABA_FLAG_ISFINISHAUTOREMOVE animation that has finished. Real name unknown: Android has
-// the literal
-#define ANIM_FINISHED_BLEND_OUT_DELTA 4.0f  // real name unknown
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
+// UpdateTime's fade-out of an ABA_FLAG_ISFINISHAUTOREMOVE animation that has finished
+#define ANIM_FINISHED_BLEND_OUT_DELTA 4.0f
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
@@ -111,8 +107,7 @@ class CAnimBlendAssociation
     float m_fSpeed;
     float m_fTimeStep;
     int16 m_animId;
-    // a plain uint16 on Android, but what tests a flag here shifts it, as a bitfield's read does
-    // (the bit names are ours; the placeholders take the names of the DWARF's ABA_FLAG_* enumerators above)
+    // a plain uint16, but what tests a flag here shifts it, as a bitfield's read does
     union
     {
         uint16 m_bitsFlag;
@@ -146,8 +141,8 @@ public:
     CAnimBlendAssociation(CAnimBlendAssociation &assoc);
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation &assoc);
     virtual ~CAnimBlendAssociation();
-    // the DWARF's (AnimBlendAssociation.h:204), as are GetFlags, GetNumNodes, SetAnimId, SetAnimGrp,
-    // GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below; nothing here uses them
+    // GetFlags, GetNumNodes, SetAnimId, SetAnimGrp, GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below
+    // are unused
     void CheckValidity();
     void Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy);
     void Init(CAnimBlendAssociation &assoc);
@@ -174,7 +169,6 @@ public:
     CAnimBlendHierarchy *GetAnimHierarchy() { return m_pAnimBlendHierarchy; }
     CAnimBlendNode *GetNode(int32 iNodeNum);
     int32 GetNumNodes() const;
-    // The inline bodies aren't in the DWARF; from their uses (phones.cpp, this unit)
     ListLink *GetList() { return &m_list; }
     void SetBlend(float fBlendAmount, float fBlendDelta);
     void SetBlendTo(float fBlendToAmount, float fBlendDelta);
@@ -190,7 +184,7 @@ public:
     void UpdateTimeStep(float fTimeStep, float oneOverTotalTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void *pData);
     void SetDeleteCallback(CAnimBlendAssocationCallback cb, void *pData);
-    // AnimBlendAssociation.h:264 in the original's DWARF, without a body; replay.cpp's copy (45b0d0) clears the type only
+    // clears the type only
     void ClearCallback() { m_cbType = ABCB_NONE; }
     // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
     AnimBlendCallbackType GetCallbackType() { return m_cbType; }
@@ -200,6 +194,5 @@ public:
     void *GetCallBackDataPtr();
 };
 
-// the association a list link belongs to (the link follows the vtable pointer); not in the DWARF (a macro: the
-// subtraction is on its users' lines)
+// the association a list link belongs to (the link follows the vtable pointer)
 #define ANIMBLENDASSOC_FROM_LINK(pLink) ((CAnimBlendAssociation *)((uint8 *)(pLink) - sizeof(void *)))

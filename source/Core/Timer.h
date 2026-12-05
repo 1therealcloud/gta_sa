@@ -77,10 +77,6 @@ public:
     static float GetTimeStepInSeconds() { return (ms_fTimeStep / TIMER_STEPS_PER_SECOND); }
     static float GetTimeStepInSecondsNonClipped() { return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND); }
     static float GetOldTimeStep() { return ms_fOldTimeStep; }
-    // libGTASA's DWARF declares it here (Timer.h:96) and nothing has code for it; PC's copy is script.obj's 4633d0,
-    // `xor eax, eax; ret`, after GetTimeElapsedInMillisecondsNonClipped's 4633b0 (stb's 2026-11-27-1331, #3751). Its
-    // IL moves every later .pch record 0x56 on, which Ped.h's readers take with ~CAEPedWeaponAudioEntity's (pch7)
-    static uint32 GetDebugTimer() { return 0; }
     static uint32 GetCyclesPerMillisecond();
     static uint32 GetCyclesPerFrame();
     static uint32 GetCurrentTimeInCycles();

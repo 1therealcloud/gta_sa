@@ -33,7 +33,7 @@ float CAEAudioUtility::m_sfLogLookup[50][2];
 
 // Invented names: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
 // precompiled header lays out the last defined first
-// real name unknown: named from its use in CAEAudioUtility::GetCurrentTimeInMilliseconds (was unk_b610f8)
+// its use in CAEAudioUtility::GetCurrentTimeInMilliseconds
 uint64 StartTimeInMilliseconds;
 LARGE_INTEGER Frequency;
 

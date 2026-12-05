@@ -26,9 +26,6 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
-// the original's file works out handlingMgr.h's constants and then Camera.h's at startup (84cb70-84cbf0, then 84cc10,
-// #383; their 3.6, 50 and 0.005 at 85f394 in that order), as Android's AERadioTrackManager.h reaches handlingMgr.h
-// through AEVehicleAudioEntity.h before the file includes Camera.h
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
 
@@ -38,7 +35,6 @@ enum eRadioStreams
     RADIO_STREAM_FULL,
 };
 
-// the talk station's shows, from Android
 enum eTalkRadioShows
 {
     TALK_SHOW_AREA53_1,
@@ -75,12 +71,8 @@ enum eTalkRadioShows
     NUM_TALK_SHOWS,
 };
 
-// PC only, not in Android: the user track player. 4f3250 picks the next user track by the play mode, 4f3330 returns the
-// play mode (FrontEndMenuManager.m_PrefsPlayMode) and 4f3340 takes the track playing now.
 #include "AEUserRadioTrackManager.h"
 
-// the talk shows' lengths and each station's restricted adverts, from Android: the original's .data has them
-// after RadioLookup.h's tables
 Int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS] = {
     156000, 167000, 178000, 356000, 282000, 400000, 21000,  334000, 272000, 219000, 178000,
     318000, 58000,  80000,  241000, 351000, 128000, 117000, 100000, 112000, 141000, 129000,
@@ -104,8 +96,6 @@ Int32 gnRadioStationRestrictedAdverts[13][23] = {
 
 CAERadioTrackManager AERadioTrackManager;
 
-// Android's definitions, in its order: the original's .bss (b61d78-b62c74) has them reversed, as the precompiled
-// header lays them out
 Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
 Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
 Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
@@ -174,7 +164,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
         }
         else if (m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
         {
-            // PC: a user track that couldn't be opened gives way to an advert and the next user track
+            // a user track that couldn't be opened gives way to an advert and the next user track
             if (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[1] ||
                 (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[0] && m_ActiveSettings.TrackIDs[1] == -1))
             {
@@ -186,7 +176,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
         }
         break;
     case RADIO_PLAYING:
-        // PC: only the MP3 player's user tracks get here when one ends
+        // only the MP3 player's user tracks get here when one ends
         if (m_ActiveSettings.StationID == RS_MP3 && m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
         {
             if (AEAudioHardware.GetActiveTrackID() == m_ActiveSettings.TrackIDs[0] &&
@@ -240,7 +230,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
             m_ActiveSettings.PlayingTrackMusicTrackIndex = m_ActiveSettings.PreviousMusicTrackIndex;
         }
 
-        // PC: the user track skip button stops the MP3 player and starts it again on its next track
+        // the user track skip button stops the MP3 player and starts it again on its next track
         if (m_ActiveSettings.StationID == RS_MP3 &&
             (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER ||
              userTracksStuff.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
@@ -350,7 +340,7 @@ void CAERadioTrackManager::Reset()
     m_nRetuneTimeMs = 0;
     m_bPlayRadioDuringPause = false;
     m_nScriptRetuneStationID = -1;
-    m_bUseRadioAutoRetune = true;  // Android reads MobileSettings here
+    m_bUseRadioAutoRetune = true;
     m_bUseBassEnhance = true;
     m_bPausedLastFrame = false;
     m_bRetuneStartedThisFrame = false;
@@ -606,7 +596,6 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
 
 void CAERadioTrackManager::RetuneRadio(Int8 Station)
 {
-    // PC only retunes to the MP3 player when it has user tracks
     if (Station == RS_MP3 && !userTracksStuff.HasTracks())
         Station = RS_OFF;
 
@@ -706,7 +695,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
 
         if (CTimer::GetTimeInMilliseconds() < m_nStationNameDisplayEndTimeMs)
         {
-            // the station the pending retunes land on, wrapping round past RS_OFF (PC doesn't skip the MP3 player)
+            // the station the pending retunes land on, wrapping round past RS_OFF
             CurrentStationID = m_RequestedSettings.StationID + m_nRetunesPending;
             if (CurrentStationID != RS_POLICE_BAND)
             {
@@ -760,9 +749,6 @@ void CAERadioTrackManager::StartTrackPlayback()
 void CAERadioTrackManager::UpdateRadioVolumes()
 {
     Bool8 bDialogueActive = FALSE, bInvertBass = TRUE;
-    // fBassVolume: libGTASA's DWARF declares it here (1391). Its location list's only entry is empty ([3a19ca,3a19ca) in
-    // D9, fRadioVolume's register), which r15c reproduces neither with Android's `fBassVolume = fRadioVolume;` nor
-    // without it, so leaving the store out is undetermined
     float fRadioVolume = -4.0f, fBassVolume;
     CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
 
@@ -804,10 +790,6 @@ void CAERadioTrackManager::UpdateRadioVolumes()
                 }
             }
 
-            // MIN, where libGTASA's DWARF has CMaths::Min at both clamps (#2433): PC's first clamp calls both master
-            // scaling factors twice, once for the test and once for the value, which only a macro that names its argument
-            // twice does (libGTASA calls them once). At the second, cl leaves CMaths::Min out of line (weighted 86 against
-            // inlT 74), where PC has it inline
             if (bDialogueActive)
             {
                 m_fDialogueRadioDuckingVolume =
@@ -835,10 +817,6 @@ void CAERadioTrackManager::UpdateRadioVolumes()
         switch (m_ActiveSettings.BassSetting)
         {
         case BASS_NORMAL:
-            // the original tests case 0 on its own, so it held a statement C2 deleted as dead only after lowering the
-            // switch (an empty case's label is joined to the end's before then: no `L@1349` block in the logging
-            // compiler's `order regs`); bInvertBass, which the DWARF has and nothing reads, is left over from a bass
-            // channel this build doesn't have. The value stored is a guess
             bInvertBass = FALSE;
             break;
         case BASS_BOOST:
@@ -863,7 +841,6 @@ void CAERadioTrackManager::CheckForStationRetune()
 
     m_bRetuneStartedThisFrame = false;
 
-    // PC doesn't retune in a replay
     if ((m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
          m_nRadioStatus == RADIO_PLAYING || m_bStationChangePending || m_nRetunesPending || m_nPreviousRetunesPending ||
          m_ActiveSettings.StationID == RS_OFF) &&
@@ -907,7 +884,6 @@ void CAERadioTrackManager::CheckForStationRetune()
         else if (NewStationID >= NUM_RADIO_STATIONS)
             NewStationID -= RS_OFF;
 
-        // PC turns the radio off on the MP3 player when there are no user tracks, where Android skips it
         if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && !userTracksStuff.HasTracks()))
         {
             StopRadio(NULL, false);
@@ -1001,7 +977,6 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
             return false;
     }
 
-    // PC works in whole milliseconds where Android has floats
     CurrentTimeMs = CTimer::GetTimeInMilliseconds();
     TrackingTimeMs = MAX(CurrentTimeMs - m_StationTrackingList[Station].GameTimeWhenStoppedMs, 7000);
     if (bSkipTrack)
@@ -1210,7 +1185,6 @@ Bool8 CAERadioTrackManager::QueueUpTracksForStation(Int8 Station, Int8 *pTrackIn
     switch (TrackType)
     {
     case RADIO_TRACK_TYPE_MUSIC:
-        // PC's MP3 player plays the user's tracks
         if (Station == RS_MP3)
         {
             pSettings->TrackIDs[*pTrackIndex] = userTracksStuff.GetNextTrackID();
@@ -1289,7 +1263,7 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
 {
     Int8 TrackIndex = 1, OldRadioMode;
 
-    // PC: when the user track player's play mode changes to or from sequential, the next user track is chosen again
+    // when the user track player's play mode changes to or from sequential, the next user track is chosen again
     if (m_ActiveSettings.StationID == RS_MP3)
     {
         OldRadioMode = m_lastRadioMode;
@@ -1325,14 +1299,13 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
         m_ActiveSettings.MusicTrackIndices[4] = -1;
 
 #if defined(GTA_FIXES)
-        // A fix of PC's own bug (#4697): PC's (4ea930) queues the tracks below at TrackIndex as the play mode block
-        // above left it. When both run in one frame (the play mode changed to or from sequential, and the stream has
-        // just moved on to the next track: as when the MP3 player starts, after a change of play mode in Audio
-        // Setup, less than a stream buffer, about 4.5 s, before the end of its first track), the queue starts at
-        // TrackIDs[2] and TrackIDs[1] stays -1. The stream thread then prepares the playing track again from its
-        // start (CAEStreamThread::Service only keeps it for a request with a next track), and the radio, in
-        // RADIO_PLAYING, never plays a prepared stream: the player goes silent unless its frame happened to read the
-        // stopped status inside PrepareStream. The queue starts at the next track's slot again
+        // when both run in one frame (the play mode changed to or from sequential, and the stream has just moved on to
+        // the next track: as when the MP3 player starts, after a change of play mode in Audio Setup, less than a stream
+        // buffer, about 4.5 s, before the end of its first track), the queue starts at TrackIDs[2] and TrackIDs[1]
+        // stays -1. The stream thread then prepares the playing track again from its start (CAEStreamThread::Service
+        // only keeps it for a request with a next track), and the radio, in RADIO_PLAYING, never plays a prepared
+        // stream: the player goes silent unless its frame happened to read the stopped status inside PrepareStream. The
+        // queue starts at the next track's slot again
         TrackIndex = 1;
 #endif
         if (m_ActiveSettings.TrackIDs[1] == -1)
@@ -1393,7 +1366,6 @@ Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
     if (Station == RS_TALK)
         return ChooseTalkRadioShow();
 
-    // unlike Android's, there's no cap on the retries and no removed-track test
     do
     {
         MusicTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, gRadioNumMusicTracksPerStation[Station] - 1);
@@ -1429,7 +1401,6 @@ Int8 CAERadioTrackManager::ChooseTalkRadioShow()
     ShowHotList[ShowIndex++] = TALK_SHOW_AREA53_3;
     ShowHotList[ShowIndex++] = TALK_SHOW_NEWS_11;
 
-    // unlike Android's, there's no cap on the retries and no removed-track test
     do
     {
         SelectedShow = ShowHotList[CAEAudioUtility::GetRandomNumberInRange(0, ShowIndex - 1)];
@@ -1452,8 +1423,6 @@ Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
     Bool8 bDuplicateTrack;
     Int32 IdentIndex = -1, i;
 
-    // unlike Android's, there's no cap on the retries and no removed-track test, and the hip-hop ident is retried in
-    // the same loop
     if (gRadioIdents[Station][0] != NUM_AUDIO_TRACKS)
     {
         do
@@ -1479,7 +1448,6 @@ Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
     Bool8 bDuplicateTrack;
     Int32 AdvertIndex, i;
 
-    // unlike Android's, there's no cap on the retries and no removed-track test
     do
     {
         AdvertIndex = CAEAudioUtility::GetRandomNumberInRange(gRadioAdverts[0], gRadioAdverts[1]);
@@ -1510,8 +1478,7 @@ Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
     return AdvertIndex;
 }
 
-// each group's lists set DJBanterIndex for one test after the group: the original shares one
-// ChooseDJBanterIndexFromList call per group
+// each group's lists set DJBanterIndex for one test after the group
 Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
 {
     UInt8 CurrentGameHours;
@@ -1573,7 +1540,7 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
 
 Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBanterList)[2])
 {
-    Bool8 bDuplicateTrack;  // not initialised: with no variations the original reads whatever is in its slot
+    Bool8 bDuplicateTrack;  // not initialised
     Int32 DJBanterIndex = -1, DJBanterOffsetIndex, DJBanterStartOffset, NumDJBanterVariations, i;
 
     // NUM_AUDIO_TRACKS marks a station with no banter of this kind
@@ -1681,8 +1648,6 @@ void CAERadioTrackManager::CheckForPause()
 
 Bool8 CAERadioTrackManager::IsVehicleRadioActive()
 {
-    // the settings are fetched in the `if` test, as libGTASA has it: pSettings' declaration line (DWARF 3419) has
-    // no code, and row 3421 holds the call (:18) on the test's own row, `(pSettings = ` after the test's column (:5)
     tVehicleAudioSettings *pSettings;
 
     if ((pSettings = CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()))

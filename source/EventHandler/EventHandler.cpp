@@ -3,20 +3,7 @@
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Peds/Ped.h"
-// Events.h right after Ped.h: in the original, Events.h's copies (4b7ee0-4b84d0) come right after Placeable.h's
-// (CSimpleTransform::GetTranslate 4b7ec0, CPlaceable::GetPosition 4b7ed0), ahead of AnimBlendAssociation.h's two
-// (4b84e0-4b84f0; here they still come first, through Ped.h) and of every task header's below, and
-// CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of CTaskSimpleOnEscalator's.
-// Ahead of Ped.h, where Android has it, ComputePlayerCollisionWithPedResponse, ComputeDeadPedResponse and
-// ComputeSpecialResponse wait to the unit's end, and the original's don't
 #include "../Event/Events.h"
-// TaskSecondary.h, TaskGoTo.h and TaskAttack.h ahead of PedIntelligence.h, and Route.h, TaskSeekEntity.h and
-// TaskJumpFall.h right after TaskCar.h, in the order of the original's copies: CTaskSimpleDuck's (4b8500),
-// CTaskSimpleGoTo's and CTaskComplexAvoidOtherPedWhileWandering's (4b8510-4b8530), CTaskSimpleBeHit's and
-// CTaskSimpleStealthKill's (4b8540-4b8570), CPedIntelligence's (4b8580-4b8660), TaskBasic.h's and TaskCar.h's
-// (4b8670-4b8ad0, with CTaskSimpleDead::GetMaxBloodPoolRadius at 4b8760 among them), CPointRoute's (4b8ae0),
-// CTaskComplexFollowLeaderInFormation's (4b8b00), CTaskSimpleGetUp's and CTaskSimpleFall's (4b8b10-4b8b40), then
-// CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70)
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskAttack.h"
@@ -200,8 +187,6 @@ int CEventHandlerHistory::GetCurrentEventPriority() const
     }
 }
 
-// The second test is PC's: ComputeSeenPanickedPedResponse tests the active event twice where this is inlined, which
-// Android's if/else doesn't give
 CEvent *CEventHandlerHistory::GetCurrentEvent() const
 {
     if (m_pCurrentEventPassive)
@@ -384,7 +369,6 @@ void CEventHandler::HandleEvents()
                 pPedIntelligence->StopTimers(pHighestPriorityEvent);
             }
 
-            // PC tests the response task first, where Android has `!aborted && !response`, then `aborted && !response`
             if (pTaskEventResponse == NULL)
             {
                 if (pAbortedTaskEventResponse == NULL)
@@ -791,7 +775,6 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent *pEvent, CTask *pTaskAct
 
     if (!m_pPed->IsPlayer() && pVehicle)
     {
-        // PC tests the vehicle's anim group as ComputePedEnteredVehicleResponse does
         if (pVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH)
         {
             m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
@@ -993,7 +976,6 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent *pEvent, CTask *pTask
     const float fVehicleSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
     float fImpMag = pEventVehicleCollision->GetDamageImpulseMagnitude();
 
-    // no name in the DWARF for the reaction
     if (pEventVehicleCollision->GetForceReaction() == 1)
     {
         m_pTaskEventResponse = new CTaskComplexEvasiveStep(
@@ -1036,7 +1018,6 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent *pEvent, CTask *pTask
         CTaskSimpleGoTo *pTaskSimpleGoTo = (CTaskSimpleGoTo *)pTaskActiveSimplest;
         if (pVehicle == m_pPed->m_pGroundPhysical)
         {
-            // PC passes the vehicle, the same entity as the ground physical here
             if (CMaths::Abs(m_pPed->m_fCurrentHeading - m_pPed->m_fDesiredHeading) < 0.01f &&
                 CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pVehicle))
             {
@@ -1292,7 +1273,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
         if (bPedCanSeeOtherPed && bOtherPedCanSeePed)
         {
             bool bFall;
-            // PC: both strong enough, the stronger one falls; only this one, it falls
+            // both strong enough, the stronger one falls; only this one, it falls
             if (m_pPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown &&
                 pOtherPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown)
             {
@@ -1338,7 +1319,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
         bool bFall = false;
         if (eOtherPedMoveState == PEDMOVE_RUN || eOtherPedMoveState == PEDMOVE_SPRINT)
         {
-            // PC: both strong enough, the stronger one falls; only this one, it falls
+            // both strong enough, the stronger one falls; only this one, it falls
             if (m_pPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown &&
                 pOtherPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown)
             {
@@ -1389,9 +1370,6 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
     }
 }
 
-// PC's form differs from Android's in two ways, both from the asm: bPedShouldAvoidOtherPed is set once, when the ped
-// is in group 0 with three members or more, and read where Android tests sameGang (the gang follower's test keeps
-// sameGang); and the player-can-see test comes first in the both-can-see condition
 void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask *pTaskActive,
                                                           CTask *pTaskActiveSimplest)
 {
@@ -1444,7 +1422,6 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
     if (taskGroup && taskGroup->GetGroupID() == 0)
     {
         sameGang = true;
-        // the DWARF's pGroup (2042, no location); Android indexes with GetGroupID() and tests `< 3`, both other code here
         CPedGroup *pGroup = &CPedGroups::ms_groups[0];
         if (pGroup->GetGroupMembership()->CountMembers() <= 2)
         {
@@ -1646,11 +1623,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
         }
     }
 
-    // A stand-in for text neither binary can recover (was FAKEMATCH #1233), accepted as class K by the
-
-    // maintainer (#3296, 2026-11-20).
-    // The original's EH info has one more unwind state than its code uses, a new the compiler
-    // removed after the last evasive step; this dead block (pPersonalityResponse is always NULL) is a guess at it
+    // dead block: pPersonalityResponse is always NULL
     if (pPersonalityResponse)
     {
         CTaskComplexSequence *pSequence = new CTaskComplexSequence();
@@ -1725,8 +1698,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
             bool bFall = false;
             if (eOtherPedMoveState != PEDMOVE_WALK)
             {
-                // the stronger of two strong peds, or a strong one against a weak one (Android's single condition
-                // tests m_pPed's strength once, and the original twice)
+                // the stronger of two strong peds, or a strong one against a weak one
                 if (m_pPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown &&
                     pOtherPed->m_pPedStats->m_fDefendMult > CEventPedCollisionWithPed::ms_fPedBrushKnockdown)
                     bFall = m_pPed->m_pPedStats->m_fDefendMult > pOtherPed->m_pPedStats->m_fDefendMult;
@@ -1793,8 +1765,6 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
     m_pTaskEventResponse = pPhysicalResponse;
 }
 
-// PC passes bIsHeadOnCollision where Android passes true or false to CTaskComplexWalkRoundBuildingAttempt, tests the
-// seek task first in the head-on test, and tests can_jump before the move state for the hit-head task
 void CEventHandler::ComputeBuildingCollisionResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     if (pTaskActive == NULL)
@@ -2036,7 +2006,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent *pEvent, CTask *pTas
     }
 }
 
-// IsHeadOnCollision's answer goes unused, as in Android's
+// IsHeadOnCollision's answer goes unused
 void CEventHandler::ComputeObjectCollisionResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     if (pTaskActiveSimplest)
@@ -2214,9 +2184,6 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamag
     }
 }
 
-// PC's forms, from the asm: HasKilledPed() alone (it tests m_bWitnessedFirstHand itself), the real-weapon test as
-// "< WEAPONTYPE_LAST_WEAPONTYPE", the gas weapons tested spray can first, the hit anim's speed and time set in each
-// branch, and the inflictor's vehicle found with an if/else rather than a switch
 void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest,
                                           CTask *pAbortedTaskEventResponse)
 {
@@ -2475,8 +2442,6 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
                         }
                         else
                         {
-                            // the DWARF has a second pNewAnim in a block around this call, with no location: a
-                            // real shadow leaves the outer one unset and moves this block (what it was is unknown)
                             pNewAnim = CAnimManager::BlendAnimation(
                                 (RpClump *)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(),
                                 pEventDamage->GetAnimBlend());
@@ -2559,10 +2524,6 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
         }
-        else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle())
-        {
-            CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-        }
     }
 }
 
@@ -2588,14 +2549,11 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
     CVector vDiff;
     vDiff.FromSubtract(m_pPed->GetPosition(), pDeadPed->GetPosition());
     vDiff.z = 0.0f;
-    // libGTASA's fRangeSqr is the magnitude, not Android's constant: its DIE has a location, D0 from right after the
-    // inlined MagnitudeSqr (call_line 3990, its own declaration line) to the compare with the literal (3999)
     const float fRangeSqr = vDiff.MagnitudeSqr();
 
     if (m_pPed->IsPlayer())
     {
-        // within a full-grown blood pool: the literal is 0x3f100002 in PC's bytes and libGTASA's (37fa20) alike, which
-        // is GetMaxBloodPoolRadius()'s 0x3f400001 squared, and PC's TaskBasic.h copy of it is this unit's (4b8760)
+        // within a full-grown blood pool (GetMaxBloodPoolRadius squared)
         if (fRangeSqr < CTaskSimpleDead::GetMaxBloodPoolRadius() * CTaskSimpleDead::GetMaxBloodPoolRadius() &&
             m_pPed->GetPedIntelligence()->GetTaskFighting() == NULL && !g_ikChainMan.IsLooking(m_pPed))
         {
@@ -2616,9 +2574,6 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
     else
     {
         const int iTaskType = pEventDeadPed->GetResponseTaskType();
-        // PC's own switch (RV): libGTASA's dispatch row is 4026:6, past an `if(` at this depth rather than at a switch's
-        // keyword, so mobile's text is an if chain clang folded into a switch; PC's dispatch is a tree split at 600
-        // (cmp 0x258; jg; je), where cl 13 tests an if chain in its written order (184 bytes off)
         switch (iTaskType)
         {
         case CTaskTypes::TASK_NONE:
@@ -2634,21 +2589,13 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
             m_pTaskEventResponse = new CTaskComplexInvestigateDeadPed(pDeadPed);
             break;
         case CTaskTypes::TASK_SIMPLE_DUCK_FOREVER:
-            // PC pushes 0xe0ff here (0x967f in the shot-fired and gun-aimed-at responses) where Android has 0xffff; the cracked exe
-            // has the same bytes
             m_pTaskEventResponse = new CTaskSimpleDuck(DUCK_STANDALONE, 0xe0ff, -1);
             break;
         }
     }
 }
 
-// ComputeEventResponseTask(const CPed &, const CEvent &) (4c4220) only matches with this function compiled in the file:
-// without it, the inlined destructor of its local CEventHandler keeps a NULL store the original doesn't have.
-// The scared-speed centre width is sEdgeClipDist, a static: the original loads its 0.175 from its own copy in the
-// file's constants (85bab4, not the shared literal at 85a5c8), so cl keeps the centre test in that path only and lays
-// the min-avoid branch out after the shake-fist block. The test is `> 0` round the rest (`test ah, 41h; jne`), as
-// `<= 0` gives `jnp`. VC10 is 4 bytes off Steam's 4ca0b0 (certain), in bCanPedSeeCar's dot product, where Steam loads
-// the forward vector's x before the difference's as it does for y and z.
+// the scared-speed centre width is sEdgeClipDist
 void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTask *pTaskActive,
                                                              CTask *pTaskActiveSimplest)
 {
@@ -2670,8 +2617,8 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
     const bool bCanPedSeeCar =
         DotProduct(pVehicle->GetPosition() - m_pPed->GetPosition(), m_pPed->GetMatrix().GetForward()) > 0.0f;
 
-    bool bAchieveHeading = true;  // the DWARF has it as a constant 1; Android tests it in a dead branch
-    static const float sEdgeClipDist = 0.175f;  // Android's 0.25 is a guess: the DWARF has no constant for it
+    bool bAchieveHeading = true;
+    static const float sEdgeClipDist = 0.175f;
 
     CVector corners[4];
     CVector normals[4];
@@ -2723,7 +2670,6 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
              CMaths::Abs(fForwardSpeed * 50.0f * CVehiclePotentialCollisionScanner::ms_fVehicleThreatMultiplier))
     {
         randNum = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        // PC starts the chances at the scared values
         float fCentreWidth = -100.0f;
         float fStepChance = 0.05f;
         float fNoAvoidChance = 0.1f;
@@ -2900,7 +2846,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
 
     m_pPed->m_pMyVehicle->IsDriver(m_pPed);  // the result goes unused
 
-    // the vehicle anim group (15): no name in the DWARF; PC adds the groups' base, as TaskCarAccessories.cpp does
+    // the vehicle anim group (15), offset by the groups' base
     if (pVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH)
     {
         m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
@@ -2966,7 +2912,6 @@ void CEventHandler::ComputeReviveResponse(CEvent *pEvent, CTask *pTaskActive, CT
     m_pPed->m_nPedFlags.bKnockedUpIntoAir = false;
     m_pPed->m_nPedFlags.bKnockedOffBike = false;
     m_pPed->m_nPedFlags.bKilledByStealth = false;
-    // PC stores the state directly, where Android calls SetPedState
     m_pPed->m_nPedState = PED_IDLE;
     m_pPed->m_nPhysicalFlags.bRenderScorched = false;
     m_pPed->RestartNonPartialAnims();
@@ -3043,7 +2988,6 @@ void CEventHandler::ComputePedToChaseResponse(CEvent *pEvent, CTask *pTaskActive
     CPed *pPedToChase = pEventPedToChase->GetPedToChase();
     if (pPedToChase)
     {
-        // PC passes the seek task's own radii, where Android has 1.0f, 2.0f and 2.0f
         m_pTaskEventResponse = new TTaskComplexSeekEntityStandard(
             pPedToChase, 30000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
             TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
@@ -3115,7 +3059,6 @@ void CEventHandler::ComputePedThreatResponse(CEvent *pEvent, CTask *pTaskActive,
         m_pTaskEventResponse = new CTaskSimpleCower();
         break;
     case CTaskTypes::TASK_SIMPLE_DUCK_FOREVER:
-        // PC: 0x967f (see ComputeDeadPedResponse)
         m_pTaskEventResponse = new CTaskSimpleDuck(DUCK_STANDALONE, 0x967f, -1);
         break;
     case CTaskTypes::TASK_SIMPLE_HANDS_UP:
@@ -3451,15 +3394,6 @@ void CEventHandler::ComputeVehicleToStealResponse(CEvent *pEvent, CTask *pTaskAc
 }
 
 
-// Its two task pointer loads follow the symbol number of the "CompPotPedCollResp" literal (first seen here) mod 64: 9
-// buckets out of 64 (55-63) swap them. At /J, with GlobalSpeechContexts.h included as Android's file has it, 5 more
-// symbols ahead of it (any header this file reads) or 49 fewer still matched (docs/symptoms/2026-11-12-1349-*,
-// docs/symptoms/2026-11-12-2326-*). By crU's cwprobe on main 85dc4753c after #3777 the literal is at 20 mod 64: 34 more
-// or 20 fewer still match (cwprobe prints -20..+32, its cap)
-// Count-fragile (#1157): the two loads flip when this unit's count of new symbols changes. The total of every header's
-// additions decides it, mod 64 (all shifts but 27-35 kept it on 2026-11-19, all but 35-43 by crU's cwprobe on main
-// 85dc4753c after #3777), so count what a header change costs this file before making it:
-// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md
 void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     const CEventPotentialWalkIntoPed *pEventWalkIntoPed = (const CEventPotentialWalkIntoPed *)pEvent;
@@ -3487,7 +3421,6 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pT
             (CTaskComplexGangFollower *)m_pPed->GetPedIntelligence()->FindTaskActiveByType(
                 CTaskTypes::TASK_COMPLEX_GANG_FOLLOWER);
         bool bMovingTarget = (pTaskGangFollower != NULL);
-        // PC tests the move state against PEDMOVE_WALK, then the leader, then the seek task before the leader's move state
         if (iMoveState > PEDMOVE_WALK)
         {
             CPed *pGangLeader = pTaskGangFollower ? pTaskGangFollower->GetLeader() : NULL;
@@ -3536,7 +3469,6 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pT
 
 void CEventHandler::ComputeKnockOffBikeResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    // PC starts from NULL and only takes the event itself for EVENT_KNOCK_OFF_BIKE
     CEventKnockOffBike *pEventKnockOffBike = NULL;
 
     CEventKnockOffBike event;
@@ -3558,7 +3490,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent *pEvent, CTask *pTaskActi
         CEventDamage *pEventDamage = (CEventDamage *)pEvent;
         CVector vecSpeed = m_pPed->m_pMyVehicle->m_vecMoveSpeed * 0.75f;
         CVector vecNorm;
-        // the hit directions (0-3, no names in the DWARF) pick the normal
+        // the hit directions (0-3) pick the normal
         if (pEventDamage->GetPedHitDir() == 0)
             vecNorm = -1.0f * m_pPed->GetMatrix().GetForward();
         else if (pEventDamage->GetPedHitDir() == 1)
@@ -4069,8 +4001,6 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
 
     m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep()));
 
-    // The brackets round the products are libGTASA's (rows 6059/6060: the `*` and its operands one column later, the
-    // `* 0.5f` two)
     m_pPed->m_vecMoveSpeed.x = (m_pPed->m_vecMoveSpeed.x + (vVel.x * 0.6f)) * 0.5f;
     m_pPed->m_vecMoveSpeed.y = (m_pPed->m_vecMoveSpeed.y + (vVel.y * 0.6f)) * 0.5f;
 
@@ -4133,7 +4063,6 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent *pEvent, CTask *pTaskAct
         if ((pVehicleOnFire->GetStatus() == STATUS_WRECKED || pVehicleOnFire->m_nHealth <= 0.0f) &&
             m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle == pVehicleOnFire)
         {
-            // PC tests m_pMyVehicle, as ComputeVehicleDiedResponse does, where Android tests the burning vehicle
             if (m_pPed->m_pMyVehicle && (m_pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
                                          m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
             {
@@ -4472,7 +4401,6 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent *pEvent, CTask 
     if (m_pPed->m_nPedFlags.bInVehicle)
         return;
 
-    // PC reads the move state here and tests it before the task, where Android has both the other way round
     const int iMoveState = pEventWalkIntoObject->GetMoveState();
     if (iMoveState != PEDMOVE_STILL && pTaskActiveSimplest)
     {

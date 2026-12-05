@@ -11,9 +11,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Peds/Ped.h"
-// PlayerPed.h after TaskTimer.h, ahead of this header's bodies, as the original's layout places it: TaskBasic.obj has
-// CTaskTimer::Stop (62ebc0), then CPlayerPed::CollectBusFare (62ebe0), then CTaskSimpleWaitForBus::GetBus (62ebf0).
-// Android's TaskBasic.h brings it the same way, through its Events.h after TaskTimer.h
 #include "../Peds/PlayerPed.h"
 
 class CEntity;
@@ -29,80 +26,80 @@ class CVehicle;
 class IKChain_c;
 
 // a ped's local directions, as the hit responses' m_iHitSide and CTaskComplexDie's fall-to-death direction number them
-#define PED_LOCAL_DIR_FRONT 0  // real name unknown
-#define PED_LOCAL_DIR_LEFT 1  // real name unknown
-#define PED_LOCAL_DIR_BACK 2  // real name unknown
-#define PED_LOCAL_DIR_RIGHT 3  // real name unknown
+#define PED_LOCAL_DIR_FRONT 0
+#define PED_LOCAL_DIR_LEFT 1
+#define PED_LOCAL_DIR_BACK 2
+#define PED_LOCAL_DIR_RIGHT 3
 
 // standing still till the idle is fully blended in, and the dying ped's car: the handbrake and the pause at the wheel
-#define STAND_STILL_IDLE_BLENDED 0.99f  // real name unknown
-#define DIE_IN_CAR_HANDBRAKE_TIME 2000  // real name unknown
-#define DIE_IN_CAR_PAUSE_TIME 2000  // real name unknown
+#define STAND_STILL_IDLE_BLENDED 0.99f
+#define DIE_IN_CAR_HANDBRAKE_TIME 2000
+#define DIE_IN_CAR_PAUSE_TIME 2000
 
 // CTaskSimpleDead's blood pool: it starts 2 seconds after death and grows for 5 (full at 7), then stays as a permanent
-// shadow; and the bloody footprints a ped standing in it gets. Real names unknown: Android has the literals
-#define BLOOD_POOL_START_TIME 2000  // real name unknown
-#define BLOOD_POOL_FULL_TIME 7000  // real name unknown
-#define BLOOD_POOL_GROW_TIME 5000  // real name unknown
-#define BLOOD_POOL_GROW_RATE 0.00015f  // real name unknown: the pool's radius per ms
-#define BLOODY_FOOTPRINTS_COUNT 200  // real name unknown
-#define BLOOD_POOL_SHADOW_ID_OFFSET 17  // real name unknown: added to the task's address for the static shadow's id
-#define BLOOD_POOL_SHADOW_Z_DIST 4.0f  // real name unknown
-#define BLOOD_POOL_LIFETIME 40000  // real name unknown
+// shadow; and the bloody footprints a ped standing in it gets
+#define BLOOD_POOL_START_TIME 2000
+#define BLOOD_POOL_FULL_TIME 7000
+#define BLOOD_POOL_GROW_TIME 5000
+#define BLOOD_POOL_GROW_RATE 0.00015f  // the pool's radius per ms
+#define BLOODY_FOOTPRINTS_COUNT 200
+#define BLOOD_POOL_SHADOW_ID_OFFSET 17  // added to the task's address for the static shadow's id
+#define BLOOD_POOL_SHADOW_Z_DIST 4.0f
+#define BLOOD_POOL_LIFETIME 40000
 
 // the sitting tasks: CTaskSimpleSitIdle's glances (a 5% chance a frame, 3 to 8 seconds, at the nearest ped ahead one
 // time in 4, else at a point up to 5 ahead and 4 aside), its idle's speed, and the waits
-#define SIT_IDLE_LOOK_PERCENT 5  // real name unknown
-#define SIT_IDLE_LOOK_MIN_TIME 3000  // real name unknown
-#define SIT_IDLE_LOOK_MAX_TIME 8000  // real name unknown
-#define SIT_IDLE_LOOK_PED_MIN_DOT 0.2f  // real name unknown
-#define SIT_IDLE_LOOK_PED_PERCENT 25  // real name unknown
-#define SIT_IDLE_LOOK_MAX_FWD 5.0f  // real name unknown
-#define SIT_IDLE_LOOK_MAX_SIDE 4.0f  // real name unknown
-#define SIT_IDLE_ANIM_MIN_SPEED 0.9f  // real name unknown
-#define SIT_IDLE_ANIM_MAX_SPEED 1.5f  // real name unknown
-#define SIT_DOWN_WAIT_TIME 100  // real name unknown
-#define TRAFFIC_LIGHTS_WAIT_MIN_TIME 3000  // real name unknown
-#define TRAFFIC_LIGHTS_WAIT_MAX_TIME 5000  // real name unknown
+#define SIT_IDLE_LOOK_PERCENT 5
+#define SIT_IDLE_LOOK_MIN_TIME 3000
+#define SIT_IDLE_LOOK_MAX_TIME 8000
+#define SIT_IDLE_LOOK_PED_MIN_DOT 0.2f
+#define SIT_IDLE_LOOK_PED_PERCENT 25
+#define SIT_IDLE_LOOK_MAX_FWD 5.0f
+#define SIT_IDLE_LOOK_MAX_SIDE 4.0f
+#define SIT_IDLE_ANIM_MIN_SPEED 0.9f
+#define SIT_IDLE_ANIM_MAX_SPEED 1.5f
+#define SIT_DOWN_WAIT_TIME 100
+#define TRAFFIC_LIGHTS_WAIT_MIN_TIME 3000
+#define TRAFFIC_LIGHTS_WAIT_MAX_TIME 5000
 
 // CTaskComplexSunbathe: how long, the variants (the three female types and three idles), the pauses while the anims
 // stream, the lie's length, the hours (10:00 to 18:00), and no anims while the player drives faster than 0.2
-#define SUNBATHE_MIN_TIME 20000  // real name unknown
-#define SUNBATHE_MAX_TIME 100000  // real name unknown
-#define SUNBATHE_NUM_FEMALE_TYPES 3  // real name unknown
-#define SUNBATHE_NUM_IDLE_ANIMS 3  // real name unknown
-#define SUNBATHE_ANIMS_WAIT_PAUSE 10000  // real name unknown
-#define SUNBATHE_PAUSE_MIN_TIME 1000  // real name unknown
-#define SUNBATHE_PAUSE_MAX_TIME 5000  // real name unknown
-#define SUNBATHE_LIE_MIN_TIME 3000  // real name unknown
-#define SUNBATHE_LIE_MAX_TIME 12000  // real name unknown
-#define SUNBATHE_TIME_LEFT_MARGIN 1000  // real name unknown
-#define SUNBATHE_START_HOUR 10  // real name unknown
-#define SUNBATHE_END_HOUR 18  // real name unknown
-#define SUNBATHE_MAX_PLAYER_CAR_SPEED 0.2f  // real name unknown
+#define SUNBATHE_MIN_TIME 20000
+#define SUNBATHE_MAX_TIME 100000
+#define SUNBATHE_NUM_FEMALE_TYPES 3
+#define SUNBATHE_NUM_IDLE_ANIMS 3
+#define SUNBATHE_ANIMS_WAIT_PAUSE 10000
+#define SUNBATHE_PAUSE_MIN_TIME 1000
+#define SUNBATHE_PAUSE_MAX_TIME 5000
+#define SUNBATHE_LIE_MIN_TIME 3000
+#define SUNBATHE_LIE_MAX_TIME 12000
+#define SUNBATHE_TIME_LEFT_MARGIN 1000
+#define SUNBATHE_START_HOUR 10
+#define SUNBATHE_END_HOUR 18
+#define SUNBATHE_MAX_PLAYER_CAR_SPEED 0.2f
 
 // the attractors: CTaskComplexUseEffect's collision range, the waits, the ATM's withdrawal (1 to 50 twenties), the
 // pizza's price, and how long a ped sits (forever 60% of the time), eats or looks
-#define USE_EFFECT_COLLISION_RANGE 1.5f  // real name unknown
-#define WAIT_AT_ATTRACTOR_TIME 10000  // real name unknown
-#define DRY_WEATHER_CHECK_TIME 1000  // real name unknown
-#define ATM_WITHDRAWAL_MAX_UNITS 51  // real name unknown: GetRandomNumberInRange's exclusive top
-#define ATM_WITHDRAWAL_UNIT 20  // real name unknown
-#define PIZZA_PRICE 10  // real name unknown
-#define ATTRACTOR_SIT_FOREVER_PERCENT 40  // real name unknown: above this roll the ped sits for good
-#define ATTRACTOR_SIT_FOREVER_TIME 9999999  // real name unknown
-#define ATTRACTOR_SIT_MIN_TIME 15000  // real name unknown
-#define ATTRACTOR_SIT_MAX_TIME 60000  // real name unknown
-#define ATTRACTOR_PIZZA_MIN_TIME 6000  // real name unknown
-#define ATTRACTOR_PIZZA_MAX_TIME 12000  // real name unknown
-#define ATTRACTOR_LOOK_AT_MIN_TIME 3000  // real name unknown
-#define ATTRACTOR_LOOK_AT_MAX_TIME 6000  // real name unknown
+#define USE_EFFECT_COLLISION_RANGE 1.5f
+#define WAIT_AT_ATTRACTOR_TIME 10000
+#define DRY_WEATHER_CHECK_TIME 1000
+#define ATM_WITHDRAWAL_MAX_UNITS 51  // GetRandomNumberInRange's exclusive top
+#define ATM_WITHDRAWAL_UNIT 20
+#define PIZZA_PRICE 10
+#define ATTRACTOR_SIT_FOREVER_PERCENT 40  // above this roll the ped sits for good
+#define ATTRACTOR_SIT_FOREVER_TIME 9999999
+#define ATTRACTOR_SIT_MIN_TIME 15000
+#define ATTRACTOR_SIT_MAX_TIME 60000
+#define ATTRACTOR_PIZZA_MIN_TIME 6000
+#define ATTRACTOR_PIZZA_MAX_TIME 12000
+#define ATTRACTOR_LOOK_AT_MIN_TIME 3000
+#define ATTRACTOR_LOOK_AT_MAX_TIME 6000
 
 // the on-fire tasks' scream odds, and the phone's model: in at 0.85 s into taking it out, away at 1.566 s into putting
 // it back
-#define ON_FIRE_SCREAM_PROBABILITY 0.1f  // real name unknown
-#define PHONE_IN_MODEL_ANIM_TIME 0.85f  // real name unknown
-#define PHONE_OUT_MODEL_ANIM_TIME 1.566  // real name unknown: a double, as the original compares it
+#define ON_FIRE_SCREAM_PROBABILITY 0.1f
+#define PHONE_IN_MODEL_ANIM_TIME 0.85f
+#define PHONE_OUT_MODEL_ANIM_TIME 1.566  // a double
 
 class CTaskSimpleNone : public CTaskSimple
 {
@@ -166,7 +163,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_STAY_IN_SAME_PLACE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:217); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -180,15 +176,13 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_KINDA_STAY_IN_SAME_PLACE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:260); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
 class CTaskSimpleDuckToggle : public CTaskSimple
 {
 public:
-    // m_nToggleType (the DWARF's anonymous enum, TaskBasic.h:279): AUTO toggles, stopping a duck the ped is doing
-    // and starting one otherwise
+    // m_nToggleType: AUTO toggles, stopping a duck the ped is doing and starting one otherwise
     enum
     {
         TOGGLE_DUCK_AUTO = -1,
@@ -204,7 +198,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DUCK_TOGGLE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:300); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -233,7 +226,6 @@ public:
         return true;
     }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:350); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -248,7 +240,6 @@ public:
     virtual CTask *Clone() const { return new CTaskSimpleOnEscalator(); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_ON_ESCALATOR; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:390); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -262,7 +253,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:429); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -306,7 +296,6 @@ public:
     virtual CTask *Clone() const { return new CTaskSimpleDrown(); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DROWN; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:536); no libGTASA unit defines it
     static CTask *CreateTask();
     CTaskSimpleDrown();
 };
@@ -338,7 +327,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:623); no libGTASA unit defines it
     static CTask *CreateTask();
     CTaskComplexDieInCar(const eWeaponType);
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
@@ -354,7 +342,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimDieCB(CAnimBlendAssociation *, void *);
-    // libGTASA's DWARF declares this (TaskBasic.h:674); no libGTASA unit defines it
     static CTask *CreateTask();
     CTaskSimpleDrownInCar();
 };
@@ -402,8 +389,7 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DEAD; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    // the full-grown blood pool's radius, ProcessPed's 5000 * 0.00015f. libGTASA declares it here (TaskBasic.h:814)
-    // with no code; PC's copy is EventHandler.obj's 4b8760, among TaskBasic.h's copies, for ComputeDeadPedResponse
+    // the full-grown blood pool's radius, ProcessPed's 5000 * 0.00015f
     static float GetMaxBloodPoolRadius() { return 5000 * 0.00015f; }
 };
 
@@ -419,7 +405,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TIRED; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:866); no libGTASA unit defines it
     static CTask *CreateTask();
     void StartAnim(CPed *pPed);
 };
@@ -436,7 +421,6 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void StartAnim(CPed *pPed);
     static void FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskBasic.h:919); no libGTASA unit defines it
     static CTask *CreateTask();
     CTaskSimpleSitDown(bool8);
     virtual ~CTaskSimpleSitDown();
@@ -472,7 +456,6 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void StartAnim(CPed *pPed);
     static void FinishAnimStandUpCB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskBasic.h:1024); no libGTASA unit defines it
     static CTask *CreateTask();
     CTaskSimpleStandUp(bool8);
     virtual ~CTaskSimpleStandUp();
@@ -514,7 +497,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:1124); no libGTASA unit defines it
     static CTask *CreateTask();
     CTask *CreateSubTask(const int);
 };
@@ -579,7 +561,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskBasic.h:1353); no libGTASA unit defines it
     static CTask *CreateTask();
     void StartAnim(CPed *pPed);
 };
@@ -595,7 +576,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:1394); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -616,7 +596,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:1442); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -756,7 +735,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:1930); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -771,7 +749,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:1967); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -789,7 +766,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
     CVehicle *GetBus() const { return m_pBus; }
-    // libGTASA's DWARF declares this (TaskBasic.h:2010); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -806,7 +782,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_WAIT_FOR_PIZZA; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:2055); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -854,11 +829,9 @@ public:
     CTask *CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     bool AddTask(CTask *pTask);
     void AddTask(const int index, CTask *pTask);
-    // libGTASA's DWARF declares these (TaskBasic.h:2152, :2154); no libGTASA unit defines them
     int GetProgress() const;
     bool Contains(CTask *);
-    // out of line at 41bf10, among carai.cpp's copies (CCarAI::UpdateCarAI, a draft compiled in the matching build)
-    // only the CCarAI::UpdateCarAI draft uses it; out of line at 41bf10, among carai.cpp's
+    // only the CCarAI::UpdateCarAI draft uses it
     bool Contains(const int iTaskType)
     {
         int i;
@@ -870,12 +843,9 @@ public:
         return false;
     }
     bool IsEmpty() const { return m_tasks[0] == NULL; }
-    // libGTASA's DWARF defines this in the class here (TaskBasic.h:2185, parameter i; inlined only, no symbol) and
-    // inlines it only into the mobile CTaskSequences::Save (TaskBasic.cpp:3769). PC has no Save and nothing else calls
-    // it, so no unit writes out a copy. The body is Android's
+    // unused
     const CTask *GetTask(const int i) { return m_tasks[i]; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
-    // libGTASA's DWARF declares this (TaskBasic.h:2097); no libGTASA unit defines it
     void SetProgress(const int);
     void Register() { m_iRefCount++; }
     void DeRegister()
@@ -914,7 +884,6 @@ template <class T> class SArray;
 class CTaskSequences
 {
 public:
-    // libGTASA's DWARF declares this (TaskBasic.h:2236); no libGTASA unit defines it
     CTaskSequences();
     enum
     {
@@ -926,9 +895,7 @@ public:
     static void CleanUpForShutdown();
     static void Init();
     static int32 GetAvailableSlot(Bool8 bSequenceForMission);
-    // libGTASA's DWARF declares this (TaskBasic.h:2247); no libGTASA unit defines it
     static int CountTasks(SArray<CTask *> &);
-    // libGTASA's DWARF declares this (TaskBasic.h:2248); no libGTASA unit defines it
     static int CountEvents();
 };
 
@@ -952,7 +919,6 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     int GetGroupID() const { return m_iGroupID; }
-    // libGTASA's DWARF declares this (TaskBasic.h:2285); no libGTASA unit defines it
     bool IsLeader() const;
     CTask *MonitorMainGroupTask(CPed *pPed);
     void MonitorSecondaryGroupTask(CPed *pPed);
@@ -1051,7 +1017,6 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     static void ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse);
-    // libGTASA's DWARF declares this (TaskBasic.h:2486); no libGTASA unit defines it
     static CTask *CreateTask();
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
@@ -1070,7 +1035,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PLAYER_ON_FIRE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:2520); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -1098,8 +1062,6 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
-// Partial: Android defines the destructor (deleting m_pEvent) and Clone (m_pEvent->Clone()) inline, which need CEvent
-// complete here
 class CTaskSimpleTriggerEvent : public CTaskSimple
 {
     CEvent *m_pEvent;
@@ -1207,15 +1169,13 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CLEAR_LOOK_AT; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:2856); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
 // CTaskSimpleIKManager's slots, as IKChainManager_c uses them: the look-at, then one per pointing arm (armId 0 and 1)
-// (Android's names, not the original's (unconfirmed))
 #define IK_SLOT_LOOK_AT 0
 #define IK_SLOT_POINT_ARM 1
-#define IK_MANAGER_NUM_SLOTS 4  // real name unknown: CTaskSimpleIKManager's chain slots
+#define IK_MANAGER_NUM_SLOTS 4  // CTaskSimpleIKManager's chain slots
 
 class CTaskSimpleIKManager : public CTaskSimple
 {
@@ -1247,7 +1207,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:2973); no libGTASA unit defines it
     static CTask *CreateTask();
     C2dEffect *ComputeClosestFreeScriptedEffect(const CPed &ped) const;
 };
@@ -1294,7 +1253,6 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void Stop(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3087); no libGTASA unit defines it
     static CTask *CreateTask();
     void RemovePhoneModel(CPed *pPed);
 };
@@ -1310,7 +1268,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3135); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -1324,7 +1281,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3167); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -1337,13 +1293,10 @@ public:
         : m_iDM(iDM)
     {
     }
-    // no destructor, where Android's declares an empty one: script10.cpp's copy (46af10) is a bare jmp to
-    // ~CTaskSimple with no vtable store, which only the implicit one gives (as FxEmitter_c's)
     virtual CTask *Clone() const { return new CTaskSimpleSetCharDecisionMaker(m_iDM); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_CHAR_DECISION_MAKER; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3208); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -1375,7 +1328,6 @@ public:
         m_iProgress1 = iProgress1;
         m_iProgress2 = iProgress2;
     }
-    // libGTASA's DWARF declares this (TaskBasic.h:3255); no libGTASA unit defines it
     int GetID() const;
 };
 
@@ -1393,7 +1345,6 @@ public:
         return iPriority == ABORT_PRIORITY_IMMEDIATE;
     }
     virtual bool ProcessPed(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3307); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 
@@ -1435,9 +1386,7 @@ public:
 class CScriptedBrainTaskStore
 {
 public:
-    // libGTASA's DWARF declares this (TaskBasic.h:3393); no libGTASA unit defines it
     CScriptedBrainTaskStore();
-    // the DWARF's anonymous enum (TaskBasic.h:3388)
     enum
     {
         MAX_SCRIPTED_BRAIN_STORE_SIZE = 48,
@@ -1448,7 +1397,6 @@ public:
     static void Clear(CTask *pTask);
     static void Clear(CPed *pPed);
     static CTask *GetTask(const CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3402); no libGTASA unit defines it
     static int CountTasks(SArray<CTask *> &);
     static CTask *SetTask(CPed *pPed, CTask *pTask);
 };
@@ -1468,7 +1416,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskBasic.h:3439); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 

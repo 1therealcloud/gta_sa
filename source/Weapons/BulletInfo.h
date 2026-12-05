@@ -8,9 +8,9 @@
 class CEntity;
 
 // gaBulletInfo's bullets in flight at once and how long one flies (milliseconds); past WORLD_HALF_SIZE in x or y it's
-// dropped. Real names unknown: Android has the literals
-#define MAX_BULLETS 8  // real name unknown
-#define BULLET_LIFETIME 1000  // real name unknown
+// dropped
+#define MAX_BULLETS 8
+#define BULLET_LIFETIME 1000
 
 class CBulletInfo
 {

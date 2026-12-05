@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include "../Core/dma.h"
 
-// 0x38 bytes, the building pool's stride (CPool<CBuilding>::New): no members of its own
+// no members of its own
 class CBuilding : public CEntity
 {
 public:
@@ -19,10 +19,10 @@ class CAnimatedBuilding : public CBuilding
 {
 public:
     CAnimatedBuilding() {}
-    virtual void ProcessControl() {}  // vtable 10
-    virtual void ProcessCollision() { SetIsInSafePosition(true); }  // vtable 11
-    virtual void PreRender();  // vtable 17
+    virtual void ProcessControl() {}
+    virtual void ProcessCollision() { SetIsInSafePosition(true); }
+    virtual void PreRender();
 };
 
-// Building.cpp's: whether a building pointer points at a live building in its pool
+// building.cpp's
 bool IsBuildingPointerValid(CBuilding *pBuilding);

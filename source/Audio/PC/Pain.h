@@ -1,5 +1,4 @@
-// The pain speech tables, from the original's data; the voice enum from the DWARF.
-// Defines data: only AEPedSpeechAudioEntity.cpp includes it.
+// defines data: only AEPedSpeechAudioEntity.cpp includes it
 #pragma once
 
 enum PainVoices
@@ -11,21 +10,16 @@ enum PainVoices
 };
 
 char gPainVoiceLookup[3][20] = {
-    // clang-format off
     "VOICE_PAIN_CARL",
     "VOICE_PAIN_FEMALE",
     "VOICE_PAIN_MALE",
-    // clang-format on
 };
 
 short gPainVoiceToBankLookup[3] = {
-    // clang-format off
     144, 145, 146,
-    // clang-format on
 };
 
 short gPainLookup[22][3][2] = {
-    // clang-format off
     0, 13, -1, -1, -1, -1,
     14, 24, -1, -1, -1, -1,
     25, 33, -1, -1, -1, -1,
@@ -48,5 +42,4 @@ short gPainLookup[22][3][2] = {
     -1, -1, 88, 102, 69, 83,
     -1, -1, 103, 119, 84, 94,
     -1, -1, 120, 130, 95, 100,
-    // clang-format on
 };

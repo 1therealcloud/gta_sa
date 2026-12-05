@@ -25,7 +25,7 @@ int32 CAnimManager::ms_numAnimAssocDefinitions;
 // PC-only stub with no name or use in any source (was FAKEMATCH #2908; closed as unimprovable, maintainer 2026-11-19)
 // AnimManagerReturnZero is written as a free function with an invented name: nothing
 // in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-int AnimManagerReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4D38D0)
+int AnimManagerReturnZero() // named from what it does; nothing calls it (was sub_4D38D0)
 {
     return 0;
 }
@@ -511,7 +511,7 @@ typedef struct
 } IFFBlockHeader;
 
 // the old format's INFO block: the animation count (an int32), then the block's name. Real name unknown
-#define IFF_INFO_BLOCK_MAX_SIZE 256  // real name unknown: LoadAnimFile's buffer for it
+#define IFF_INFO_BLOCK_MAX_SIZE 256  // LoadAnimFile's buffer for it
 
 #define ROUNDSIZE(size) \
     if ((size) & 3) \

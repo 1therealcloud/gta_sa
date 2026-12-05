@@ -83,7 +83,7 @@ public:
 class CPtrListDoubleLink : public CPtrList
 {
 public:
-    // inline: World.o has the weak out-of-line copy, CCover's static list calls it (D2) at exit
+    // world.o has the weak out-of-line copy, CCover's static list calls it (D2) at exit
     ~CPtrListDoubleLink() { Flush(); }
     void Flush();
     CPtrNodeDoubleLink *GetHeadPtr() { return (CPtrNodeDoubleLink *)m_pHead; }
@@ -92,11 +92,8 @@ public:
     void Remove(void *pPtr);  // these two are defined after the lists, ahead of the nodes' functions
 };
 
-// The lists' Add and Remove come after both classes and before the nodes' functions, each list's Add next to its Remove,
-// as libGTASA's rows have them (both ABIs: PtrList.h:126 for CPtrListSingleLink::Add, 141-151 its Remove, 175
-// CPtrListDoubleLink::Add, 189-199 its Remove, the nodes' 220-293; the declarations are 97/98 and 115/116). They call
-// the node's functions before their bodies, so cl 13 compiles them, and every caller, at the end of the unit, as the
-// original does (#3750), and the lists' copies come out in this order (Entity.obj: 5335e0, 533610, 533670, 5336b0).
+// PtrList.h:126 for CPtrListSingleLink::Add, 141-151 its Remove, 175 CPtrListDoubleLink::Add, 189-199 its Remove, the
+// nodes' 220-293; the declarations are 97/98 and 115/116)
 inline CPtrNodeSingleLink *CPtrListSingleLink::Add(void *pPtr)
 {
     CPtrNodeSingleLink *pNode = new CPtrNodeSingleLink(pPtr);
@@ -104,8 +101,6 @@ inline CPtrNodeSingleLink *CPtrListSingleLink::Add(void *pPtr)
     return pNode;
 }
 
-// Both lists' Remove record pNode at the body's top level (pNode then pPrev, PtrList.h:136-137 and 185), a loop at
-// 189 and an inlined GetPtr (CEntity::Remove, CEntity::DeleteRwObject)
 inline void CPtrListSingleLink::Remove(void *pPtr)
 {
     CPtrNodeSingleLink *pNode = GetHeadPtr();

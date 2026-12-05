@@ -1,13 +1,6 @@
 ﻿/* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
    made up unless a label gave them */
 
-// the original's file defines d3d8.h's 12 IIDs at 87275c-87281c, after its plain .rdata (MAX_HORIZ_MOUSE_ACCEL and
-// handlingMgr.h's constants) and before birds.cpp's, in its .rdata's run: the DirectX 9.0b SDK's d3d8.h read under
-// INITGUID gives exactly those, in that order, and as cl writes the file's plain .rdata where its last member is, ahead
-// of the game's headers. windows.h comes in ahead of <initguid.h>, or its own headers' GUIDs would be made too, and its
-// MoveMemory macro would rename CMemoryMgr's (controllerconfig.h's #undef). dxguid.lib has the same GUIDs, which LINK
-// would pull and put among the libraries' data
-// стало
 #include <windows.h>
 #undef MoveMemory
 #include <rwcore.h>
@@ -45,18 +38,18 @@
 // The stencil shadows' constants, here with CStencilShadowObject, which only this file knows (StencilShadows.h, which
 // this file doesn't include, only declares what other units call). All PC only, so all names are made up
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
-#define MAX_STENCIL_SHADOW_OBJECTS 64  // real name unknown
-#define STENCIL_SHADOW_TYPE_BUILDING 1  // real name unknown
-#define STENCIL_SHADOW_TYPE_VEHICLE 2  // real name unknown
+#define MAX_STENCIL_SHADOW_OBJECTS 64
+#define STENCIL_SHADOW_TYPE_BUILDING 1
+#define STENCIL_SHADOW_TYPE_VEHICLE 2
 // the frame buffer depth (bits) the stencil shadows need
-#define STENCIL_SHADOW_MIN_RASTER_DEPTH 32  // real name unknown
+#define STENCIL_SHADOW_MIN_RASTER_DEPTH 32
 // how far a volume is pushed away from the light: a plane's or heli's, any other vehicle's, and a building's
-#define STENCIL_SHADOW_FLYING_EXTRUDE 40.0f  // real name unknown
-#define STENCIL_SHADOW_VEHICLE_EXTRUDE 5.0f  // real name unknown
-#define STENCIL_SHADOW_BUILDING_EXTRUDE 60.0f  // real name unknown
+#define STENCIL_SHADOW_FLYING_EXTRUDE 40.0f
+#define STENCIL_SHADOW_VEHICLE_EXTRUDE 5.0f
+#define STENCIL_SHADOW_BUILDING_EXTRUDE 60.0f
 // the distance from the centre the entities get their shadows within, and its square
-#define STENCIL_SHADOW_RANGE 50.0f  // real name unknown
-#define STENCIL_SHADOW_RANGE_SQR 2500.0f  // real name unknown
+#define STENCIL_SHADOW_RANGE 50.0f
+#define STENCIL_SHADOW_RANGE_SQR 2500.0f
 
 /* An entity's shadow, kept in one of two lists: the free ones and the ones in use */
 class CStencilShadowObject
@@ -77,11 +70,8 @@ public:
     void Shutdown();
 };
 
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (854aa0-854b40, #383), and then
-// constructs these (854b60)
 CStencilShadowObject aStencilShadowObjects[MAX_STENCIL_SHADOW_OBJECTS];
 
-// The file's plain globals, defined last to first as the original's .bss has them (c6a168-c6a17c)
 struct CStencilShadowEdge;
 CVector *pointOut;
 CVector *pointIn;
@@ -106,14 +96,14 @@ CStencilShadowObject::~CStencilShadowObject()
 {
 }
 
-// real name unknown: named from what it does (PC only): empties the temporary buffers (was sub_70F8F0)
+// empties the temporary buffers
 void ResetStencilShadowBuffers()
 {
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 }
 
-// real name unknown: named from what it does (PC only): takes indices from the temporary buffer (was sub_70F900)
+// takes indices from the temporary buffer
 RwImVertexIndex *AllocStencilShadowIndices(Int32 *pFirstIndex, Int32 numIndices)
 {
     RwImVertexIndex *pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
@@ -123,7 +113,7 @@ RwImVertexIndex *AllocStencilShadowIndices(Int32 *pFirstIndex, Int32 numIndices)
     return pIndices;
 }
 
-// real name unknown: named from what it does (PC only): takes vertices from the temporary buffer (was sub_70F930)
+// takes vertices from the temporary buffer
 RwIm3DVertex *AllocStencilShadowVertices(Int32 numVertices)
 {
     RwIm3DVertex *pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
@@ -133,7 +123,6 @@ RwIm3DVertex *AllocStencilShadowVertices(Int32 numVertices)
 
 /* True for an object that's invisible, has exploded or has been shattered. The three flags are read into bools first,
    as the original's shift-and-test of each shows; tested straight in the return, cl tests the bits in place (2026-11-18) */
-// real name unknown: named from what it does (PC only) (was sub_70F950)
 inline bool IsStencilShadowCasterHidden(CEntity *pEntity)
 {
     if (pEntity->GetIsTypeObject())
@@ -147,27 +136,18 @@ inline bool IsStencilShadowCasterHidden(CEntity *pEntity)
     return false;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
-// StencilShadowsReturnThis is the copy of a thiscall function of an unknown class that returns its object
-// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
-// and `__fastcall` passes its object in ecx as `this` would be.
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_70F990)
+// a thiscall function of an unknown class that returns its object, as a free function; nothing calls it
 void *__fastcall StencilShadowsReturnThis(void *p)
 {
     return p;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_449 is written as a free function with its placeholder name:
-// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-// It's defined ahead of AreStencilShadowsEnabled, as cl writes a function where its body is parsed: the original has
-// that inline's copy (70f9b0) after it (definition order fitted to the original's layout, untagged: maintainer's ruling
-// 2026-11-28 12:43Z, #3750; #3751 wp5)
+// empty and unused
 void nullsub_449()
 {
 }
 
-// real name unknown: named from what it does (PC only): medium effects quality or better and a 32-bit raster (was sub_70f9b0)
+// medium effects quality or better and a 32-bit raster
 bool AreStencilShadowsEnabled()
 {
     bool bEnabled = false;
@@ -178,8 +158,6 @@ bool AreStencilShadowsEnabled()
     return bEnabled;
 }
 #if (defined(GTA_PORT) && defined(__GNUC__)) || defined(__clang__)
-// the other units' calls (Shadows.cpp, specialfx.cpp) take cl's out-of-line copy of the inline (70f9b0); clang and gcc
-// emit one only where a use isn't inlined, so the port (and modern.py's clang link at -O2, #4714) takes its address
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
 #endif
 
@@ -212,7 +190,7 @@ bool InitUnknownRenderingSubsystem()
 
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
-// real name unknown: named from what it does (PC only): adds or takes out a silhouette edge (was sub_70fa70)
+// adds or takes out a silhouette edge
 static void AddStencilShadowEdge(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
 {
     for (Int32 i = 0; i < *pNumEdges; i++)
@@ -236,18 +214,7 @@ static void AddStencilShadowEdge(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, 
 
 /* Builds a vehicle's shadow volume from its collision model's shadow mesh: the triangles facing the light as they are,
    the others pushed away from it, and the silhouette's edges joining the two */
-// (frame2, 2026-11-15) The original's frame, read slot by slot with frame-model.py original, is sorted by
-// references per byte only if the triangle's three points are one object (vecC alone, 500, sits below vecWorldA's 750)
-// and the edge loop's two points share its slot as one 48-byte object (38 references over 48 bytes, 791, between the
-// key-1000 slots and vecWorld's 750): the arrays below. The rest: vecOrigin and vecTip in a block of their own (not EH
-// alias-live, so they share with vecFarA/vecFarC), each loop with its own index (two slots in the original), the far
-// points computed A, B, C (the original's slots by computation order) and stored A, C, B, numTriangles before pEdges
-// and the point pointers before numPoints (the order of their four stores), and the vertex count's `+= 3` in both
-// arms (the jump optimiser merges the tails, so the add isn't scheduled into the loop test).
-// The 48-byte object is the edge's quad, its four corners in one array: the two points, then each one pushed away from
-// the light (fm4, 2026-11-19, #2611), where two separate far points left vec[2] and vec[3] unused. Both orders of the
-// far corners give the same bytes; the index order (vec[2] from vec[0], vec[3] from vec[1]) is kept.
-// real name unknown: named from what it does (PC only) (was sub_70fae0)
+// the edge's quad: its four corners in one array, the two points, then each one pushed away from the light
 bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
     CEntity *pEntity = pObject->m_pOwner;
@@ -502,7 +469,6 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     return true;
 }
 
-// real name unknown: named from what it does (PC only) (was sub_710AF0)
 bool SetStencilShadowLightFromLight(RpLight *pLight)
 {
     if (!pLight)
@@ -513,7 +479,6 @@ bool SetStencilShadowLightFromLight(RpLight *pLight)
     return true;
 }
 
-// real name unknown: named from what it does (PC only) (was sub_710b50)
 bool SetStencilShadowLightDirection(const CVector &vecDirection)
 {
     CVector vecDir = vecDirection;
@@ -524,7 +489,6 @@ bool SetStencilShadowLightDirection(const CVector &vecDirection)
 
 /* The entity's shadow, if it has one. Everything but ListEntities' vehicle loop has this inlined, and that loop calls
    it */
-// real name unknown: named from what it does (PC only) (was sub_710ba0)
 CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity)
 {
     for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
@@ -545,7 +509,7 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg);
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */
-// real name unknown: named from what it does (PC only): the first of two copies (was sub_711160)
+// the first of two copies
 static float GetStencilShadowDistSq(CEntity *pEntity, const CVector &vecCentre)
 {
     CColModel &colModel = pEntity->GetColModel();
@@ -564,7 +528,7 @@ static float GetStencilShadowDistSq(CEntity *pEntity, const CVector &vecCentre)
     return fSign;
 }
 
-// real name unknown: named from what it does (PC only): the second of two copies, for vehicles (was sub_7111f0)
+// the second of two copies, for vehicles
 static float GetStencilShadowDistSq2(CEntity *pEntity, const CVector &vecCentre)
 {
     CColModel &colModel = pEntity->GetColModel();
@@ -625,7 +589,7 @@ void CStencilShadowObject::Shutdown()
     MoveStencilShadowObject(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
 }
 
-void ShutdownStencilShadows() // real name unknown: named from what it does (PC only) (was sub_711390)
+void ShutdownStencilShadows()  // named from what it does (PC only)
 {
     CStencilShadowObject *pObject = pStencilShadowObjects;
 
@@ -640,7 +604,7 @@ void ShutdownStencilShadows() // real name unknown: named from what it does (PC 
 
 /* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
    darkening rectangle over the screen wherever the count isn't zero */
-bool RenderStencilShadows() // real name unknown: named from what it does (PC only) (was sub_7113b0)
+bool RenderStencilShadows()  // named from what it does (PC only)
 {
     if (!AreStencilShadowsEnabled())
         return false;
@@ -705,7 +669,7 @@ bool RenderStencilShadows() // real name unknown: named from what it does (PC on
 }
 
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
-// real name unknown: named from what it does (PC only): moves an object from one list to the head of another (was sub_710bc0)
+// moves an object from one list to the head of another
 inline void MoveStencilShadowObject(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject)
 {
     if (!pObject->m_pPrev)
@@ -731,7 +695,6 @@ inline void MoveStencilShadowObject(CStencilShadowObject **ppFrom, CStencilShado
         pObject->m_pNext->m_pPrev = pObject;
 }
 
-// real name unknown: named from what it does (PC only) (was sub_710C20)
 void FlushStencilShadowBuffers(bool bForce, Int32 numIndices, Int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE ||
@@ -753,7 +716,6 @@ void FlushStencilShadowBuffers(bool bForce, Int32 numIndices, Int32 numVertices)
     }
 }
 
-// real name unknown: named from what it does (PC only) (was sub_710cc0)
 void FlushStencilShadowBuffersIfFull(Int32 numIndices, Int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE ||
@@ -776,7 +738,6 @@ void FlushStencilShadowBuffersIfFull(Int32 numIndices, Int32 numVertices)
 }
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
-// real name unknown: named from what it does (PC only) (was sub_710d50)
 bool RenderStencilShadowVolumes(const CRGBA &colourArg)
 {
     CRGBA colour = colourArg;
@@ -813,10 +774,6 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[3] = first + 3;
             pIndices[4] = first + 4;
             pIndices[5] = first + 5;
-            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
-            // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
-            // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
-            // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off
             RwIm3DVertex *pBase = AllocStencilShadowVertices(6);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
@@ -849,10 +806,6 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
-            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
-            // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
-            // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
-            // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off
             RwIm3DVertex *pBase = AllocStencilShadowVertices(3);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
@@ -881,7 +834,6 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
     return true;
 }
 
-// real name unknown: named from what it does (PC only) (was sub_7116E0)
 CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFindExisting)
 {
     if (bFindExisting)
@@ -899,7 +851,7 @@ CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFi
     return NULL;
 }
 
-void RemoveStencilShadow(CEntity *pEntity) // real name unknown: named from what it does (PC only) (was sub_711730)
+void RemoveStencilShadow(CEntity *pEntity)  // named from what it does (PC only)
 {
     CStencilShadowObject *pObject = FindStencilShadowObject(pEntity);
 
@@ -1074,8 +1026,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
 
 bool CStencilShadows__Process(const CVector &vecCentre)
 {
-    // only this function reads them, and the original has them after the file's dynamically initialised array
-    // (c6a898, c6a899), where a function's statics go (docs/decompiling.md, "The order of a file's .bss")
+    // only this function reads them
     static UInt8 nStencilShadowSlot;
     static UInt8 nStencilShadowFrame;
 

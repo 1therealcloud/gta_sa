@@ -10,16 +10,15 @@ class CVector;
 class FxSystem_c;
 
 // a new plane's lowest flight height, desired height and least height above the terrain (its extended removal range is
-// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown: Android has the literals
-#define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f  // real name unknown
-#define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f  // real name unknown
-#define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f  // real name unknown
-// the Hydra's (Android's harrier's) jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real
-// names unknown: Android has the literals
-#define HARRIER_NUM_NOZZLES 4  // real name unknown
-#define PLANE_FIRE_MIN_TIME 2000  // real name unknown
-#define PLANE_FIRE_MAX_TIME 4000  // real name unknown
-// 0xa04 bytes: what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
+// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown
+#define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f
+#define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f
+#define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f
+// the Hydra's jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real names unknown
+#define HARRIER_NUM_NOZZLES 4
+#define PLANE_FIRE_MIN_TIME 2000
+#define PLANE_FIRE_MAX_TIME 4000
+// what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
 class CPlane : public CAutomobile
 {
 public:
@@ -62,22 +61,22 @@ public:
     static float PLANE_ROC_PROP_SPEED;
 
     CPlane(int, UInt8);
-    virtual ~CPlane();  // vtable 0
-    virtual void ProcessControl();  // vtable 10
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void ProcessFlyingCarStuff();  // vtable 68
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual ~CPlane();
+    virtual void ProcessControl();
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessFlyingCarStuff();
+    virtual void PreRender();
+    virtual void Render();
     void IsAlreadyFlying();
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
+                               CVector *pVecDamageNormal, eWeaponType weaponType);
     void SetGearUp();
     void SetGearDown();
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }  // vtable 44
+    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio,
-                          bool bPlaySoundSample);  // vtable 27
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
-    virtual void Fix();  // vtable 50
-    virtual void SetupDamageAfterLoad();  // vtable 51
+                          bool bPlaySoundSample);
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
+    virtual void Fix();
+    virtual void SetupDamageAfterLoad();
 };

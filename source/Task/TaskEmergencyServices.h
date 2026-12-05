@@ -16,24 +16,24 @@ class CVehicle;
 // GIVE_CPR_MAX_DAMAGE; the look at the injured ped (ms); the check for cars in the way within 5 units of the patient;
 // the ambulance's cruise speed; the stand still at the end (ms). The wander's directions are TaskGoTo.h's
 // WANDER_NUM_DIRS. Real names unknown: Android has the literals
-#define GIVE_CPR_MIN_HEALTH 10.0f  // real name unknown
-#define GIVE_CPR_MAX_DAMAGE 40.0f  // real name unknown
-#define TREAT_ACCIDENT_LOOK_TIME 5000  // real name unknown
-#define MEDIC_NEAR_TARGET_DIST_SQR 25.0f  // real name unknown
-#define MEDIC_CRUISE_SPEED 30.0f  // real name unknown
-#define MEDIC_STAND_STILL_TIME 10000  // real name unknown
+#define GIVE_CPR_MIN_HEALTH 10.0f
+#define GIVE_CPR_MAX_DAMAGE 40.0f
+#define TREAT_ACCIDENT_LOOK_TIME 5000
+#define MEDIC_NEAR_TARGET_DIST_SQR 25.0f
+#define MEDIC_CRUISE_SPEED 30.0f
+#define MEDIC_STAND_STILL_TIME 10000
 // CTaskComplexPresentIDToCop's hands up (ms). Real name unknown: Android has the literal
-#define PRESENT_ID_HANDS_UP_TIME 3000  // real name unknown
+#define PRESENT_ID_HANDS_UP_TIME 3000
 // the fire truck's drive to the fire and its wander. Real names unknown: Android has the literals
-#define FIRE_TRUCK_CRUISE_SPEED 30.0f  // real name unknown
-#define FIRE_TRUCK_TARGET_RADIUS 25.0f  // real name unknown
-#define FIRE_TRUCK_WANDER_SPEED 10.0f  // real name unknown
+#define FIRE_TRUCK_CRUISE_SPEED 30.0f
+#define FIRE_TRUCK_TARGET_RADIUS 25.0f
+#define FIRE_TRUCK_WANDER_SPEED 10.0f
 // CTaskComplexUseSwatRope: the health below which a hit makes it let go, and its pause (ms). Real names unknown: Android
 // has the literals
-#define SWAT_ROPE_MIN_HEALTH 20.0f  // real name unknown
-#define SWAT_ROPE_PAUSE_TIME 100000  // real name unknown
+#define SWAT_ROPE_MIN_HEALTH 20.0f
+#define SWAT_ROPE_PAUSE_TIME 100000
 // CTaskComplexExtinguishFireOnFoot::FindNearestFire's range. Real name unknown: Android has the literal
-#define EXTINGUISH_FIRE_ON_FOOT_RANGE 10.0f  // real name unknown
+#define EXTINGUISH_FIRE_ON_FOOT_RANGE 10.0f
 
 class CTaskSimpleGiveCPR : public CTaskSimple
 {

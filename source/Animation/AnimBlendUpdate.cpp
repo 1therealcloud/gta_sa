@@ -105,7 +105,7 @@ bool CAnimBlendAssociation::UpdateBlend(float fTimeStep)
 
 // the most associations RpAnimBlendClumpUpdateAnimations blends at once, its node arrays' list ending in a NULL. Real
 // name unknown: Android has the literal
-#define MAX_BLENDED_ANIMATIONS 12  // real name unknown
+#define MAX_BLENDED_ANIMATIONS 12
 
 struct AnimBlendUpdateData
 {

@@ -1,27 +1,13 @@
-// PC only: the user track player (the asm's userTracksStuff, b6b970), which scans "User Tracks" in My Documents into
-// sa-ufiles.dat (the paths) and sa-utrax.dat (where each one is in it), and makes a decoder for one. Written from the
-// asm. The member names are what the labels and the other files' declarations already call them.
-// The file is named after libGTASA's AEUserRadioTrackManager.cpp, a unit with no code and only the C library's types in
-// its DWARF, as AEPCBankLoader.cpp's and AEPCTrackLoader.cpp's are (#3751), so all of it is under a PC define. The
-// original's objects sort in plain ASCII order within a folder, and this object's code (4f2ee0), .rdata (860178), EH
-// tables (8934e4), .data (8cbab8), .bss (b6b96c) and initialisers (84cd40) all sit between AETwinLoopSoundManager.cpp's
-// and AEVehicleAudioEntity.cpp's, where that name sorts (#3750, nam). The class keeps the asm's name: PC's isn't known.
+// the user track player: scans "User Tracks" in My Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where
+// each one is in it), and makes a decoder for one
 #include <windows.h>
-// the original's file defines ShlGuid.h's 145 GUIDs (isguids.h's three among them) at 860178-860a88, after the
-// Windows Media ones and before its strings, in its .rdata's run: ShlGuid.h read under INITGUID gives exactly those,
-// in that order (cl emits the later definitions first, so it comes ahead of wmsdk.h), and ShlObj.h reads it only
-// without INITGUID, so it comes before that. DirectInput's GUIDs aren't in the run (the original has them at 858634,
-// among the first objects' data), so dinput.h, which Frontend.h reads through controllerconfig.h, was read before
-// INITGUID. Uuid.lib's shguids.obj has the same GUIDs, which LINK would pull and put among the libraries' data
 #include "../FrontEnd/Frontend.h"
 // the Linux port has no shell links or Windows Media: its decoders are port/linux/audio/usertracks_ffmpeg.cpp's
 #ifndef PLATFORM_LINUX
 #include <initguid.h>
 #include <shlguid.h>
 #include <shlobj.h>
-// the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
-// definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
-// pointers start its .data (8cbab8)
+// the Windows Media Format SDK
 #include <wmsdk.h>
 #endif
 #include <stdio.h>
@@ -32,9 +18,6 @@
 #include "AEStreamingDecoder.h"
 #include "AEWaveDecoder.h"
 #include "../RwStuff/MemoryMgr.h"
-// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cd40, #383): its 0.005 at 85f43c comes
-// after AETwinLoopSoundManager.cpp's .rdata and before this file's Windows Media GUIDs, and its store, b6b96c, right
-// before userTracksStuff
 #include "../Core/Camera.h"
 #include "AEUserRadioTrackManager.h"
 #include "AEVorbisDecoder.h"
@@ -42,16 +25,15 @@
 
 #include "AEWMADecoder.h"
 
-// PC only: the decoder that goes through Windows Media (0x20038 bytes)
+// the decoder that goes through Windows Media (0x20038 bytes)
 class CAEWMADecoder : public CAEStreamingDecoder
 {
 #if defined(PLATFORM_LINUX)
-    // the Linux port's: FFmpeg reading the track's data stream, as wmvcore's sync reader reads it on PC
-    // (port/linux/audio/usertracks_ffmpeg.cpp, which declares the class the same way)
+    // the Linux port's: FFmpeg reading the track's data stream (port/linux/audio/usertracks_ffmpeg.cpp)
     bool m_bInitialised;
     struct tPortAudioFile *m_pFile;
 #else
-    uint8 _pad8[0x20038 - 8];  // not declared yet
+    uint8 _pad8[0x20038 - 8];
 #endif
 public:
     CAEWMADecoder(CAEDataStream *dataStream);
@@ -71,7 +53,7 @@ struct tUserTrackFileType
     Int32 m_nType;
 };
 
-// 8cbb28: an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
+// an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
 tUserTrackFileType audioFileTypes[8] = {
     {".ogg", USER_TRACK_OGG},       {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},
     {".wma", USER_TRACK_WMA},       {".wmv", USER_TRACK_WMA},       {".aac", USER_TRACK_QUICKTIME},
@@ -83,11 +65,7 @@ void CUserTracksStuff::SetScanState(Int32 state)
     m_nScanState = state;
 }
 
-// FileMgr.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
-// CFileMgr::GetCurrentDirectory's copy (4f2f70), after this file's first function. Parsed after windows.h, its own
-// #undef of GetCurrentDirectory runs here. A build that reads FileMgr.h before windows.h (tools/modern.py's forced
-// precompiled.h) skips that #undef, and windows.h's macro would make CFileMgr::GetCurrentDirectory GetCurrentDirectoryA,
-// so the file has its own as well (it calls the A functions by name; #4459)
+// windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
 
@@ -115,9 +93,6 @@ void CUserTracksStuff::Func4f2fb0()
     unloadQuickTime();
 }
 
-// defined ahead of readSaUtraxDat, which it calls: the forward call holds it to cl 13's second pass, and the original
-// has it there, after the first run of the std copies (4f3360-4f35a0) and with CreateDecoder, not right after
-// SetLastTrackID (#3750, std)
 bool CUserTracksStuff::InitializeUtrax()
 {
     m_bTracksLoaded = m_bInitialised = readSaUtraxDat();
@@ -138,8 +113,7 @@ bool CUserTracksStuff::readSaUtraxDat()
     s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
     CFileMgr::SetDir("");
 #if defined(GTA_PORT)
-    // the ports': a FILE pointer above 2 GB (on 32-bit Linux, one from a thread's malloc arena: the stream thread's) is
-    // negative as an s_native; PC's heap is below it
+    // the ports': a FILE pointer above 2 GB is negative as an s_native
     if (!file)
 #else
     if (file <= 0)
@@ -391,8 +365,6 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo 
 
             if (attributes != INVALID_FILE_ATTRIBUTES)
             {
-                // the folder falls through to the delete below with the track: its own delete and `continue` give
-                // other registers and the track's stores the other way round
                 if (attributes & FILE_ATTRIBUTE_DIRECTORY)
                 {
                     numTracks += writeSaUtraxDat(pTarget, pTracks, file, pOffset, 1);

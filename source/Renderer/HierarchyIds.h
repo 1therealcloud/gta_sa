@@ -1,7 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-// car frame ids (anonymous in the DWARF, HierarchyIds.h line 22)
+// car frame ids
 enum
 {
     CAR_NULL,
@@ -32,9 +32,6 @@ enum
     MAX_CAR_NODES,
 };
 
-// The helicopters', trucks' and boats' frames: one anonymous enum with the car's in the original (Android's
-// HierarchyIds.h, the DWARF's values). Defines here, as another enum, or more enumerators in the car's, renumbers
-// Camera.cpp's and Stats.cpp's count-fragile functions.
 // the helicopters' frames, after the car's first 11
 #define HELI_NULL 11
 #define HELI_STATIC_ROTOR 12
@@ -70,7 +67,7 @@ enum
 #define BOAT_MOVING_PROP2 11
 #define MAX_BOAT_NODES 12
 
-// the planes' frames, after the car's first 11 (one enum with the car's in Android's HierarchyIds.h)
+// the planes' frames, after the car's first 11
 enum
 {
     PLANE_NULL = 11,
@@ -90,7 +87,7 @@ enum
     MAX_PLANE_NODES,
 };
 
-// the peds' frames (CPed::m_aPedFrames' indices), from Android's HierarchyIds.h
+// the peds' frames (CPed::m_aPedFrames' indices)
 enum
 {
     PED_NULL = 0,
@@ -115,7 +112,7 @@ enum
     MAX_PED_NODES,
 };
 
-// the trains' frames (CTrain::m_aTrainNodes' indices), from Android's HierarchyIds.h
+// the trains' frames (CTrain::m_aTrainNodes' indices)
 enum
 {
     TRAIN_NULL = 0,
@@ -138,7 +135,7 @@ enum
     MAX_TRAIN_NODES,
 };
 
-// the bikes' frames (CBike::m_aBikeNodes' indices), from Android's HierarchyIds.h
+// the bikes' frames (CBike::m_aBikeNodes' indices)
 enum
 {
     BIKE_NULL = 0,
@@ -154,8 +151,7 @@ enum
     MAX_BIKE_NODES,
 };
 
-// the quad bikes' frames, after the car's first 11, and the BMXs' (anonymous enums in Android's HierarchyIds.h, the
-// DWARF's values, HierarchyIds.h:22); defines, as for the helicopters' above
+// the quad bikes' frames, after the car's first 11, and the BMXs'
 #define QUAD_NULL 11
 #define QUAD_BODY_F 12
 #define QUAD_BODY_R 13
@@ -179,8 +175,7 @@ enum
 #define BMX_PEDAL_R 9
 #define MAX_BMX_NODES 10
 
-// the fake helicopters' and fake planes' frames (fakeHeliIds' and fakePlaneIds' ids): the DWARF's names and values, in
-// HierarchyIds.h:22's anonymous enum after the trains'; defines, as for the helicopters' above
+// the fake helicopters' and fake planes' frames (fakeHeliIds' and fakePlaneIds' ids)
 #define FAKE_HELI_NULL 0
 #define FAKE_HELI_CHASSIS 1
 #define FAKE_HELI_TOPROTOR 2

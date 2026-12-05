@@ -3,7 +3,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
-// the pipeline's ID (GetPipelineID) (name ours, not the original's (unconfirmed))
+// the pipeline's ID (GetPipelineID)
 #define CUSTOM_BUILDING_PIPE_ID 0x53F2009C
 
 class CCustomBuildingPipeline

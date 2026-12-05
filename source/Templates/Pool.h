@@ -3,21 +3,13 @@
 #include <stddef.h>
 #include "../Core/dma.h"
 
-// The members are declared in libGTASA's DWARF order (Pool.h:46-97), and only the bodies the DWARF has in the class
-// are in it: GetStorageSize, GetSize, GetIsFree, GetReference, SetCanDealWithNoMemory, SetIsFree and SetReference. The
-// others are defined after the class in the DWARF's order (107-424). cl 13 writes a unit's class-template copies at
-// its end in batches: the members whose body is in the class first, then those whose body is after it, each class by
-// class and in declaration order, and the members first used by those bodies make the next batch. That's the
-// original's order: Pools.obj has every pool's GetIsFree, SetIsFree and SetReference, then every Flush (54fa10-54ff10),
-// and entryexits.obj GetSize, GetIsFree, SetCanDealWithNoMemory, GetJustIndex, GetSlot, then GetReference, SetIsFree,
-// SetReference, Flush (43edc0-43eeb0) (#3750)
-// A slot's flag byte: the top bit says it's free, the low seven count its reuses, and a handle (GetIndex) is the slot's
-// index above that byte. Real names unknown: Android's Pool.h has the literals
-#define POOL_FLAG_IS_FREE 0x80  // real name unknown
-#define POOL_FLAG_IS_FREE_SHIFT 7  // real name unknown: the free bit's number
-#define POOL_FLAG_REFERENCE_MASK 0x7f  // real name unknown
-#define POOL_INDEX_SHIFT 8  // real name unknown: a handle's slot index is above its flag byte
-#define POOL_INDEX_FLAGS_MASK 0xff  // real name unknown: a handle's flag byte
+// a slot's flag byte: the top bit says it's free, the low seven count its reuses, and a handle (GetIndex) is the slot's
+// index above that byte
+#define POOL_FLAG_IS_FREE 0x80
+#define POOL_FLAG_IS_FREE_SHIFT 7  // the free bit's number
+#define POOL_FLAG_REFERENCE_MASK 0x7f
+#define POOL_INDEX_SHIFT 8  // a handle's slot index is above its flag byte
+#define POOL_INDEX_FLAGS_MASK 0xff  // a handle's flag byte
 
 template <typename T, typename S>
 class CPool
@@ -43,7 +35,6 @@ public:
     int32 GetSize() { return m_nSize; }
     int32 GetFreeIndex();
     int32 GetNoOfUsedSpaces();
-    // the DWARF records GetNoOfUsedSpaces inlined in it (CEscalator::Update)
     int32 GetNoOfFreeSpaces() { return m_nSize - GetNoOfUsedSpaces(); }
     void Init(int32 nSize, ReturnType *pPool, uint8 *pFlags);
     void Flush();
@@ -201,8 +192,6 @@ inline void CPool<T, S>::Delete(T *pT)
         m_nFreeIndex = index;
 }
 
-// The original's GetSlot is an if/return (libGTASA's rows Pool.h:349 col 5 and 352, no inlined call in it), which
-// CPedAttractorManager::RestoreStuffFromMem needs; the ternary's NULL was jump-threaded
 template <typename T, typename S>
 inline T *CPool<T, S>::GetSlot(int32 index)
 {
@@ -211,8 +200,7 @@ inline T *CPool<T, S>::GetSlot(int32 index)
     return (T *)&m_aStorage[index];
 }
 
-// No test of the index for being negative, which Android's has: CPools::GetVehicle goes
-// straight to the flags
+// no test of the index for being negative
 template <typename T, typename S>
 inline T *CPool<T, S>::GetAt(int32 index)
 {
@@ -221,7 +209,6 @@ inline T *CPool<T, S>::GetAt(int32 index)
     return NULL;
 }
 
-// the DWARF's SetNotFreeAt has no slot local, and a FreeIndexSet that nothing reads (always false)
 template <typename T, typename S>
 inline void CPool<T, S>::SetNotFreeAt(int32 index)
 {
@@ -233,9 +220,6 @@ inline void CPool<T, S>::SetNotFreeAt(int32 index)
         ;
 }
 
-// `+` where Android has `|`: every inlined copy of the vehicle pool's adds (`add eax, edx`), and CPools::GetVehicleRef
-// matches with it. The out-of-line copy (424160) and CRemote's have the flags' address as [index + flags], which
-// nothing here gives yet
 template <typename T, typename S>
 inline int32 CPool<T, S>::GetIndex(T *pT)
 {
@@ -257,8 +241,6 @@ inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T *pT)
     return index;
 }
 
-// an if, where Android returns !GetIsFree(index): CPool<CBuilding>'s copy (404050) is shr al, 7; not al; and al, 1,
-// which only this gives (the ! folds into (~flags) >> 7), and IsBuildingPointerValid's test is then a js on the flags
 template <typename T, typename S>
 inline bool CPool<T, S>::IsValidPtr(T *pPtr)
 {

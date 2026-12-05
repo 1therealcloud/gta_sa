@@ -4,15 +4,9 @@
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../RwStuff/MemoryMgr.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (849150-8491f0, between streaming.cpp's
-// and ColStore.cpp's, into 96553c-965550, #383), so PC's Pools.h or Collision.h reached both headers
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// Android's place (ColModel.cpp:10): CBox's and CSphere's implicit constructors come out here, at their first user,
-// as the original's two at 40f010 and 40f020 do, and the constructor waits (#3750, std)
-// Matches but for the encoding: cl addresses the temporaries as [esp + 0] with a zero byte, and the original as
-// [esp]; a named local, one local reused and the setters' form leave it as it is
 CBoundingBox::CBoundingBox()
 {
     m_boxBound.m_vecMin = CVector(1.0f, 1.0f, 1.0f);
@@ -40,7 +34,6 @@ CCollisionData::CCollisionData()
 {
 }
 
-// the counts and arrays are cleared with the lines second, where Android's clears them third
 void CCollisionData::RemoveCollisionVolumes()
 {
     if (m_pSphereArray)
@@ -81,8 +74,6 @@ void CCollisionData::RemoveCollisionVolumes()
     m_pTriCompressedShadVectorArray = NULL;
 }
 
-// Matches but for two loop heads: cl pads the sphere and triangle copy loops to 16 bytes (a jmp over lea ecx, [ecx]),
-// and the original doesn't, though it pads the others the same way
 CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
 {
     uint32 i;
@@ -270,7 +261,7 @@ void CCollisionData::CalculateTrianglePlanes()
 #if !defined(GTA_PORT)
         m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane), 0);
 #else
-        // the ports' (#4421): room for an 8-byte link pointer at an 8-byte boundary too
+        // room for an 8-byte link pointer at an 8-byte boundary too
         m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + sizeof(void *), 0);
 #endif
 
@@ -306,7 +297,7 @@ void CCollisionData::SetLinkPtr(CLink<CCollisionData *> *pLink)
 #if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
 #else
-    // the ports' (#4421): aligned to a pointer's size, as Android's arm64 build has it
+    // aligned to a pointer's size
     ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
 #endif
     *(CLink<CCollisionData *> **)ptr = pLink;
@@ -318,14 +309,13 @@ CLink<CCollisionData *> *CCollisionData::GetLinkPtr()
 #if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
 #else
-    // the ports' (#4421): aligned to a pointer's size, as Android's arm64 build has it
+    // aligned to a pointer's size
     ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
 #endif
     return *(CLink<CCollisionData *> **)ptr;
 }
 
-// Android's frees the uncompressed data first when m_deleteUncompressed is set; here that bit decides whether the data
-// is freed at all
+// the m_deleteUncompressed bit decides whether the data is freed at all
 CColModel::~CColModel()
 {
     if (m_deleteUncompressed && m_pColData)
@@ -343,7 +333,6 @@ CColModel::~CColModel()
     }
 }
 
-// without Android's freeing of the uncompressed data
 void CColModel::MakeMultipleAlloc()
 {
     if (!m_useSingleAlloc)
@@ -376,8 +365,6 @@ void CColModel::AllocateData()
     m_pColData = new CCollisionData;
 }
 
-// Matches but for the base and index of six adds, all the other way round (lea ecx, [edi + ebp] for the original's
-// [ebp + edi]); the pointer's form and the locals' signedness leave them as they are
 void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
                              bool bUseDisksNotLines)
 {
@@ -456,7 +443,6 @@ void CColModel::AllocateData(int32 size)
     m_pColData = (CCollisionData *)CMemoryMgr::Malloc(size, 0);
 }
 
-// without Android's freeing of the uncompressed data
 void CColModel::RemoveCollisionVolumes()
 {
     if (m_pColData)
@@ -488,7 +474,7 @@ void CColModel::RemoveTrianglePlanes()
         m_pColData->RemoveTrianglePlanes();
 }
 
-// the third bit starts set here, where Android's starts it clear
+// the third bit starts set
 CColModel::CColModel()
     : m_pColData(NULL),
       m_level(0),
@@ -503,8 +489,6 @@ void *CColModel::operator new(size_t nSize)
     return CPools::GetColModelPool().New();
 }
 
-// A draft, and out of the #ifdef for the CPool::Delete it brings, which matches and is at 40fbf0.
-// One byte: lea eax, [ecx + edx] for the original's [edx + ecx] (symptoms/*pool-delete-lea-operands*)
 void CColModel::operator delete(void *pVoid)
 {
     CPools::GetColModelPool().Delete((CColModel *)pVoid);

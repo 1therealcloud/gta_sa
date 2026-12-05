@@ -20,8 +20,7 @@
 #if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
 
-// BreakInfo_t as a breakable geometry's plugin data stores it (#4421; Android's Arch64Serialize.h has it, the arm64
-// DWARF's): PC's 0x34 bytes, the array pointers as plain 32-bit values
+// BreakInfo_t as a breakable geometry's plugin data stores it
 typedef struct
 {
     uint32 version;
@@ -41,10 +40,9 @@ typedef struct
 static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
 #endif
 
-// Update's angle conversion is Maths.h's RADTODEG: libGTASA's row 1244:14 puts the multiply and the divide in one
-// column (was `angle * 180.0f / PI`)
+// update's angle conversion is Maths.h's RADTODEG
 
-// the breakable plugin's ID: Android's name, which it marks as its own and not confirmed as the original's
+// the breakable plugin's ID
 #define rwID_BREAKABLEPLUGIN 0x253F2FD
 
 BreakManager_c g_breakMan;
@@ -86,7 +84,6 @@ RwStream *BreakableStreamWrite(RwStream *pStream, RwInt32 len, const void *pData
 #if !defined(GTA_PORT)
     RwStreamWrite(pStream, ppInfo, sizeof(BreakInfo_t *));
 #else
-    // the ports' (#4421): the pointer as PC's 32-bit presence value
     fakePtr Present = *ppInfo != NULL;
     RwStreamWrite(pStream, &Present, sizeof(Present));
 #endif
@@ -127,7 +124,6 @@ RwStream *BreakableStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt
 #if !defined(GTA_PORT)
     RwStreamRead(pStream, ppInfo, sizeof(BreakInfo_t *));
 #else
-    // the ports' (#4421): PC's 32-bit presence value, then PC's 0x34-byte header
     fakePtr Present = 0;
     RwStreamRead(pStream, &Present, sizeof(Present));
     *ppInfo = (BreakInfo_t *)(u_native)Present;
@@ -229,7 +225,7 @@ RwInt32 BreakableStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
 
 RwBool BreakablePluginAttach()
 {
-    int iSize = 52;  // unused: libGTASA's DWARF (550, const 52)
+    int iSize = 52;
 
     g_BreakablePlugin = RpGeometryRegisterPlugin(sizeof(BreakInfo_t *), rwID_BREAKABLEPLUGIN, BreakableConstructor,
                                                  BreakableDestructor, NULL);
@@ -423,8 +419,6 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
             groupId = pInfo->groupId[i];
         }
 
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2012).
-        // Android has int32, which turns the first loop's base and index round
         uint32 triId = m_groups[groupId].m_numTris;
 
         int32 v1 = pInfo->vtxIndices[i * 3 + 0];
@@ -469,10 +463,7 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
             lastNonFXAmbB = AmbientLightColourForFrame.blue * 255.0f;
         }
 
-        // MIN, not CMaths::Min (all nine): libGTASA's DWARF has no inlined call in this function, and each of its rows
-        // (876-886) has the load, multiply, add, vmin and conversion at one column (59). That column is 7 to the right
-        // of where the value starts, so something 7 characters long, such as a cast, comes before the macro there; what
-        // it is can't be told
+        // MIN, not CMaths::Min (all nine): what it is can't be told
         m_groups[groupId].m_tris[triId].m_col[0].red = MIN(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v1 * 4 + 0]);
         m_groups[groupId].m_tris[triId].m_col[0].green =
             MIN(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v1 * 4 + 1]);

@@ -23,7 +23,7 @@ typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData *, void *);
 
 // the frame data array and an association's node array are allocated on a 64-byte (cache line) boundary, their sizes
 // rounded up to it. Real name unknown: Android has the literal
-#define ANIM_BLEND_ALIGNMENT 64  // real name unknown
+#define ANIM_BLEND_ALIGNMENT 64
 
 struct AnimBlendFrameData
 {

@@ -150,8 +150,6 @@ public:
     Bool16 GetRequestedStopped() { return m_bRequestedStopped; }
     void SetRequestedStopped(Bool16 rs) { m_bRequestedStopped = rs; }
     float GetHeadroom() { return m_fHeadroom; }
-    // libGTASA's SetHeadroom declaration is left out: PC has no function for it and nothing calls it (a count payment
-    // for Draw.h's InitialiseFog, pch7)
     Int16 GetLength() { return m_nLength; }
     void SetLength(Int16 l) { m_nLength = l; }
     tAudioEvent GetAudioEvent() { return m_AudioEvent; }

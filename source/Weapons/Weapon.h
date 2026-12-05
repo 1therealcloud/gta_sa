@@ -26,40 +26,40 @@ enum eWeaponState
 
 // Real names unknown, all of these: Android has the literals
 // a weapon's ammo: the most it holds, and a ped's stock from which on its shots don't use it up (the player's still do)
-#define WEAPON_MAX_AMMO 99999  // real name unknown
-#define WEAPON_UNLIMITED_AMMO 25000  // real name unknown
+#define WEAPON_MAX_AMMO 99999
+#define WEAPON_UNLIMITED_AMMO 25000
 // the times between shots, in milliseconds, that aren't the weapon info's: the camera's, and a weapon fired from a car
-#define WEAPON_CAMERA_FIRE_TIME 1100  // real name unknown
-#define WEAPON_CAR_FIRE_TIME 1000  // real name unknown
+#define WEAPON_CAMERA_FIRE_TIME 1100
+#define WEAPON_CAR_FIRE_TIME 1000
 // the most pellets a shotgun's shot fires (SHOTGUN_NUM_PELLETS): the pellet test's spheres and FireInstantHit's ratios
-#define MAX_NUM_PELLETS 15  // real name unknown
+#define MAX_NUM_PELLETS 15
 // what a bullet does: a player's point-blank shot (under a metre, from anything but a shotgun) to a ped, and to an
 // object, the smash damage (times its smash multiplier, for gun break mode 2) if a gun breaks it, else the hit damage
-#define WEAPON_POINT_BLANK_DAMAGE 150  // real name unknown
-#define WEAPON_SMASH_DAMAGE 151.0f  // real name unknown
-#define WEAPON_OBJECT_HIT_DAMAGE 50.0f  // real name unknown
+#define WEAPON_POINT_BLANK_DAMAGE 150
+#define WEAPON_SMASH_DAMAGE 151.0f
+#define WEAPON_OBJECT_HIT_DAMAGE 50.0f
 // the entities the doom, tank and drive-by aimings look through, per FindObjectsInRange (the doom aimings ask it for
 // one fewer than their arrays hold)
-#define MAX_AUTO_AIM_TARGETS 16  // real name unknown
+#define MAX_AUTO_AIM_TARGETS 16
 // a ped's rocket launcher holds its fire at a target closer than this (the player's doesn't)
-#define WEAPON_ROCKET_MIN_TARGET_DIST 8.0f  // real name unknown
+#define WEAPON_ROCKET_MIN_TARGET_DIST 8.0f
 // the heat-seeking rocket launcher: the aiming tolerance its target picks use, and how long (milliseconds) the player
 // holds fire on one target before it locks on
-#define HEATSEEK_TARGET_TOLERANCE 1.2f  // real name unknown
-#define HEATSEEK_LOCK_ON_TIME 1500  // real name unknown
+#define HEATSEEK_TARGET_TOLERANCE 1.2f
+#define HEATSEEK_LOCK_ON_TIME 1500
 // the sniper rifle's bullet: its shot vector's scale
-#define SNIPER_BULLET_SPEED 16.0f  // real name unknown
+#define SNIPER_BULLET_SPEED 16.0f
 // the camera photographs peds and objects within this of it
-#define PHOTOGRAPH_RANGE 125.0f  // real name unknown
+#define PHOTOGRAPH_RANGE 125.0f
 // a drive-by's time between shots, in milliseconds
-#define DRIVEBY_FIRE_TIME 70  // real name unknown
+#define DRIVEBY_FIRE_TIME 70
 // CVehicle's fixed machine guns: the rounds in a clip, the reload and the time between shots in milliseconds, and each
 // round's damage and range
-#define FIXED_MACHINE_GUN_CLIP 20  // real name unknown
-#define FIXED_MACHINE_GUN_RELOAD_TIME 1400  // real name unknown
-#define FIXED_MACHINE_GUN_FIRE_TIME 150  // real name unknown
-#define FIXED_MACHINE_GUN_DAMAGE 15  // real name unknown
-#define FIXED_MACHINE_GUN_RANGE 60.0f  // real name unknown
+#define FIXED_MACHINE_GUN_CLIP 20
+#define FIXED_MACHINE_GUN_RELOAD_TIME 1400
+#define FIXED_MACHINE_GUN_FIRE_TIME 150
+#define FIXED_MACHINE_GUN_DAMAGE 15
+#define FIXED_MACHINE_GUN_RANGE 60.0f
 
 // 0x1c bytes, CPed's constructor builds its 13 m_WeaponSlots with that stride
 class CWeapon

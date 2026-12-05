@@ -12,8 +12,6 @@
 #include "clouds.h"
 #include "Sprite.h"
 #include "../Core/TimeCycle.h"
-// specialfx.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
-// CSpecialFX::TriggerCameraFlash's copy (700c60), after CTimeCycle::GetHighLightMinIntensity
 #include "specialfx.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Core/player.h"
@@ -25,7 +23,6 @@
 #include <math.h>
 #include <stdio.h>
 #include "../Core/General.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "zonecull.h"
 #include "../Core/Debug.h"
@@ -51,8 +48,6 @@ Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
 Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
-// The globals with values, Android's (PostEffects.cpp:75-183) in the original's .data order (8d5088-8d5208). The others
-// are .bss, defined further down
 bool CPostEffects::m_bSeamRemover = true;
 Int32 CPostEffects::m_SeamRemoverMode = 1;
 Int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
@@ -79,7 +74,7 @@ Int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
 Int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
 Int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
 Int32 CPostEffects::m_DarknessFilterRadiosityIntensityLimit = 45;
-// an RwRGBA, as the other colours: the original sets it up with no initialiser of its own
+// an RwRGBA, as the other colours
 RwRGBA CPostEffects::m_CCTVcol = {0, 0, 0, 64};
 bool CPostEffects::m_bSpeedFX = true;
 Int32 CPostEffects::m_SpeedFXAlpha = 36;
@@ -114,13 +109,6 @@ float CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = 0.0005f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = 0.35f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;
 
-// The file's .bss, from c3f860: the plain globals defined last to first (ms_imf to fDayNightBalanceParamOld),
-// then the ones with an initialiser in the order they're defined (m_bSeamRemoverSeamSearchMode to gfFogRadius), the way
-// cl lays out globals with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"), then
-// the header constants and the globals set at startup. The members are Android's, in Android's order, with PC's
-// ms_imf, m_pGrainRaster and pRasterFrontBuffer. Android has no initialisers on them; the `= 0`s stand for what the PC
-// binary shows and neither binary can spell out. Nothing on PC reads m_defScreenXPosn, m_defScreenYPosn, the seam
-// remover's three or m_pDmaPkt.
 CPostEffects::imf CPostEffects::ms_imf;
 bool CPostEffects::m_bSeamRemoverSeamSearchMode = false;
 bool CPostEffects::m_bSeamRemoverDebugMode = false;
@@ -156,8 +144,8 @@ RwRaster *CPostEffects::pRasterFrontBuffer = NULL;
 
 static RwIm2DVertex pe_vertex[4];
 static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
-// real name unknown: pe_index's six indices once more, right after it (8d5180, inside the asm's unk_8d5174), which
-// nothing reads; only an external definition keeps an unread global in the object
+// pe_index's six indices once more, right after it, which nothing reads; only an external definition keeps an unread
+// global in the object
 RwImVertexIndex pe_indexCopy[6] = {0, 1, 2, 0, 2, 3};
 
 bool CPostEffects::m_bColorEnable = true;
@@ -177,7 +165,6 @@ fxSpeedSettings FX_SPEED_VARS[7] = {
 
 bool TEST_SPEEDFX_OLD_VALUES = true;
 
-// Android's is m_DarknessFilterAlphaDefault, worked out at startup; the original's .data has 170 here, last
 Int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
 static Int32 hpX[NUM_HEAT_HAZE_PARTICLES];
@@ -186,25 +173,19 @@ static Int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
 
-// with an initialiser, after pRasterFrontBuffer (see the file's .bss above): the original has gfFogAngle first
+// with an initialiser, after pRasterFrontBuffer
 static float gfFogAngle = 0.0f;
-// real name unknown: an unread dword between the two (c402e0); only an external definition keeps it in the object
+// an unread dword between the two; only an external definition keeps it in the object
 int32 postEffectsUnreferencedWord = 0;
 static float gfFogRadius = 0.0f;
 
-// Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
-// Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
+// maths.h's DEGTORAD
 
-// inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
-// original probably defined it in the class
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
 {
     return RwRasterCreate(rect.w, rect.h, RwRasterGetDepth(RwCameraGetRaster(Scene.camera)), rwRASTERTYPECAMERATEXTURE);
 }
 
-// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64. The
-// quotients divide by rect.w and rect.h, not by w and h: cl converts each once and divides by its stack copy, as the
-// original does, where dividing by the float locals makes it take one reciprocal of each and multiply
 void CPostEffects::SetupBackBufferVertex()
 {
     RwRect rect;
@@ -586,9 +567,6 @@ void CPostEffects::Render()
     if (m_bFog)
         Fog();
 
-    // RV: libGTASA declares col and col2 as CRGBAs (DWARF lines 2632 and 2636; Android's CRGBA col(...) and col2(...)
-    // from the PostFx colours); declared so, each calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's
-    // function makes no such call, so PC's source didn't have them
     RwRGBA col;
     RwRGBA col2;
     col.red = CTimeCycle::GetPostFx1Red();
@@ -599,8 +577,6 @@ void CPostEffects::Render()
     col2.green = CTimeCycle::GetPostFx2Green();
     col2.blue = CTimeCycle::GetPostFx2Blue();
     col2.alpha = CTimeCycle::GetPostFx2Alpha();
-    // RV: libGTASA declares unused CRGBA fogcol (DWARF line 2640); declared, it calls PC's out-of-line
-    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
     if (m_bNightVision)
     {
@@ -806,8 +782,6 @@ void CPostEffects::Render()
             CFileMgr::SetDirMyDocuments();
             uint32 file_count = 1;
             sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-            // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
-            // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
             FILE *fp;
             while ((fp = fopen(gString, "r")))
             {
@@ -1028,10 +1002,6 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 
     if (bAlphaMaskMode)
     {
-        // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-        // libGTASA's DWARF declares colDummy as a CRGBA (4252); an RwRGBA: its bytes are set in
-        // place, where CRGBA's constructor is a call on PC (with `CRGBA colDummy(...)` cl differs, 460 bytes)
         RwRGBA colDummy = {0, 0, 0, 0};
         RwCameraClear(Scene.camera, &colDummy, rwCAMERACLEARZ);
         ImmediateModeRenderStatesStore();
@@ -1220,7 +1190,6 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
         RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 2],
                                RwRasterGetHeight(pRasterFrontBuffer));
         RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 2], RwIm2DGetNearScreenZ());
-        // the original sets the first two vertices' rhw again instead of the last two's
         RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored],
                                     1.0f / RwCameraGetNearClipPlane(Scene.camera));
         RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 3],
@@ -1382,7 +1351,6 @@ void CPostEffects::Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 ren
                            intensityLimit, 128);
     TempBufferVerticesStored += 2;
 
-    // PC tests renderPasses once, and the strip-mode loop is the non-strip loop's else, where Android tests it twice
     if (renderPasses > 0)
     {
         if (TempBufferVerticesStored > 2)
@@ -1527,9 +1495,9 @@ void CPostEffects::Fog()
     float cy = RsGlobal.screenHeight * 0.5f;
     float sx = RsGlobal.screenWidth / 1.5f;
     float sy = RsGlobal.screenHeight / 1.5f;
-    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
+    float fAlpha = 11.0f;
     float fSpeed = FindPlayerSpeed().Magnitude();
-    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
+    float fFadeSpeed;
     float fMaxMoveRadius = 160.0f;
 
     if (fSpeed > 0.06f)
@@ -1576,14 +1544,14 @@ void CPostEffects::Fog()
 
 void CPostEffects::SpeedFX(float speed)
 {
-    bool bDrawFXAsStrips = true;  // unused: libGTASA's DWARF (5923, const 1)
+    bool bDrawFXAsStrips = true;
     bool bLeftView = false;
     bool bRightView = false;
     if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
         bLeftView = true;
     if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
         bRightView = true;
-    // PC has no early return when no threshold is reached: the counts stay 0, which returns below
+    // the counts stay 0, which returns below
     Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
 
     for (int i = 6; i >= 0; i--)
@@ -1666,7 +1634,6 @@ void CPostEffects::SpeedFX(float speed)
             fv4vShift = 0.0f;
         }
 
-        // the last v takes the u shake, as in the original
         DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand,
                        ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand, ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand,
                        ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
@@ -1769,10 +1736,10 @@ void CPostEffects::ColourFilter(RwRGBA col1, RwRGBA col2)
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
-// PC's grain, where Android's is empty: m_pGrainRaster, refilled with noise when update is set, tiled over the screen
+// m_pGrainRaster, refilled with noise when update is set, tiled over the screen
 void CPostEffects::Grain(int32 strengthMask, bool update)
 {
-    static Int32 grainSeed;  // not Android's name: its Grain is empty
+    static Int32 grainSeed;  // its Grain is empty
 
     if (update)
     {
@@ -1860,7 +1827,6 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
         TempBufferVerticesStored += 2;
     }
 
-    // the last row's offset isn't scaled by xoffset, as in the original
     xofs = CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
 
     u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);

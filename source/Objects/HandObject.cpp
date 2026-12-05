@@ -7,7 +7,6 @@
 #include "../Peds/Ped.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fb60-84fc00, #383)
 #include "../Vehicles/handlingMgr.h"
 
 CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
@@ -19,7 +18,6 @@ CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
     m_pOwner = pPed;
     pPed->UpdateRpHAnim();
 
-    // two calls, which cl merges after the push: Android's ternary argument is a branchless sbb here
     if (bLeft)
         m_boneIndex = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
     else
@@ -29,7 +27,6 @@ CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
 
     RpAnimBlendClumpInit((RpClump *)m_pRwObject);
 
-    // PC takes the ped's texture by its model's hash, where Android reads it by name
     RwTexDictionary *pTxd = CTxdStore::GetTxd(CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetTexDictionary());
     m_pTexture =
         RwTexDictionaryFindHashNamedTexture(pTxd, CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetHashKey());
@@ -53,9 +50,6 @@ void CHandObject::ProcessControl()
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pOwner->GetRwObject());
 
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-    // Android's `GetMatrix() = CMatrix(pMatrix, false);` as an implicit conversion (matrix.h's default argument): cl
-    // pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the constructor's eax.
-    // GetMatrix() as libGTASA inlines it here (fm5)
     GetMatrix() = pMatrix;
 
     SetIsInSafePosition(true);
@@ -71,12 +65,8 @@ void CHandObject::PreRender()
     m_pOwner->m_nFlags.bDontUpdateHierarchy = true;
 
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-    // Android's `GetMatrix() = CMatrix(pMatrix, false);` as an implicit conversion (matrix.h's default argument): cl
-    // pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the constructor's eax.
-    // GetMatrix() as libGTASA inlines it here (fm5)
     GetMatrix() = pMatrix;
 
-    // the original steps to the next bone before the test and at the end of the loop, not at its start as in Android's
     int32 index = m_boneIndex + 1;
     pMatrix++;
 

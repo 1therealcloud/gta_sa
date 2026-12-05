@@ -1158,6 +1158,12 @@
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="Network\objectmaterial.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\audiostream.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="Network\objectpool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -1212,6 +1218,12 @@
       <Filter>Network\gui</Filter>
     </ClCompile>
     <ClCompile Include="Network\gui\guibase.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\guicontrols.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\gui\guidialog.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
     <ClCompile Include="Network\gui\helpdialog.cpp">
@@ -2351,6 +2363,12 @@
     <ClInclude Include="Network\gui\guibase.h">
       <Filter>Network\gui</Filter>
     </ClInclude>
+    <ClInclude Include="Network\gui\guicontrols.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\guidialog.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
     <ClInclude Include="Network\gui\helpdialog.h">
       <Filter>Network\gui</Filter>
     </ClInclude>
@@ -2427,6 +2445,12 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\objectmaterial.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\audiostream.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\objectpool.h">

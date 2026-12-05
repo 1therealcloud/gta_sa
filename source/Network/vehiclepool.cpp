@@ -16,6 +16,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/train.h"
+#include "../Renderer/CustomCarPlateMgr.h"
 #include "../Peds/PlayerPed.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/HierarchyIds.h"
@@ -404,7 +405,28 @@ void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char *szPlate)
         return;
     strncpy(nv->szNumberPlate, szPlate, sizeof(nv->szNumberPlate) - 1);
     nv->szNumberPlate[sizeof(nv->szNumberPlate) - 1] = 0;
-    // todo: write the plate texture through CVehicleModelInfo's plate code before the vehicle is created
+    CVehicle *pVehicle = nv->pVehicle;
+    if (!pVehicle)
+        return;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    if (!pModelInfo || !pModelInfo->CustomCarPlatingAvailable())
+        return;
+
+    // the charset plate holds 8 characters, centred like the game's own
+    char szText[CARPLATE_NUM_CHARS + 1];
+    memset(szText, ' ', CARPLATE_NUM_CHARS);
+    szText[CARPLATE_NUM_CHARS] = 0;
+    size_t len = strlen(nv->szNumberPlate);
+    if (len > CARPLATE_NUM_CHARS)
+        len = CARPLATE_NUM_CHARS;
+    memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, nv->szNumberPlate, len);
+
+    // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
+    RwTexture *pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
+    if (!pTex)
+        return;
+    pVehicle->CustomCarPlate_TextureDestroy();
+    pVehicle->pCustomPlateTexture = pTex;
 }
 
 void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])

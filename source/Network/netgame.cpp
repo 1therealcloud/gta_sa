@@ -16,6 +16,8 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
+#include "audiostream.h"
+#include "objectmaterial.h"
 
 #include <RakNetStatistics.h>
 
@@ -223,6 +225,7 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
 
 CNetGame::~CNetGame()
 {
+    NetAudioStreamStop();
     m_pRakClient->Disconnect(0, 0);
     UnRegisterRPCs(m_pRakClient);
     UnRegisterScriptRPCs(m_pRakClient);
@@ -313,6 +316,7 @@ void CNetGame::ProcessGameStuff()
     NetCheckpointsProcess();
     NetProcessRemovedBuildings();
     NetProcessCamera();
+    NetAudioStreamProcess();
     UpdatePlayerScoresAndPings();
 }
 
@@ -476,7 +480,6 @@ void CNetGame::Packet_ConnectionLost(Packet *p)
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((WORD)i))
             m_pPlayerPool->Delete((WORD)i, 0);
-    NetAudioStreamStop();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
@@ -768,6 +771,7 @@ void CNetGame::ShutdownForGameModeRestart()
     pLocal->ResetData();
     pLocal->ToggleSpectating(false);
     m_iGameState = GAMESTATE_RESTARTING;
+    NetAudioStreamStop();
     m_pPlayerPool->DeactivateAll();
     m_pPlayerPool->Process();
 
@@ -1059,6 +1063,7 @@ void NetGameShutdown()
     delete pNetGame;
     pNetGame = nullptr;
     bNetStartupDone = false;
+    NetObjectMaterialsShutdown();
     GuiShutdown();
 }
 

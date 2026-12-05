@@ -1,7 +1,7 @@
 #include "cmdwindow.h"
 #include "chatwindow.h"
 #include "fontrender.h"
-#include "guibase.h"
+#include "guidialog.h"
 #include "gui.h"
 
 #include <string.h>
@@ -12,23 +12,30 @@ CCmdWindow::CCmdWindow()
 {
     m_bEnabled = FALSE;
     m_nCommandCount = 0;
-    m_nTotalRecall = 0;
-    m_nCurrentRecall = -1;
     m_pDefaultCommand = nullptr;
     m_pSendCommand = nullptr;
-    memset(m_szRecallBuffer, 0, sizeof(m_szRecallBuffer));
     memset(m_szInput, 0, sizeof(m_szInput));
-    memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
-    m_pEditbox = new CGuiEditBox;
-    m_pEditbox->m_nMaxLength = MAX_CMD_INPUT;
-    m_pEditbox->m_dwBackColor = 0xf0050505;
-    m_pEditbox->m_dwBorderColor = 0xc8808080;
-    m_pEditbox->SetVisible(false);
+
+    // samp's chat input: a bare dxut dialog holding one edit box
+    m_pDialog = new CGuiDialog;
+    m_pDialog->m_dwBackColor = 0;
+    m_pDialog->SetFont(GUI_FONT_MAIN);
+    m_pDialog->SetCallback(OnEvent, this);
+    m_pDialog->SetVisible(false);
+    m_pEditbox = m_pDialog->AddEditBox(0, "", 0, 0, 0, 0);
+    m_pEditbox->SetMaxLength(MAX_CMD_INPUT);
+    m_pEditbox->SetHistorySize(MAX_RECALLS);
 }
 
 CCmdWindow::~CCmdWindow()
 {
-    delete m_pEditbox;
+    delete m_pDialog;
+}
+
+void CCmdWindow::OnEvent(UINT event, int id, CGuiControl *control, void *context)
+{
+    if (event == GUI_EVENT_EDITBOX_STRING)
+        ((CCmdWindow *)context)->ProcessInput();
 }
 
 void CCmdWindow::Open()
@@ -38,11 +45,14 @@ void CCmdWindow::Open()
     int width = (int)(GuiScreenWidth() * 0.6f);
     if (width > 800)
         width = 800;
+    int height = pDefaultFont->m_nFontHeight + 14;
     int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 120;
-    m_pEditbox->SetLocation(40, bottom);
-    m_pEditbox->SetSize(width, pDefaultFont->m_nFontHeight + 14);
-    m_pEditbox->SetVisible(true);
-    m_pEditbox->m_bFocus = true;
+    m_pDialog->SetLocation(40, bottom);
+    m_pDialog->SetSize(width, height);
+    m_pEditbox->SetSize(width, height);
+    m_pEditbox->ResetHistoryPosition();
+    m_pDialog->SetVisible(true);
+    m_pDialog->RequestFocus(m_pEditbox);
     m_bEnabled = TRUE;
 }
 
@@ -50,45 +60,15 @@ void CCmdWindow::Close()
 {
     if (!m_bEnabled)
         return;
-    m_pEditbox->m_bFocus = false;
-    m_pEditbox->SetVisible(false);
+    m_pDialog->ClearFocus();
+    m_pDialog->SetVisible(false);
     m_bEnabled = FALSE;
 }
 
 void CCmdWindow::Draw()
 {
     if (m_bEnabled)
-        m_pEditbox->Draw(pDefaultFont->m_pFont, 0, 0);
-}
-
-void CCmdWindow::AddRecall(const char *text)
-{
-    for (int i = MAX_RECALLS - 2; i >= 0; --i)
-        strcpy_s(m_szRecallBuffer[i + 1], m_szRecallBuffer[i]);
-    strncpy_s(m_szRecallBuffer[0], text, _TRUNCATE);
-    if (m_nTotalRecall < MAX_RECALLS)
-        ++m_nTotalRecall;
-}
-
-void CCmdWindow::RecallUp()
-{
-    if (m_nCurrentRecall >= m_nTotalRecall - 1)
-        return;
-    if (m_nCurrentRecall == -1)
-        strncpy_s(m_szCurrentBuffer, m_pEditbox->GetText(), _TRUNCATE);
-    ++m_nCurrentRecall;
-    m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall]);
-}
-
-void CCmdWindow::RecallDown()
-{
-    if (m_nCurrentRecall < 0)
-        return;
-    --m_nCurrentRecall;
-    if (m_nCurrentRecall >= 0)
-        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall]);
-    else
-        m_pEditbox->SetText(m_szCurrentBuffer);
+        m_pDialog->OnRender();
 }
 
 void CCmdWindow::EnableCursor()
@@ -122,24 +102,13 @@ BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
     switch (message)
     {
     case WM_CHAR:
-        if (wparam == VK_RETURN || wparam == VK_ESCAPE || wparam == VK_TAB)
-            return TRUE;
-        m_pEditbox->OnChar((unsigned char)wparam);
+        m_pDialog->MsgProc(message, wparam, lparam);
         return TRUE;
     case WM_KEYDOWN:
         switch (wparam)
         {
-        case VK_RETURN:
-            ProcessInput();
-            return TRUE;
         case VK_ESCAPE:
             Close();
-            return TRUE;
-        case VK_UP:
-            RecallUp();
-            return TRUE;
-        case VK_DOWN:
-            RecallDown();
             return TRUE;
         case VK_PRIOR:
             if (pChatWindow)
@@ -150,7 +119,8 @@ BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
                 pChatWindow->m_pScrollbar->Scroll(pChatWindow->m_nPageSize);
             return TRUE;
         }
-        m_pEditbox->OnKeyDown((UINT)wparam);
+        // enter comes back through OnEvent
+        m_pDialog->MsgProc(message, wparam, lparam);
         return TRUE;
     case WM_KEYUP:
         // the escape release would otherwise open the pause menu
@@ -170,8 +140,7 @@ void CCmdWindow::ProcessInput()
     strncpy_s(m_szInput, m_pEditbox->GetText(), _TRUNCATE);
     if (m_szInput[0])
     {
-        AddRecall(m_szInput);
-        m_nCurrentRecall = -1;
+        m_pEditbox->AddHistory(m_szInput);
         if (m_szInput[0] != '/')
         {
             if (m_pDefaultCommand)

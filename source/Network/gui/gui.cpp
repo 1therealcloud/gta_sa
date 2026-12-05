@@ -1,5 +1,5 @@
 #include "gui.h"
-#include "guibase.h"
+#include "guidialog.h"
 #include "cmdprocs.h"
 #include "clientconfig.h"
 #include "netapi.h"
@@ -128,6 +128,7 @@ void GuiRender()
     GuiUpdateMouse();
     if (GuiIsMenuVisible())
         return;
+    bool wheelUsed = CGuiDialog::ProcessMouse();
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -158,7 +159,7 @@ void GuiRender()
     pSpawnScreen->Draw();
 
     // mouse wheel scrolls the chat while typing
-    if (pCmdWindow->IsActive() && g_guiMouse.wheel != 0.0f)
+    if (pCmdWindow->IsActive() && g_guiMouse.wheel != 0.0f && !wheelUsed)
         pChatWindow->Scroll((int)g_guiMouse.wheel);
     pChatWindow->Draw();
     pCmdWindow->Draw();

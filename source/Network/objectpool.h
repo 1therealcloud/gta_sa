@@ -1,6 +1,7 @@
 #pragma once
 
 #include "netgame.h"
+#include "../Objects/ObjectData.h"
 
 class CObject;
 class CEntity;
@@ -24,6 +25,9 @@ struct NetObjectMaterial
     DWORD dwFontColor;
     DWORD dwBackgroundColor;
     BYTE byteAlignment;
+    // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
+    RwTexture *pTexture;
+    int iTxdSlot;
 };
 
 // sa-mp side state for one networked object (what sa-mp's CObject wrapper held)
@@ -33,6 +37,8 @@ struct NetObject
     int iModel;
     float fDrawDistance;
     bool bNoCameraCol;
+    // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
+    CObjectInfo ObjectInfo;
     // MoveObject
     bool bIsMoving;
     CVector vecTarget;

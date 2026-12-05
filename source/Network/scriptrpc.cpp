@@ -9,6 +9,7 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
+#include "audiostream.h"
 #include "netutil.h"
 #include "guiinterface.h"
 
@@ -564,12 +565,12 @@ static void ScrPlayAudioStream(RPCParameters *rpcParams)
     bsData.Read(vecPos.z);
     bsData.Read(fRadius);
     bsData.Read(bUsePos);
-    // todo: audio streams (bass) not ported
+    NetAudioStreamPlay(szURL, vecPos, fRadius, bUsePos);
 }
 
 static void ScrStopAudioStream(RPCParameters *rpcParams)
 {
-    // todo: audio streams (bass) not ported
+    NetAudioStreamStop();
 }
 
 static void ScrApplyAnimation(RPCParameters *rpcParams)

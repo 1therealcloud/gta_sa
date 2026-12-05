@@ -248,11 +248,6 @@ DWORD NetGetTickCount()
     return GetTickCount();
 }
 
-// todo: replace with the audio stream module's stop
-void NetAudioStreamStop()
-{
-}
-
 // ---- scripted camera (sa-mp's CCamera wrapper) ----
 static WORD s_wCameraObject = 0xFFFF;  // AttachCameraToObject target
 

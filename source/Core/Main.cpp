@@ -89,6 +89,7 @@ class CWorldPeds { public: };
 #include "../win/protCheck.h"
 #include "../Renderer/StencilShadows.h"
 #include "../Network/netgame.h" // sa-mp
+#include "../Network/objectmaterial.h" // sa-mp
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
@@ -825,6 +826,7 @@ void Idle(void *param)
 
         // samp: textdraw model previews render to texture before the main camera update
         GuiPreRender();
+        NetObjectMaterialsPreRender();
 
         if (CWeather::LightningFlash)
         {

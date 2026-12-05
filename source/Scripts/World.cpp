@@ -11,6 +11,7 @@
 #include "../Control/shopping.h"
 #include "../Core/Clock.h"
 #include "../Core/KeyGen.h"
+#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -27,6 +28,9 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Renderer/streaming.h"
+#include "../Task/TaskPlayer.h"
 #include "../Peds/population.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -360,7 +364,34 @@ void CScriptWorld::Init()
     ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
     CPopulation::PedDensityMultiplier = 0.0f;
 
-    InitPlayer();
+    // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over
+    CPad::GetPad(0)->DisableControlsScript();
+    TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
+    TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
+
+    // clothes are rebuilt on the first frame, when the scm did it
+}
+
+// main.scm's create_player: the camera and everything after init need player 0
+void CScriptWorld::CreatePlayer(const CVector &pos)
+{
+    if (CWorld::Players[0].pPed)
+        return;
+    if (!CStreaming::HasModelLoaded(0))
+    {
+        CStreaming::RequestSpecialModel(0, "player", STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+        CStreaming::LoadAllRequestedModels(true);
+    }
+    CPlayerPed::SetupPlayerPed(0);
+    CPlayerPed *pPed = CWorld::Players[0].pPed;
+    pPed->SetCharCreatedBy(MISSION_CHAR);
+    CPlayerPed::DeactivatePlayerPed(0);
+    float z = pos.z <= SCRIPT_FIND_GROUND_Z ? CWorld::FindGroundZForCoord(pos.x, pos.y) : pos.z;
+    z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
+    pPed->SetPosition(pos.x, pos.y, z);
+    CScriptState::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pPed);
+    CPlayerPed::ReactivatePlayerPed(0);
+    pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
 }
 
 void CScriptWorld::InitMain()
@@ -377,6 +408,7 @@ void CScriptWorld::InitMain()
     CStats::SetStatValue(RESPECT, 0.0f);
     CStats::SetStatValue(SEX_APPEAL_CLOTHES, 10.0f);
 
+    CreatePlayer(CVector(1505.07f, -892.11f, 58.73f));
     CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = TRUE;
 
     for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_mainEntryExitsOn); i++)

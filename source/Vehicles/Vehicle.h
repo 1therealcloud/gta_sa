@@ -351,6 +351,7 @@ public:
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
 protected:
+    friend class CNetVehiclePool;  // sa-mp SetVehicleNumberPlate swaps the plate texture
     RwTexture *pCustomPlateTexture;  // 0x588
     float fSteer;  // 0x58c
 public:

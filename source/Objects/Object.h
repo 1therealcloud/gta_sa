@@ -147,7 +147,6 @@ public:
         uint32 bCalculateLighting : 1;
         uint32 bEnableDisabledAttractors : 1;
         uint32 bDoPreRenderButDontRender : 1;
-        uint32 bNoCameraCollision : 1;  // sa-mp SetObjectNoCameraCol, a free bit
     };
     CObject::CObjectFlags m_nObjectFlags;  // 0x140
     uint8 m_nCollisionDamageEffect;  // 0x144

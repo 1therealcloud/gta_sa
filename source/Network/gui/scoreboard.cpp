@@ -1,6 +1,6 @@
 #include "scoreboard.h"
 #include "fontrender.h"
-#include "guibase.h"
+#include "guidialog.h"
 #include "netapi.h"
 
 #include <algorithm>
@@ -18,14 +18,40 @@ CScoreBoard::CScoreBoard()
     : m_bToggle(FALSE), m_nPlayerCount(-1), m_nSortMode(0), m_dwLastUpdateTick(0), m_pClickProc(nullptr),
       m_pUpdateProc(nullptr)
 {
-    m_pList = new CGuiListBox;
-    m_pList->m_nColumnCount = 3;
+    m_pDialog = new CGuiDialog;
+    m_pDialog->m_dwBackColor = 0;
+    m_pDialog->SetFont(GUI_FONT_SMALL);
+    m_pDialog->SetModal(true);
+    m_pDialog->SetCallback(OnEvent, this);
+    m_pDialog->SetVisible(false);
+    m_pHostName = m_pDialog->AddStatic(0, "", 0, 0, 0, 0);
+    m_pPlayerCount = m_pDialog->AddStatic(1, "", 0, 0, 0, 0, GUI_DT_RIGHT);
+    m_pHostName->m_bShadow = m_pPlayerCount->m_bShadow = true;
+    m_pHostName->SetTextColor(0xffbebebe);
+    m_pPlayerCount->SetTextColor(0xffbebebe);
+    m_pList = m_pDialog->AddListBox(2, 0, 0, 0, 0);
+    m_pList->SetColumns(4);
+    const char *titles[4] = {"id", "name", "score", "ping"};
+    for (int i = 0; i < 4; i++)
+        m_pList->SetColumnTitle(i, titles[i]);
+    m_pList->ShowHeader(true);
+    m_pList->m_dwHeaderTextColor = 0xff95b0d0;
+    m_pList->m_dwHeaderColor = 0xc8000000;
+    m_pList->m_bColorTags = false;
+    m_pList->m_bShadow = true;
     Recalc();
 }
 
 CScoreBoard::~CScoreBoard()
 {
-    delete m_pList;
+    delete m_pDialog;
+}
+
+void CScoreBoard::OnEvent(UINT event, int id, CGuiControl *control, void *context)
+{
+    // double click sends RPC_ClickPlayer
+    if (event == GUI_EVENT_LISTBOX_ITEM_DBLCLK)
+        ((CScoreBoard *)context)->SendNotification();
 }
 
 void CScoreBoard::Recalc()
@@ -40,14 +66,21 @@ void CScoreBoard::Recalc()
         m_fWidth = GuiScreenWidth() * 0.5f;
         m_fHeight = GuiScreenHeight() * 0.5f;
     }
-    m_fHeaderHeight = (float)(pDefaultFont->m_nSmallFontHeight * 2 + 15);
+    // host line above the list, the list carries the column titles
+    m_fHeaderHeight = (float)(pDefaultFont->m_nSmallFontHeight + 10);
     m_fX = GuiScreenWidth() / 2 - m_fWidth / 2;
     m_fY = GuiScreenHeight() / 2 - m_fHeight / 2;
+    m_pDialog->SetLocation((int)m_fX, (int)m_fY);
+    m_pDialog->SetSize((int)m_fWidth, (int)m_fHeight);
+    m_pHostName->SetLocation(5, 5);
+    m_pHostName->SetSize((int)m_fWidth - 10, (int)m_fHeaderHeight - 5);
+    m_pPlayerCount->SetLocation(5, 5);
+    m_pPlayerCount->SetSize((int)m_fWidth - 10, (int)m_fHeaderHeight - 5);
     m_pList->SetLocation(0, (int)m_fHeaderHeight);
     m_pList->SetSize((int)m_fWidth, (int)(m_fHeight - m_fHeaderHeight));
-    m_pList->m_nColumnWidths[0] = (int)(s_idRatio * m_fWidth);
-    m_pList->m_nColumnWidths[1] = (int)(s_nameRatio * m_fWidth);
-    m_pList->m_nColumnWidths[2] = (int)(s_scoreRatio * m_fWidth);
+    m_pList->SetColumnWidth(0, (int)(s_idRatio * m_fWidth));
+    m_pList->SetColumnWidth(1, (int)(s_nameRatio * m_fWidth));
+    m_pList->SetColumnWidth(2, (int)(s_scoreRatio * m_fWidth));
 }
 
 void CScoreBoard::GetRect(RECT *rect)
@@ -66,6 +99,9 @@ void CScoreBoard::Show(BOOL show)
         m_nPlayerCount = -1;
         m_bToggle = TRUE;
         GuiSetCursorMode(2, FALSE);
+        m_pDialog->SetVisible(true);
+        m_pDialog->BringToFront();
+        m_pDialog->RequestFocus(m_pList);
         if (m_pUpdateProc)
             m_pUpdateProc();
         m_dwLastUpdateTick = GetTickCount();
@@ -77,6 +113,7 @@ void CScoreBoard::Show(BOOL show)
 void CScoreBoard::Close(bool restoreCursor)
 {
     m_bToggle = FALSE;
+    m_pDialog->SetVisible(false);
     if (restoreCursor)
         GuiSetCursorMode(0, TRUE);
 }
@@ -84,8 +121,9 @@ void CScoreBoard::Close(bool restoreCursor)
 void CScoreBoard::SendNotification()
 {
     int sel = m_pList->GetSelectedIndex();
-    if (sel >= 0 && sel < (int)m_pList->m_items.size() && m_pClickProc)
-        m_pClickProc((WORD)atoi(m_pList->m_items[sel].text[0].c_str()), 0);
+    CGuiListBox::Item *item = m_pList->GetItem(sel);
+    if (item && m_pClickProc)
+        m_pClickProc((WORD)atoi(item->text[0].c_str()), 0);
     Close(true);
 }
 
@@ -95,7 +133,7 @@ void CScoreBoard::UpdateList()
     if (!players)
         return;
     int selected = m_pList->GetSelectedIndex();
-    int top = m_pList->m_nTop;
+    int top = m_pList->GetTopIndex();
 
     std::vector<ScoreboardRow> rows;
     ScoreboardRow local;
@@ -134,14 +172,14 @@ void CScoreBoard::UpdateList()
     {
         sprintf_s(text, "%u", rows[i].id);
         m_pList->AddItem(text, rows[i].color | 0xff000000);
-        m_pList->SetSubItemText((int)i, 0, rows[i].name);
+        m_pList->SetItemText((int)i, 1, rows[i].name);
         sprintf_s(text, "%d", rows[i].score);
-        m_pList->SetSubItemText((int)i, 1, text);
+        m_pList->SetItemText((int)i, 2, text);
         sprintf_s(text, "%u", rows[i].ping);
-        m_pList->SetSubItemText((int)i, 2, text);
+        m_pList->SetItemText((int)i, 3, text);
     }
-    m_pList->m_nSelected = selected < (int)rows.size() ? selected : -1;
-    m_pList->m_nTop = top;
+    m_pList->SelectItem(selected < (int)rows.size() ? selected : -1);
+    m_pList->SetTopIndex(top);
     m_nPlayerCount = (int)rows.size();
 }
 
@@ -161,7 +199,7 @@ BOOL CScoreBoard::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
             Close(true);
             return TRUE;
         }
-        return m_pList->OnKeyDown((UINT)wparam, pDefaultFont->m_pSmallFont) ? TRUE : FALSE;
+        return m_pDialog->MsgProc(message, wparam, lparam) ? TRUE : FALSE;
     }
     if (message == WM_KEYUP && (wparam == VK_ESCAPE || wparam == VK_RETURN || wparam == VK_TAB))
         return TRUE;
@@ -172,8 +210,6 @@ void CScoreBoard::Draw()
 {
     if (!m_bToggle)
         return;
-    CGuiFont *font = pDefaultFont->m_pSmallFont;
-
     // samp asks the server for fresh scores and pings while the board is up
     if (GetTickCount() - m_dwLastUpdateTick > 3000)
     {
@@ -185,32 +221,13 @@ void CScoreBoard::Draw()
     if (m_nPlayerCount < 0)
         UpdateList();
 
-    int ox = (int)m_fX, oy = (int)m_fY;
-    GuiDrawRect(m_fX, m_fY, m_fWidth, m_fHeaderHeight, 0xc8000000);
-
-    // clicking a row selects, double click or enter sends RPC_ClickPlayer
-    if (GuiGetCursorMode())
-        m_pList->Update(ox, oy, font);
-    m_pList->Draw(font, ox, oy);
-    if (m_pList->m_bDoubleClicked)
-    {
-        SendNotification();
-        return;
-    }
-
     char counter[64];
     sprintf_s(counter, "Players: %d", m_nPlayerCount < 0 ? 0 : m_nPlayerCount);
-    RECT host = {ox + 5, oy + 5, ox + (int)m_fWidth - 5, oy + (int)m_fHeaderHeight};
-    font->DrawTextRect(pNetGame ? pNetGame->GetHostName() : "SA-MP", host, 0xffbebebe, 0, true);
-    font->DrawTextRect(counter, host, 0xffbebebe, GUI_DT_RIGHT, true);
+    m_pHostName->SetText(pNetGame ? pNetGame->GetHostName() : "SA-MP");
+    m_pPlayerCount->SetText(counter);
 
-    const char *titles[4] = {"id", "name", "score", "ping"};
-    float x = (float)(ox + m_pList->m_nBorder + 4);
-    float y = (float)(oy + (int)m_fHeaderHeight - font->GetHeight() - 3);
-    for (int i = 0; i < 4; i++)
-    {
-        RECT r = {(LONG)x, (LONG)y, (LONG)x + 200, (LONG)y + font->GetHeight()};
-        font->DrawTextRect(titles[i], r, 0xff95b0d0, 0, true);
-        x += m_pList->m_nColumnWidths[i];
-    }
+    // clicks only while the cursor is up
+    m_pDialog->EnableMouseInput(GuiGetCursorMode() != 0);
+    GuiDrawRect(m_fX, m_fY, m_fWidth, m_fHeaderHeight, 0xc8000000);
+    m_pDialog->OnRender();
 }

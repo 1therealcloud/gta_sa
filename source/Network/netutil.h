@@ -50,9 +50,6 @@ inline DWORD NetRGBAtoARGB(DWORD rgba)
 
 DWORD NetGetTickCount();
 
-// stops the server audio stream; stub until the audio stream code lands
-void NetAudioStreamStop();
-
 // scripted camera: interpolation and AttachCameraToObject
 void NetCameraStop();
 void NetCameraRestore();

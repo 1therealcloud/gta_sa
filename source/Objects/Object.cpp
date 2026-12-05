@@ -1,6 +1,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "Object.h"
+#include "../Network/nethooks.h"
 #include "BreakObject.h"
 #include "DummyObject.h"
 #include "ObjectData.h"
@@ -230,7 +231,6 @@ void CObject::Init()
     m_nObjectFlags.bCalculateLighting = false;
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
-    m_nObjectFlags.bNoCameraCollision = false;
 
     // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
     // CModelInfo::GetModelInfo(m_nModelIndex)->HasColModel()`), but PC tests the index alone: the HasColModel test
@@ -672,7 +672,10 @@ void CObject::Render()
         pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
     }
 
+    bool bNetMaterials = NetHook_ObjectRenderBegin(this);  // sa-mp: object materials
     CEntity::Render();
+    if (bNetMaterials)
+        NetHook_ObjectRenderEnd(this);
 }
 
 void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,

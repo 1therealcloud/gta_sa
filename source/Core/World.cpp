@@ -3823,8 +3823,6 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
 {
     CObject *ObTest;
 
-    if (pObject->GetIsTypeObject() && ((CObject *)pObject)->m_nObjectFlags.bNoCameraCollision)
-        return true;
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
     {
         return false;

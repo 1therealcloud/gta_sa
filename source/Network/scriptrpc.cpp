@@ -140,7 +140,7 @@ static void ScrSetPlayerPos(RPCParameters *rpcParams)
     CPlayerPed *pPed = LocalPed();
     if (!pPed)
         return;
-    // todo: clear local surfing entity (no CLocalPlayer setter)
+    #pragma todo("clear local surfing entity (no CLocalPlayer setter)")
     NetTeleportPed(pPed, vecPos);
 }
 
@@ -295,7 +295,7 @@ static void ScrSetPlayerDrunkLevel(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwLevel;
     bsData.Read(dwLevel);
-    // todo: sa-mp keeps a 0..50000 drunk level of its own; this only feeds the engine's visual drunkenness
+    #pragma todo("sa-mp keeps a 0..50000 drunk level of its own; this only feeds the engine's visual drunkenness")
     CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)(dwLevel > 255 ? 255 : dwLevel);
 }
 
@@ -314,7 +314,7 @@ static void ScrSetPlayerDrunkHandling(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwHandling;
     bsData.Read(dwHandling);
-    // todo: drunk vehicle handling (CPlayerPedData drunk steering)
+    #pragma todo("drunk vehicle handling (CPlayerPedData drunk steering)")
 }
 
 static void ScrSetPlayerFightingStyle(RPCParameters *rpcParams)
@@ -443,7 +443,7 @@ static void ScrSetPlayerWantedLevel(RPCParameters *rpcParams)
     SCRIPT_BS;
     BYTE byteLevel;
     bsData.Read(byteLevel);
-    // todo: wanted system removed from this build
+    #pragma todo("wanted system removed from this build")
 }
 
 static void ScrSetPlayerSpecialAction(RPCParameters *rpcParams)
@@ -554,7 +554,7 @@ static void ScrPlayCrimeReport(RPCParameters *rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    // todo: police scanner (CAEPoliceScannerAudioEntity)
+    #pragma todo("police scanner (CAEPoliceScannerAudioEntity)")
 }
 
 static void ScrPlayAudioStream(RPCParameters *rpcParams)
@@ -604,8 +604,7 @@ static void ScrApplyAnimation(RPCParameters *rpcParams)
         pPed = LocalPed();
     else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
         pPed = pRemote->GetPlayerPed();
-    // todo: sa-mp also sets the remote player's scripted-anim state (set here, cleared by ClearAnimations) so its sync
-    // doesn't replace the anim; needs a CRemotePlayer setter from the ped-sync side
+    #pragma todo("sa-mp's scripted-anim state on the remote player so its sync keeps the anim (needs a CRemotePlayer setter)")
     if (pPed)
         NetApplyPedAnimation(pPed, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
@@ -824,7 +823,7 @@ static void ScrDestroyObject(RPCParameters *rpcParams)
     WORD wObjectID;
     bsData.Read(wObjectID);
     auto *pObjectPool = pNetGame->GetObjectPool();
-    // todo: clear local surfing when it is this object (no CLocalPlayer setter)
+    #pragma todo("clear local surfing when it is this object (no CLocalPlayer setter)")
     pObjectPool->Delete(wObjectID);
 }
 

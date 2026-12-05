@@ -171,7 +171,7 @@ bool NetPedApplyStuff(CPed *pPed, bool bLocal, bool bFire)
     }
     NetApplyAnimation(pPed, "BAR", IsFemale(pPed) ? "dnk_stndF_loop" : "dnk_stndM_loop", 4.0f, false, false, false,
                       false, -1);
-    // todo: beer and wine add 1250 to sa-mp's drunk level (capped at 50000), the drunk level lives in scriptrpc
+    #pragma todo("beer and wine add 1250 to sa-mp's drunk level (capped at 50000), the drunk level lives in scriptrpc")
     return true;
 }
 

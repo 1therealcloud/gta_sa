@@ -155,10 +155,10 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
         pChatWindow->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)wPlayerID);
         return;
     }
-    // todo: per-ped weapon skills from wSkills (CPed::SetWeaponSkill wants a level, not a stat)
+    #pragma todo("per-ped weapon skills from wSkills (CPed::SetWeaponSkill wants a level, not a stat)")
     if (byteTeam != 0xFF)
         pRemote->SetTeam(byteTeam);
-    // todo: npc immunities (CPed::SetImmunities equivalent)
+    #pragma todo("npc immunities (CPed::SetImmunities equivalent)")
 }
 
 static void ScrWorldVehicleAdd(RPCParameters *p)
@@ -208,7 +208,7 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
     CPlayerPed *pLocalPed = NetGetLocalPed();
     if (pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle)
         NetRemovePedFromVehicle(pLocalPed);
-    // todo: clear the local player's surfing state when it surfs this vehicle (needs CLocalPlayer::ClearSurfing)
+    #pragma todo("clear the local player's surfing state when it surfs this vehicle (needs CLocalPlayer::ClearSurfing)")
 
     for (WORD i = 0; i < MAX_PLAYERS; i++)
     {
@@ -369,7 +369,7 @@ static void ClientCheck(RPCParameters *p)
     case 0x45: // samp.dll memory
         if (dwArg > 800000)
             return;
-        // todo: no samp.dll image; hashes our own module instead
+        #pragma todo("no samp.dll image; hashes our own module instead")
         byteResult = ChecksumMemory((BYTE *)GetModuleHandle(NULL) + dwArg, wOffset, wLength);
         SendClientCheckResponse(0x45, dwArg, byteResult);
         break;
@@ -440,7 +440,7 @@ static void EnterVehicle(RPCParameters *p)
     bs.Read(wVehicleID);
     bs.Read(bytePassenger);
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
-    // todo: sa-mp compares against its vehicle marker distance global
+    #pragma todo("sa-mp compares against its vehicle marker distance global")
     if (pRemote && pRemote->GetDistanceFromLocalPlayer() < 200.0f)
         pRemote->EnterVehicle(wVehicleID, bytePassenger != 0);
 }
@@ -532,12 +532,12 @@ static void UpdateScoresPingsIPs(RPCParameters *p)
 
 static void EnterEditObject(RPCParameters *p)
 {
-    // todo: gui object selection (CObjectSelection::Enable)
+    #pragma todo("gui object selection (CObjectSelection::Enable)")
 }
 
 static void ScrCancelEdit(RPCParameters *p)
 {
-    // todo: gui object edit / selection disable
+    #pragma todo("gui object edit / selection disable")
 }
 
 static void ScrUpdateCameraTarget(RPCParameters *p)
@@ -553,7 +553,7 @@ static void EditAttachedObject(RPCParameters *p)
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     int iIndex = 0;
     bs.Read(iIndex);
-    // todo: gui CObjectEdit::EnterEditAttachedObject(iIndex)
+    #pragma todo("gui CObjectEdit::EnterEditAttachedObject(iIndex)")
 }
 
 static void EditObject(RPCParameters *p)
@@ -563,7 +563,7 @@ static void EditObject(RPCParameters *p)
     WORD wObjectID = 0xFFFF;
     bs.Read(bPlayerObject);
     bs.Read(wObjectID);
-    // todo: gui CObjectEdit::EnterEditObject(wObjectID, bPlayerObject)
+    #pragma todo("gui CObjectEdit::EnterEditObject(wObjectID, bPlayerObject)")
 }
 
 static void ScrCreateActor(RPCParameters *p)
@@ -635,7 +635,7 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
         return;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
         CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL + iSkill, (float)wValue);
-    // todo: remote peds keep their own skill level (sa-mp's per-ped skill hook)
+    #pragma todo("remote peds keep their own skill level (sa-mp's per-ped skill hook)")
 }
 
 static void ScrCreate3DTextLabel(RPCParameters *p)
@@ -958,7 +958,7 @@ static const NetRpcEntry s_RPCs[] = {
     {&RPC_ClientCheck, ClientCheck},
     {&RPC_ScrCreateActor, ScrCreateActor},
     {&RPC_ScrDestroyActor, ScrDestroyActor},
-    // todo: dl custom model rpcs (179 ModelInfo, 180 CustomModelsReset, 183 ModelFile, 185 FinishedDownloading)
+    #pragma todo("dl custom model rpcs (179 ModelInfo, 180 CustomModelsReset, 183 ModelFile, 185 FinishedDownloading)")
 };
 
 void RegisterRPCs(RakClientInterface *pRakClient)

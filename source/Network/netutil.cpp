@@ -330,7 +330,7 @@ void NetShowGameText(const char *szText, int iTime, int iStyle)
 
 // as sa-mp's CPed::ApplyAnimation: name checks, the SEX library refused, the block loaded synchronously, then
 // COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
-// todo: switch the name check to the 1812 anim table (netanims) once it is on master
+#pragma todo("switch the name check to the 1812 anim table (netanims) once it is on master")
 bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
                           bool bLockY, bool bFreeze, int iTime)
 {

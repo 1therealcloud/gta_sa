@@ -242,3 +242,61 @@ DWORD NetGetTickCount()
 {
     return GetTickCount();
 }
+
+void NetQuatNormalise(NetQuaternion *q)
+{
+    float fLen = sqrtf(q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z);
+    if (fLen < 0.000001f)
+    {
+        q->w = 1.0f;
+        q->x = q->y = q->z = 0.0f;
+        return;
+    }
+    q->w /= fLen;
+    q->x /= fLen;
+    q->y /= fLen;
+    q->z /= fLen;
+}
+
+void NetQuatSlerp(NetQuaternion *out, const NetQuaternion *a, const NetQuaternion *b, float t)
+{
+    NetQuaternion bb = *b;
+    float fCos = a->w * bb.w + a->x * bb.x + a->y * bb.y + a->z * bb.z;
+    // shortest path
+    if (fCos < 0.0f)
+    {
+        fCos = -fCos;
+        bb.w = -bb.w;
+        bb.x = -bb.x;
+        bb.y = -bb.y;
+        bb.z = -bb.z;
+    }
+    float fA, fB;
+    if (fCos > 0.9999f)
+    {
+        fA = 1.0f - t;
+        fB = t;
+    }
+    else
+    {
+        float fTheta = acosf(fCos);
+        float fInvSin = 1.0f / sinf(fTheta);
+        fA = sinf((1.0f - t) * fTheta) * fInvSin;
+        fB = sinf(t * fTheta) * fInvSin;
+    }
+    out->w = a->w * fA + bb.w * fB;
+    out->x = a->x * fA + bb.x * fB;
+    out->y = a->y * fA + bb.y * fB;
+    out->z = a->z * fA + bb.z * fB;
+}
+
+bool NetIsTrainModel(int iModel)
+{
+    return iModel == 537 || iModel == 538 || iModel == 449;
+}
+
+bool NetIsTrailerModel(int iModel)
+{
+    return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 ||
+           iModel == 608 || iModel == 610 || iModel == 611;
+}

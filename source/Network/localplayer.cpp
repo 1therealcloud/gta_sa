@@ -537,7 +537,12 @@ void CLocalPlayer::SendInCarFullSyncData()
     icSync.fCarHealth = pVehicle->m_nHealth;
     icSync.bytePlayerHealth = PackFloat(pPed->m_nHealth);
     icSync.bytePlayerArmour = PackFloat(pPed->m_nArmour);
-    icSync.byteCurrentWeapon = (BYTE)pPed->GetWeapon()->m_eWeaponType & 0x3F;
+    BYTE byteExtraKeys = 0;
+    if (KeyDown('Y'))
+        byteExtraKeys |= 1;
+    if (KeyDown('N'))
+        byteExtraKeys |= 2;
+    icSync.byteCurrentWeapon = (byteExtraKeys << 6) | ((BYTE)pPed->GetWeapon()->m_eWeaponType & 0x3F);
     icSync.byteSirenOn = pVehicle->m_nVehicleFlags.bSirenOrAlarm ? 1 : 0;
 
     int iModel = pVehicle->GetModelIndex();
@@ -554,8 +559,8 @@ void CLocalPlayer::SendInCarFullSyncData()
     float fExtra = 0.0f;
     if (iModel == MODEL_HYDRA)
     {
-        // todo: hydra thruster angle (sa-mp sends the vehicle's misc component angle)
-        icSync.fTrainSpeed = 0;
+        // nozzle angle and its previous value, as one dword
+        memcpy(&icSync.fTrainSpeed, &((CAutomobile *)pVehicle)->m_nSuspensionHydraulics, 4);
     }
     else if (IsTrainModel(iModel))
     {
@@ -564,7 +569,7 @@ void CLocalPlayer::SendInCarFullSyncData()
     }
     else if (iType == VEHICLE_TYPE_BIKE || iType == VEHICLE_TYPE_BMX)
     {
-        fExtra = ((CBike *)pVehicle)->RideAnimData.m_fDesiredLeanAngle;
+        fExtra = ((CBike *)pVehicle)->RideAnimData.m_fLeanAngle;
         memcpy(&icSync.fTrainSpeed, &fExtra, 4);
     }
 

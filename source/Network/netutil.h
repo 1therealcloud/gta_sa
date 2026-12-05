@@ -41,6 +41,13 @@ void NetRemovePedFromVehicle(CPed *pPed);
 // matrix <-> quaternion with sa-mp's conventions (w, x, y, z)
 void NetQuatFromMatrix(const CMatrix &mat, NetQuaternion *q);
 void NetMatrixFromQuat(const NetQuaternion *q, CMatrix *mat);
+void NetQuatNormalise(NetQuaternion *q);
+// t = 0 gives a, t = 1 gives b
+void NetQuatSlerp(NetQuaternion *out, const NetQuaternion *a, const NetQuaternion *b, float t);
+
+// sa-mp's model checks
+bool NetIsTrainModel(int iModel);
+bool NetIsTrailerModel(int iModel);
 
 // colours: sa-mp sends rgba
 inline DWORD NetRGBAtoARGB(DWORD rgba)

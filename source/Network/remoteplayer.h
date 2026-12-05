@@ -89,6 +89,7 @@ private:
     void UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateInCarTargetPosition();
     void UpdateVehicleRotation();
+    void ApplyVehicleExtras(CVehicle *pVehicle, float fExtra);
     void UpdateTrainDriverMatrixAndSpeed(CVector *vecPos, CVector *vecMoveSpeed, float fSpeed);
     void ProcessSpecialActions(BYTE byteSpecialAction);
     void HandleVehicleEntryExit();

@@ -18,6 +18,11 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/train.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
@@ -199,13 +204,21 @@ void CRemotePlayer::Process()
         if (!PedIsInVehicle(m_pPlayerPed) || m_pPlayerPed->m_pMyVehicle != pVehicle)
             HandleVehicleEntryExit();
 
+        bool bTrain = NetIsTrainModel(pVehicle->GetModelIndex());
         if (m_byteState == PLAYER_STATE_DRIVER && m_byteUpdateFromNetwork)
         {
             m_byteUpdateFromNetwork = 0;
-            UpdateInCarMatrixAndSpeed(&m_icSync.quat, &m_icSync.vecPos, &m_icSync.vecMoveSpeed);
-            pVehicle->m_nHealth = m_icSync.fCarHealth;
-            // todo: siren, landing gear, hydra thrust, bike lean, train speed, trailer attach/detach
+            float fExtra;
+            memcpy(&fExtra, &m_icSync.fTrainSpeed, 4);
+            if (bTrain)
+                UpdateTrainDriverMatrixAndSpeed(&m_icSync.vecPos, &m_icSync.vecMoveSpeed, fExtra);
+            else
+                UpdateInCarMatrixAndSpeed(&m_icSync.quat, &m_icSync.vecPos, &m_icSync.vecMoveSpeed);
+            ApplyVehicleExtras(pVehicle, fExtra);
+            ArmSyncedWeapon(m_icSync.byteCurrentWeapon & 0x3f);
         }
+        if (m_byteState == PLAYER_STATE_DRIVER && !bTrain)
+            UpdateVehicleRotation();
         if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && PedIsInVehicle(m_pPlayerPed))
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
@@ -215,9 +228,7 @@ void CRemotePlayer::Process()
                 NetPedStopDriveBy(m_pPlayerPed);
             NetPedSetCuffed(m_pPlayerPed, m_psSync.byteCuffed != 0);
         }
-        if (m_byteState == PLAYER_STATE_DRIVER)
-            UpdateInCarTargetPosition();
-        else
+        if (m_byteState != PLAYER_STATE_DRIVER)
             m_byteUpdateFromNetwork = 0;
     }
 
@@ -294,52 +305,106 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
 void CRemotePlayer::UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed)
 {
     m_InCarQuaternion = *quat;
+    NetQuatNormalise(&m_InCarQuaternion);
     m_vecInCarTargetPos = *vecPos;
     m_vecInCarTargetSpeed = *vecMoveSpeed;
     if (m_pCurrentVehicle)
         m_pCurrentVehicle->SetMoveSpeed(*vecMoveSpeed);
-    UpdateVehicleRotation();
+    UpdateInCarTargetPosition();
 }
 
+// every frame: clamp the turn speed to +-0.02 and slerp a quarter of the way to the synced rotation
 void CRemotePlayer::UpdateVehicleRotation()
 {
     if (!m_pCurrentVehicle)
         return;
-    // todo: slerp 0.75 towards target and clamp turn speed like sa-mp
-    CMatrix mat;
-    NetMatrixFromQuat(&m_InCarQuaternion, &mat);
+    CVector vecTurn = m_pCurrentVehicle->GetTurnSpeed();
+    vecTurn.x = CLAMP(vecTurn.x, -0.02f, 0.02f);
+    vecTurn.y = CLAMP(vecTurn.y, -0.02f, 0.02f);
+    vecTurn.z = CLAMP(vecTurn.z, -0.02f, 0.02f);
+    m_pCurrentVehicle->SetTurnSpeed(vecTurn.x, vecTurn.y, vecTurn.z);
+
     CMatrix &veh = m_pCurrentVehicle->GetMatrix();
+    NetQuaternion qCur, qOut;
+    NetQuatFromMatrix(veh, &qCur);
+    NetQuatSlerp(&qOut, &m_InCarQuaternion, &qCur, 0.75f);
+    NetQuatNormalise(&qOut);
+    CMatrix mat;
+    NetMatrixFromQuat(&qOut, &mat);
     veh.GetRight() = mat.GetRight();
     veh.GetForward() = mat.GetForward();
     *(CVector *)&veh.xz = *(CVector *)&mat.xz;
-    m_pCurrentVehicle->SetTurnSpeed(0.0f, 0.0f, 0.0f);
 }
 
+// on each update: teleport past 8 (z 0.5, 2 for air/boats), else nudge the speed by 6% of the error
 void CRemotePlayer::UpdateInCarTargetPosition()
 {
     if (!m_pCurrentVehicle)
         return;
     CVector vecPos = m_pCurrentVehicle->GetPosition();
     CVector vecDelta = m_vecInCarTargetPos - vecPos;
-    m_vecPositionInaccuracy = vecDelta;
+    m_vecPositionInaccuracy = CVector(fabsf(vecDelta.x), fabsf(vecDelta.y), fabsf(vecDelta.z));
+    const CVector &d = m_vecPositionInaccuracy;
+    if (d.x <= 0.05f && d.y <= 0.05f && d.z <= 0.05f)
+        return;
 
     int apr = m_pCurrentVehicle->GetVehicleAppearance();
     float fMaxZ = (apr == APR_PLANE || apr == APR_HELI || apr == APR_BOAT) ? 2.0f : 0.5f;
-    if (fabsf(vecDelta.x) > 8.0f || fabsf(vecDelta.y) > 8.0f || fabsf(vecDelta.z) > fMaxZ * 16.0f)
+    if (d.x > 8.0f || d.y > 8.0f || d.z > fMaxZ)
     {
         m_pCurrentVehicle->SetPosition(m_vecInCarTargetPos);
+        m_pCurrentVehicle->SetMoveSpeed(m_vecInCarTargetSpeed);
         return;
     }
-    if (vecDelta.MagnitudeSqr() > 0.00001f)
-        m_pCurrentVehicle->SetMoveSpeed(m_vecInCarTargetSpeed + vecDelta * 0.06f);
+    CVector vecSpeed = m_pCurrentVehicle->GetMoveSpeed();
+    if (d.x > 0.05f)
+        vecSpeed.x += vecDelta.x * 0.06f;
+    if (d.y > 0.05f)
+        vecSpeed.y += vecDelta.y * 0.06f;
+    if (d.z > 0.05f)
+        vecSpeed.z += vecDelta.z * 0.06f;
+    if (fabsf(vecSpeed.x) > 0.01f || fabsf(vecSpeed.y) > 0.01f || fabsf(vecSpeed.z) > 0.01f)
+        m_pCurrentVehicle->SetMoveSpeed(vecSpeed);
 }
 
 void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector *vecPos, CVector *vecMoveSpeed, float fSpeed)
 {
-    // todo: CTrain speed and track position (models 537/538/449)
-    (void)vecPos;
-    (void)vecMoveSpeed;
-    (void)fSpeed;
+    if (!m_pCurrentVehicle)
+        return;
+    CVector vecCur = m_pCurrentVehicle->GetPosition();
+    if (fabsf(vecPos->x - vecCur.x) > 10.0f || fabsf(vecPos->y - vecCur.y) > 10.0f)
+        m_pCurrentVehicle->Teleport(*vecPos, false);
+    m_pCurrentVehicle->SetMoveSpeed(*vecMoveSpeed);
+    if (fSpeed >= -100.0f && fSpeed <= 100.0f && m_pCurrentVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
+        ((CTrain *)m_pCurrentVehicle)->LinearSpeed = fSpeed;
+}
+
+// siren, landing gear, hydra nozzles, bike lean, health and trailer detach from the driver sync
+void CRemotePlayer::ApplyVehicleExtras(CVehicle *pVehicle, float fExtra)
+{
+    int iModel = pVehicle->GetModelIndex();
+    int iType = pVehicle->GetVehicleType();
+    if (iModel == 520)
+        memcpy(&((CAutomobile *)pVehicle)->m_nSuspensionHydraulics, &m_icSync.fTrainSpeed, 4);
+    if ((iType == VEHICLE_TYPE_BIKE || iType == VEHICLE_TYPE_BMX) && fExtra >= -1.0f && fExtra <= 1.0f)
+        ((CBike *)pVehicle)->RideAnimData.m_fDesiredLeanAngle = fExtra;
+    pVehicle->m_nVehicleFlags.bSirenOrAlarm = m_icSync.byteSirenOn != 0;
+    if (iType == VEHICLE_TYPE_PLANE)
+    {
+        CPlane *pPlane = (CPlane *)pVehicle;
+        if (m_icSync.byteLandingGearState == 1 && pPlane->m_fLGearAngle == 0.0f)
+            pPlane->SetGearUp();
+        else if (m_icSync.byteLandingGearState == 0 && pPlane->m_fLGearAngle == 1.0f)
+            pPlane->SetGearDown();
+    }
+    pVehicle->m_nHealth = m_icSync.fCarHealth;
+    WORD wTrailer = m_icSync.TrailerID;
+    if (!wTrailer || wTrailer >= MAX_VEHICLES)
+    {
+        CVehicle *pTowed = pVehicle->m_pVehicleBeingTowed;
+        if (pTowed && pTowed->m_pTowingVehicle == pVehicle)
+            pTowed->BreakTowLink();
+    }
 }
 
 void CRemotePlayer::ProcessSpecialActions(BYTE byteSpecialAction)
@@ -529,7 +594,47 @@ void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA *pData)
 void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA *pData)
 {
     memcpy(&m_trSync, pData, sizeof(TRAILER_SYNC_DATA));
-    // todo: drive trailer position with 0.025 correction
+    WORD wID = pData->trailerID;
+    if (!wID || wID == 0xffff || !pNetGame)
+        return;
+    CVehicle *pTrailer = pNetGame->GetVehiclePool()->GetAt(wID);
+    CVehicle *pTractor = m_pCurrentVehicle;
+    if (!pTractor || !pTrailer)
+        return;
+    if (!NetIsTrailerModel(pTrailer->GetModelIndex()) && pTractor->GetModelIndex() != 525)
+        return;
+    // COMMAND_ATTACH_TRAILER_TO_CAB
+    if (pTractor->m_pVehicleBeingTowed != pTrailer)
+        pTrailer->SetTowLink(pTractor, true);
+
+    NetQuaternion q = pData->quat;
+    CMatrix mat;
+    NetMatrixFromQuat(&q, &mat);
+    CMatrix &tm = pTrailer->GetMatrix();
+    tm.GetRight() = mat.GetRight();
+    tm.GetForward() = mat.GetForward();
+    *(CVector *)&tm.xz = *(CVector *)&mat.xz;
+
+    CVector vecCur = pTrailer->GetPosition();
+    CVector vecDelta = pData->vecPos - vecCur;
+    if (fabsf(vecDelta.x) <= 0.5f && fabsf(vecDelta.y) <= 0.5f && fabsf(vecDelta.z) <= 0.5f)
+        return;
+    if (fabsf(vecDelta.x) > 6.0f || fabsf(vecDelta.y) > 6.0f || fabsf(vecDelta.z) > 3.0f)
+    {
+        pTrailer->SetPosition(pData->vecPos);
+        pTrailer->SetMoveSpeed(pData->vecMoveSpeed);
+        pTrailer->SetTurnSpeed(pData->vecTurnSpeed.x, pData->vecTurnSpeed.y, pData->vecTurnSpeed.z);
+        return;
+    }
+    pTrailer->SetTurnSpeed(pData->vecTurnSpeed.x, pData->vecTurnSpeed.y, pData->vecTurnSpeed.z);
+    CVector vecSpeed = pTrailer->GetMoveSpeed();
+    if (fabsf(vecDelta.x) > 0.05f)
+        vecSpeed.x += vecDelta.x * 0.025f;
+    if (fabsf(vecDelta.y) > 0.05f)
+        vecSpeed.y += vecDelta.y * 0.025f;
+    if (fabsf(vecDelta.z) > 0.05f)
+        vecSpeed.z += vecDelta.z * 0.025f;
+    pTrailer->SetMoveSpeed(vecSpeed);
 }
 
 void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)

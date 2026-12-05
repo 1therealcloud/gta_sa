@@ -532,12 +532,20 @@ static void UpdateScoresPingsIPs(RPCParameters *p)
 
 static void EnterEditObject(RPCParameters *p)
 {
-    // todo: gui object selection (CObjectSelection::Enable)
+    if (pTextDrawSelection && pTextDrawSelection->IsActive())
+        pTextDrawSelection->Disable();
+    if (pObjectEdit && pObjectEdit->IsActive())
+        pObjectEdit->Disable(FALSE);
+    if (pObjectSelection)
+        pObjectSelection->Enable(TRUE);
 }
 
 static void ScrCancelEdit(RPCParameters *p)
 {
-    // todo: gui object edit / selection disable
+    if (pObjectEdit && pObjectEdit->IsActive())
+        pObjectEdit->Disable(FALSE);
+    if (pObjectSelection && pObjectSelection->IsActive())
+        pObjectSelection->Enable(FALSE);
 }
 
 static void ScrUpdateCameraTarget(RPCParameters *p)
@@ -553,7 +561,10 @@ static void EditAttachedObject(RPCParameters *p)
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     int iIndex = 0;
     bs.Read(iIndex);
-    // todo: gui CObjectEdit::EnterEditAttachedObject(iIndex)
+    if (pObjectSelection && pObjectSelection->IsActive())
+        pObjectSelection->Enable(FALSE);
+    if (pObjectEdit)
+        pObjectEdit->EnterEditAttachedObject(iIndex);
 }
 
 static void EditObject(RPCParameters *p)
@@ -563,7 +574,12 @@ static void EditObject(RPCParameters *p)
     WORD wObjectID = 0xFFFF;
     bs.Read(bPlayerObject);
     bs.Read(wObjectID);
-    // todo: gui CObjectEdit::EnterEditObject(wObjectID, bPlayerObject)
+    if (pObjectSelection && pObjectSelection->IsActive())
+        pObjectSelection->Enable(FALSE);
+    if (pTextDrawSelection && pTextDrawSelection->IsActive())
+        pTextDrawSelection->Disable();
+    if (pObjectEdit)
+        pObjectEdit->EnterEditObject(wObjectID, bPlayerObject ? TRUE : FALSE);
 }
 
 static void ScrCreateActor(RPCParameters *p)

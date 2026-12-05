@@ -16,6 +16,7 @@
 #include "label.h"
 #include "textdraw.h"
 #include "textdrawselection.h"
+#include "objectedit.h"
 #include "objectmaterialtext.h"
 #include "netstats.h"
 #include "downloadwindow.h"

@@ -80,7 +80,8 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iNetModeSendMultiplier);
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
-    // todo: lag comp modes 1/2 install the shot hooks and disable auto aim
+    // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
+    // todo: lag comp modes 1/2 shot hooks (bullet hit offsets relative to the hit entity, sa-mp's GameRecordBulletHit)
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));
@@ -90,9 +91,9 @@ static void ScrInitGame(RPCParameters *p)
     pNetGame->SetHostName(szHostName);
 
     bs.Read((char *)byteModels, 212);
-    // todo: SetRequiredVehicleModels (stream priority of the server's vehicle models)
+    NetSetRequiredVehicleModels(byteModels);
+    // checked by NetHook_BlockVehicleDamage
     bs.Read(s->bVehicleFriendlyFire);
-    // todo: vehicle friendly fire damage filter
 
     s->bStuntBonus = bStunt;
     s->bHoldTime = bLanMode;

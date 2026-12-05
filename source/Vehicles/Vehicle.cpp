@@ -84,6 +84,7 @@
 #include "../Core/TimeCycle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "Trailer.h"
+#include "../Network/nethooks.h" // sa-mp
 
 static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;
@@ -1417,6 +1418,9 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     Bool8 bBeingShotAt = false;
     float OldHealth;
 
+    // sa-mp vehicle friendly fire
+    if (NetHook_BlockVehicleDamage(this, pInflictor))
+        return;
     if (!CanVehicleBeDamaged(pInflictor, WeaponUsed, &bBeingShotAt))
         return;
 

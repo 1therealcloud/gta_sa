@@ -250,6 +250,39 @@ void NetAudioStreamStop()
 {
 }
 
+// as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)
+// are loaded and kept; the previous set becomes deletable again
+void NetSetRequiredVehicleModels(const BYTE byteCounts[212])
+{
+    static bool s_bKept[212];
+    for (int i = 0; i < 212; i++)
+    {
+        if (s_bKept[i])
+            CStreaming::SetMissionDoesntRequireModel(400 + i);
+        s_bKept[i] = false;
+    }
+    int order[212];
+    for (int i = 0; i < 212; i++)
+        order[i] = i;
+    // stable by count, highest first
+    for (int i = 1; i < 212; i++)
+    {
+        int v = order[i], j = i;
+        for (; j > 0 && byteCounts[order[j - 1]] < byteCounts[v]; j--)
+            order[j] = order[j - 1];
+        order[j] = v;
+    }
+    for (int i = 0; i < 80 && byteCounts[order[i]]; i++)
+    {
+        int iModel = 400 + order[i];
+        if (!CModelInfo::GetModelInfo(iModel))
+            continue;
+        CStreaming::RequestModel(iModel, STRFLAG_MISSION_REQUIRED);
+        s_bKept[order[i]] = true;
+    }
+    CStreaming::LoadAllRequestedModels(false);
+}
+
 // ---- RemoveBuildingForPlayer ----
 // sa-mp 0.3.7 allows 1000 removals per player
 #define MAX_REMOVED_BUILDINGS 1000

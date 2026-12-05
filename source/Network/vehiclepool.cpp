@@ -3,6 +3,8 @@
 #include "playerpool.h"
 #include "localplayer.h"
 #include "guiinterface.h"
+#include "remoteplayer.h"
+#include "nethooks.h"
 
 #include "../Core/World.h"
 #include "../Core/Pools.h"
@@ -593,4 +595,28 @@ void CNetVehiclePool::Process()
 
         ProcessMarkers((WORD)i);
     }
+}
+
+// as sa-mp's vehicle damage filter: only the vehicle the local player drives, only from a teammate
+bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor)
+{
+    if (!pNetGame || !pInflictor || !pNetGame->GetSettings()->bVehicleFriendlyFire)
+        return false;
+    CPlayerPed *pLocalPed = NetGetLocalPed();
+    if (!pLocalPed || pVehicle->pDriver != (CPed *)pLocalPed)
+        return false;
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    if (!pPlayerPool)
+        return false;
+    CPed *pAttacker = nullptr;
+    if (pInflictor->GetIsTypePed())
+        pAttacker = (CPed *)pInflictor;
+    else if (pInflictor->GetIsTypeVehicle())
+        pAttacker = ((CVehicle *)pInflictor)->pDriver;
+    if (!pAttacker)
+        return false;
+    WORD wAttacker = pPlayerPool->FindRemotePlayerIDFromPed(pAttacker);
+    CRemotePlayer *pRemote = wAttacker != INVALID_PLAYER_ID ? pPlayerPool->GetAt(wAttacker) : nullptr;
+    BYTE byteTeam = pPlayerPool->GetLocalPlayer()->GetTeam();
+    return pRemote && byteTeam != 0xFF && pRemote->GetTeam() == byteTeam;
 }

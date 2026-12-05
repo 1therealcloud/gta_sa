@@ -611,7 +611,7 @@ void CNetVehiclePool::Process()
         nv->bLightsOn = bLights;
 
         // colours
-        if (nv->bColorChanged && (pVehicle->m_colour1 != nv->byteColor1 || pVehicle->m_colour2 != nv->byteColor2))
+        if (nv->bColorChanged && !nv->bInModShop && (pVehicle->m_colour1 != nv->byteColor1 || pVehicle->m_colour2 != nv->byteColor2))
         {
             pVehicle->m_colour1 = nv->byteColor1;
             pVehicle->m_colour2 = nv->byteColor2;

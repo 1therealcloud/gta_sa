@@ -29,6 +29,7 @@
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Scripts/Shops/CarMod.h"
 
 #include <BitStream.h>
 #include <GetTime.h>
@@ -337,7 +338,46 @@ static void ScmEvent(RPCParameters *p)
     }
 }
 
-#pragma todo("rpc 96 ScmEvent is never sent: sa-mp's scm reports our paintjob/mod/respray/mod shop events (HIGH, RELIABLE_SEQUENCED; id, param 1, param 2, event as dwords)")
+// sa-mp's GameProcessOutgoingEvent: the mod shop's paintjob, component, colours and enter/leave go to the server
+void NetCarModEvent(eCarModEvent Event, CVehicle *pVehicle, int32 Param1, int32 Param2)
+{
+    if (!pNetGame)
+        return;
+    CNetVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+    if (!pVehiclePool || Event < 1 || Event > 4)
+        return;
+    WORD wID = pVehiclePool->FindIDFromGtaPtr((CEntity *)pVehicle);
+    if (wID == 0xffff)
+        return;
+    RakNet::BitStream bs;
+    bs.Write((DWORD)wID);
+    bs.Write((DWORD)Param1);
+    bs.Write((DWORD)Param2);
+    bs.Write((DWORD)Event);
+    pNetGame->GetRakClient()->RPC(&RPC_ScmEvent, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    NetVehicle *nv = pVehiclePool->GetNetVehicle(wID);
+    if (!nv)
+        return;
+    if (Event == CARMOD_EVENT_COLOURS)
+    {
+        nv->byteColor1 = (BYTE)Param1;
+        nv->byteColor2 = (BYTE)Param2;
+        nv->bColorChanged = true;
+    }
+    else if (Event == CARMOD_EVENT_SHOP)
+    {
+        if (Param1 == 0)
+        {
+            // leaving keeps what the car wears now
+            nv->byteColor1 = pVehicle->m_colour1;
+            nv->byteColor2 = pVehicle->m_colour2;
+            nv->bColorChanged = true;
+            nv->bInModShop = false;
+        }
+        else
+            nv->bInModShop = true;
+    }
+}
 
 // ClientCheck hashes these gta_sa objects raw (server offset + length), so their x86 layout is part of the wire
 NET_GAME_SIZE(CBaseModelInfo, 0x20);

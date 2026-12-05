@@ -1191,6 +1191,9 @@ bool CCarMod::Process()
 
     if (!pPlayerPed->m_nPedFlags.bInVehicle || pPlayerPed->m_pMyVehicle == NULL)
         return true;
+    // sa-mp's driver opcode hook: only the driver gets the shop, not a passenger
+    if (pPlayerPed->m_pMyVehicle->pDriver != pPlayerPed)
+        return true;
     m_pCar = pPlayerPed->m_pMyVehicle;
 
     // sa-mp's 09d3: only the driver shops

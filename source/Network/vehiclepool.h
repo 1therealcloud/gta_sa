@@ -60,6 +60,7 @@ struct NetVehicle
     DWORD dwLastDrivenTime;
     BYTE byteColor1, byteColor2;
     bool bColorChanged;
+    bool bInModShop;  // the colours aren't forced while the driver is in a mod shop
     bool bSiren;
     char szNumberPlate[33];
     int iInterior;

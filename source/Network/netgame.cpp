@@ -1,3 +1,4 @@
+#include "../Scripts/Shops/CarMod.h"
 #include "netgame.h"
 #include "netrpc.h"
 #include "scriptrpc.h"
@@ -181,6 +182,7 @@ static void SetDefaultSettings(NETGAME_SETTINGS *s)
 
 CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, const char *szPass)
 {
+    CCarMod::ms_EventHandler = NetCarModEvent;
     SetDefaultSettings(&m_Settings);
     memset(m_szHostName, 0, sizeof(m_szHostName));
     memset(m_szHostOrIp, 0, sizeof(m_szHostOrIp));
@@ -232,6 +234,7 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
 
 CNetGame::~CNetGame()
 {
+    CCarMod::ms_EventHandler = nullptr;
     NetAudioStreamStop();
     m_pRakClient->Disconnect(0, 0);
     UnRegisterRPCs(m_pRakClient);

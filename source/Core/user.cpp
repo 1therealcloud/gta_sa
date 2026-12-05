@@ -157,5 +157,6 @@ void CCurrentVehicle::Process()
 
 void CUserDisplay::Process()
 {
+    PlaceName.Process();
     CurrentVehicle.Process();
 }

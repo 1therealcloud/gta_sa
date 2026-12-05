@@ -14,6 +14,7 @@
 #include "../Core/player.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
+#include "../FrontEnd/Hud.h"
 #include "../Scripts/ScriptState.h"
 #include "../Audio/AudioEngine.h"
 #include "../Peds/PlayerPed.h"
@@ -1414,6 +1415,10 @@ bool CLocalPlayer::Process()
 
         if (m_byteSpecialAction == SPECIAL_ACTION_USEJETPACK && !pPed->GetPedIntelligence()->GetTaskJetPack())
             m_byteSpecialAction = SPECIAL_ACTION_NONE;
+
+        // server's zone names flag, once the spawn delay is over
+        if ((int)dwNow >= (int)m_dwZoneDisplayTick)
+            CHud::bScriptDontDisplayAreaName = !pNetGame->m_bZoneNames;
 
         if (dwNow - m_dwLastStatsUpdateTick > 1000)
         {

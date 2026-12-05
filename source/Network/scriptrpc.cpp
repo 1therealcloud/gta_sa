@@ -592,7 +592,16 @@ static void ScrApplyAnimation(RPCParameters *rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
-    // todo: ped named anims (CTaskSimpleRunNamedAnim with anim block streaming) and remote scripted-anim flag
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPed *pPed = nullptr;
+    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+        pPed = LocalPed();
+    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
+        pPed = pRemote->GetPlayerPed();
+    // todo: sa-mp also sets the remote player's scripted-anim state (set here, cleared by ClearAnimations) so its sync
+    // doesn't replace the anim; needs a CRemotePlayer setter from the ped-sync side
+    if (pPed)
+        NetApplyPedAnimation(pPed, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 static void ScrClearAnimations(RPCParameters *rpcParams)

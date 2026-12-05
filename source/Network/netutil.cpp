@@ -13,6 +13,10 @@
 #include "../Renderer/Streaming.h"
 #include "../Core/Pools.h"
 #include "../Core/Camera.h"
+#include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskManager.h"
 #include "netgame.h"
 #include "objectpool.h"
 #include "../Core/Dummy.h"
@@ -246,6 +250,47 @@ void NetMatrixFromQuat(const NetQuaternion *q, CMatrix *mat)
 DWORD NetGetTickCount()
 {
     return GetTickCount();
+}
+
+// as sa-mp's CPed::ApplyAnimation: name checks, the SEX library refused, the block loaded synchronously, then
+// COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
+// todo: switch the name check to the 1812 anim table (netanims) once it is on master
+bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                          bool bLockY, bool bFreeze, int iTime)
+{
+    if (!pPed || !szLib || !szName)
+        return false;
+    size_t libLen = strlen(szLib), nameLen = strlen(szName);
+    if (libLen < 1 || libLen > 15 || nameLen < 1 || nameLen > 23 || !_stricmp(szLib, "SEX"))
+        return false;
+
+    int iBlock = CAnimManager::GetAnimationBlockIndex(szLib);
+    if (iBlock < 0)
+        return false;
+    if (!CAnimManager::GetAnimationBlock(iBlock)->m_loaded)
+    {
+        CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
+        CStreaming::LoadAllRequestedModels(false);
+        if (!CAnimManager::GetAnimationBlock(iBlock)->m_loaded)
+            return false;
+    }
+    // an unknown name would leave the task without an animation
+    if (!CAnimManager::GetAnimation(szName, CAnimManager::GetAnimationBlock(iBlock)))
+        return false;
+
+    Int32 flags = ABA_FLAG_ISPARTIAL;
+    if (bLoop || (iTime > 0 && !bFreeze))
+        flags |= ABA_FLAG_ISLOOPED;
+    if (bLockX)
+        flags |= ABA_FLAG_CANEXTRACTVELOCITY;
+    if (bLockY)
+        flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
+    if (!bFreeze)
+        flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
+    CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLib, flags, fDelta, iTime > 0 ? iTime : -1, true, false,
+                                               false, false);
+    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    return true;
 }
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----

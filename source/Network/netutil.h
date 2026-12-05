@@ -50,6 +50,10 @@ inline DWORD NetRGBAtoARGB(DWORD rgba)
 
 DWORD NetGetTickCount();
 
+// ApplyAnimation for players and actors; false when refused
+bool NetApplyPedAnimation(CPed *pPed, const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                          bool bLockY, bool bFreeze, int iTime);
+
 // scripted camera: interpolation and AttachCameraToObject
 void NetCameraStop();
 void NetCameraRestore();

@@ -106,6 +106,8 @@ public:
     CEntity *GetSurfingEntity() { return m_pSurfingEntity; }
     // stops surfing; with pEntity only when surfing that one (it is going away)
     void ClearSurfing(CEntity *pEntity = nullptr);
+    // sa-mp's !g_localSkipInitialState: scm events are dropped until this
+    bool HasSpawnedOnce() { return !m_bFirstSpawn; }
 
     // engine notifications (see nethooks.h)
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);
@@ -156,9 +158,8 @@ private:
     DWORD m_dwLastStatsUpdateTick;
     DWORD m_dwLastWeaponsUpdateTick;
     DWORD m_dwLastHeadUpdate;
-    DWORD m_dwLastUpdateOnFootData;
-    DWORD m_dwLastUpdateInCarData;
-    DWORD m_dwLastUpdatePassengerData;
+    // one tick for every HasDataChanged, as sa-mp
+    DWORD m_dwLastChangedDataTick;
     DWORD m_dwLastUnoccupiedSyncTick;
     int m_iLastStatsMoney;
     int m_iLastStatsAmmo;
@@ -179,7 +180,8 @@ private:
     BYTE m_byteLastTireDamage;
 
     // added by the port
-    bool HasDataChanged(const void *pNew, void *pOld, int iSize, DWORD *pLastTick);
+    bool HasDataChanged(const void *pNew, void *pOld, int iSize);
+    BYTE GetDeathInfo(WORD *pKiller);
     void ProcessPassengerEntry();
     void ProcessVehicleWorldBounds(CVehicle *pVehicle);
     void ProcessOnFootWorldBounds();
@@ -189,6 +191,7 @@ private:
     BYTE m_byteSpecialAction;
     DWORD m_dwPlayerColor;
     bool m_bFirstSpawn;
+    bool m_bClassSelectionActive;
     DWORD m_dwLastSurfTick;
     BYTE m_byteSurfMode; // 1 vehicle, 2 object
     DWORD m_dwTrainCamTick;

@@ -4,11 +4,23 @@
 #include "objectmaterial.h"
 #include "../Core/World.h"
 #include "../Core/Pools.h"
+#include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 
-#define OBJECT_NO_ROTATION (-1000.0f)
+// MoveObject rotation is only used when all three components are above this
+#define OBJECT_MOTION_ROTATION_SENTINEL (-999.0f)
+
+// as sa-mp's CEntity::ApplyMatrix
+static void ApplyMatrix(CObject *pObject, const CMatrix &mat)
+{
+    CWorld::Remove(pObject);
+    pObject->SetMatrix(mat);
+    pObject->UpdateRwMatrix();
+    pObject->UpdateRwFrame();
+    CWorld::Add(pObject);
+}
 
 static void PlaceObject(CObject *pObject, const CVector &vecPos, const CVector &vecRot)
 {
@@ -54,6 +66,9 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
         return false;
     if (m_bObjectSlotState[wObjectID])
         Delete(wObjectID);
+    // sa-mp creates a question mark (18631) for models without model info
+    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
+        iModel = 18631;
     if (!NetLoadModel(iModel))
         return false;
 
@@ -145,34 +160,63 @@ void CNetObjectPool::SetRotation(WORD wObjectID, CVector vecRot)
     PlaceObject(pNet->pObject, pNet->pObject->GetPosition(), vecRot);
 }
 
+// as sa-mp's CObject::Stop
+static void StopMotion(NetObject *pNet)
+{
+    if (CObject *pObject = pNet->pObject)
+    {
+        pObject->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+        pObject->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+    }
+    pNet->bIsMoving = false;
+}
+
+// as sa-mp's CObject::Move
 void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
     NetObject *pNet = GetNetObject(wObjectID);
-    if (!pNet || !pNet->pObject || fSpeed <= 0.0f)
+    if (!pNet || !pNet->pObject)
         return;
+    CObject *pObject = pNet->pObject;
 
-    CVector vecStart = pNet->pObject->GetPosition();
-    pNet->fMoveDistance = (vecTarget - vecStart).Magnitude();
-    pNet->vecTarget = vecTarget;
-    pNet->vecStartRot = pNet->vecTargetRot;
-    // -1000 keeps the current rotation
-    if (vecTargetRot.x != OBJECT_NO_ROTATION)
-        pNet->vecTargetRot.x = vecTargetRot.x;
-    if (vecTargetRot.y != OBJECT_NO_ROTATION)
-        pNet->vecTargetRot.y = vecTargetRot.y;
-    if (vecTargetRot.z != OBJECT_NO_ROTATION)
-        pNet->vecTargetRot.z = vecTargetRot.z;
-    pNet->fMoveSpeed = fSpeed;
+    // a move still running snaps to its end first
+    if (pNet->bIsMoving)
+    {
+        StopMotion(pNet);
+        CMatrix mat(pObject->GetMatrix());
+        mat.GetTranslate() = pNet->vecTarget;
+        if (pNet->bRotationEnabled)
+            NetMatrixFromQuat(&pNet->quatTarget, &mat);
+        ApplyMatrix(pObject, mat);
+    }
+
     pNet->dwMoveStartTick = NetGetTickCount();
+    pNet->vecTarget = vecTarget;
+    pNet->fMoveSpeed = fSpeed;
     pNet->bIsMoving = true;
-    m_vecMoveStart[wObjectID] = vecStart;
+    if (vecTargetRot.x > OBJECT_MOTION_ROTATION_SENTINEL && vecTargetRot.y > OBJECT_MOTION_ROTATION_SENTINEL &&
+        vecTargetRot.z > OBJECT_MOTION_ROTATION_SENTINEL)
+    {
+        pNet->bRotationEnabled = true;
+        pNet->vecTargetRot = vecTargetRot;
+        CMatrix rot;
+        rot.SetRotate(DEGTORAD(vecTargetRot.x), DEGTORAD(vecTargetRot.y), DEGTORAD(vecTargetRot.z));
+        NetQuatFromMatrix(pObject->GetMatrix(), &pNet->quatStart);
+        NetQuatFromMatrix(rot, &pNet->quatTarget);
+        NetQuatNormalise(&pNet->quatStart);
+        NetQuatNormalise(&pNet->quatTarget);
+    }
+    else
+        pNet->bRotationEnabled = false;
+    pNet->fMoveDistance = (vecTarget - pObject->GetPosition()).Magnitude();
+#pragma todo("sa-mp's Move also runs the local player's ProcessSurfing and sets a z turn speed while rotating")
 }
 
 void CNetObjectPool::StopObject(WORD wObjectID)
 {
     NetObject *pNet = GetNetObject(wObjectID);
     if (pNet)
-        pNet->bIsMoving = false;
+        StopMotion(pNet);
 }
 
 void CNetObjectPool::AttachToVehicle(WORD wObjectID, WORD wVehicleID, CVector vecOffset, CVector vecRot)
@@ -205,12 +249,19 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     NetObject *pNet = GetNetObject(wObjectID);
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
+    // as sa-mp's CObject::SetMaterial, a model without model info leaves the slot alone
+    if (iModel > 0 && (iModel >= 20000 || !CModelInfo::GetModelInfo(iModel)))
+        return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
     NetObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     pMat->szText = nullptr;
     pMat->byteType = 1;
     pMat->iModel = iModel;
+    // only a real model brings a texture, a negative one is colour only
+    if (iModel <= 0)
+        szTxd = szTexture = "";
+#pragma todo("model 0 is sa-mp's blanktex texture, which isn't shipped")
     strncpy(pMat->szTxd, szTxd ? szTxd : "", sizeof(pMat->szTxd) - 1);
     strncpy(pMat->szTexture, szTexture ? szTexture : "", sizeof(pMat->szTexture) - 1);
     pMat->dwColor = dwColor;
@@ -291,7 +342,9 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
     pObject->AttachEntityToEntity(pParent, pNetObject->vecAttachOffset, vecRot);
 }
 
-void CNetObjectPool::ProcessMovement(WORD wObjectID, NetObject *pNetObject)
+// the motion half of sa-mp's CObject::Process: steps from the current position, as a move speed the game
+// applies, sped up or slowed down when it drifts from where the clock says it should be
+void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
 {
     CObject *pObject = pNetObject->pObject;
     if (!pObject)
@@ -300,32 +353,67 @@ void CNetObjectPool::ProcessMovement(WORD wObjectID, NetObject *pNetObject)
         return;
     }
 
-    float fTime = (NetGetTickCount() - pNetObject->dwMoveStartTick) / 1000.0f;
-    float fDone = pNetObject->fMoveDistance > 0.0f ? fTime * pNetObject->fMoveSpeed / pNetObject->fMoveDistance : 1.0f;
-    if (fDone >= 1.0f)
+    CMatrix mat(pObject->GetMatrix());
+    float fStep = fElapsed * pNetObject->fMoveSpeed;
+    float fRemaining = (mat.GetTranslate() - pNetObject->vecTarget).Magnitude();
+    float fClockDistance = (NetGetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
+    CVector vecOld = mat.GetTranslate();
+    float fTravelled = pNetObject->fMoveDistance - fRemaining;
+    if (fStep >= fRemaining)
     {
-        PlaceObject(pObject, pNetObject->vecTarget, pNetObject->vecTargetRot);
-        pNetObject->bIsMoving = false;
+        mat.GetTranslate() = pNetObject->vecTarget;
+        if (pNetObject->bRotationEnabled)
+            NetMatrixFromQuat(&pNetObject->quatTarget, &mat);
+        ApplyMatrix(pObject, mat);
+        StopMotion(pNetObject);
         return;
     }
+    if (!(fElapsed > 0.0f))
+        return;
 
-    const CVector &vecStart = m_vecMoveStart[wObjectID];
-    CVector vecPos = vecStart + (pNetObject->vecTarget - vecStart) * fDone;
-    CVector vecRot = pNetObject->vecStartRot + (pNetObject->vecTargetRot - pNetObject->vecStartRot) * fDone;
-    PlaceObject(pObject, vecPos, vecRot);
+    float fReciprocal = 1.0f / (fRemaining / fStep);
+    CVector vecNew = mat.GetTranslate() + (pNetObject->vecTarget - mat.GetTranslate()) * fReciprocal;
+    float fProgress = 1.0f - fRemaining / pNetObject->fMoveDistance;
+    // game move speed is per 1/50 s
+    CVector vecSpeed = (vecNew - vecOld) * (1.0f / fElapsed) * 0.02f;
+    if (CMaths::Abs(fClockDistance - fTravelled) > 0.1f)
+    {
+        if (fClockDistance > fTravelled)
+            vecSpeed *= (fClockDistance - fTravelled) * 0.1f + 1.0f;
+        else if (fTravelled > fClockDistance)
+            vecSpeed *= 1.0f - (fTravelled - fClockDistance) * 0.1f;
+    }
+    pObject->m_vecMoveSpeed = vecSpeed;
+    // as sa-mp's CEntity::ApplyLinearSpeed
+    mat.GetTranslate() = vecOld + vecSpeed * CTimer::GetTimeStep();
+    if (pNetObject->bRotationEnabled)
+    {
+        NetQuaternion quat;
+        NetQuatSlerp(&quat, &pNetObject->quatStart, &pNetObject->quatTarget, fProgress);
+        NetQuatNormalise(&quat);
+        NetMatrixFromQuat(&quat, &mat);
+    }
+    ApplyMatrix(pObject, mat);
 }
 
+// as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    m_dwLastProcessTick = NetGetTickCount();
+    DWORD dwNow = NetGetTickCount();
+    float fElapsed = (float)(LONG)(dwNow - m_dwLastProcessTick) * 0.001f;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {
         if (!m_bObjectSlotState[i])
             continue;
         NetObject *pNet = &m_Objects[i];
-        if (pNet->bIsMoving)
-            ProcessMovement((WORD)i, pNet);
+        // an attached object only follows its parent
         if (pNet->wAttachedVehicleID != INVALID_VEHICLE_ID || pNet->wAttachedObjectID != INVALID_OBJECT_ID)
+        {
             ProcessAttachment(pNet);
+            continue;
+        }
+        if (pNet->bIsMoving)
+            ProcessMovement(pNet, fElapsed);
     }
+    m_dwLastProcessTick = dwNow;
 }

@@ -54,6 +54,6 @@ private:
     NetMenu *m_pMenus[MAX_MENUS];
     bool m_bMenuSlotState[MAX_MENUS];
     BYTE m_byteCurrentMenu;   // MAX_MENUS when none
-    BYTE m_byteExited;
+    bool m_bPendingClose;     // a row was picked or the menu quit, it hides next frame
     int m_iEngineMenu;        // CMenuSystem panel id, -1 when none
 };

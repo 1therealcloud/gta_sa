@@ -65,3 +65,7 @@ bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);
 bool NetHook_IplEntityAdding(CEntity *pEntity);
 bool NetHook_IsEntityRemoved(CEntity *pEntity);
 void NetHook_EntityDeleting(CEntity *pEntity);
+
+// FrontEnd/Radar.cpp CRadar::GetRadarTraceColour: sa-mp replaces it with its player colour table lookup; false when
+// not connected (playerpool.cpp)
+bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour);

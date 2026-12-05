@@ -1046,6 +1046,9 @@ void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
 
 UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8 bFriend)
 {
+    unsigned int nNetColour;
+    if (NetHook_RadarTraceColour(nColourIndex, &nNetColour)) // sa-mp: player colour table
+        return nNetColour;
     switch (nColourIndex)
     {
     case BLIP_COLOUR_RED:

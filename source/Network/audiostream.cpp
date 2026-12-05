@@ -2,6 +2,7 @@
 #include "netutil.h"
 #include "guiinterface.h"
 #include "gui/clientconfig.h"
+#include "../Audio/AudioEngine.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/PlayerPed.h"
 #include "../skeleton/skeleton.h"
@@ -104,19 +105,24 @@ void NetAudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius,
         s_bActive = false;
 }
 
-void NetAudioStreamStop()
+// as sa-mp's CAudioStream::Stop, without waiting the worker drops the stream within a tick
+void NetAudioStreamStop(bool bWait)
 {
     if (!s_bInitialised || !s_bActive)
         return;
     s_bStopRequested = true;
-    while (s_bActive)
-        Sleep(2);
+    if (bWait)
+        while (s_bActive)
+            Sleep(2);
 }
 
 void NetAudioStreamProcess()
 {
     if (!s_bActive)
         return;
+    // sa-mp's ControlGameRadio keeps the game radio off while a stream plays
+#pragma todo("sa-mp also calls StartRadio(-1) each frame, our radio manager would index station -1")
+    AudioEngine.StopRadio(nullptr, false);
     s_fRadioVolume = GetRadioVolume();
     float fDistance = 0.0f;
     if (s_bUsePos)

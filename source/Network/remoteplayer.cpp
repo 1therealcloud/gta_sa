@@ -721,7 +721,7 @@ void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA *pData)
     // lag compensation: aim at where the hit entity is here, through the synced offset, and carry the line on past it
     // as far again so it reaches the entity (sa-mp's shot line of sight hook)
     int iLagComp = pNetGame->GetSettings()->iLagCompensation;
-    if (pTarget && iLagComp)
+    if (pTarget && (iLagComp == 1 || iLagComp == 2))
     {
         CVector vecPoint = iLagComp == 2 ? pTarget->GetPosition() + pData->vecOffsets
                                          : pTarget->GetMatrix() * pData->vecOffsets;
@@ -860,20 +860,23 @@ void CRemotePlayer::Say(const char *szText)
 void CRemotePlayer::SetPlayerColor(DWORD dwColor)
 {
     m_dwPlayerColor = dwColor;
+    NetSetPlayerColor(m_wPlayerID, dwColor);
     if (m_iGlobalMarker != -1)
         CRadar::ChangeBlipColour(m_iGlobalMarker, dwColor);
     if (m_iArrowMarker != -1)
         CRadar::ChangeBlipColour(m_iArrowMarker, dwColor);
 }
 
+// sa-mp reads the shared colour table, so an unset colour is the id's palette entry
 DWORD CRemotePlayer::GetPlayerColorAsRGBA()
 {
-    return m_dwPlayerColor;
+    return NetGetPlayerColor(m_wPlayerID);
 }
 
+// alpha forced opaque as sa-mp, a hidden marker colour still shows the name
 DWORD CRemotePlayer::GetPlayerColorAsARGB()
 {
-    return NetRGBAtoARGB(m_dwPlayerColor);
+    return (NetGetPlayerColor(m_wPlayerID) >> 8) | 0xff000000;
 }
 
 float CRemotePlayer::GetDistanceFromLocalPlayer()

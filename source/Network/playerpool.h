@@ -8,6 +8,12 @@ class CLocalPlayer;
 class CRemotePlayer;
 class CPed;
 
+// sa-mp's PlayerColors: rgba by player id, the default palette until the server sets one
+void NetResetPlayerColors();
+void NetSetPlayerColor(DWORD dwIndex, DWORD dwColor);
+// also the radar colour lookup: 1004..1006 are sa-mp's fixed blip colours, anything else is returned as is
+DWORD NetGetPlayerColor(DWORD dwIndex);
+
 // per-player scoreboard info (sa-mp's CPlayerInfo, renamed to avoid the engine's CPlayerInfo)
 class CNetPlayerInfo
 {

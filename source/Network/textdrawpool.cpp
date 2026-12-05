@@ -58,6 +58,9 @@ void CTextDrawPool::SetText(WORD wText, const char *szText)
 
 void CTextDrawPool::Draw()
 {
+    // as sa-mp, no textdraws under the scoreboard
+    if (pScoreBoard && pScoreBoard->m_bToggle)
+        return;
     for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; i++)
         if (m_bSlotState[i] && m_pTextDraw[i])
             m_pTextDraw[i]->Draw();

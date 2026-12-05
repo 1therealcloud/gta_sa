@@ -15,7 +15,7 @@ CMenuPool::CMenuPool()
         m_bMenuSlotState[i] = false;
     }
     m_byteCurrentMenu = MAX_MENUS;
-    m_byteExited = 0;
+    m_bPendingClose = false;
     m_iEngineMenu = -1;
 }
 
@@ -93,12 +93,14 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
 
     // COMMAND_CREATE_MENU, positions are on the 640x448 screen
     // the engine menu holds gxt keys; as sa-mp, it gets SAMP keys that NetHook_MenuText resolves to the raw text
+    // sa-mp's CMenu::Show: width (w1 + w2) / columns, input only for an interactive menu, border on, left aligned
     float fScaleX = RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH;
     float fScaleY = RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT;
     m_byteCurrentMenu = byteMenuID;
     m_iEngineMenu = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "SAMPHED", pMenu->fXPos * fScaleX,
-                                               pMenu->fYPos * fScaleY, pMenu->fCol1Width * fScaleX, pMenu->byteColumns,
-                                               true, true, 0);
+                                               pMenu->fYPos * fScaleY,
+                                               (pMenu->fCol1Width + pMenu->fCol2Width) / pMenu->byteColumns * fScaleX,
+                                               pMenu->byteColumns, pMenu->interaction.bMenu != 0, true, 1);
     if (m_iEngineMenu < 0 || m_iEngineMenu >= MAX_NUM_MENUS)
     {
         m_iEngineMenu = -1;
@@ -118,13 +120,17 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
             CMenuSystem::InsertOneMenuItem(m_iEngineMenu, col, row, szKey);
         }
     }
+    // sa-mp sets both columns to the first column's width, a uint16 the script command scales
+    uint16 width = (uint16)(int)pMenu->fCol1Width;
+    width = (uint16)(width * fScaleX);
+    CMenuSystem::SetColumnWidth(m_iEngineMenu, 0, width);
     if (pMenu->byteColumns > 1)
-        CMenuSystem::SetColumnWidth(m_iEngineMenu, 1, (uint16)(pMenu->fCol2Width * fScaleX));
+        CMenuSystem::SetColumnWidth(m_iEngineMenu, 1, width);
     for (BYTE row = 0; row < MAX_MENU_ITEMS; row++)
         CMenuSystem::ActivateOneItem(m_iEngineMenu, row, pMenu->bItemEnabled[row]);
 
     m_byteCurrentMenu = byteMenuID;
-    m_byteExited = 0;
+    m_bPendingClose = false;
 }
 
 // as sa-mp's CMenuPool::GetTextPointer, szSuffix is the key past "SAMP"
@@ -159,9 +165,11 @@ char *NetHook_MenuText(const char *szKey)
     return pMenuPool ? pMenuPool->GetTextPointer(szKey + 4) : nullptr;
 }
 
+// as sa-mp's CMenuPool::Hide, which deletes menus[id]'s engine menu and drops the current one, so any live id
+// takes down what is shown
 void CMenuPool::HideMenu(BYTE byteMenuID)
 {
-    if (m_byteCurrentMenu != byteMenuID || m_byteCurrentMenu == MAX_MENUS)
+    if (!GetSlotState(byteMenuID) || m_byteCurrentMenu == MAX_MENUS)
         return;
     // COMMAND_DELETE_MENU
     if (m_iEngineMenu >= 0)
@@ -170,31 +178,36 @@ void CMenuPool::HideMenu(BYTE byteMenuID)
     m_byteCurrentMenu = MAX_MENUS;
 }
 
+// as sa-mp's CMenuPool::Process on the raw pad: cross picks the row, triangle quits, the menu goes a frame later
 void CMenuPool::Process()
 {
-    if (m_byteCurrentMenu == MAX_MENUS || m_iEngineMenu < 0)
+    if (m_byteCurrentMenu == MAX_MENUS)
         return;
-
-    // COMMAND_GET_MENU_ITEM_ACCEPTED
-    int8 row = CMenuSystem::CheckForAccept(m_iEngineMenu);
-    if (row != MENU_NONE && row >= 0)
+    NetMenu *pMenu = GetAt(m_byteCurrentMenu);
+    CPad *pPad = CPad::GetPad(0);
+    if (pPad->ButtonCrossJustDown())
     {
-        RakNet::BitStream bs;
-        bs.Write((BYTE)row);
-        pNetGame->GetRakClient()->RPC(&RPC_MenuSelect, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        HideMenu(m_byteCurrentMenu);
-        return;
-    }
-
-    // leaving with the enter/exit key
-    if (CPad::GetPad(0)->ExitVehicleJustDown())
-    {
-        if (!m_byteExited)
+        // CMenu::GetActiveRow, COMMAND_GET_MENU_ITEM_SELECTED for an interactive menu
+        BYTE row = 0xFF;
+        if (pMenu && pMenu->interaction.bMenu && m_iEngineMenu >= 0)
+            row = (BYTE)CMenuSystem::CheckForSelected(m_iEngineMenu);
+        if (row != 0xFF)
         {
+            m_bPendingClose = true;
             RakNet::BitStream bs;
-            pNetGame->GetRakClient()->RPC(&RPC_MenuQuit, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            m_byteExited = 1;
+            bs.Write(row);
+            pNetGame->GetRakClient()->RPC(&RPC_MenuSelect, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
         }
+    }
+    else if (pPad->ButtonTriangleJustDown())
+    {
+        m_bPendingClose = true;
+        RakNet::BitStream bs;
+        pNetGame->GetRakClient()->RPC(&RPC_MenuQuit, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    }
+    else if (m_bPendingClose)
+    {
         HideMenu(m_byteCurrentMenu);
+        m_bPendingClose = false;
     }
 }

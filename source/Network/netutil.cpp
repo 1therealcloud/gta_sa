@@ -11,7 +11,11 @@
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCarAccessories.h"
+#include "../Task/TaskCar.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Weapons/Weapon.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/AEAmbienceTrackManager.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Core/Pools.h"
@@ -187,6 +191,8 @@ void NetSetPedModel(CPed *pPed, int iSkin)
     pPed->m_nModelIndex = -1;
     pPed->SetModelIndex(iSkin);
     pPed->m_motionAnimGroup = animGrp;
+    // sa-mp's CPed::SetModelIndex re-inits the speech entity so the voice follows the skin (0x4e68d0)
+    pPed->m_PedSpeechAudioEntity.Initialise(pPed);
 }
 
 // as COMMAND_REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION
@@ -200,6 +206,71 @@ void NetRemovePedFromVehicle(CPed *pPed)
     CTaskSimpleCarSetPedOut task(pVehicle, iTargetDoor, false);
     task.ProcessPed(pPed);
     pPed->SetPosition(vStartPos);
+}
+
+// as sa-mp's CPed::ExitVehicle: COMMAND_TASK_LEAVE_CAR, but never out of the brown streak (538, 570)
+void NetPedExitVehicle(CPed *pPed)
+{
+    if (!pPed || !pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
+        return;
+    int iModel = pPed->m_pMyVehicle->GetModelIndex();
+    if (iModel == 570 || iModel == 538)
+        return;
+    pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);
+}
+
+// sa-mp's GameGetWeaponModel: -1 for 0, 19-21 and anything past 46
+int NetGetWeaponModel(int iWeapon)
+{
+    static const short s_Models[47] = {
+        -1,  331, 333, 334, 335, 336, 337, 338, 339, 341, 321, 322, 323, 324, 325, 326,
+        342, 343, 344, -1,  -1,  -1,  346, 347, 348, 349, 350, 351, 352, 353, 355, 356,
+        372, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 371,
+    };
+    if (iWeapon < 0 || iWeapon > 46)
+        return -1;
+    return s_Models[iWeapon];
+}
+
+// as sa-mp's CPed::SetArmedWeapon(weapon, 0): COMMAND_SET_CURRENT_CHAR_WEAPON on foot (the last slot holding the
+// type wins), CPed::SetCurrentWeapon in a vehicle
+void NetSetArmedWeapon(CPed *pPed, int iWeapon)
+{
+    if (!pPed)
+        return;
+    if (pPed->m_nPedFlags.bInVehicle)
+    {
+        pPed->SetCurrentWeapon((eWeaponType)iWeapon);
+        return;
+    }
+    for (int i = 0; i < NUM_WEAPON_SLOTS; i++)
+    {
+        if (pPed->m_WeaponSlots[i].m_eWeaponType != iWeapon)
+            continue;
+        if (pPed->IsPlayer() && pPed->GetPlayerData())
+            pPed->GetPlayerData()->m_nChosenWeapon = i;
+        else
+            pPed->SetCurrentWeapon(i);
+    }
+}
+
+// as sa-mp's CPed::GiveWeapon: unknown weapons refused, the model loaded first, then armed
+bool NetGivePedWeapon(CPed *pPed, int iWeapon, int iAmmo)
+{
+    if (!pPed)
+        return false;
+    int iModel = NetGetWeaponModel(iWeapon);
+    if (iModel == -1 || !NetLoadModel(iModel))
+        return false;
+    pPed->GiveWeapon((eWeaponType)iWeapon, (UInt32)iAmmo, true);
+    NetSetArmedWeapon(pPed, iWeapon);
+    return true;
+}
+
+// upgrade models REMOVE_VEHICLE_MOD can take
+bool NetIsValidUpgradeModel(int iModel)
+{
+    return iModel >= 1000 && iModel <= 1193 && IsModelOfType(iModel, MI_TYPE_ATOMIC);
 }
 
 void NetQuatFromMatrix(const CMatrix &mat, NetQuaternion *q)
@@ -491,7 +562,9 @@ static bool RemovalMatches(const NetRemovedBuilding &r, CEntity *pEntity)
 {
     if (r.iModel != -1 && pEntity->m_nModelIndex != r.iModel)
         return false;
-    return (pEntity->GetPosition() - r.vecPos).MagnitudeSqr() <= r.fRadius * r.fRadius;
+    // sa-mp's GameDistanceBetweenPoints (z, y, x order), so a negative radius matches nothing
+    CVector d = pEntity->GetPosition() - r.vecPos;
+    return sqrtf(d.z * d.z + d.y * d.y + d.x * d.x) <= r.fRadius;
 }
 
 static bool AnyRemovalMatches(CEntity *pEntity)

@@ -5,6 +5,7 @@
 
 #define PICKUP_WEAPON_TYPE 4    // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
 #define PICKUP_NOTIFY_COOLDOWN 15
+#define PICKUP_VEHICLE_TYPE 14  // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
 
 CPickupPool::CPickupPool()
 {
@@ -111,7 +112,8 @@ void CPickupPool::SendNotification(int iPickup)
     else
     {
         bs.Write(iPickup);
-        pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        // sa-mp's on foot path is ordered, only Process's vehicle pickup path is sequenced
+        pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
 }
 
@@ -132,6 +134,18 @@ void CPickupPool::Process()
     {
         if (!m_dwHnd[i])
             continue;
+        // type 14 is collected from vehicles, which never reaches the on foot hook
+        if (!m_droppedWeapon[i].bDroppedWeapon && m_Pickups[i].iType == PICKUP_VEHICLE_TYPE)
+        {
+            // COMMAND_HAS_PICKUP_BEEN_COLLECTED, no cooldown on this path
+            if (CPickups::IsPickUpPickedUp(m_dwHnd[i]))
+            {
+                RakNet::BitStream bs;
+                bs.Write(i);
+                pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            }
+            continue;
+        }
         if (m_iTimer[i] > 0)
             m_iTimer[i]--;
         // COMMAND_HAS_PICKUP_BEEN_COLLECTED

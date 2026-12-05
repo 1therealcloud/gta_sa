@@ -31,6 +31,7 @@
 #include "../Core/Stats.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/entryexits.h"
+#include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../Peds/PlayerPed.h"
@@ -48,6 +49,8 @@
 #include <string.h>
 
 CNetGame *pNetGame = nullptr;
+
+static void NetProcessMapClick();
 
 // in raknet SocketLayer.cpp, SocketLayer.h clashes with the engine's winsock.h
 void SocketLayerSetDatagramPort(unsigned short port);
@@ -205,8 +208,10 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
 
     memset(m_iMapIcons, 0, sizeof(m_iMapIcons));
 
-    #pragma todo("sa-mp also hides the hud clock here (EnableClock patch)")
+    // EnableClock(false): no hud clock, the held world time drives the clock
+    CHud::m_ClockState = 0;
     CHud::bScriptDontDisplayAreaName = true;
+    NetResetPlayerColors();
 
     m_bDisableVehicleCollisions = false;
     m_bZoneNames = false;
@@ -275,6 +280,8 @@ void CNetGame::Process()
     if (!m_pRakClient)
         return;
 
+    NetProcessMapClick();
+
     if (m_Settings.bHoldTime)
         ApplyHeldWorldTime();
 
@@ -319,7 +326,7 @@ void CNetGame::ProcessGameStuff()
     NetProcessCamera();
     NetProcessAttachedObjects();
     NetAudioStreamProcess();
-    UpdatePlayerScoresAndPings();
+    // scores and pings are only asked for while the scoreboard draws (GuiScoreBoardUpdate)
 }
 
 // as COMMAND_SET_TIME_OF_DAY
@@ -428,7 +435,7 @@ void CNetGame::Packet_AuthKey(Packet *p)
     bsOut.Write((BYTE)ID_NET_AUTH_KEY);
     bsOut.Write(byteRespLen);
     bsOut.Write(szResponse, byteRespLen);
-    m_pRakClient->Send(&bsOut, SYSTEM_PRIORITY, RELIABLE_SEQUENCED, 0);
+    m_pRakClient->Send(&bsOut, SYSTEM_PRIORITY, RELIABLE, 0);
 }
 
 void CNetGame::Packet_ConnectionSucceeded(Packet *p)
@@ -469,7 +476,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *p)
     bsOut.Write(byteVerLen);
     bsOut.Write(NETGAME_CLIENT_VERSION_STRING, byteVerLen);
     bsOut.Write(dwChallenge);
-    m_pRakClient->RPC(&iRPC_ClientJoin, &bsOut, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    m_pRakClient->RPC(&iRPC_ClientJoin, &bsOut, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 void CNetGame::Packet_ConnectionLost(Packet *p)
@@ -482,6 +489,7 @@ void CNetGame::Packet_ConnectionLost(Packet *p)
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((WORD)i))
             m_pPlayerPool->Delete((WORD)i, 0);
+    NetAudioStreamStop();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
@@ -490,6 +498,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet *p)
     (void)p;
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Server closed the connection.");
+    NetAudioStreamStop();
     m_pRakClient->Disconnect(2000, 0);
 }
 
@@ -764,7 +773,6 @@ void CNetGame::ShutdownForGameModeRestart()
         if (pRemote)
         {
             pRemote->SetTeam(255);
-            pRemote->SetPlayerColor(0);
             pRemote->SetState(PLAYER_STATE_NONE);
             pRemote->ResetAllSyncAttributes();
         }
@@ -773,7 +781,6 @@ void CNetGame::ShutdownForGameModeRestart()
     pLocal->ResetData();
     pLocal->ToggleSpectating(false);
     m_iGameState = GAMESTATE_RESTARTING;
-    NetAudioStreamStop();
     m_pPlayerPool->DeactivateAll();
     m_pPlayerPool->Process();
 
@@ -804,7 +811,7 @@ void CNetGame::ShutdownForGameModeRestart()
     }
     CWorld::Players[0].Score = 0;
     CWorld::Players[0].DisplayScore = 0;
-    pLocal->SetPlayerColor(0);
+    NetResetPlayerColors();
     CEntryExitManager::DisableAllEntryExits(false);
     CHud::m_ClockState = 0;
     PHYSICAL_GRAVITY = m_Settings.fGravity;
@@ -878,9 +885,9 @@ void CNetGame::SetMapIcon(BYTE byteIndex, float fX, float fY, float fZ, BYTE byt
     CRadar::SetBlipSprite(iBlip, byteIcon);
     if (byteIcon == 0)
     {
-        // as COMMAND_CHANGE_BLIP_COLOUR and COMMAND_CHANGE_BLIP_DISPLAY
+        // as COMMAND_CHANGE_BLIP_COLOUR and COMMAND_CHANGE_BLIP_SCALE (0165, 0168)
         CRadar::ChangeBlipColour(iBlip, dwColor);
-        CRadar::ChangeBlipDisplay(iBlip, dwColor < 1004 ? BLIPDISPLAY_BLIPONLY : BLIPDISPLAY_BOTH);
+        CRadar::ChangeBlipScale(iBlip, dwColor < 1004 ? 2 : 3);
     }
     m_iMapIcons[byteIndex] = iBlip;
 }
@@ -949,7 +956,8 @@ void NetReadVector(RakNet::BitStream *bs, CVector *v)
 {
     float fMagnitude = 0.0f;
     bs->Read(fMagnitude);
-    if (fMagnitude <= 0.00001f)
+    // negated compare so a nan magnitude also reads as zero
+    if (!(fMagnitude > 0.00001f))
     {
         v->x = v->y = v->z = 0.0f;
         return;
@@ -1135,7 +1143,7 @@ static void GuiClickPlayer(WORD wPlayerID, BYTE byteSource)
     RakNet::BitStream bs;
     bs.Write(wPlayerID);
     bs.Write(byteSource);
-    pNetGame->GetRakClient()->RPC(&RPC_ClickPlayer, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickPlayer, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 static void GuiScoreBoardUpdate()
@@ -1150,7 +1158,36 @@ static void GuiClickTextDraw(WORD wTextDrawID)
         return;
     RakNet::BitStream bs;
     bs.Write(wTextDrawID);
-    pNetGame->GetRakClient()->RPC(&RPC_ClickTextDraw, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickTextDraw, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
+static void NetProcessMapClick()
+{
+    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c ||
+        !(GetAsyncKeyState(VK_RBUTTON) & 1))
+        return;
+    #pragma todo("sa-mp also needs the byte at 0xba8298 (menu manager + 0x1b50, unreconstructed) to be clear")
+    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
+    int iFound = -1;
+    for (int i = 1; i < NUM_RADAR_TRACES; i++)
+    {
+        const sRadarTrace &t = CRadar::ms_RadarTrace[i];
+        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade &&
+            !t.nCoordBlipAppearance && t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
+            iFound = i;
+    }
+    // sa-mp sends uninitialised coordinates when nothing matches, we send nothing
+    if (iFound < 0)
+        return;
+    float fX = CRadar::ms_RadarTrace[iFound].position.x;
+    float fY = CRadar::ms_RadarTrace[iFound].position.y;
+    float fZ = CWorld::FindGroundZForCoord(fX, fY) + 2.0f;
+    RakNet::BitStream bs;
+    bs.Write(fX);
+    bs.Write(fY);
+    bs.Write(fZ);
+    pNetGame->GetRakClient()->RPC(&RPC_MapMarker, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 static void NetGuiSetup()

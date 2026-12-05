@@ -204,6 +204,11 @@ bool CTimer::GetIsSlowMotionActive()
     return false;
 }
 
+void CTimer::StartUserPause()
+{
+    m_UserPause = true;
+}
+
 void CTimer::EndUserPause()
 {
     m_UserPause = false;

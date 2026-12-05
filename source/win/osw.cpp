@@ -3859,8 +3859,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             TranslateMessage(&message);
             DispatchMessageA(&message);
         }
-        // sa-mp: keep simulating (and the netcode with it) while alt-tabbed
-        else if (ForegroundApp || gGameState == GS_PLAYING_GAME)
+        // sa-mp's window mode patches ForegroundApp's clear out (windowmode.cpp SetKeepRunning), fullscreen still stops
+        else if (ForegroundApp || (IsWindowedMode() && gGameState == GS_PLAYING_GAME))
         {
             switch (gGameState)
             {

@@ -83,6 +83,7 @@ public:
     static uint32 GetCurrentTimeInMilleseconds() { return GetCurrentTimeInCycles() / GetCyclesPerMillisecond(); }
     static uint32 GetCurrentTimeInPauseMode() { return m_snTimeInMillisecondsPauseMode; }
     static bool GetIsSlowMotionActive();
+    static void StartUserPause();
     static void EndUserPause();
 };
 

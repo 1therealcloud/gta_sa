@@ -192,7 +192,7 @@ void CMenuManager::Initialise()
     m_PrefsRadioStation = AudioEngine.GetCurrentRadioStationID();
     m_field30 = MENU_NONE;
     CFileMgr::SetDir("");
-    // samp anti-pause: the menu no longer pauses the timer
+    CTimer::StartUserPause();
 }
 
 void CMenuManager::LoadAllTextures()

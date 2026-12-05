@@ -38,6 +38,6 @@ void CLabel::Draw(const CVector *position, const char *text, DWORD color, BOOL s
     if (!GuiWorldToScreen(world, &sx, &sy))
         return;
     int x = (int)sx, y = (int)sy;
-    RECT rect = {x - 1000, y, x + 1000, y + 1};
-    pDefaultFont->RenderSmallerText(text, rect, color, shadow, GUI_DT_CENTER);
+    RECT rect = {x, y, x + 1, y + 1};
+    pDefaultFont->DrawLittleText(text, rect, DT_NOCLIP | DT_CENTER, color, shadow);
 }

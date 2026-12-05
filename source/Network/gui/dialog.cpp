@@ -1,7 +1,9 @@
 #include "dialog.h"
+#include "clientconfig.h"
 #include "cmdwindow.h"
+#include "dxutgui.h"
 #include "fontrender.h"
-#include "guidialog.h"
+#include "gui.h"
 #include "scoreboard.h"
 
 #include <stdlib.h>
@@ -11,82 +13,103 @@ CDialog *pDialog;
 
 enum
 {
-    ID_TEXT = 10,
-    ID_LIST,
-    ID_INPUT,
+    ID_INPUT = 19,
     ID_BUTTON1 = 20,
-    ID_BUTTON2
+    ID_BUTTON2 = 21
 };
-
-static CGuiFont *DialogFont()
-{
-    return pDefaultFont->m_pSmallFont;
-}
 
 CDialog::CDialog()
 {
+    m_nX = m_nY = 0;
+    m_nWidth = 600;
+    m_nHeight = 300;
     m_nButtonWidth = 100;
     m_nButtonHeight = 30;
+    m_pDialog = nullptr;
+    m_pList = nullptr;
+    m_pInput = nullptr;
     m_bActive = FALSE;
     m_nType = m_nId = 0;
     m_szText = nullptr;
+    m_nTextWidth = m_nTextHeight = 0;
+    memset(m_szTitle, 0, sizeof(m_szTitle));
     m_bServerSide = FALSE;
+    m_nColumnCount = 0;
+    memset(m_szColumnTitles, 0, sizeof(m_szColumnTitles));
+    memset(m_nColumnWidths, 0, sizeof(m_nColumnWidths));
     m_pResponseProc = nullptr;
-
-    m_pDialog = new CGuiDialog;
-    m_pDialog->EnableCaption(true);
-    m_pDialog->SetModal(true);
-    m_pDialog->SetFont(GUI_FONT_SMALL);
-    m_pDialog->SetCaptionFont(GUI_FONT_MAIN);
-    m_pDialog->SetCallback(OnEvent, this);
-    m_pDialog->SetVisible(false);
-    m_pText = m_pDialog->AddStatic(ID_TEXT, "", 0, 0, 0, 0);
-    m_pText->SetTextColor(0xffa9c4e4);
-    m_pText->m_bShadow = true;
-    m_pList = m_pDialog->AddListBox(ID_LIST, 0, 0, 0, 0);
-    m_pInput = m_pDialog->AddEditBox(ID_INPUT, "", 0, 0, 0, 0);
-    m_pInput->SetMaxLength(128);
-    m_pButton1 = m_pDialog->AddButton(ID_BUTTON1, "", 0, 0, 0, 0);
-    m_pButton2 = m_pDialog->AddButton(ID_BUTTON2, "", 0, 0, 0, 0);
 }
 
 CDialog::~CDialog()
 {
     free(m_szText);
-    delete m_pDialog;
 }
 
-void CDialog::OnEvent(UINT event, int id, CGuiControl *control, void *context)
+void CDialog::ResetDialogControls(CDXUTDialog *dialog)
 {
-    CDialog *self = (CDialog *)context;
-    switch (event)
+    m_pDialog = dialog;
+    if (!dialog)
+        return;
+    m_pList = new CDXUTListBoxDL(dialog);
+    dialog->AddControl(m_pList);
+    m_pList->SetLocation(10, 10);
+    m_pList->SetSize(m_nWidth, m_nHeight - 100);
+    m_pList->OnInit();
+    m_pList->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    m_pList->columnCount = 0;
+    m_pList->SetEnabled(false);
+    m_pList->SetVisible(false);
+    CDXUTDialogDL::AddButton(dialog, ID_BUTTON1, "BUTTON1", 10, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
+    CDXUTDialogDL::AddButton(dialog, ID_BUTTON2, "BUTTON2", 110, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
+    dialog->AddIMEEditBox(ID_INPUT, "", 10, 175, 570, 40, true, &m_pInput);
+    if (g_pConfig && g_pConfig->GetIntValue("ime"))
     {
-    case GUI_EVENT_BUTTON_CLICKED:
-        self->Close(id == ID_BUTTON1 ? 1 : 0);
-        break;
-    case GUI_EVENT_LISTBOX_ITEM_DBLCLK:
-    case GUI_EVENT_EDITBOX_STRING:
-        self->Close(1);
-        break;
+        InputEnableIme(true);
+        InputResetIme();
     }
+    m_pInput->GetElement(0)->TextureColor.Init(0xf0050505, 0xc8808080, 0);
+    m_pInput->SetTextColor(0xffffffff);
+    m_pInput->SetCaretColor(0xff969696);
+    m_pInput->SetSelectedBackColor(0xffb92228);
+    m_pInput->SetSelectedTextColor(0xff0a0a0f);
+    m_pInput->SetEnabled(false);
+    m_pInput->SetVisible(false);
+}
+
+bool CDialog::IsInputHidden()
+{
+    if (m_pInput)
+        return ChatImeActive();
+    return false;
 }
 
 RECT *CDialog::GetRect(RECT *rect)
 {
-    m_pDialog->GetRect(rect);
+    rect->left = m_nX;
+    rect->right = m_nX + m_nWidth;
+    rect->top = m_nY;
+    rect->bottom = m_nY + m_nHeight;
     return rect;
 }
 
 int CDialog::GetTextWidth(const char *text)
 {
-    if (!text || !*text)
-        return -1;
-    return DialogFont()->MeasureText(text).cx;
+    CGuiFont *font = m_pDialog->GetFont(1)->pFont;
+    RECT rect = {0, 0, 0, 0};
+    char buffer[129];
+    if (text && *text && font)
+    {
+        strncpy_s(buffer, text, sizeof(buffer) - 1);
+        ChatStripColorTags(buffer);
+        font->DrawTextA(false, buffer, -1, &rect, DT_CALCRECT | DT_NOCLIP | DT_EXPANDTABS, 0xffffffff);
+        return rect.right - rect.left;
+    }
+    return -1;
 }
 
 int CDialog::GetFontHeight()
 {
-    return DialogFont()->GetHeight();
+    return m_pDialog->GetFont(1)->nHeight;
 }
 
 const char *CDialog::CopyColumn(const char *text, char *output, int limit)
@@ -111,120 +134,185 @@ const char *CDialog::CopyLine(const char *text, char *output, int limit)
     return *text ? text : nullptr;
 }
 
-void CDialog::PopulateList(const char *text, SIZE *size)
+void CDialog::Hide()
+{
+    GuiSetCursorMode(0, FALSE);
+    if (m_pDialog)
+        m_pDialog->SetVisible(false);
+    m_bActive = FALSE;
+}
+
+void CDialog::Recalc()
+{
+    if (m_nWidth < m_nButtonWidth * 2 + 30)
+        m_nWidth = m_nButtonWidth * 2 + 30;
+    m_pDialog->SetSize(m_nWidth, m_nHeight);
+    m_nX = GuiScreenWidth() / 2 - m_nWidth / 2;
+    m_nY = GuiScreenHeight() / 2 - m_nHeight / 2;
+    m_pDialog->SetLocation(m_nX, m_nY);
+    int contentHeight = m_nHeight - m_pDialog->GetCaptionHeight();
+    if (m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->GetVisible())
+    {
+        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)
+            ->SetLocation(m_nWidth / 2 - m_nButtonWidth - 10, contentHeight - m_nButtonHeight - 5);
+        m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)
+            ->SetLocation(m_nWidth / 2 + 10, contentHeight - m_nButtonHeight - 5);
+    }
+    else
+    {
+        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)
+            ->SetLocation(m_nWidth / 2 - m_nButtonWidth / 2, contentHeight - m_nButtonHeight - 5);
+    }
+    int editHeight = 14 - (int)(m_pDialog->GetFont(0)->nHeight * -1.5f);
+    m_pInput->SetSize(m_nWidth - 10, editHeight);
+    int editFontOffset = (int)(m_pDialog->GetFont(0)->nHeight * 1.5f);
+    m_pInput->SetLocation(5, contentHeight - editFontOffset - m_nButtonHeight - 24);
+}
+
+void CDialog::Draw()
+{
+    if (!m_bActive || (pCmdWindow && pCmdWindow->m_bEnabled) || (pScoreBoard && pScoreBoard->m_bToggle))
+        return;
+    GuiSetCursorMode(2, FALSE);
+    if (!m_pDialog)
+        return;
+    m_pDialog->OnRender(10.0f);
+    RECT rect;
+    GetRect(&rect);
+    if (m_szText && (m_nType == DIALOG_STYLE_INPUT || m_nType == DIALOG_STYLE_MSGBOX || m_nType == DIALOG_STYLE_PASSWORD))
+    {
+        rect.left += 20;
+        rect.top += m_pDialog->GetCaptionHeight() + 5;
+        pDefaultFont->DrawLittleText(m_szText, rect, DT_NOCLIP | DT_EXPANDTABS, 0xffa9c4e4, TRUE);
+        return;
+    }
+    if (m_nType == DIALOG_STYLE_TABLIST_HEADERS)
+    {
+        rect.top += m_pDialog->GetCaptionHeight() + 3;
+        int left = rect.left + 16;
+        for (int i = 0; i < m_nColumnCount; ++i)
+        {
+            rect.left = left;
+            pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, TRUE);
+            left += m_nColumnWidths[i];
+        }
+    }
+}
+
+BOOL CDialog::PopulateList(const char *text, SIZE *size)
 {
     m_pList->RemoveAllItems();
-    m_pList->SetColumns(1);
-    m_pList->ShowHeader(false);
-    int widest = 0, total = 0;
+    m_pList->columnCount = 0;
+    int widest = 0, totalHeight = 0, row = 0;
     while (text && *text)
     {
-        char line[256];
+        char line[256] = {0};
         text = CopyLine(text, line, sizeof(line) - 1);
         if (line[0])
         {
-            int w = GetTextWidth(line);
-            if (w > widest)
-                widest = w;
-            total += GetFontHeight();
-            m_pList->AddItem(line);
+            int measured = GetTextWidth(line);
+            if (measured > widest)
+                widest = measured;
+            totalHeight += GetFontHeight();
+            m_pList->AddItem(line, (void *)(INT_PTR)row, -1);
+            ++row;
         }
-        if (text && *text == '\n')
+        if (!text)
+            break;
+        if (*text == '\n')
             ++text;
     }
-    size->cx = widest + 20;
-    size->cy = total;
+    if (size)
+    {
+        size->cx = widest + 20;
+        size->cy = totalHeight;
+    }
+    return TRUE;
 }
 
-void CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
+int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
 {
     m_pList->RemoveAllItems();
+    m_pList->columnCount = 0;
     int widths[4] = {0, 0, 0, 0};
-    char line[256], cell[129];
-    int total = 0;
-
+    char cell[129];
+    char line[256] = {0};
+    int totalHeight = 0;
     const char *cursor = text;
     const char *next = CopyLine(text, line, sizeof(line) - 1);
     if (header)
-        cursor = next ? next + 1 : nullptr;
-
-    // first line decides the column count
+        cursor = next;
+    if (!line[0])
+        return -1;
     int columns = 0;
     const char *column = line;
     do
     {
+        if (columns >= 4)
+            break;
+        memset(cell, 0, sizeof(cell));
         column = CopyColumn(column, cell, 128);
-        m_pList->SetColumnTitle(columns, header ? cell : "");
+        memset(m_szColumnTitles[columns], 0, sizeof(m_szColumnTitles[columns]));
         if (header)
         {
-            int w = GetTextWidth(cell);
-            if (w > widths[columns])
-                widths[columns] = w;
+            strncpy_s(m_szColumnTitles[columns], cell, 128);
+            int measured = GetTextWidth(cell);
+            if (measured > widths[columns])
+                widths[columns] = measured;
         }
         ++columns;
-    } while (column && columns < 4);
-    m_pList->SetColumns(columns);
-    m_pList->ShowHeader(header != FALSE);
-
+    } while (column);
+    m_nColumnCount = columns;
+    m_pList->columnCount = columns - 1;
     int row = 0;
     while (cursor && *cursor)
     {
+        memset(line, 0, sizeof(line));
         cursor = CopyLine(cursor, line, sizeof(line) - 1);
+        bool added = false;
         if (line[0])
         {
             int col = 0;
             column = line;
             do
             {
+                // samp lets a fifth cell alias its scratch buffer, extra cells are dropped here
+                if (col >= m_nColumnCount)
+                    break;
+                memset(cell, 0, sizeof(cell));
                 column = CopyColumn(column, cell, 128);
-                int w = GetTextWidth(cell);
-                if (w > widths[col])
-                    widths[col] = w;
+                int measured = GetTextWidth(cell);
+                if (measured > widths[col])
+                    widths[col] = measured;
                 if (col == 0)
                 {
-                    m_pList->AddItem(cell);
-                    total += GetFontHeight();
+                    m_pList->AddItem(cell, (void *)(INT_PTR)row, -1);
+                    added = true;
+                    totalHeight += GetFontHeight();
                 }
                 else
-                    m_pList->SetItemText(row, col, cell);
+                    m_pList->SetSubItemText(row, col - 1, cell);
                 ++col;
-            } while (column && col < columns);
-            ++row;
+            } while (column);
         }
-        if (cursor && *cursor == '\n')
+        if (added)
+            ++row;
+        if (!cursor)
+            break;
+        if (*cursor == '\n')
             ++cursor;
     }
-    for (int i = 0; i < 4; i++)
-        m_pList->SetColumnWidth(i, widths[i] + 20);
-    size->cx = widths[0] + widths[1] + widths[2] + widths[3] + 80;
-    size->cy = total;
-}
-
-void CDialog::Recalc()
-{
-    int width = m_pDialog->GetWidth();
-    if (width < m_nButtonWidth * 2 + 30)
-        width = m_nButtonWidth * 2 + 30;
-    m_pDialog->SetSize(width, m_pDialog->GetHeight());
-    m_pDialog->CenterOnScreen();
-
-    // child coordinates are relative to the client area under the caption
-    int content = m_pDialog->ClientHeight();
-    m_pButton1->SetSize(m_nButtonWidth, m_nButtonHeight);
-    m_pButton2->SetSize(m_nButtonWidth, m_nButtonHeight);
-    if (m_pButton2->GetVisible())
+    for (int i = 0; i < 3; i++)
     {
-        m_pButton1->SetLocation(width / 2 - m_nButtonWidth - 10, content - m_nButtonHeight - 5);
-        m_pButton2->SetLocation(width / 2 + 10, content - m_nButtonHeight - 5);
+        m_pList->columnWidths[i] = widths[i] + 20;
+        m_nColumnWidths[i] = widths[i] + 20;
     }
-    else
-        m_pButton1->SetLocation(width / 2 - m_nButtonWidth / 2, content - m_nButtonHeight - 5);
-
-    int editHeight = (int)(DialogFont()->GetHeight() * 1.5f) + 14;
-    m_pInput->SetSize(width - 10, editHeight);
-    m_pInput->SetLocation(5, content - editHeight - m_nButtonHeight - 15);
-    m_pText->SetLocation(20, 5);
-    m_pText->SetSize(width - 20, content - 5);
+    if (size)
+    {
+        size->cx = widths[0] + widths[1] + widths[2] + widths[3] + 80;
+        size->cy = totalHeight;
+    }
+    return 1;
 }
 
 void CDialog::Show(int id, int type, const char *title, const char *text, const char *button1, const char *button2,
@@ -236,190 +324,181 @@ void CDialog::Show(int id, int type, const char *title, const char *text, const 
             Hide();
         return;
     }
-    if (pCmdWindow && pCmdWindow->IsActive())
+    if (!m_pDialog)
+        return;
+    if (pCmdWindow && pCmdWindow->m_bEnabled)
         pCmdWindow->Close();
+    if (!title)
+        title = "";
+    if (!text)
+        text = "";
+    if (!button1)
+        button1 = "";
+    if (!button2)
+        button2 = "";
 
     m_nId = id;
     m_nType = type;
     m_bServerSide = serverSide;
-    m_pDialog->SetCaptionText(title);
+    memset(m_szTitle, 0, sizeof(m_szTitle));
+    strncpy_s(m_szTitle, title, 64);
     free(m_szText);
-    size_t len = strlen(text ? text : "");
-    m_szText = (char *)calloc(1, len + 64);
+    size_t length = strlen(text);
+    m_szText = (char *)calloc(1, length + 64);
     if (!m_szText)
         return;
-    memcpy(m_szText, text ? text : "", len + 1);
+    memcpy(m_szText, text, length + 1);
+    FontSize measured = pDefaultFont->GetLittleTextScreenSize(m_szText, DT_EXPANDTABS);
+    m_nTextWidth = measured.cx;
+    m_nTextHeight = measured.cy;
+    if (title[0])
+    {
+        // samp leaves the old caption when the new one is empty
+        FontSize titleSize = pDefaultFont->GetTextScreenSize("Y", 0);
+        m_pDialog->SetCaptionText(title);
+        m_pDialog->EnableCaption(true);
+        m_pDialog->SetCaptionHeight(titleSize.cy + 4);
+    }
 
-    SIZE measured = DialogFont()->MeasureText(m_szText);
-    int captionHeight = pDefaultFont->m_pFont->GetHeight() + 4;
-    m_pDialog->SetCaptionHeight(captionHeight);
-    m_nButtonHeight = DialogFont()->GetHeight() + 12;
-
-    m_pButton1->SetText(button1);
-    m_pButton2->SetText(button2);
-    m_pButton2->SetVisible(button2 && *button2);
-    m_pText->SetText(m_szText);
-    m_pDialog->ClearFocus();
-
-    int width = 0, height = 0;
     SIZE size = {0, 0};
     switch (type)
     {
     case DIALOG_STYLE_MSGBOX:
-        width = measured.cx + 40;
-        height = captionHeight + measured.cy + m_nButtonHeight + 25;
-        m_pText->SetVisible(true);
+        m_nWidth = m_nTextWidth + 40;
+        m_nHeight = m_pDialog->GetCaptionHeight() + m_nTextHeight + m_nButtonHeight + 25;
         m_pInput->SetVisible(false);
+        m_pInput->SetEnabled(false);
         m_pList->SetVisible(false);
+        m_pList->SetEnabled(false);
         break;
     case DIALOG_STYLE_INPUT:
     case DIALOG_STYLE_PASSWORD:
     {
-        width = measured.cx + 40;
-        int editHeight = (int)(DialogFont()->GetHeight() * 1.5f) + 14;
-        height = editHeight + measured.cy + m_nButtonHeight + captionHeight + 35;
-        m_pText->SetVisible(true);
+        m_nWidth = m_nTextWidth + 40;
+        int editHeight = (int)(m_pDialog->GetFont(1)->nHeight * 1.6f + 14.0f);
+        m_nHeight = editHeight + m_nTextHeight + m_nButtonHeight + m_pDialog->GetCaptionHeight() + 25;
         m_pInput->SetVisible(true);
+        m_pInput->SetEnabled(true);
         m_pInput->SetPasswordMode(type == DIALOG_STYLE_PASSWORD);
-        m_pInput->SetText("");
+        m_pInput->SetText("", false);
         m_pList->SetVisible(false);
-        m_pDialog->RequestFocus(m_pInput);
+        m_pList->SetEnabled(false);
         break;
     }
     case DIALOG_STYLE_LIST:
-    case DIALOG_STYLE_TABLIST:
-    case DIALOG_STYLE_TABLIST_HEADERS:
     {
-        if (type == DIALOG_STYLE_LIST)
-            PopulateList(m_szText, &size);
-        else
-            PopulateTable(m_szText, &size, type == DIALOG_STYLE_TABLIST_HEADERS);
-        int headerHeight = m_pList->GetHeaderHeight();
-        width = size.cx + 40;
-        if (width < 400)
-        {
-            // spread the leftover width over the columns
-            int columns = m_pList->GetColumns();
-            if (type != DIALOG_STYLE_LIST && columns > 1)
-            {
-                int extra = (360 - size.cx) / columns;
-                for (int i = 0; i < columns; i++)
-                    m_pList->SetColumnWidth(i, m_pList->GetColumnWidth(i) + extra);
-            }
-            width = 400;
-        }
-        if (width > 800)
-            width = 800;
-        int listHeight = size.cy + m_pList->m_nBorder * 2;
+        PopulateList(m_szText, &size);
+        m_nWidth = size.cx + 40;
+        if (m_nWidth < 400)
+            m_nWidth = 400;
+        if (m_nWidth > 800)
+            m_nWidth = 800;
+        if (m_nWidth < m_nButtonWidth * 2 + 30)
+            m_nWidth = m_nButtonWidth * 2 + 30;
+        int listHeight = size.cy + m_pList->border * 2;
         if (listHeight < 200)
             listHeight = 200;
         else if (listHeight > 400)
             listHeight = 400;
-        height = captionHeight + m_nButtonHeight + listHeight + headerHeight + 15;
+        m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + listHeight + 15;
         m_pList->SetLocation(5, 5);
-        m_pList->SetSize(width - 10, listHeight + headerHeight);
-        m_pList->SelectItem(0);
-        m_pList->SetVisible(true);
-        m_pText->SetVisible(false);
+        m_pList->SetSize(m_nWidth - 10, listHeight);
         m_pInput->SetVisible(false);
-        m_pDialog->RequestFocus(m_pList);
+        m_pInput->SetEnabled(false);
+        m_pList->SetVisible(true);
+        m_pList->SetEnabled(true);
+        m_pList->UpdateRects();
+        break;
+    }
+    case DIALOG_STYLE_TABLIST:
+    case DIALOG_STYLE_TABLIST_HEADERS:
+    {
+        BOOL header = type == DIALOG_STYLE_TABLIST_HEADERS;
+        PopulateTable(m_szText, &size, header);
+        m_nWidth = size.cx + 40;
+        if (m_nWidth < 400)
+        {
+            m_nWidth = 400;
+            int columns = m_pList->columnCount;
+            if (columns > 0)
+            {
+                int extra = (360 - size.cx) / columns;
+                for (int i = 0; i < columns && i < 3; i++)
+                {
+                    m_nColumnWidths[i] += extra;
+                    m_pList->columnWidths[i] += extra;
+                }
+            }
+        }
+        if (m_nWidth < m_nButtonWidth * 2 + 30)
+            m_nWidth = m_nButtonWidth * 2 + 30;
+        int listHeight = size.cy + m_pList->border * 2;
+        if (listHeight < 200)
+            listHeight = 200;
+        else if (listHeight > 400)
+            listHeight = 400;
+        if (header)
+        {
+            FontSize headerSize = pDefaultFont->GetLittleTextScreenSize("Y", 0);
+            m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + headerSize.cy + listHeight + 15;
+            m_pList->SetLocation(5, headerSize.cy + 5);
+        }
+        else
+        {
+            m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + listHeight + 15;
+            m_pList->SetLocation(5, 5);
+        }
+        m_pList->SetSize(m_nWidth - 10, listHeight);
+        m_pInput->SetVisible(false);
+        m_pInput->SetEnabled(false);
+        m_pList->SetVisible(true);
+        m_pList->SetEnabled(true);
+        m_pList->UpdateRects();
         break;
     }
     }
 
-    m_pDialog->SetSize(width, height);
-    Recalc();
+    bool second = button2[0] != 0;
+    ((CDXUTStaticDL *)m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON))->SetText(button1);
+    ((CDXUTStaticDL *)m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON))->SetText(second ? button2 : "");
+    m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->SetVisible(second);
     m_pDialog->SetVisible(true);
-    m_pDialog->BringToFront();
+    if (type == DIALOG_STYLE_INPUT || type == DIALOG_STYLE_PASSWORD)
+        m_pDialog->RequestFocus(m_pInput);
+    if (type == DIALOG_STYLE_LIST || type == DIALOG_STYLE_TABLIST || type == DIALOG_STYLE_TABLIST_HEADERS)
+    {
+        m_pDialog->RequestFocus(m_pList);
+        m_pList->SelectItem(0);
+    }
+    Recalc();
     m_bActive = TRUE;
-}
-
-void CDialog::Hide()
-{
-    GuiSetCursorMode(0, FALSE);
-    m_pDialog->SetVisible(false);
-    m_bActive = FALSE;
 }
 
 void CDialog::Close(char response)
 {
-    Hide();
-    if (!m_bServerSide || !m_pResponseProc)
+    if (!m_bActive)
         return;
-    int item = -1;
-    if (m_nType == DIALOG_STYLE_LIST || m_nType == DIALOG_STYLE_TABLIST || m_nType == DIALOG_STYLE_TABLIST_HEADERS)
-        item = m_pList->GetSelectedIndex();
-    const char *input = "";
+    char reply[129] = {0};
+    int selection = -1;
     if (m_nType == DIALOG_STYLE_INPUT || m_nType == DIALOG_STYLE_PASSWORD)
-        input = m_pInput->GetText();
-    else if (CGuiListBox::Item *entry = m_pList->GetItem(item))
-        input = entry->text[0].c_str();
-    m_pResponseProc((WORD)m_nId, (BYTE)response, (WORD)item, input);
+        strncpy_s(reply, m_pInput->GetText(), 128);
+    else if (m_nType == DIALOG_STYLE_LIST || m_nType == DIALOG_STYLE_TABLIST || m_nType == DIALOG_STYLE_TABLIST_HEADERS)
+    {
+        selection = m_pList->GetSelectedIndex(-1);
+        DXUTListBoxItemDL *item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
+        if (item)
+            strncpy_s(reply, item->text, 128);
+        ChatStripColorTags(reply);
+    }
+    if (m_bServerSide && m_pResponseProc)
+        m_pResponseProc((WORD)m_nId, (BYTE)response, (WORD)selection, reply);
+    Hide();
 }
 
-// samp's server dxut dialog MsgProc, the window procedure checks it is up and acts on the result.
-// the focused input box (samp's edit box) takes every character, every key press but escape, tab and
-// insert, and enter's release (event 19 closes with 1); the list only its arrows and paging keys
+// samp's server dxut dialog MsgProc, the window procedure checks it is up and acts on the result
 BOOL CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bActive)
+    if (!m_bActive || !m_pDialog)
         return FALSE;
-    bool inputFocused = m_pInput->GetVisible() && m_pDialog->GetFocus() == m_pInput;
-    switch (message)
-    {
-    case WM_KEYUP:
-        if (inputFocused && wparam == VK_RETURN)
-        {
-            Close(1);
-            return TRUE;
-        }
-        return FALSE;
-    case WM_CHAR:
-        if (!inputFocused)
-            return FALSE;
-        m_pDialog->MsgProc(message, wparam, lparam);
-        return TRUE;
-    case WM_KEYDOWN:
-        if (inputFocused)
-        {
-            switch (wparam)
-            {
-            case VK_RETURN:
-            case VK_UP:
-            case VK_DOWN:
-                // trapped, enter acts on its release
-                return TRUE;
-            case VK_ESCAPE:
-                return FALSE;
-            case VK_TAB:
-                // dxut cycles the focus
-                return TRUE;
-            case VK_INSERT:
-                m_pDialog->MsgProc(message, wparam, lparam);
-                return FALSE;
-            }
-            m_pDialog->MsgProc(message, wparam, lparam);
-            return TRUE;
-        }
-        if (m_pDialog->MsgProc(message, wparam, lparam))
-            return TRUE;
-        // dxut cycles the focus on tab, and on the arrows while a control has it
-        if (wparam == VK_TAB)
-            return TRUE;
-        if (m_pDialog->GetFocus() &&
-            (wparam == VK_LEFT || wparam == VK_RIGHT || wparam == VK_UP || wparam == VK_DOWN))
-            return TRUE;
-        return FALSE;
-    }
-    return FALSE;
-}
-
-void CDialog::Draw()
-{
-    bool shown = m_bActive && !(pCmdWindow && pCmdWindow->IsActive()) && !(pScoreBoard && pScoreBoard->m_bToggle);
-    m_pDialog->SetVisible(shown);
-    if (!shown)
-        return;
-    GuiSetCursorMode(2, FALSE);
-    m_pDialog->OnRender();
+    return m_pDialog->MsgProc(DXUTGetHWND(), message, wparam, lparam) ? TRUE : FALSE;
 }

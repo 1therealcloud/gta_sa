@@ -1,38 +1,58 @@
 #include "spawnscreen.h"
-#include "guidialog.h"
+#include "dxutgui.h"
 #include "gui.h"
 
 CSpawnScreen *pSpawnScreen;
 
-// samp's spawn dialog (gui.cpp's second dialog): 310x40, three buttons, no text
-CSpawnScreen::CSpawnScreen() : m_bEnabled(FALSE), m_pButtonProc(nullptr)
+// samp's control ids on the spawn dialog
+enum
 {
-    m_pDialog = new CGuiDialog;
-    m_pDialog->m_dwBackColor = 0x960a0a0a;
-    m_pDialog->SetFont(GUI_FONT_MAIN);
-    m_pDialog->SetCallback(OnEvent, this);
-    m_pDialog->SetSize(310, 40);
-    m_pDialog->SetVisible(false);
-    m_pButtons[SPAWN_BUTTON_PREV] = m_pDialog->AddButton(SPAWN_BUTTON_PREV, "<<", 10, 5, 90, 30);
-    m_pButtons[SPAWN_BUTTON_NEXT] = m_pDialog->AddButton(SPAWN_BUTTON_NEXT, ">>", 110, 5, 90, 30);
-    m_pButtons[SPAWN_BUTTON_SPAWN] = m_pDialog->AddButton(SPAWN_BUTTON_SPAWN, "Spawn", 210, 5, 90, 30);
-}
+    ID_SPAWN = 4,
+    ID_NEXT = 5,
+    ID_PREV = 6
+};
 
-void CSpawnScreen::OnEvent(UINT event, int id, CGuiControl *control, void *context)
+CSpawnScreen::CSpawnScreen() : m_bEnabled(FALSE), m_pDialog(nullptr), m_pButtonProc(nullptr)
 {
-    CSpawnScreen *self = (CSpawnScreen *)context;
-    if (event == GUI_EVENT_BUTTON_CLICKED && self->m_pButtonProc)
-        self->m_pButtonProc(id);
 }
 
 CSpawnScreen::~CSpawnScreen()
 {
-    delete m_pDialog;
+}
+
+void CSpawnScreen::ResetDialogControls(CDXUTDialog *dialog)
+{
+    m_pDialog = dialog;
+    if (!dialog)
+        return;
+    CDXUTDialogDL::AddButton(dialog, ID_PREV, "<<", 10, 5, 90, 30, 0, false);
+    CDXUTDialogDL::AddButton(dialog, ID_NEXT, ">>", 110, 5, 90, 30, 0, false);
+    CDXUTDialogDL::AddButton(dialog, ID_SPAWN, "Spawn", 210, 5, 90, 30, 0, false);
+}
+
+void CSpawnScreen::OnButton(int id)
+{
+    if (!m_pButtonProc)
+        return;
+    switch (id)
+    {
+    case ID_SPAWN:
+        m_pButtonProc(SPAWN_BUTTON_SPAWN);
+        break;
+    case ID_NEXT:
+        m_pButtonProc(SPAWN_BUTTON_NEXT);
+        break;
+    case ID_PREV:
+        m_pButtonProc(SPAWN_BUTTON_PREV);
+        break;
+    }
 }
 
 // samp only flips the dialog's visibility, the class selection owns the cursor mode
 void CSpawnScreen::Show(BOOL show)
 {
+    if (!m_pDialog)
+        return;
     if (show && !m_bEnabled)
     {
         // samp places it once, when the class selection starts: centred, 50 above the bottom
@@ -43,15 +63,10 @@ void CSpawnScreen::Show(BOOL show)
     m_pDialog->SetVisible(show != FALSE);
 }
 
-// samp's spawn dialog has no keyboard input and its MsgProc result is ignored, the buttons get
-// their clicks through the frame's gui mouse
+// samp's spawn dialog MsgProc, it has no keyboard input and the caller ignores the result
 BOOL CSpawnScreen::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    return FALSE;
-}
-
-void CSpawnScreen::Draw()
-{
-    if (m_bEnabled)
-        m_pDialog->OnRender();
+    if (!m_pDialog || !m_pDialog->GetVisible())
+        return FALSE;
+    return m_pDialog->MsgProc(DXUTGetHWND(), message, wparam, lparam) ? TRUE : FALSE;
 }

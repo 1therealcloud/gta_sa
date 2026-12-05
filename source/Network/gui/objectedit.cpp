@@ -266,12 +266,13 @@ void CObjectEdit::CreateFonts()
     if (m_pSmallFont)
         return;
     m_pSmallFont = new CGuiFont;
-    m_pSmallFont->Create("SAMPAUX3", 22, 400);
+    m_pSmallFont->Create(22, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
     m_pLargeFont = new CGuiFont;
-    m_pLargeFont->Create("SAMPAUX3", 28, 400);
-    SIZE size = m_pLargeFont->MeasureText("C", 1, false);
-    m_nButtonW = size.cx;
-    m_nButtonH = size.cy;
+    m_pLargeFont->Create(28, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    RECT measured = {0, 0, 0, 0};
+    m_pLargeFont->DrawTextA(false, "C", -1, &measured, DT_CALCRECT | DT_NOCLIP | DT_VCENTER | DT_CENTER, 0xff000000);
+    m_nButtonW = measured.right - measured.left;
+    m_nButtonH = measured.bottom - measured.top;
 }
 
 void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
@@ -388,10 +389,10 @@ void CObjectEdit::DrawButton(int control, float x, float y)
     }
     else
         return;
-    SIZE backSize = m_pLargeFont->MeasureText("C", 1, false);
-    m_pLargeFont->DrawText("C", (float)(int)(x - backSize.cx / 2), (float)(int)(y - backSize.cy / 2), background, false, 1);
-    SIZE glyphSize = m_pSmallFont->MeasureText(glyph, 1, false);
-    m_pSmallFont->DrawText(glyph, (float)(int)(x - glyphSize.cx / 2), (float)(int)(y - glyphSize.cy / 2), foreground, false, 1);
+    // glyphs centred on the point like samp's DT_CENTER | DT_VCENTER on an empty rect
+    RECT point = {(LONG)x, (LONG)y, (LONG)x, (LONG)y};
+    m_pLargeFont->DrawTextA(true, "C", 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, background);
+    m_pSmallFont->DrawTextA(true, glyph, 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, foreground);
     RECT &rect = m_rcButtons[slot];
     rect.left = (LONG)x - m_nButtonW / 2;
     rect.right = rect.left + m_nButtonW;

@@ -2,12 +2,9 @@
 
 #include <windows.h>
 
-class CGuiDialog;
-class CGuiControl;
-class CGuiStatic;
-class CGuiButton;
-class CGuiEditBox;
-class CGuiListBox;
+class CDXUTDialog;
+class CDXUTListBoxDL;
+class CDXUTIMEEditBox;
 
 enum
 {
@@ -22,32 +19,38 @@ enum
 // sends RPC_DialogResponse, set by the netcode
 typedef void (*DialogResponseProc)(WORD id, BYTE button, WORD listItem, const char *input);
 
-// samp's server dialog on a CGuiDialog: caption, text, input or list, two buttons
+// samp's server dialog on the shared server CDXUTDialog: caption, text, ime input or list, two buttons
 class CDialog
 {
 public:
-    CGuiDialog *m_pDialog;
-    CGuiStatic *m_pText;
-    CGuiButton *m_pButton1;
-    CGuiButton *m_pButton2;
-    CGuiListBox *m_pList;
-    CGuiEditBox *m_pInput;
-    int m_nButtonWidth, m_nButtonHeight;
+    int m_nX, m_nY, m_nWidth, m_nHeight, m_nButtonWidth, m_nButtonHeight;
+    CDXUTDialog *m_pDialog;
+    CDXUTListBoxDL *m_pList;
+    CDXUTIMEEditBox *m_pInput;
     BOOL m_bActive;
     int m_nType, m_nId;
     char *m_szText;
+    int m_nTextWidth, m_nTextHeight;
+    char m_szTitle[65];
     BOOL m_bServerSide;
+    int m_nColumnCount;
+    char m_szColumnTitles[4][129];
+    int m_nColumnWidths[4];
     DialogResponseProc m_pResponseProc;
 
     CDialog();
     ~CDialog();
 
+    void ResetDialogControls(CDXUTDialog *dialog);
     void Show(int id, int type, const char *title, const char *text, const char *button1, const char *button2,
               BOOL serverSide);
     void Hide();
     // samp's response: 1 for the first button, 0 for the second or escape
     void Close(char response);
+    // the server dialog's part of samp's wndproc, true when consumed
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    // an ime composition runs in the input
+    bool IsInputHidden();
     void Draw();
     void Recalc();
     RECT *GetRect(RECT *rect);
@@ -55,13 +58,12 @@ public:
     void SetResponseHandler(DialogResponseProc proc) { m_pResponseProc = proc; }
 
 private:
-    static void OnEvent(UINT event, int id, CGuiControl *control, void *context);
     int GetTextWidth(const char *text);
     int GetFontHeight();
     const char *CopyColumn(const char *text, char *output, int limit);
     const char *CopyLine(const char *text, char *output, int limit);
-    void PopulateList(const char *text, SIZE *size);
-    void PopulateTable(const char *text, SIZE *size, BOOL header);
+    BOOL PopulateList(const char *text, SIZE *size);
+    int PopulateTable(const char *text, SIZE *size, BOOL header);
 };
 
 extern CDialog *pDialog;

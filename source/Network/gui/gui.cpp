@@ -1,5 +1,5 @@
 #include "gui.h"
-#include "guidialog.h"
+#include "dxutgui.h"
 #include "cmdprocs.h"
 #include "clientconfig.h"
 #include "netapi.h"
@@ -8,6 +8,129 @@
 
 static bool s_initialised;
 static int s_fontScreenWidth;
+
+CDXUTDialogResourceManager *g_pDialogResources;
+CDXUTDialog *g_pGameUiDialog;
+CDXUTDialog *g_pSpawnDialog;
+CDXUTDialog *g_pScoreboardDialog;
+CDXUTDialog *g_pServerDialog;
+CDXUTDialog *g_pDownloadDialog;
+
+// samp's dialog callbacks (gui.cpp ClientGui*Event)
+
+static void CALLBACK GuiScoreboardEvent(UINT event, int id, CDXUTControl *control, void *context)
+{
+    if (event == EVENT_LISTBOX_ITEM_DBLCLK && pScoreBoard)
+        pScoreBoard->SendNotification();
+}
+
+static void CALLBACK GuiInputEvent(UINT event, int id, CDXUTControl *control, void *context)
+{
+    if (id == 1 && event == EVENT_EDITBOX_STRING && pCmdWindow && !pCmdWindow->IsImeActive())
+        pCmdWindow->ProcessInput();
+}
+
+static void CALLBACK GuiSpawnEvent(UINT event, int id, CDXUTControl *control, void *context)
+{
+    if (event == EVENT_BUTTON_CLICKED && pSpawnScreen)
+        pSpawnScreen->OnButton(id);
+}
+
+static void CALLBACK GuiDialogEvent(UINT event, int id, CDXUTControl *control, void *context)
+{
+    if (!pDialog)
+        return;
+    switch (id)
+    {
+    case 19:
+        if (event == EVENT_EDITBOX_STRING)
+        {
+            if (!(pCmdWindow && pCmdWindow->IsImeActive()))
+                pDialog->Close(1);
+            return;
+        }
+        break;
+    case 20:
+        if (event == EVENT_BUTTON_CLICKED)
+        {
+            pDialog->Close(1);
+            return;
+        }
+        break;
+    case 21:
+        if (event == EVENT_BUTTON_CLICKED)
+        {
+            pDialog->Close(0);
+            return;
+        }
+        break;
+    }
+    if (event == EVENT_LISTBOX_ITEM_DBLCLK)
+        pDialog->Close(1);
+}
+
+static void CALLBACK GuiDownloadEvent(UINT event, int id, CDXUTControl *control, void *context)
+{
+}
+
+static CDXUTDialog *GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, int height, D3DCOLOR background,
+                                    bool keyboard, bool visible)
+{
+    CDXUTDialog *dialog = new CDXUTDialog;
+    dialog->Init(g_pDialogResources);
+    dialog->SetCallback(callback, nullptr);
+    dialog->SetLocation(0, 0);
+    dialog->SetSize(width, height);
+    if (background)
+        dialog->SetBackgroundColors(background);
+    dialog->EnableMouseInput(true);
+    dialog->EnableKeyboardInput(keyboard);
+    dialog->SetVisible(visible);
+    return dialog;
+}
+
+// samp's ClientInitializeDialogResources and ClientInitializeGui
+static void GuiInitialiseDialogs()
+{
+    g_pDialogResources = new CDXUTDialogResourceManager;
+    g_pDialogResources->OnCreateDevice();
+    g_pScoreboardDialog = GuiCreateDialog(GuiScoreboardEvent, 640, 480, 0x960a0a0a, true, false);
+    pScoreBoard->ResetDialogControls(g_pScoreboardDialog);
+    g_pGameUiDialog = GuiCreateDialog(GuiInputEvent, GuiScreenWidth(), GuiScreenHeight(), 0, true, true);
+    g_pSpawnDialog = GuiCreateDialog(GuiSpawnEvent, 310, 40, 0x960a0a0a, false, false);
+    pSpawnScreen->ResetDialogControls(g_pSpawnDialog);
+    pChatWindow->ResetDialogControls(g_pGameUiDialog);
+    pCmdWindow->ResetDialogControls(g_pGameUiDialog);
+    g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
+    pDialog->ResetDialogControls(g_pServerDialog);
+    g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
+    pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
+}
+
+static void GuiShutdownDialogs()
+{
+    CDXUTDialog::ClearFocus();
+    delete g_pScoreboardDialog;
+    delete g_pGameUiDialog;
+    delete g_pSpawnDialog;
+    delete g_pServerDialog;
+    delete g_pDownloadDialog;
+    delete g_pDialogResources;
+    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
+    g_pDialogResources = nullptr;
+    CDXUTIMEEditBox::Uninitialize();
+}
+
+// samp's ClientRefreshGuiFonts
+static void GuiRefreshDialogFonts()
+{
+    CDXUTDialog *dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
+    for (CDXUTDialog *dialog : dialogs)
+        if (dialog)
+            dialog->InitFont();
+    if (pDownloadWindow)
+        pDownloadWindow->ResetFonts();
+}
 
 bool GuiIsMenuVisible()
 {
@@ -35,7 +158,7 @@ void GuiInitialise()
     snprintf(chatLog, sizeof(chatLog), "%s\\chatlog.txt", ClientGetDataDirectory());
 
     s_fontScreenWidth = GuiScreenWidth();
-    pDefaultFont = new CFontRender;
+    pDefaultFont = new CFonts;
     pChatWindow = new CChatWindow(pDefaultFont, chatLog);
     pCmdWindow = new CCmdWindow;
     pDialog = new CDialog;
@@ -53,6 +176,7 @@ void GuiInitialise()
     pSvrNetStats = new CSvrNetStats;
     pDownloadWindow = new CDownloadWindow;
     pHelpDialog = new CHelpDialog;
+    GuiInitialiseDialogs();
     SetupCommands();
 
     // samp's ClientInstallWindowProcedure: dxut wants double clicks
@@ -66,6 +190,8 @@ void GuiShutdown()
     if (!s_initialised)
         return;
     TextDrawShutdownPreviews();
+    GuiShutdownDialogs();
+    GuiReleaseCursor();
     delete pHelpDialog;
     delete pDownloadWindow;
     delete pSvrNetStats;
@@ -112,9 +238,13 @@ void GuiRecreateFonts()
     if (!s_initialised)
         return;
     s_fontScreenWidth = GuiScreenWidth();
-    pDefaultFont->CreateFonts();
+    pDefaultFont->Reset();
     pDeathWindow->ResetFonts();
     pChatWindow->RecalcFontSize();
+    pChatWindow->UpdateScrollbar();
+    GuiRefreshDialogFonts();
+    if (g_pGameUiDialog)
+        g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
     pScoreBoard->Recalc();
 }
 
@@ -144,7 +274,6 @@ void GuiRender()
     GuiUpdateMouse();
     if (GuiIsMenuVisible())
         return;
-    CGuiDialog::ProcessMouse();
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -205,8 +334,10 @@ void GuiRender()
         pDialog->Draw();
         pDownloadWindow->Draw();
     }
-    pCmdWindow->Draw();
-    pSpawnScreen->Draw();
+    if (g_pGameUiDialog)
+        g_pGameUiDialog->OnRender(10.0f);
+    if (g_pSpawnDialog && g_pSpawnDialog->GetVisible())
+        g_pSpawnDialog->OnRender(10.0f);
     pObjectEdit->Process();
     pObjectSelection->Process();
     pTextDrawSelection->Process();
@@ -238,7 +369,7 @@ static void GuiHandleCharacter(WPARAM character)
         pCmdWindow->Open();
 }
 
-// samp's ClientHandleKeyRelease; ime composition never blocks here, there is no ime
+// samp's ClientHandleKeyRelease
 static void GuiHandleKeyRelease(WPARAM key)
 {
     switch (key)
@@ -248,23 +379,23 @@ static void GuiHandleKeyRelease(WPARAM key)
             pDialog->Close(1);
         break;
     case VK_ESCAPE:
-        if (pCmdWindow->IsActive())
+        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
             pCmdWindow->Close();
         break;
     case VK_PRIOR:
-        if (pNetGame)
+        if (pNetGame && !pCmdWindow->IsImeActive())
             pChatWindow->PageUp();
         break;
     case VK_NEXT:
-        if (pNetGame)
+        if (pNetGame && !pCmdWindow->IsImeActive())
             pChatWindow->PageDown();
         break;
     case VK_UP:
-        if (pCmdWindow->IsActive())
+        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
             pCmdWindow->RecallUp();
         break;
     case VK_DOWN:
-        if (pCmdWindow->IsActive())
+        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
             pCmdWindow->RecallDown();
         break;
     case VK_F6:
@@ -292,16 +423,26 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
         return false;
     bool menu = GuiIsMenuVisible();
 
-    // the dxut dialogs see every mouse message, the gui builds its frame mouse from them
+    // the gui builds its frame mouse from the window's mouse messages
     GuiMouseMessage(message, wparam, lparam);
+    // the dxut dialogs lay out in gui coordinates
+    LPARAM dialogLparam = lparam;
+    if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST)
+    {
+        POINT point = GuiMessagePoint(lparam);
+        dialogLparam = MAKELPARAM(point.x, point.y);
+    }
 
     if (message == WM_ACTIVATEAPP && wparam == 1 && !menu && !GuiGetCursorMode())
         GuiShowCursor(false);
 
+    // samp's CInput and CDialog MsgProc both run the ime's static MsgProc, here once
+    CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam);
+
     // the chat input while open, else the scoreboard's tab and list
     if (pCmdWindow->IsActive() && !menu)
     {
-        if (pCmdWindow->MsgProc(message, wparam, lparam))
+        if (pCmdWindow->MsgProc(message, wparam, dialogLparam))
             return true;
         if ((message == WM_KEYUP || message == WM_KEYDOWN) && wparam == VK_RETURN)
             return true;
@@ -323,15 +464,15 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
         }
         // its result is ignored, the game keeps the keys
         if (pScoreBoard->m_bToggle && !menu)
-            pScoreBoard->MsgProc(message, wparam, lparam);
+            pScoreBoard->MsgProc(message, wparam, dialogLparam);
     }
     if (pSpawnScreen->IsVisible() && !menu)
-        pSpawnScreen->MsgProc(message, wparam, lparam);
+        pSpawnScreen->MsgProc(message, wparam, dialogLparam);
     if (pDialog->IsActive() && !pScoreBoard->m_bToggle && !pCmdWindow->IsActive() && !menu &&
-        pDialog->MsgProc(message, wparam, lparam))
+        pDialog->MsgProc(message, wparam, dialogLparam))
     {
         // the input box takes escape's character, the dialog closes on it here
-        if (message == WM_CHAR && wparam == VK_ESCAPE)
+        if (message == WM_CHAR && wparam == VK_ESCAPE && !pDialog->IsInputHidden())
             pDialog->Close(0);
         return true;
     }

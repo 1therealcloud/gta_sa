@@ -3,9 +3,9 @@
 #include <windows.h>
 #include <time.h>
 
-class CFontRender;
-class CGuiScrollBar;
-class CGuiDialog;
+class CFonts;
+class CDXUTDialog;
+class CDXUTScrollBar;
 
 #define CHAT_WINDOW_MODE_OFF 0
 #define CHAT_WINDOW_MODE_LIGHT 1
@@ -41,15 +41,15 @@ public:
     bool m_bTimestamps;
     BOOL m_bDoesLogExist;
     char m_szLogPath[MAX_PATH];
-    CGuiDialog *m_pDialog;
-    CGuiScrollBar *m_pScrollbar;
+    CDXUTDialog *m_pGameUi;
+    CDXUTScrollBar *m_pScrollbar;
     DWORD m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
     ChatEntry m_entry[MAX_MESSAGES];
-    CFontRender *m_pFontRenderer;
+    CFonts *m_pFontRenderer;
     long m_nCharHeight, m_nTimestampWidth;
 
-    CChatWindow(CFontRender *fonts, const char *logPath);
+    CChatWindow(CFonts *fonts, const char *logPath);
     ~CChatWindow();
 
     int GetMode() { return m_nMode; }
@@ -59,6 +59,7 @@ public:
     BYTE GetTimestamps() { return m_bTimestamps; }
     LONG GetChatWindowBottom() { return m_nWindowBottom; }
 
+    void ResetDialogControls(CDXUTDialog *dialog);
     void UpdateScrollbar();
     void SetPageSize(int size);
     void PageUp();

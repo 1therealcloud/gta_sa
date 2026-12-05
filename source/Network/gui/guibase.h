@@ -1,6 +1,6 @@
 #pragma once
 
-// gui primitives drawn through the game's 2d path, the widgets live in guicontrols.h
+// gui primitives drawn through the game's 2d path, the widgets live in dxutgui.h
 
 #include <windows.h>
 #include <rwcore.h>
@@ -29,6 +29,19 @@ void GuiDrawRect(float x, float y, float w, float h, DWORD argb);
 void GuiDrawFrame(float x, float y, float w, float h, DWORD argb);
 void GuiDrawTexture(RwTexture *texture, float x, float y, float w, float h, DWORD argb, float u0 = 0.0f, float v0 = 0.0f,
                     float u1 = 1.0f, float v1 = 1.0f);
+// screen space vertex for rw im2d
+void GuiSetVertex(RwIm2DVertex &vertex, float x, float y, float u, float v, DWORD argb);
+
+// a png decoded to 0xAARRGGBB pixels, rw's png reader first, wic when it fails
+struct GuiImage
+{
+    int width, height;
+    std::vector<DWORD> pixels;
+};
+bool GuiLoadImage(const char *file, GuiImage &image);
+// D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
+RwRaster *GuiCreateRaster(const GuiImage &image, bool mipmaps);
+
 // world to screen, false when behind the camera
 bool GuiWorldToScreen(const RwV3d &world, float *sx, float *sy, float *depth = nullptr);
 
@@ -64,6 +77,8 @@ void GuiSetMousePos(int x, int y);
 // a mouse message's client coordinates in gui coordinates
 POINT GuiMessagePoint(LPARAM lparam);
 HWND GuiGetWindow();
+// samp's hardware cursor: mouse.png in a 32x32 surface, hotspot 0,0
 void GuiDrawCursor();
+void GuiReleaseCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, DWORD argb);

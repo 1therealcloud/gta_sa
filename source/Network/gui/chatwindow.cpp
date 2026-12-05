@@ -1,7 +1,7 @@
 #include "chatwindow.h"
 #include "cmdwindow.h"
 #include "fontrender.h"
-#include "guidialog.h"
+#include "dxutgui.h"
 #include "gui.h"
 #include "guibase.h"
 #include "../../Text/messages.h"
@@ -12,7 +12,7 @@
 
 CChatWindow *pChatWindow;
 
-CChatWindow::CChatWindow(CFontRender *fonts, const char *logPath)
+CChatWindow::CChatWindow(CFonts *fonts, const char *logPath)
 {
     m_pFontRenderer = fonts;
     m_nMode = g_guiSettings.chatMode;
@@ -36,18 +36,25 @@ CChatWindow::CChatWindow(CFontRender *fonts, const char *logPath)
             fclose(file);
         }
     }
-    // the scroll bar beside the chat, usable while typing
-    m_pDialog = new CGuiDialog;
-    m_pDialog->m_dwBackColor = 0;
-    m_pDialog->SetVisible(false);
-    m_pScrollbar = m_pDialog->AddScrollBar(0, 0, 0, 0, 0);
+    m_pGameUi = nullptr;
+    m_pScrollbar = nullptr;
     RecalcFontSize();
-    UpdateScrollbar();
 }
 
 CChatWindow::~CChatWindow()
 {
-    delete m_pDialog;
+}
+
+void CChatWindow::ResetDialogControls(CDXUTDialog *dialog)
+{
+    m_pGameUi = dialog;
+    if (!dialog)
+        return;
+    m_pScrollbar = new CDXUTScrollBar(dialog);
+    dialog->AddControl(m_pScrollbar);
+    m_pScrollbar->SetVisible(true);
+    m_pScrollbar->SetEnabled(true);
+    UpdateScrollbar();
 }
 
 void CChatWindow::SwitchMode()
@@ -64,9 +71,11 @@ void CChatWindow::SwitchMode()
 
 void CChatWindow::RecalcFontSize()
 {
-    m_nCharHeight = m_pFontRenderer->m_pFont->GetHeight();
-    m_nTimestampWidth = m_pFontRenderer->m_pFont->MeasureText("[19:58:34]").cx;
-    UpdateScrollbar();
+    RECT rect = {0, 0, 0, 0};
+    m_pFontRenderer->m_pFont->DrawTextA(false, "Y", -1, &rect, DT_CALCRECT | DT_SINGLELINE, 0xff000000);
+    m_nCharHeight = rect.bottom - rect.top;
+    m_pFontRenderer->m_pFont->DrawTextA(false, "[19:58:34]", -1, &rect, DT_CALCRECT | DT_SINGLELINE, 0xff000000);
+    m_nTimestampWidth = rect.right - rect.left;
 }
 
 void CChatWindow::UpdateScrollbar()
@@ -75,7 +84,6 @@ void CChatWindow::UpdateScrollbar()
         return;
     m_pScrollbar->SetLocation(10, 40);
     m_pScrollbar->SetSize(20, (m_nCharHeight + 1) * m_nPageSize - 60);
-    m_pDialog->SetSize(40, 40 + (m_nCharHeight + 1) * m_nPageSize);
     m_pScrollbar->SetTrackRange(1, MAX_MESSAGES);
     m_pScrollbar->SetPageSize(m_nPageSize);
     m_pScrollbar->SetTrackPos(MAX_MESSAGES - m_nPageSize);
@@ -83,7 +91,8 @@ void CChatWindow::UpdateScrollbar()
 
 void CChatWindow::SetPageSize(int size)
 {
-    if (size >= 10 && size <= 20)
+    // samp accepts 10-100, /pagesize itself keeps it within 10-20
+    if (size >= 10 && size <= 100)
     {
         m_nPageSize = size;
         g_guiSettings.pageSize = size;
@@ -91,27 +100,42 @@ void CChatWindow::SetPageSize(int size)
     }
 }
 
-// samp also refuses while its ime composes, there is no ime here so paging works while typing
 void CChatWindow::PageUp()
 {
-    if (m_nMode && !GuiIsMenuVisible())
-        m_pScrollbar->Scroll(-(int)m_nPageSize);
+    if (m_nMode && m_pScrollbar && !GuiIsMenuVisible() && !(pCmdWindow && pCmdWindow->IsImeActive()))
+    {
+        int pos = m_pScrollbar->GetTrackPos() - m_nPageSize;
+        if (pos < 1)
+            pos = 1;
+        m_pScrollbar->SetTrackPos(pos);
+    }
 }
 
 void CChatWindow::PageDown()
 {
-    if (m_nMode && !GuiIsMenuVisible())
-        m_pScrollbar->Scroll(m_nPageSize);
+    if (m_nMode && m_pScrollbar && !GuiIsMenuVisible() && !(pCmdWindow && pCmdWindow->IsImeActive()))
+    {
+        int pos = m_pScrollbar->GetTrackPos();
+        if (pos == 1)
+            pos = m_nPageSize;
+        else
+            pos += m_nPageSize;
+        if (pos > MAX_MESSAGES)
+            pos = MAX_MESSAGES;
+        m_pScrollbar->SetTrackPos(pos);
+    }
 }
 
 void CChatWindow::ScrollToBottom()
 {
-    m_pScrollbar->SetTrackPos(MAX_MESSAGES);
+    // samp sets 90, the bottom only for the default page size of 10
+    if (m_pScrollbar)
+        m_pScrollbar->SetTrackPos(MAX_MESSAGES - m_nPageSize);
 }
 
 void CChatWindow::Scroll(int delta)
 {
-    if (m_nMode)
+    if (m_nMode && m_pScrollbar)
     {
         UINT lines = 3;
         SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
@@ -154,9 +178,10 @@ void CChatWindow::Log(int type, const char *text, const char *prefix)
 
 void CChatWindow::AddEntry(int type, const char *text, const char *prefix, DWORD color, DWORD prefixColor)
 {
+    // samp pushes before the prefix check, a long prefix leaves an empty line
+    PushBack();
     if (prefix && strlen(prefix) > 24)
         return;
-    PushBack();
     ChatEntry *entry = &m_entry[MAX_MESSAGES - 1];
     entry->type = type;
     entry->textColor = color;
@@ -165,16 +190,16 @@ void CChatWindow::AddEntry(int type, const char *text, const char *prefix, DWORD
     if (prefix)
     {
         strncpy_s(entry->prefix, prefix, sizeof(entry->prefix) - 2);
-        strcat_s(entry->prefix, ":");
+        strncat_s(entry->prefix, ":", _TRUNCATE);
     }
+    else
+        entry->prefix[0] = 0;
     Log(type, text, prefix);
-
-    // long chat lines wrap onto a second entry at a word boundary like samp
-    int len = (int)strlen(text);
-    if (type == ENTRY_TYPE_CHAT && len > MAX_LINE_LENGTH)
+    // long chat lines wrap onto a second entry at a word boundary
+    if (type == ENTRY_TYPE_CHAT && strlen(text) > MAX_LINE_LENGTH)
     {
         int split = MAX_LINE_LENGTH;
-        while (split && text[split] != ' ')
+        while (text[split] != ' ' && split)
             --split;
         int skip = 1;
         if (MAX_LINE_LENGTH - split > 12)
@@ -187,11 +212,11 @@ void CChatWindow::AddEntry(int type, const char *text, const char *prefix, DWORD
         entry->type = type;
         entry->textColor = color;
         entry->prefixColor = prefixColor;
-        entry->timestamp = time(nullptr);
+        entry->prefix[0] = 0;
         strncpy_s(entry->text, text + split + skip, _TRUNCATE);
     }
     else
-        strncpy_s(entry->text, text, MAX_MESSAGE_LENGTH);
+        strncpy_s(entry->text, text, _TRUNCATE);
 }
 
 void CChatWindow::AddChatMessage(const char *prefix, DWORD prefixColor, const char *text)
@@ -237,65 +262,80 @@ void CChatWindow::AddDebugMessage(const char *format, ...)
 
 void CChatWindow::RenderEntry(const char *text, RECT rect, DWORD color)
 {
+    CGuiFont *shadow = m_pFontRenderer->m_pShadow;
     CGuiFont *font = m_pFontRenderer->m_pFont;
+    const DWORD format = DT_NOCLIP | DT_SINGLELINE;
     if (m_nMode == CHAT_WINDOW_MODE_FULL)
     {
-        // samp's black outline: plain text at 1px offsets, 2px wide above 1280 wide
+        char plain[512] = {0};
+        strncpy_s(plain, text, _TRUNCATE);
+        ChatStripColorTags(plain);
+        int length = (int)strlen(plain);
+        // black outline from the plain text, two pixels wide above 1280
         static const POINT thin[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         static const POINT thick[] = {{0, -2}, {-1, -1}, {1, -1}, {0, 2}, {-1, 1}, {1, 1}, {-2, 0}, {2, 0}};
         const POINT *offsets = thin;
         int count = 4;
         if (GuiScreenWidth() > 1280)
-            offsets = thick, count = 8;
-        char plain[512];
-        strncpy_s(plain, text, _TRUNCATE);
-        ChatStripColorTags(plain);
+        {
+            offsets = thick;
+            count = 8;
+        }
         for (int i = 0; i < count; i++)
-            font->DrawText(plain, (float)(rect.left + offsets[i].x), (float)(rect.top + offsets[i].y), 0xff000000, false);
+        {
+            RECT moved = rect;
+            OffsetRect(&moved, offsets[i].x, offsets[i].y);
+            shadow->DrawTextA(true, plain, length, &moved, format, 0xff000000);
+        }
     }
-    // tags switch to opaque colours like samp's font hook
-    font->DrawText(text, (float)rect.left, (float)rect.top, color | 0xff000000, true);
+    font->DrawTextA(true, text, (int)strlen(text), &rect, format, color | 0xff000000);
 }
 
 void CChatWindow::Render()
 {
-    RECT rect = {45, 10, 550, 110};
-    char stamp[32];
+    RECT rect = {45, 10, 550, 110}, measure;
+    char stamp[65];
+    if (m_pScrollbar->GetTrackPos() < 1)
+        m_pScrollbar->SetTrackPos(1);
     int pos = m_pScrollbar->GetTrackPos();
-    if (pos < 0)
-        pos = 0;
+    if (pos < 1)
+        pos = 1;
     for (unsigned int line = 0; line < m_nPageSize && pos < MAX_MESSAGES; ++line, ++pos)
     {
         ChatEntry &entry = m_entry[pos];
         stamp[0] = 0;
-        if (m_bTimestamps && entry.type)
+        if (m_bTimestamps)
         {
             tm info;
             if (localtime_s(&info, &entry.timestamp) == 0)
                 strftime(stamp, sizeof(stamp), "[%H:%M:%S]", &info);
         }
-        if (entry.type == ENTRY_TYPE_CHAT)
+        switch (entry.type)
         {
-            if (stamp[0] && entry.prefix[0])
+        case ENTRY_TYPE_CHAT:
+            if (m_bTimestamps && stamp[0] && entry.prefix[0])
             {
                 RenderEntry(stamp, rect, entry.textColor);
                 rect.left = m_nTimestampWidth + 50;
             }
             if (entry.prefix[0])
             {
+                measure = rect;
+                m_pFontRenderer->m_pFont->DrawTextA(false, entry.prefix, -1, &measure, DT_CALCRECT, 0xff000000);
                 RenderEntry(entry.prefix, rect, entry.prefixColor);
-                rect.left += m_pFontRenderer->MeasureText(entry.prefix).cx + 5;
+                rect.left += measure.right - measure.left + 5;
             }
             RenderEntry(entry.text, rect, entry.textColor);
-        }
-        else if (entry.type == ENTRY_TYPE_INFO || entry.type == ENTRY_TYPE_DEBUG)
-        {
-            if (stamp[0])
+            break;
+        case ENTRY_TYPE_INFO:
+        case ENTRY_TYPE_DEBUG:
+            if (m_bTimestamps && stamp[0])
             {
                 RenderEntry(stamp, rect, entry.textColor);
                 rect.left = m_nTimestampWidth + 50;
             }
             RenderEntry(entry.text, rect, entry.textColor);
+            break;
         }
         rect.top += m_nCharHeight + 1;
         rect.bottom = rect.top + m_nCharHeight + 1;
@@ -306,14 +346,16 @@ void CChatWindow::Render()
 
 void CChatWindow::Draw()
 {
-    bool inputOpen = pCmdWindow && pCmdWindow->IsActive();
-    bool atBottom = m_pScrollbar->GetTrackPos() >= MAX_MESSAGES - (int)m_nPageSize;
-    m_pDialog->SetVisible(m_nMode && (!atBottom || inputOpen));
-    m_pDialog->EnableMouseInput(inputOpen);
-    if (!m_nMode)
+    if (!m_pScrollbar)
         return;
-    m_pDialog->OnRender();
-    Render();
+    bool inputOpen = pCmdWindow && pCmdWindow->m_bEnabled;
+    if (!m_nMode || (m_pScrollbar->GetTrackPos() == MAX_MESSAGES - (int)m_nPageSize && !inputOpen))
+        m_pScrollbar->SetVisible(false);
+    else
+        m_pScrollbar->SetVisible(true);
+    // samp's direct mode, no render to surface cache
+    if (m_nMode)
+        Render();
 }
 
 int ChatPrepareMessage(char *text, int maximumLength)

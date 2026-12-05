@@ -1,4 +1,5 @@
 #include "Pad.h"
+#include "../Network/nethooks.h"
 #include "Timer.h"
 #include "controllerconfig.h"
 #include "player.h"
@@ -192,7 +193,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     if (!PSGLOBAL(m_field1c))
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !NetHook_GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
     }
@@ -241,7 +242,7 @@ void CPad::UpdateMouse()
     if (!PsGlobal.m_field1c)
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !NetHook_GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
         if (!PsGlobal.m_field1c)

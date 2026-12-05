@@ -2,6 +2,7 @@
 // 2026-11-28 12:43Z, #3750): the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then
 // 572d90), and of the two held header bodies Pad.h's CMousePointerStateHelper() (574330) comes out ahead of Frontend.h's
 // GETTIMEINMILLISECONDS (574340). cl 13 writes held bodies in the order it parsed them, so Pad.h is read first (#4475)
+#include "../Network/nethooks.h"
 #include "../Text/text.h"
 #include "../Core/Pad.h"
 #include "Frontend.h"
@@ -1829,7 +1830,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 if (isCurrentModeFullscreen())
                 {
                     DIReleaseMouse();
-                    DInput_InitMouseDevice(true);
+                    DInput_InitMouseDevice(!NetHook_GuiCursorVisible()); // sa-mp: not under the gui cursor
                 }
                 SaveSettings();
                 pControlEdit = NULL;

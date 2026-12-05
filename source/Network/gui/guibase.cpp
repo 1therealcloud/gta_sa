@@ -1,4 +1,6 @@
 #include "guibase.h"
+#include "../nethooks.h"
+#include "../../win/osw.h"
 #include "fontrender.h"
 #include "../../Renderer/sprite2d.h"
 #include "../../Renderer/Sprite.h"
@@ -127,7 +129,15 @@ void GuiSetMousePos(int x, int y)
 
 void GuiShowCursor(bool show)
 {
+    // the exclusive mouse eats windows' mouse messages: the pad makes it again for the new state
+    if (g_guiMouse.visible != show)
+        DIReleaseMouse();
     g_guiMouse.visible = show;
+}
+
+bool NetHook_GuiCursorVisible()
+{
+    return g_guiMouse.visible;
 }
 
 // samp: *(float *)0xb73424 = *(float *)0xb73428 = 0, CPad::ClearMouseHistory and maybe CPad::UpdatePads

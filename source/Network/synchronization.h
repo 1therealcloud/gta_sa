@@ -139,8 +139,9 @@ static_assert(sizeof(TRAILER_SYNC_DATA) == 54, "TRAILER_SYNC_DATA");
 struct PASSENGER_SYNC_DATA
 {
     uint16_t VehicleID;
-    uint8_t byteSeatFlags : 7;
+    uint8_t byteSeatID : 6;
     uint8_t byteDriveBy : 1;
+    uint8_t byteCuffed : 1;
     uint8_t byteCurrentWeapon, bytePlayerHealth, bytePlayerArmour;
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;

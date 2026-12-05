@@ -126,6 +126,12 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_NAMED_ANIM; }
     virtual bool ProcessPed(CPed *pPed);
     bool GetIsDontInterrupt() { return m_bDontInterrupt; }
+    // sa-mp's packed anim sync reads these
+    const char *GetAnimName() const { return m_animName; }
+    const char *GetAnimGroupName() const { return m_animGroupName; }
+    int32 GetAnimFlags() const { return m_flags; }
+    int GetAnimTime() const { return m_iTime; }
+    float GetRawBlendDelta() const { return m_fBlendDelta; }
     // Android's TaskAnims.h:144 and the DWARF; no unit defines it
     float GetBlendDelta();
 protected:

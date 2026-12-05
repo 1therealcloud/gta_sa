@@ -56,6 +56,8 @@ public:
     void ShowNameTag(bool bShow) { m_bShowNameTag = bShow; }
     bool IsNameTagShown() { return m_bShowNameTag; }
     BYTE GetSpecialAction() { return m_byteSpecialAction; }
+    // set by the ApplyAnimation rpc so the synced anim does not stop it
+    void SetScriptedAnimation(bool bOn) { m_bScriptedAnimation = bOn; }
     // no sync for 2s, shown as paused on the name tag
     bool IsPaused();
     float GetReportedHealth() { return m_fReportedHealth; }
@@ -87,10 +89,14 @@ private:
     void UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateInCarTargetPosition();
     void UpdateVehicleRotation();
+    void ApplyVehicleExtras(CVehicle *pVehicle, float fExtra);
     void UpdateTrainDriverMatrixAndSpeed(CVector *vecPos, CVector *vecMoveSpeed, float fSpeed);
     void ProcessSpecialActions(BYTE byteSpecialAction);
     void HandleVehicleEntryExit();
     void HandleAnimations();
+    void ArmSyncedWeapon(BYTE byteWeapon);
+    CEntity *GetSurfingEntity();
+    void ApplySurfingMatrix(CEntity *pEntity);
 
     WORD m_wPlayerID;
     CPlayerPed *m_pPlayerPed;
@@ -106,6 +112,8 @@ private:
     bool m_bShowNameTag;
     bool m_bPassengerDriveByMode;
     bool m_bJetpack;
+    DWORD m_dwAppliedAnimation;
+    bool m_bScriptedAnimation;
     float m_fReportedHealth;
     float m_fReportedArmour;
     DWORD m_dwLastRecvTick;
@@ -124,6 +132,7 @@ private:
     bool m_bShowGlobalMarker;
     short m_sGlobalMarkerPos[3];
     int m_iGlobalMarker;
+    int m_iArrowMarker = -1;
 
     // saved local state while ApplyControlState is in effect
     BYTE m_SavedPad[0x130];

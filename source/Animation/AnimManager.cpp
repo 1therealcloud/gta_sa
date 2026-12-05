@@ -6,6 +6,7 @@
 #include "AnimBlendSequence.h"
 #include "RpAnimBlend.h"
 #include "../Core/KeyGen.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
@@ -173,6 +174,7 @@ CAnimBlendStaticAssociation *CAnimManager::GetAnimAssociation(AssocGroupId group
 
 CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, AssocGroupId groupId, AnimationId animId)
 {
+    NetHook_PedAnimationQueued(pClump, groupId, animId, -1.0f);
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendAssociation *pSyncAnim;
 
@@ -338,6 +340,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
 CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupId groupId, AnimationId animId,
                                                     float delta)
 {
+    NetHook_PedAnimationQueued(pClump, groupId, animId, delta);
     int32 numAnims = 0;
     CAnimBlendAssociation *pAnim;
     CAnimBlendAssociation *pNewAnim = NULL;

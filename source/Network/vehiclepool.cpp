@@ -519,13 +519,12 @@ void CNetVehiclePool::Process()
             nv->dwLastDrivenTime = dwNow;
         }
 
-        // unoccupied sync for the vehicle we last drove
-        // todo: sa-mp's ProcessUnoccupiedSync picks the closest player, CLocalPlayer only exposes SendUnoccupiedData
-        if (pLocal && !pVehicle->pDriver && !pVehicle->m_pTowingVehicle && iUnoccupiedSent < 3 &&
-            pLocal->m_wLastVehicleID == i && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE)
+        // unoccupied sync, at most 3 vehicles a frame, each every 100ms
+        bool bTowedTrailer = NetIsTrailerModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
+        if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 &&
+            dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE && pLocal->ProcessUnoccupiedSync((WORD)i, pVehicle))
         {
-            pLocal->SendUnoccupiedData((WORD)i, 0);
-            nv->dwLastUnoccupiedSync = dwNow;
+            nv->dwLastUnoccupiedSync = NetGetTickCount();
             iUnoccupiedSent++;
         }
 

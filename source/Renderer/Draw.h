@@ -36,4 +36,6 @@ public:
     static float GetFOV() { return ms_fFOV; }
     static float CalculateAspectRatio();
     static float GetAspectRatio() { return ms_fAspectRatio; }
+    // sa-mp swaps the aspect per remote player while aiming
+    static void SetAspectRatio(float fAspect) { ms_fAspectRatio = fAspect; }
 };

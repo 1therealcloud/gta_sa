@@ -96,6 +96,10 @@ public:
     BYTE GetTeam() { return m_byteTeam; }
     void ApplySpecialAction(BYTE byteSpecialAction);
     BYTE GetSpecialAction();
+    void ProcessSpecialActions();
+    bool ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle);
+    DWORD m_dwAnimation = 0;
+    bool m_bAnimationSent = false;
     WORD GetAimedPlayer() { return m_wAimedPlayer; }
     WORD GetAimedActor() { return m_wAimedActor; }
     void ProcessSurfing();

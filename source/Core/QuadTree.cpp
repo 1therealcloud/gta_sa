@@ -69,10 +69,6 @@ void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
     }
 }
 
-// The list walk is a while, where Android has a for: the original's DWARF declares p_LinkNode with GetHeadPtr inlined
-// on its line (144), and its line table has the while on a line of its own (146) and GetNextPtr two lines below the
-// body's (150), #1803. With a for, cl inlines FindSector (weighted 66 against inlT 74) where the original calls it.
-// The recursion into the child is a loop either way
 void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink &matches)
 {
     CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
@@ -105,8 +101,6 @@ void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, vo
     }
 }
 
-// The list walk is a while, as GetAllMatching's: the original's DWARF declares p_LinkNode with GetHeadPtr inlined on
-// its line (220), with the while at 222 and GetNextPtr at 225 (#1803)
 void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVector2D &, void *))
 {
     CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
@@ -127,7 +121,7 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:250): it never holds a sector
+    Int32 ChildIndex = -1;  // never holds a sector
 
     if (m_Depth == 0)
         return -1;
@@ -139,8 +133,6 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     else
         return -1;
 
-    // libGTASA's rows: braced if-returns at depth 3 (278:4 and 289:4, 4 lines after each test), which a splice into
-    // Android's file reproduces their rows and columns (lds9)
     if (bb.right < centreX)
     {
         if (bTop)
@@ -165,8 +157,6 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     }
     else
         return -1;
-    // libGTASA's line 298, just before the brace, has no row: a blank line, a dead `return ChildIndex;`, an else-less
-    // `return -1;` or a braced else all splice to the same rows and DWARF, so the rows can't tell what it held (stc)
 }
 
 Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
@@ -174,10 +164,8 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:311, after bTop)
+    Int32 ChildIndex = -1;
 
-    // `return ChildIndex` is Android's text (from its #2012; its first import had `return -1`): libGTASA's rows can't
-    // tell the two apart, as the -1's move sits on the test's row (314:5) and the return has no row of its own
     if (m_Depth == 0)
         return ChildIndex;
 
@@ -186,8 +174,6 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     else
         bTop = true;
 
-    // libGTASA's rows: braced if-returns at depth 3 (330:4 and 341:4 after the test at 326, the brace at 348), which a
-    // splice into Android's file reproduces their rows and columns (lds9)
     if (Position.x < centreX)
     {
         if (bTop)
@@ -212,7 +198,6 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     }
 }
 
-// Android's place, after the FindSector pair (its QuadTree.cpp:164)
 bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
 {
     CRect newBB = m_rect;

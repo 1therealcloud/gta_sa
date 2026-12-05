@@ -10,7 +10,7 @@ class CVector;
 class Interior_c;
 
 // a group's interiors
-#define MAX_GROUP_INTERIORS 8  // real name unknown
+#define MAX_GROUP_INTERIORS 8
 
 // Android's names (its InteriorGroup.h)
 // InteriorGroup_c::m_groupType (-1: none of these), which picks the peds and the animation block.

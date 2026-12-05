@@ -19,8 +19,11 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Peds/Ped.h"
-// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84f6a0)
 #include "../Vehicles/handlingMgr.h"
+#include "../Core/FileLoader.h"
+#include "../Core/FileMgr.h"
+#include <stdio.h>
+#include <string.h>
 
 InteriorManager_c g_interiorMan;
 
@@ -483,4 +486,32 @@ bool InteriorManager_c::Update()
     }
 
     return bCreatedInterior;
+}
+
+bool8 InteriorManager_c::Init()
+{
+    m_freeze = false;
+    m_active = true;
+
+    for (int32 i = 0; i < 8; i++)
+    {
+        g_interiorMan.ReturnInteriorToPool(&m_interiors[i]);
+    }
+
+    for (int32 i = 0; i < 8; i++)
+    {
+        m_interiorGroups[i].m_id = i;
+        m_interiorGroupPool.AddItem(&m_interiorGroups[i]);
+    }
+
+    g_furnitureMan.Init();
+
+    m_pEntryExit = NULL;
+
+    m_numStealInfosIds = 0;
+    m_numStealableObjects = 0;
+
+    m_timeLastPickupsGenerated = -180000;
+
+    return true;
 }

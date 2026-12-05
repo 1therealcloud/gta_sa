@@ -12,7 +12,7 @@ class FxInfo_c;
 
 // the room GetValue's key values have (an info's keys have up to 9 attributes). Real name unknown: Android has the
 // literal
-#define FX_INFO_MAX_ATTRIBS 16  // real name unknown
+#define FX_INFO_MAX_ATTRIBS 16
 
 // FxInfo_c::m_type values: not in the DWARF (defines?); the values are from the constructors. The high bits are the
 // group: 0x1000 emission, 0x2000 movement, 0x4000 and up render.

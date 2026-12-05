@@ -18,8 +18,8 @@
 #define ABS_FLAG_USE_BONE_TAG 0x10
 
 // a compressed keyframe's fixed-point scales. Real names unknown: Android has the literals
-#define COMPRESSED_KEYFRAME_TIME_SCALE 60.0f  // real name unknown: a keyframe's time, in 60ths of a second
-#define COMPRESSED_ANIM_TRANSLATION_SCALE 1024.0f  // real name unknown: a keyframe's translation, in 1024ths
+#define COMPRESSED_KEYFRAME_TIME_SCALE 60.0f  // a keyframe's time, in 60ths of a second
+#define COMPRESSED_ANIM_TRANSLATION_SCALE 1024.0f  // a keyframe's translation, in 1024ths
 
 class CAnimBlendSequence
 {

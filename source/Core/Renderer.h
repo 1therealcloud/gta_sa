@@ -13,10 +13,10 @@ struct EntityInfo;
 
 // the render lists' sizes (ms_aVisibleEntityPtrs, ms_aVisibleLodPtrs, ms_aVisibleSuperLodPtrs and
 // ms_aInVisibleEntityPtrs, the off-screen entities whose pre-render effects still run)
-#define MAX_VISIBLE_ENTITY_PTRS 1000  // real name unknown
-#define MAX_VISIBLE_LOD_PTRS 1000  // real name unknown
-#define MAX_VISIBLE_SUPERLOD_PTRS 50  // real name unknown
-#define MAX_INVISIBLE_ENTITY_PTRS 150  // real name unknown
+#define MAX_VISIBLE_ENTITY_PTRS 1000
+#define MAX_VISIBLE_LOD_PTRS 1000
+#define MAX_VISIBLE_SUPERLOD_PTRS 50
+#define MAX_INVISIBLE_ENTITY_PTRS 150
 
 class CRenderer
 {

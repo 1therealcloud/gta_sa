@@ -5891,7 +5891,6 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
     m_vecMoveSpeed.z += 0.13f;
@@ -6169,7 +6168,6 @@ bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
     {
         Damage.SetWheelStatus(nWheelPieceType, DT_WHEEL_BURST);
 
-        CStats::IncrementStat(TYRES_POPPED, 1.0f);
 
         m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
 

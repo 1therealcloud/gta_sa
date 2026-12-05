@@ -37,15 +37,13 @@ typedef struct
 } colModelNodeInfo;
 
 #define NUM_PED_COL_SPHERES 12
-// the hit col model's bounds: CreateHitColModelSkinned's box at the ped's centre, and AnimatePedColModelSkinned's
-// (and its world version's) cube round the spine. Real names unknown: Android has the literals
-#define PED_HIT_COL_BOUND_RADIUS 1.5f  // real name unknown
-#define PED_HIT_COL_HALF_WIDTH 0.5f  // real name unknown
-#define PED_HIT_COL_HALF_HEIGHT 1.2f  // real name unknown
-#define PED_ANIM_HIT_COL_HALF_SIZE 1.2f  // real name unknown
+// the hit col model's bounds: CreateHitColModelSkinned's box at the ped's centre, and AnimatePedColModelSkinned's (and
+// its world version's) cube round the spine. Real names unknown
+#define PED_HIT_COL_BOUND_RADIUS 1.5f
+#define PED_HIT_COL_HALF_WIDTH 0.5f
+#define PED_HIT_COL_HALF_HEIGHT 1.2f
+#define PED_ANIM_HIT_COL_HALF_SIZE 1.2f
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPedModelInfo : public CClumpModelInfo
 {
 protected:
@@ -66,12 +64,11 @@ protected:
     Int16 m_NextVoice;
 public:
     CPedModelInfo() { m_pHitColModel = NULL; }
-    virtual ~CPedModelInfo() { delete m_pHitColModel; }  // vtable 0
-    virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
-    virtual void SetClump(RpClump *pClump);  // vtable 16
-    // libGTASA's DWARF declares this (PedModelInfo.h:75); no libGTASA unit defines it: a payment (#3499)
+    virtual ~CPedModelInfo() { delete m_pHitColModel; }
+    virtual uint8 GetModelType() { return MI_TYPE_PED; }
+    virtual void SetClump(RpClump *pClump);
     void SetLowDetailClump(RpClump *);
-    virtual void DeleteRwObject();  // vtable 8
+    virtual void DeleteRwObject();
     void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
     AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
@@ -84,9 +81,7 @@ public:
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void SetFlags(uint32 flags) { m_flags = flags; }
-    // Android compares with 0, which gives neg/sbb in place of the setne of script12.cpp's copy (474600)
     bool GetFlag(uint32 type) { return m_flags & (1 << type); }
-    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (#3499)
     static RwTexture *GetLastFaceTexture();
     void SetFaceTexture(RwTexture *pTexture);
     CColModel *GetHitColModel() { return m_pHitColModel; }

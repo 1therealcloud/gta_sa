@@ -11,7 +11,6 @@
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
-// for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84d410)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Collision/ColPoint.h"
@@ -21,8 +20,7 @@
 #include "../Vehicles/Vehicle.h"
 
 // the weather's own tags for its sounds (CAESound::SetAudioEvent), which UpdateParameters tests: GameAudioEvents'
-// values, but not its names (AddAudioEvent's AUDIO_EVENT_THUNDER is one); real names unknown: named as Android's
-// AEWeatherAudioEntity.cpp:31-35, which marks them its own, the unit's DWARF having no enum for them (were 1-5)
+// values, but not its names (AddAudioEvent's AUDIO_EVENT_THUNDER is one)
 #define AE_WEATHER_SOUND_THUNDER_NEAR 1
 #define AE_WEATHER_SOUND_THUNDER_DISTANT 2
 #define AE_WEATHER_SOUND_CITY_NOISE 3
@@ -106,8 +104,6 @@ void CAEWeatherAudioEntity::Service()
         fNewRainVolume = AE_VOLUME_SILENT;
     else
     {
-        // MAX and MIN as macros here and at the two steps below: libGTASA's rows 205, 217 and 219 have no column for
-        // the compare (written out, each compare adds one)
         m_sfRainVolume = MAX(m_sfRainVolume, -50.0f);
         fNewRainVolume = m_pAudioEventVolumes[AUDIO_EVENT_RAIN] +
                          CMaths::Log10((CWeather::Rain - 0.2f > 0.0f ? CWeather::Rain - 0.2f : 0.0f) / 0.8f) * 20.0f;
@@ -209,9 +205,6 @@ void CAEWeatherAudioEntity::Service()
     }
 }
 
-// Per-sound tags 1-5 stay numeric: Android marks its AE_WEATHER_SOUND_* names unconfirmed.
-
-// .data (8cc2a4 on) and .bss (b6baf8, b6bafc), in Android's order
 static float AE_WIND_MIN_VOLUME = -33.0f;
 static float AE_WIND_VOLUME_STEP_UP_SIZE = 0.6f;
 static float AE_WIND_VOLUME_STEP_DOWN_SIZE = 0.6f;
@@ -223,24 +216,20 @@ static float sfWindOffset;
 static bool sbWindOffset = true;
 static float sfWindFreq;
 static float sfOldFreqLeft = 1.0f;
-// 1.0 too, which nothing reads (Android has nothing here)
-// real name unknown: nothing reads it; a gap in the DWARF's order after sfOldFreqLeft, named after it (was unk_8cc2c8)
+// unused
 static float sfOldFreqRight = 1.0f;
 static float AE_SWITCH_PROBABILITY = 0.07f;
 static float fWindRatioLowerRange[3][2] = {{0.0f, 0.0f}, {0.3f, 0.4f}, {1.0001f, 0.5f}};
 static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f, 1.0f}};
 
-// the original's .data has these after the wind's values (8cc300 on)
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
 float CAEWeatherAudioEntity::m_sfRainVolume = AE_VOLUME_SILENT;
 Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 
-// Written from Android's source and the asm. PC's events are tested with an if chain, each case returns, the
-// city noise's boost and frequency scaling are set at the top, and the volume steps down by
-// AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. The right side's distance is from
-// vLeftStartOffset, as in Android. The thunder's Log10 argument is bracketed: without the brackets cl schedules
-// FadeInMs's multiply after the Log10, where the original has it before.
+// events are tested with an if chain, each case returns, the city noise's boost and frequency scaling are set at the
+// top, and the volume steps down by AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. the
+// right side's distance is from vLeftStartOffset
 void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     UInt32 FadeInMs;
@@ -277,7 +266,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 CMaths::Log10(fLinearVolume + (1.0f - fLinearVolume) * (PlayTime - FadeInMs) / 200.0f) * 20.0f);
         }
         else
-            // MIN: libGTASA's row 365 has one column (written out, the compare adds one)
             pSound->SetEmittedVolume(MIN(fEventVolume, 0.0f));
         return;
     }
@@ -460,10 +448,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         pSound->StopSoundAndForget();
 }
 
-// The lightning's share is bracketed and the double 0.25 added outside the brackets: the other forms of Log10's
-// argument (the whole argument bracketed, or none of it) left the volume's int store a cycle late in cl's schedule,
-// after the `fadd 0.25` where the original has it before (logging compiler, `sched`). One bracket pair moved and one
-// removed together, so single-bracket searches didn't reach it.
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
     Int8 ThunderFrequencyIndex;

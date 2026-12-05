@@ -9,8 +9,8 @@ class CPtrList;
 class CTrain;
 class CVector;
 // The train model configurations and carriage limit are retained for explicit SA-MP train creation.
-#define NUM_TRAIN_CONFIGS 16  // real name unknown
-#define MAX_TRAIN_CARRIAGES 16  // real name unknown
+#define NUM_TRAIN_CONFIGS 16
+#define MAX_TRAIN_CARRIAGES 16
 
 // 0x6ac bytes
 class CTrain : public CVehicle
@@ -75,17 +75,17 @@ public:
     void AddNearbyPedAsRandomPassenger();
     CTrain(int, UInt8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
-    virtual ~CTrain();  // vtable 0
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void ProcessControl();  // vtable 10
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual ~CTrain();
+    virtual void SetModelIndex(uint32 index);
+    virtual void ProcessControl();
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void PreRender();
+    virtual void Render();
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio,
-                          bool bPlaySoundSample);  // vtable 27
-    virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;  // vtable 30
-    virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;  // vtable 29
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
+                          bool bPlaySoundSample);
+    virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);
     bool IsInTunnel();
     static void CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain **ppEngine,
                                    CTrain **ppLastCarriage, bool bIsMissionTrain);

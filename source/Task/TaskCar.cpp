@@ -1,14 +1,7 @@
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include <float.h>
 #include <stdio.h>
-// TaskGoTo.h, Route.h, TaskCarAccessories.h, the event headers and TaskCarUtils.h first, in the order of the original's
-// copies of their inlines: GetTarget (63a030), CPointRoute::From (63a040), CTaskComplexGoToCarDoorAndStandStill's
-// (63a080-63a0e0), CEventLeaderQuitEnteringCarAsDriver's (63a110-63a1e0), CTaskUtilityLineUpPedWithCar's (63a1f0-)
 #include "TaskCar.h"
-// Vehicle.h between TaskCar.h and TaskGoTo.h, where the original's layout places its copy: CVehicle::UsesTandemSeating
-// (63a010) sits between CTaskComplexEnterCar::SetMoveState (63a000) and GetTarget (63a030). Camera.h ahead of it, so
-// MIN_HORIZONTAL_ACCEL is still defined ahead of handlingMgr.h's header constants (which Vehicle.h reaches), as the
-// original's .bss has them
 #include "../Core/Camera.h"
 #include "../Vehicles/Vehicle.h"
 #include "TaskGoTo.h"
@@ -109,7 +102,6 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar()
     }
 }
 
-// Android's TweakFloats, const on PC too: they are in .rdata
 static const float MOVEMENT_RATES[GETIN_ROT_STILL] = {0.1f, 0.2f, 0.2f};
 static const float MOVEMENT_CAPS[GETIN_ROT_STILL] = {0.1f, 0.2f, 0.2f};
 static const float MOVEMENT_EXTRA_BETA_MULT = 0.7f;
@@ -210,24 +202,15 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
                 fTargetBeta = -MOVEMENT_CAPS[m_nCamMovementChoice];
             fStickBeta += fTargetBeta * MOVEMENT_RATES[m_nCamMovementChoice];
 
-            // in .data on PC, not a constant: -10 degrees
+            // -10 degrees
             static float BASE_GETIN_ALPHA = -0.17453294f;
-            // PC takes rate times cap, where Android has the rate squared
             if (fAlpha > BASE_GETIN_ALPHA)
                 fStickAlpha -= MOVEMENT_RATES[m_nCamMovementChoice] * MOVEMENT_CAPS[m_nCamMovementChoice];
         }
     }
-    // PC has no branch for TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE, where Android reads the pad and does nothing
 }
 
-// The vehicle the camera has to keep clear of, while the ped is at or in it.
-// libGTASA's rows: an early `return NULL` for each of m_pTargetVehicle and GetSubTask() (1981:5, 1984:5), nSubTaskType
-// declared at function scope (1987:21), and one condition a line. PC compares the types one by one in this order,
-// which cl 13 never gives a switch (it sorts the cases into a tree), so PC's is the `||` chain (fmt, 2026-11-23; was
-// FAKEMATCH #3818, an invented bAvoid flag). (rvs) libGTASA's jump table sits at 1990:2: clang puts a chain it folds
-// into a switch at its first `||`, here leading the second line at the if's column. The braced return (2006:10) and
-// the closing brace (2010:1) place the rest; an r15c splice of this text gives every row. Was an RV note (fmt): with
-// the `||` at the line ends, the row was at the first one's column on the if's line
+// the vehicle the camera has to keep clear of, while the ped is at or in it
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle == NULL)
@@ -330,8 +313,7 @@ CTask *CTaskComplexEnterCar::CreateFirstSubTask(CPed *pPed)
         else
         {
             CTask *pNewTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL, pPed);
-            // four model indices that seem to be what a swimming ped can board (unconfirmed: nothing here names
-            // them); PC tests them in another order than Android
+            // four model indices that seem to be what a swimming ped can board (unconfirmed)
             if (pNewTask && pPed->m_nPhysicalFlags.bIsInWater && !pPed->GetIsStanding() &&
                 (m_pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || m_pTargetVehicle->GetModelIndex() == MODEL_VORTEX ||
                  m_pTargetVehicle->GetModelIndex() == MODEL_SEASPAR || m_pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN))
@@ -519,30 +501,6 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
-// SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked exe,
-// config/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
-// (dC, 2026-11-16) Matched with two invented parts (was FAKEMATCH #2862, accepted as class U by the maintainer on
-// #3296, 2026-11-20; one since (cols) below untagged the if/else, so
-// only the eight cases' tag is left, at the switch), both scratch-register (round-robin) turns whose
-// code the cross-jumper deletes afterwards: the !HasAchievedDoor FINISHED as the else of an if round the rest of the
-// GO_TO_CAR_DOOR case (its pick then comes after the door-not-ready FINISHED arm's, so the ALIGN case's vtable load at
-// 63ed39 takes eax), and the eight FINISHED-only cases written apart, which decides the FINISHED stub each one reaches.
-// Earlier forms (x3, rotsweep, dupetail, orret, steam2, solo37; see git history): Android's early `if
-// (!p->HasAchievedDoor())` is one turn short from 63ed39 on (44 masked); the bike path's own
-// CreateNextSubTask_AfterSimpleCarAlign copy gives the pick but moves pPed out of ebx (2666 bytes); any `return` for a
-// `break` is thousands of bytes off. Android's single label list for the eight cases is 2488 bytes off, every grouping
-// of them 3-300 instructions off, and Android's order 4 bytes (the second jump table's slots).
-// (2862c, 2026-11-17) Nothing backed drops either part. On Android's early-out form (64 bytes off): Android's 25
-// `== true`/`== false` tests, 17 compares written constant-first and bSkipAlignAndGoOn declared later are all 64 or 67;
-// `if (!ok) { FINISHED; break; } else { ... }` is 64 (the arm's source position is what counts). Android's one label
-// list at each of the 12 spots in the switch is 2488-3032 off (0xd25 bytes against 0xfe0); Android's FALL_AND_GET_UP
-// `return` and its non-returning vehicle test, in every combination with both forms, 2488-2748. Of the eight bodies,
-// SET_PED_IN_AS_DRIVER has to be last and WAIT_UNTIL_PED_OUT_CAR right before it: WAIT_UNTIL_PED_OUT_CAR ahead of
-// SET_PED_IN_AS_PASSENGER swaps the two FINISHED stubs (63eb5b, 63f89c), so the current order is the only exact one of
-// 16. The whole switch in task-number order is 2024 off. A third departure was untagged: the aborting switch's order.
-// (cols, 2026-11-18) libGTASA's line counts back the aborting switch's order and the HasAchievedDoor if/else (both
-// untagged, evidence where they are); the eight FINISHED-only cases stay tagged: libGTASA's rows leave room for them
-// only as Android's one label list or one line per case.
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -551,12 +509,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
     {
         switch (m_pSubTask->GetTaskType())
         {
-        // The SET_PED_IN pair (SET_PED_OUT) last, where Android writes it first (one scratch turn off at 63e9ed, edx, 4
-        // bytes), as libGTASA's line counts have it: the switch is at TaskCar.cpp:2390 and the pair's CreateSubTask,
-        // inlined (its DW_TAG_inlined_subroutine builds CTaskSimpleCarSetPedOut, reached only from 811/812's jump-table
-        // slots), at 2421, 31 lines in, with the `else if` test at 2435. Android's order would put that call 4 lines
-        // in and need the 20 FINISHED labels, their call and break after it, past 2435. r15c gives an inlined call the
-        // line of its own call site in either order (Android's text compiled: 515; with the two groups swapped: 537)
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
@@ -603,12 +555,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
         {
             CTaskComplexGoToCarDoorAndStandStill *p = (CTaskComplexGoToCarDoorAndStandStill *)m_pSubTask;
             bool bSkipAlignAndGoOn = false;
-            // Android tests !HasAchievedDoor() first (FINISHED; break;); as this if's else, its FINISHED arm is walked
-            // after the door-not-ready one, which is the original's one extra scratch turn. libGTASA's line counts fit
-            // this form: the test is at TaskCar.cpp:2477 and m_iTargetDoor's store at 2480, and the function puts
-            // braces on lines of their own (2510's IsPlayer test, 2512's store; 2514, then the else arm's 2518), so
-            // Android's braced two-statement early-out would put the store at 2482. The other form that fits, `if
-            // (!p->HasAchievedDoor()) return CreateSubTask(TASK_FINISHED, pPed);`, is 0xdb5 bytes against 0xfe0
             if (p->HasAchievedDoor())
             {
                 m_iTargetDoor = p->GetTargetDoor();
@@ -691,8 +637,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             break;
         case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
         case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
-            // PC sorts the dragged ped out as CreateNextSubTask_AfterSimpleCarAlign does, where Android tests
-            // m_bQuitAfterDraggingPedOut first
             if ((!pPed->IsPlayer() &&
                  m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_CanDragPedOut) ||
                 (pPed->IsPlayer() &&
@@ -859,7 +803,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
                     {
                         CEventDraggedOutCar event(m_pTargetVehicle, pPed, true);
                         m_pTargetVehicle->pDriver->GetPedIntelligence()->AddEvent(event, true);
-                        // PC tests for a dead driver first, where Android tests for a live one
                         if (!m_pTargetVehicle->pDriver->IsAlive() || m_pTargetVehicle->pDriver->m_nHealth <= 0.0f)
                             m_pTargetVehicle->pDriver->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
                                 new CTaskComplexLeaveCarAndDie(m_pTargetVehicle,
@@ -902,12 +845,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2862).
-        // Android has these eight in one label list; written apart, in Android's order but with
-        // WAIT_UNTIL_PED_OUT_CAR ahead of SET_PED_IN_AS_DRIVER, for the FINISHED stub each one reaches. libGTASA's rows
-        // CONTRADICT this layout here: FALL_AND_GET_UP's CreateFirstSubTask is at TaskCar.cpp:2926 and the
-        // function's closing brace at 2949, where these 24 lines need it at 2958 or later; Android's list fits (5
-        // lines spare), and so would the cases written apart one line each
         case CTaskTypes::TASK_NONE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
@@ -1046,7 +983,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
     else if (!m_bQuitAfterDraggingPedOut &&
              CCarEnterExit::IsCarQuickJackPossible(*m_pTargetVehicle, m_iTargetDoor, *pPed))
     {
-        // TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT has no case in CreateSubTask: PC doesn't call it, and has no subtask
+        // TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT has no case in CreateSubTask
     }
     else if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
              m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
@@ -1057,8 +994,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
             if (m_pDraggedPed)
                 REGISTER_REFERENCE(m_pDraggedPed, (CEntity **)&m_pDraggedPed);
 
-            // CAR_WINDSCREEN: one more door number bikes have, flagged as the driver's (ComputeDoorFlag). PC tests
-            // both in one condition, where Android has two branches that drag the ped out
+            // CAR_WINDSCREEN: one more door number bikes have, flagged as the driver's (ComputeDoorFlag)
             if (!m_bQuitAfterDraggingPedOut && m_iTargetDoor == CAR_WINDSCREEN)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_GET_IN, pPed);
             else
@@ -1275,8 +1211,6 @@ void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
         new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iTargetDoor);
 }
 
-// Out of line in the original (6402f0); its body has to be seen here for
-// CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask to inline it
 CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle *pTargetVehicle)
     : CTaskComplexEnterCar(pTargetVehicle, true, false, false, false)
 {
@@ -1469,9 +1403,6 @@ CTask *CTaskComplexEnterCarAsPassengerTimed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed *pPed)
 {
-    // libGTASA's DWARF has pTask in a block, and its m_iTime test is a depth deeper than the vehicle test (Android
-    // wraps the body in `if (m_pTargetVehicle)`). cl 13 needs the NULL return first, which this else arm gives with the
-    // same block (an exact r15c splice gives libGTASA's scopes and bytes; Android's wrapping if moves the return)
     if (!m_pTargetVehicle)
         return NULL;
     else
@@ -1550,8 +1481,6 @@ CTask *CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed *pPed)
         else
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
-    // Android has these as two cases with the same body; the original has one block for both (643ec5), and two cases
-    // come out as two blocks in another order
     case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR:
     case CTaskTypes::TASK_COMPLEX_SEQUENCE:
         if (m_pTargetVehicle)
@@ -2207,9 +2136,6 @@ CTask *CTaskComplexLeaveCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_PAUSE:
         pSubTask = new CTaskSimplePause(-1);
         break;
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
-    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
-    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -2254,13 +2180,7 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
             {
                 int iNewTargetDoor = 0;
                 bool bPassengerBlocking = false;
-                CPed *pPassenger = NULL;  // unused: the DWARF's (5043) has no location, so the tests read the seats
-                // Each case tests the seat and the flag in an `if`, where Android computes the bool: the original's
-                // line table has the seat's load, the flag's and the branch on one line (TaskCar.cpp:5072:39, :73 and
-                // :20), and the condition starts too far left to be an assignment's right-hand side.
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #983).
-                // Android sets the door unconditionally; only the door in an else lets cl jump from
-                // each case straight to the force-out block, as the original does
+                CPed *pPassenger = NULL;  // unused
                 switch (m_iTargetDoor)
                 {
                 case CAR_DOOR_LF:
@@ -2397,8 +2317,6 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
         m_dieAnim = ANIM_STD_KO_FRONT;
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
         break;
-    // before the slow-dragged-out case (Android has it after): which copy a tail merge keeps follows the jumps' source
-    // order, and only here (or after GET_UP_AND_STAND_STILL, the same bytes) does its call go to the get-out case's
     case CTaskTypes::TASK_SIMPLE_CAR_FORCE_PED_OUT:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
         break;
@@ -2422,7 +2340,6 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
         else
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
-    // PC's: Android has no case for these two
     case CTaskTypes::TASK_SIMPLE_DIE:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
@@ -2559,7 +2476,6 @@ CTask *CTaskComplexLeaveBoat::CreateSubTask(const int iSubTaskType) const
 
 CTask *CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed *pPed)
 {
-    // PC stores the state directly, where Android calls SetPedState
     pPed->m_nPedState = PED_DIE;
     return CTaskComplexLeaveCar::CreateFirstSubTask(pPed);
 }
@@ -2607,8 +2523,6 @@ CTask *CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_NONE:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         // wander afterwards, unless that's already the default task
-        // Android's || in one if. The original had a call in each arm: only the second arm reloads the intelligence
-        // pointer (`mov edi, [esi + 47Ch]`) before the tail the cross-jumper merged (`merge tail n=9` in the block log)
         if (pPed->GetPedIntelligence()->GetTaskDefault() == NULL)
             pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
         else if (pPed->GetPedIntelligence()->GetTaskDefault()->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
@@ -2686,7 +2600,6 @@ CTask *CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed *pPed)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
         break;
     case CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT:
-        // PC asks for TASK_FINISHED first, where Android sets the default task and returns NULL
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
         break;
@@ -2785,9 +2698,6 @@ CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
     CTask *pReturnTask;
     if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE && m_pTargetVehicle)
     {
-        // Android tests all three in one ||; the original has two copies of the call, which cl never makes itself
-        // (the block log copies only call-free tails, here the 5-unit epilogue). libGTASA's tail call to
-        // CreateSubTask is on line 0 (two calls merged) and its one epilogue is on the return's row
         if (m_pTargetVehicle->pDriver == NULL)
             pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
         else if (m_pTargetVehicle->CanPedStepOutCar(false) || m_pTargetVehicle->CanPedJumpOutCar(pPed))
@@ -2928,10 +2838,6 @@ void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
     }
 }
 
-// libGTASA exports AbortIK, GetPedsBopInfo, IsBopping and UpdateBopping as strong symbols, and Android writes them
-// plainly, so they aren't `inline`. Their callers here inline them, and their out-of-line copies are at the original's
-// 63c640, 63c8b0, 63c8e0 and 63c900. GetPedsBopInfo and UpdateBopping are defined with the bopping functions below, as
-// libGTASA has them
 void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
 {
     if (g_ikChainMan.IsLooking(pPed))
@@ -3251,10 +3157,6 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pA
     }
 }
 
-// GetPedsBopInfo, IsBopping, StartBopping and UpdateBopping in libGTASA's order (TaskCar.cpp:6849, 6859, 6864, 6914,
-// after FinishAnimCloseDoorRollingCB at :6771; StopBopping :6908 comes after StartBopping). The original's
-// out-of-line copies come right after FinishAnimCloseDoorRollingCB (63c8b0..63c900), and StartBopping, which inlines
-// UpdateBopping defined after it, waits and comes out among the later bopping functions (642760)
 void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
 {
     CTaskSimpleCarDrive *pTaskDrive =
@@ -3266,8 +3168,6 @@ void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bo
     }
 }
 
-// libGTASA defines this here, at TaskCar.cpp:6859, as Android does; its copy comes out at the original's 63c8e0, between
-// GetPedsBopInfo's (63c8b0) and UpdateBopping's (63c900)
 bool8 CTaskSimpleCarDrive::IsBopping()
 {
     return m_bopStartTime != -1;
@@ -3311,8 +3211,6 @@ void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
     }
 }
 
-// libGTASA defines this here, at TaskCar.cpp:6908, as Android does (:3176), and exports it as a strong symbol, so it isn't
-// `inline`. Its code comes out at the original's 63c8f0, between IsBopping's (63c8e0) and UpdateBopping's (63c900)
 void CTaskSimpleCarDrive::StopBopping()
 {
     m_bopStartTime = -1;
@@ -3391,7 +3289,7 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
         float angleHead = m_currHeadBop * m_headBopDepth;
         static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
         static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
-        // frame 2: the head (the frame enum isn't in the DWARF)
+        // the head
         AnimBlendFrameData *pFrameData = pPed->m_aPedFrames[PED_HEAD];
         RpHAnimBlendInterpFrame *iFrame = pFrameData->pStdKeyFrame;
         if (m_headBopType >= 1)
@@ -3409,13 +3307,7 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
-// The three door tests each have their own `canDoArmBop = false;` (Android joins them with `||`): register allocation
-// runs before cross-jumping merges the three copies into one, so each copy's references count, and only this split
-// gives iTargetDoor ebx and tapAnimId/pArmAnim the original's registers (one body, 1+2 and 2+1 are 230 bytes off). The
-// zDiff tests give the same code joined or split
-// It's what emits the file's copies of CVehicleAnimGroup::UseTruckDriveAnims and
-// CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0).
-// Taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
+// taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
 void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float distSqr)
 {
     if (pPed->IsPlayer())
@@ -3513,7 +3405,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
                     angleWrist = (m_currBop - CAR_DRIVE_ARM_BOP_TAP_START) * CAR_DRIVE_ARM_BOP_WRIST_ANGLE;
                 static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
                 static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
-                // frames 5 and 6: the hands (the frame enum isn't in the DWARF)
+                // the hands
                 AnimBlendFrameData *pFrameData = tapAnimId == ANIM_DRIVE_RELAXED_TAP_L ? pPed->m_aPedFrames[PED_HANDL]
                                                                                        : pPed->m_aPedFrames[PED_HANDR];
                 RpHAnimBlendInterpFrame *iFrame = pFrameData->pStdKeyFrame;
@@ -3925,7 +3817,6 @@ CTask *CTaskComplexDriveToPoint::Drive(CPed *pPed)
         }
         else
         {
-            // m_iMode's values have no names in the DWARF; the original has case 2 before case 1
             switch (m_iMode)
             {
             case DRIVE_TO_POINT_MODE_NORMAL:
@@ -4245,7 +4136,6 @@ CTask *CTaskComplexShuffleSeats::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexShuffleSeats::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnSubTask = m_pSubTask;
-    // the type is read and not used (no local in the DWARF)
     m_pSubTask->GetTaskType();
     if (!m_pTargetVehicle || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) ||
         !CCarEnterExit::IsPedHealthy(*pPed))

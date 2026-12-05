@@ -1143,11 +1143,6 @@ void CWheelOfFortune::Betting()
             {
                 if (m_BetTotal > 0)
                 {
-                    CStats::IncrementStat(WOF_STAT_MONEY_SPENT, (float)m_BetTotal);
-                    CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_MONEY_SPENT, (float)m_BetTotal);
-                    const float fGambled = (float)m_BetTotal * 0.001f;
-                    CStats::IncrementStat(WOF_STAT_GAMBLING, fGambled);
-                    CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_GAMBLING, fGambled);
                     m_TimerA = 0;
                     m_HeldStake = 0;
                     m_SubState = 99;
@@ -1257,18 +1252,11 @@ void CWheelOfFortune::Payout()
         m_TimerA = 0;
         int32 Winnings = Payout - m_RoundStake;
         Player.Score += Payout;
-        if (Winnings > 0)
-        {
-            CStats::IncrementStat(WOF_STAT_MONEY_WON, (float)Winnings);
-            CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_MONEY_WON, (float)Winnings);
-        }
 
         CBrains::StartCashWin(Winnings, 3000);
         CStats::bShowUpdateStats = FALSE;
         if (Winnings > 0)
         {
-            CStats::SetNewRecordStat(WOF_STAT_BIGGEST_WIN, (float)Winnings);
-            CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_BIGGEST_WIN, (float)Winnings);
             const float fRatio = (float)Winnings / (float)m_MaxBet;
             int32 &WinStreak = s_WinStreak;
             WinStreak += 1;
@@ -1339,8 +1327,6 @@ void CWheelOfFortune::Payout()
         }
         else
         {
-            CStats::SetNewRecordStat(WOF_STAT_BIGGEST_LOSS, (float)-Winnings);
-            CStats::DisplayScriptStatUpdateMessage(true, WOF_STAT_BIGGEST_LOSS, (float)-Winnings);
             SayResult();
             s_WinStreak = 0;
         }

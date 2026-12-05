@@ -19,7 +19,7 @@ class CTimeModelInfo;
 class CVehicleModelInfo;
 class CWeaponModelInfo;
 
-// The models CModelInfo::Initialise adds itself. Android's names, not the original's (unconfirmed)
+// the models CModelInfo::Initialise adds itself
 #define MODELID_CAR_DOOR 374
 #define MODELID_CAR_BUMPER 375
 #define MODELID_CAR_PANEL 376
@@ -31,20 +31,20 @@ class CWeaponModelInfo;
 
 #define NUM_MODEL_INFOS 20000
 
-// the model info stores' sizes (ModelInfo.cpp). Real names unknown: Android has the literals
+// the model info stores' sizes (ModelInfo.cpp). Real names unknown
 #define NUM_ATOMIC_MODEL_INFOS 20000  // SA-MP custom model capacity
-#define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70  // real name unknown
-#define NUM_LOD_ATOMIC_MODEL_INFOS 1  // real name unknown
-#define NUM_TIME_MODEL_INFOS 169  // real name unknown
-#define NUM_LOD_TIME_MODEL_INFOS 1  // real name unknown
-#define NUM_WEAPON_MODEL_INFOS 51  // real name unknown
-#define NUM_CLUMP_MODEL_INFOS 92  // real name unknown
-#define NUM_VEHICLE_MODEL_INFOS 212  // real name unknown
+#define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70
+#define NUM_LOD_ATOMIC_MODEL_INFOS 1
+#define NUM_TIME_MODEL_INFOS 169
+#define NUM_LOD_TIME_MODEL_INFOS 1
+#define NUM_WEAPON_MODEL_INFOS 51
+#define NUM_CLUMP_MODEL_INFOS 92
+#define NUM_VEHICLE_MODEL_INFOS 212
 #define NUM_PED_MODEL_INFOS 20000  // SA-MP custom ped model capacity
-#define NUM_2DEFFECTS 100  // real name unknown: the 2d effects the models' own effects come from (ms_2dEffectStore)
+#define NUM_2DEFFECTS 100  // the 2d effects the models' own effects come from (ms_2dEffectStore)
 
-// Initialise's LOD distance for the car parts and body parts above. Real name unknown: Android has the literal
-#define CAR_PART_LOD_DISTANCE 80.0f  // real name unknown
+// initialise's LOD distance for the car parts and body parts above
+#define CAR_PART_LOD_DISTANCE 80.0f
 
 class CModelInfo
 {
@@ -70,10 +70,8 @@ public:
     static CVehicleModelInfo *AddVehicleModel(int32 index);
     static CPedModelInfo *AddPedModel(int32 index);
     static void PrintModelInfoStoreUsage();
-    // libGTASA's DWARF declares this (ModelInfo.h:75); no libGTASA unit defines it
     static void ConstructMloClumps();
     static void SetModelInfo(int32 index, CBaseModelInfo *pModelInfo) { ms_modelInfoPtrs[index] = pModelInfo; }
-    // libGTASA's DWARF declares this (ModelInfo.h:103 private); no libGTASA unit defines it
 private:
     static void RemoveModelInfo(int32);
 public:
@@ -95,8 +93,6 @@ public:
     static CBoundingBox &GetBoundingBox(int32 i) { return GetModelInfo(i)->GetBoundingBox(); }
 };
 
-// after the class, where libGTASA's DWARF has it (ModelInfo.h:110), so GetColModel(int) and GetBoundingBox(int) in the
-// class (82 and 83) call it before its body: cl 13 compiles them, and every caller, at the end of the unit (#3750)
 inline CBaseModelInfo *CModelInfo::GetModelInfo(int32 nModelIndex)
 {
     return ms_modelInfoPtrs[nModelIndex];

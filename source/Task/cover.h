@@ -43,33 +43,33 @@ public:
 
 // CCover::Update's scans: the cars on frame 26 of every 32, the objects on frame 28, the buildings on frame 5 of every
 // 8. Real names unknown: Android has the literals
-#define COVER_SCAN_FRAME_MASK 31  // real name unknown
-#define COVER_SCAN_VEHICLES_FRAME 26  // real name unknown
-#define COVER_SCAN_OBJECTS_FRAME 28  // real name unknown
-#define COVER_SCAN_BUILDINGS_MASK 7  // real name unknown
-#define COVER_SCAN_BUILDINGS_FRAME 5  // real name unknown
+#define COVER_SCAN_FRAME_MASK 31
+#define COVER_SCAN_VEHICLES_FRAME 26
+#define COVER_SCAN_OBJECTS_FRAME 28
+#define COVER_SCAN_BUILDINGS_MASK 7
+#define COVER_SCAN_BUILDINGS_FRAME 5
 // what gives cover and what stops giving it. Real names unknown: Android has the literals
-#define COVER_VEHICLE_STILL_SPEED 0.005f  // real name unknown: a car slower than this gives cover
-#define COVER_VEHICLE_MOVING_SPEED 0.01f  // real name unknown: a car faster than this stops giving it
-#define COVER_OBJECT_MIN_UP_Z 0.95f  // real name unknown: an object this upright gives cover
-#define COVER_OBJECT_TIPPED_UP_Z 0.9f  // real name unknown: one tipped further stops giving it
-#define COVER_ADD_RANGE 25.0f  // real name unknown: cars and objects this near the player (2d)
-#define COVER_BUILDING_RANGE 30.0f  // real name unknown: buildings this near the player, past their bounding radius
+#define COVER_VEHICLE_STILL_SPEED 0.005f  // a car slower than this gives cover
+#define COVER_VEHICLE_MOVING_SPEED 0.01f  // a car faster than this stops giving it
+#define COVER_OBJECT_MIN_UP_Z 0.95f  // an object this upright gives cover
+#define COVER_OBJECT_TIPPED_UP_Z 0.9f  // one tipped further stops giving it
+#define COVER_ADD_RANGE 25.0f  // cars and objects this near the player (2d)
+#define COVER_BUILDING_RANGE 30.0f  // buildings this near the player, past their bounding radius
 // AddCoverPoint: a car's or object's point has no direction (Usage is COVUSE_LOWCOVER), and a point is the same as one
 // nearer than COVER_SAME_POINT_DIST, or one nearer than COVER_NEAR_POINT_DIST that covers within COVER_SAME_DIR_RANGE
 // of its direction. Directions are 256ths of a turn. Real names unknown: Android has the literals
-#define COVER_DIR_NONE 255  // real name unknown
-#define COVER_DIRS_PER_TURN 256.0f  // real name unknown
-#define COVER_SAME_POINT_DIST 0.8f  // real name unknown
-#define COVER_NEAR_POINT_DIST 2.0f  // real name unknown
-#define COVER_SAME_DIR_RANGE 32  // real name unknown: 45 degrees
+#define COVER_DIR_NONE 255
+#define COVER_DIRS_PER_TURN 256.0f
+#define COVER_SAME_POINT_DIST 0.8f
+#define COVER_NEAR_POINT_DIST 2.0f
+#define COVER_SAME_DIR_RANGE 32  // 45 degrees
 // FindAndReserveCoverPoint's search and FindCoordinatesCoverPoint's spot beside an object. Real names unknown: Android
 // has the literals
-#define COVER_MAX_HEIGHT_DIFF 4.0f  // real name unknown
-#define COVER_SEARCH_RANGE 15.0f  // real name unknown: from the ped (2d)
-#define COVER_ATTACK_SLACK 4.0f  // real name unknown: how much further from the target an attacker's point may be
-#define COVER_OBJECT_MARGIN 0.4f  // real name unknown: past the object's bounding box
-#define COVER_NO_CUTOFF_DIST 1000000.0f  // real name unknown: a car's points at any distance
+#define COVER_MAX_HEIGHT_DIFF 4.0f
+#define COVER_SEARCH_RANGE 15.0f  // from the ped (2d)
+#define COVER_ATTACK_SLACK 4.0f  // how much further from the target an attacker's point may be
+#define COVER_OBJECT_MARGIN 0.4f  // past the object's bounding box
+#define COVER_NO_CUTOFF_DIST 1000000.0f  // a car's points at any distance
 
 class CCover
 {

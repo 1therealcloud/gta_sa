@@ -52,10 +52,7 @@
 #include "PedParachute.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
-// nothing in the original refers to c0bc14, between playerIdlesAnimBlock and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:
-// a placeholder for what's there. These three are in the reverse of the original's order, as the precompiled
-// header lays out the last defined first
-// real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_c0bc14)
+// nothing refers to it
 bool bUnusedC0BC14;
 // only written, in the constructor
 int playerIdlesAnimBlock;
@@ -166,8 +163,6 @@ void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
     CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum);
 
-    // A switch where Android has `if (nPlayerNum == 1)`: the original tests a copy with `mov ecx, edi; dec ecx; jne`,
-    // which is cl's switch dispatch; no if gives it (`== 1` is a cmp, `nPlayerNum - 1 == 0` is 3 bytes off)
     switch (nPlayerNum)
     {
     case 1:
@@ -450,8 +445,6 @@ void CPlayerPed::ProcessControl()
         CWeaponEffects::MarkTarget(GetPedType(), vecDrawTargetPos, Red, Green, Blue, 255, dist, 0);
     }
 
-    // both recovery calls take the rate from a local (was FAKEMATCH #1208, an always-true `!= PEDMOVE_SPRINT` test):
-    // a non-constant argument keeps the default's call out of line and merged with the NONE case's, as the original has
     float fRecoverRate = 1.0f;
     switch (GetMoveState())
     {
@@ -532,10 +525,6 @@ void CPlayerPed::ProcessControl()
         }
 
         CVector2D vec2DMoveSpeed = CVector2D::ConvertTo2D(m_vecMoveSpeed);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4006).
-        // stands in for Android's `vec2DMoveSpeed.Magnitude()`, written out with the y term first:
-        // with the minigun's GetAnimLoopStart/End calls above (the original's, by its copies at 608f00/61c0f0), the call
-        // pops y first here (10 bytes at +a3f), and this order gives the original's
         if (CMaths::Sqrt(vec2DMoveSpeed.y * vec2DMoveSpeed.y + vec2DMoveSpeed.x * vec2DMoveSpeed.x) < 0.1f)
         {
             if (GetPlayerData()->m_nStandStillTimer == 0)
@@ -636,7 +625,6 @@ bool CPlayerPed::IsHidden() const
 void CPlayerPed::ReApplyMoveAnims()
 {
     AnimationId moveAnims[] = {ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, ANIM_STD_IDLE, ANIM_STD_STARTWALK};
-    // at function scope, as libGTASA's DWARF has them
     CAnimBlendAssociation *pAnim;
     CAnimBlendStaticAssociation *pNeededAnim;
 
@@ -660,15 +648,12 @@ void CPlayerPed::ReApplyMoveAnims()
 }
 
 
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
-// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
-float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
+float PlayerPedReturnMinusOne()  // nothing calls it
 {
     return -1.0f;
 }
 
-void __stdcall EmptyPlayerPedFunction(int unused) // real name unknown: an empty function nothing calls (was sub_609700)
+void __stdcall EmptyPlayerPedFunction(int unused)  // empty, nothing calls it
 {
 }
 
@@ -697,7 +682,6 @@ void CPlayerPed::SetRealMoveAnim()
         m_nPedFlags.bResetWalkAnims = false;
     }
 
-    // the original stores m_eMoveState itself throughout, where Android calls SetMoveState (0x5dec00)
     if ((pRunStop1 && pRunStop1->IsFlagSet(ABA_FLAG_ISPLAYING)) ||
         (pRunStop2 && pRunStop2->IsFlagSet(ABA_FLAG_ISPLAYING)))
     {
@@ -1002,10 +986,7 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
     if (bInCar)
         return false;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. 
-    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` both times, and libGTASA's rows agree (no WeaponInfo.h row), but
-    // PC's shr/test needs a bool, and that form tests the dword
+    // tests the flag twice, the second time negated; dead as written
     if (GetPedIntelligence()->GetTaskJetPack() && m_nCurrentWeapon == slot &&
         CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) &&
         !CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
@@ -1135,7 +1116,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 {
-    unsigned int CurrentPlayerWeapon = 0;  // unused: libGTASA's DWARF (2017, const 0)
+    unsigned int CurrentPlayerWeapon = 0;  // unused
     switch (GetWeapon()->GetWeaponType())
     {
     case WEAPONTYPE_ROCKETLAUNCHER:
@@ -1184,7 +1165,6 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         ClearWeaponTarget();
 
-    // IsWeaponFlagSet as Android's TaskPlayer.cpp writes it: Android's `!(m_nFlags & ...)` here swaps two registers above
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM))
         GetPlayerData()->m_bFreeAiming = false;
 
@@ -1198,21 +1178,6 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     TheCamera.ClearPlayerWeaponMode();
 }
 
-// libGTASA's rows give the original's text for the motion group (r4d, 2026-11-25; an r15c compile of this text spliced
-// into Android's file at the original's line numbers reproduces every row and column of 2240-2253):
-// - the group is chosen into requiredMotionGroup itself, not into nGroupChoice. Line 2240's `&&`s sit at columns 42 and
-//   75 after the condition's start at 5, so its first two compares are 36 and 29 characters long:
-//   `requiredMotionGroup==ANIM_PLAYER_PED` and `GetPedType()==PEDTYPE_PLAYER2`. The sum's `+` (2247:58) and `-` (72) fit
-//   `requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED)` at depth 2. The DWARF
-//   agrees: requiredMotionGroup's location list is this text's exactly (Android's adds a fourth, constant 0x45, range),
-//   and nGroupChoice is const 0, as this text gives (Android's gives 54).
-// - the PLAYER2 test sits at depth 1 (`if(` at 2240:5, like 2250:5), not inside an `if (bMotionHasFatAnims)` block, so
-//   the flag guards the default arm as an `else if`; motionGroup is declared in that arm (its DWARF block is the call
-//   and the sum, +0xea..+0xf2).
-// - nGroupChoice is declared at 2107 and libGTASA's line 2114 (the mouse-aim arm) holds one statement; Android writes
-//   `nGroupChoice = requiredMotionGroup;` there. Nothing reads it.
-// cl 13 gives PC's bytes with this text (the earlier FAKEMATCH form, motionGroup at the top and a repeated flag test,
-// is gone; the call's result now goes into the lea as PC's does).
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice = ANIM_STD_PED;
@@ -1419,8 +1384,6 @@ bool CPlayerPed::PedCanBeTargettedVehicleWise(CPed *pPed)
     return false;
 }
 
-// bResult and the two tests on rows of their own are libGTASA's (DWARF local; rows 2440:17, 2442:6, 2445:6/17). Its
-// inlined CVector(0, 0, 0)s and pHitEntity's NULL (row 2438:11) are left out: PC's code has none of those stores
 bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 {
     CVector VecPos1;
@@ -1453,13 +1416,10 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     return false;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
-// whose it is, or that it belongs in this file beyond its address.
+// empty, nothing calls it
 void nullsub_409()
 {
-    // FAKEMATCH (#4323): an invented dead call. Its IL holds the function in cl's second pass, after
-    // LOSBlockedBetweenPeds, as the original emits it (60b640); C2 deletes it, so the bytes are the same `ret`
+    // dead code
     if (0)
         LOSBlockedBetweenPeds(NULL, NULL);
 }
@@ -1664,9 +1624,7 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_224 is written as a free function with its placeholder name: nothing in the exe refers to
-// it, so its class, name and parameters are unknown, and only its address puts it here.
+// empty, nothing calls it
 void nullsub_224()
 {
 }
@@ -1691,9 +1649,6 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
-    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
              ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
@@ -1816,7 +1771,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear()
 
 CPlayerInfo *CPlayerPed::GetPlayerInfoForThisPlayerPed()
 {
-    Int32 Loop;  // at function scope in libGTASA's DWARF
+    Int32 Loop;
     for (Loop = 0; Loop < WORLD_MAX_PLAYERS; Loop++)
     {
         if (CWorld::Players[Loop].pPed == this)
@@ -1924,8 +1879,6 @@ CPed *CPlayerPed::FindPedToAttack()
 
 void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
 {
-    // ME (#3296): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
-    // (Android's text), which PC's group controls, driven by the press time alone, don't have (spl, rvn, 2026-11-21)
     if (GetPlayerData()->m_PlayerGroup < 0)
         return;
     if (FindPlayerVehicle() == NULL)

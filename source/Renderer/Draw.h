@@ -36,7 +36,4 @@ public:
     static float GetFOV() { return ms_fFOV; }
     static float CalculateAspectRatio();
     static float GetAspectRatio() { return ms_fAspectRatio; }
-    // libGTASA's DWARF declares it here (Draw.h:57) and nothing has code for it; PC's copy is Main.obj's 53d480,
-    // `ret`, ahead of Main.cpp's own copies as a precompiled record this early is (pch7)
-    static void InitialiseFog() {}
 };

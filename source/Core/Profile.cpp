@@ -26,8 +26,6 @@ void CProfile::ShowResults()
 
 void CProfile::Initialise()
 {
-    CDebug::DebugLog("Initialising CProfile...\n");
-
     ms_pProfileString[PROFILE_TOTAL_FRAME_TIME] = "Frame rate";
     ms_pProfileString[PROFILE_PHYSICS_TIME] = "Physics";
     ms_pProfileString[PROFILE_COLLISION_TIME] = "Collision";
@@ -48,8 +46,6 @@ void CProfile::Initialise()
         ms_afMaxEndTime[i] = 0.0f;
         ms_afMaxCumulativeTime[i] = 0.0f;
     }
-
-    CDebug::DebugLog("CProfile ready\n");
 }
 
 void CProfile::SuspendProfile(eProfile ProfileType)

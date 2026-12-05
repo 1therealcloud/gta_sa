@@ -20,54 +20,52 @@ class CVehicle;
 // the gang leader's idle life: a small gang, or a roll over 95 of 100, wanders for 15 to 30 seconds
 // (CTaskComplexWanderGang for at least 5 seconds, within 0.05 of its nodes), else stands for 5; with no ped node within
 // 2 units it would wander for 20 to 60 seconds, and a wander ending within 2 (squared) of its node stands for half a
-// second.
-// Real names unknown: Android has the literals
-#define GANG_LEADER_MIN_MEMBERS_TO_STAND 3  // real name unknown: a smaller gang keeps wandering
-#define GANG_LEADER_WANDER_ROLL 95  // real name unknown: a roll above this (of 100) wanders anyway
-#define GANG_LEADER_WANDER_TIME_MIN 15000  // real name unknown
-#define GANG_LEADER_WANDER_TIME_MAX 30000  // real name unknown
-#define GANG_WANDER_MIN_TIME 5000  // real name unknown: CTaskComplexWanderGang's m_minWanderTime
-#define GANG_WANDER_TARGET_RADIUS 0.05f  // real name unknown
-#define GANG_LEADER_STAND_TIME 5000  // real name unknown
-#define GANG_LEADER_NODE_SEARCH_DIST 2.0f  // real name unknown
-#define GANG_LEADER_LOST_WANDER_TIME_MIN 20000  // real name unknown: with no ped node near
-#define GANG_LEADER_LOST_WANDER_TIME_MAX 60000  // real name unknown
-#define GANG_LEADER_AT_NODE_DIST_SQR 2.0f  // real name unknown
-#define GANG_SHORT_STAND_TIME 500  // real name unknown: the leader's, the followers' and the leaners' short stand
+// second. Real names unknown
+#define GANG_LEADER_MIN_MEMBERS_TO_STAND 3  // a smaller gang keeps wandering
+#define GANG_LEADER_WANDER_ROLL 95  // a roll above this (of 100) wanders anyway
+#define GANG_LEADER_WANDER_TIME_MIN 15000
+#define GANG_LEADER_WANDER_TIME_MAX 30000
+#define GANG_WANDER_MIN_TIME 5000  // CTaskComplexWanderGang's m_minWanderTime
+#define GANG_WANDER_TARGET_RADIUS 0.05f
+#define GANG_LEADER_STAND_TIME 5000
+#define GANG_LEADER_NODE_SEARCH_DIST 2.0f
+#define GANG_LEADER_LOST_WANDER_TIME_MIN 20000  // with no ped node near
+#define GANG_LEADER_LOST_WANDER_TIME_MAX 60000
+#define GANG_LEADER_AT_NODE_DIST_SQR 2.0f
+#define GANG_SHORT_STAND_TIME 500  // the leader's, the followers' and the leaners' short stand
 // the gang peds' ambient life, the leader's and the followers': an exhale 0.1 in front of the head 2.7 seconds after a
 // smoke anim starts, a 3 to 5 second look at a member on a roll over 95 of 100, speech at 0.2 while holding a drink or
 // a smoke, a pass on a roll of 200 of 500 to a member within 2 units, a held anim on 50 of 100, and a partial anim on
-// 51 to 55 of 500 or a hand signal on 100. Real names unknown: Android has the literals
-#define GANG_EXHALE_OFFSET_Y 0.1f  // real name unknown
-#define GANG_SMOKE_EXHALE_ANIM_TIME 0.5f  // real name unknown: a smoke anim earlier than this starts the exhale
-#define GANG_EXHALE_DELAY 2700  // real name unknown
-#define GANG_LOOK_AT_ROLL 95  // real name unknown: a roll above this (of 100) looks at a member
-#define GANG_LOOK_AT_TIME_MIN 3000  // real name unknown
-#define GANG_LOOK_AT_TIME_MAX 5000  // real name unknown
-#define GANG_HOLD_SAY_PROBABILITY 0.2f  // real name unknown
-#define GANG_PASS_OBJECT_ROLLS 500  // real name unknown
-#define GANG_PASS_OBJECT_ROLL 200  // real name unknown
-#define GANG_PASS_OBJECT_RANGE_SQR 4.0f  // real name unknown
-#define GANG_HOLD_ANIM_ROLL 50  // real name unknown: of 100
-#define GANG_AMBIENT_ANIM_ROLLS 500  // real name unknown
-#define GANG_AMBIENT_ANIM_ROLL_MIN 50  // real name unknown: a roll above this and below the max plays an anim
-#define GANG_AMBIENT_ANIM_ROLL_MAX 56  // real name unknown
-#define GANG_HAND_SIGNAL_ROLL 100  // real name unknown
+// 51 to 55 of 500 or a hand signal on 100. Real names unknown
+#define GANG_EXHALE_OFFSET_Y 0.1f
+#define GANG_SMOKE_EXHALE_ANIM_TIME 0.5f  // a smoke anim earlier than this starts the exhale
+#define GANG_EXHALE_DELAY 2700
+#define GANG_LOOK_AT_ROLL 95  // a roll above this (of 100) looks at a member
+#define GANG_LOOK_AT_TIME_MIN 3000
+#define GANG_LOOK_AT_TIME_MAX 5000
+#define GANG_HOLD_SAY_PROBABILITY 0.2f
+#define GANG_PASS_OBJECT_ROLLS 500
+#define GANG_PASS_OBJECT_ROLL 200
+#define GANG_PASS_OBJECT_RANGE_SQR 4.0f
+#define GANG_HOLD_ANIM_ROLL 50
+#define GANG_AMBIENT_ANIM_ROLLS 500
+#define GANG_AMBIENT_ANIM_ROLL_MIN 50  // a roll above this and below the max plays an anim
+#define GANG_AMBIENT_ANIM_ROLL_MAX 56
+#define GANG_HAND_SIGNAL_ROLL 100
 // ScanForStuff's scan: on a roll under 5 of 100, a car to lean on within 300 (squared) and 5 up or down, for 10 to 25
-// seconds and no scan for a minute. Real names unknown: Android has the literals
-#define GANG_SCAN_LEAN_ROLL 5  // real name unknown
-#define GANG_LEAN_VEHICLE_RANGE_SQR 300.0f  // real name unknown
-#define GANG_LEAN_VEHICLE_MAX_HEIGHT_DIFF 5.0f  // real name unknown
-#define GANG_LEAN_TIME_MIN 10000  // real name unknown
-#define GANG_LEAN_TIME_MAX 25000  // real name unknown
-#define GANG_LEAN_SCAN_DELAY 60000  // real name unknown
+// seconds and no scan for a minute. Real names unknown
+#define GANG_SCAN_LEAN_ROLL 5
+#define GANG_LEAN_VEHICLE_RANGE_SQR 300.0f
+#define GANG_LEAN_VEHICLE_MAX_HEIGHT_DIFF 5.0f
+#define GANG_LEAN_TIME_MIN 10000
+#define GANG_LEAN_TIME_MAX 25000
+#define GANG_LEAN_SCAN_DELAY 60000
 // the talk anims a gang ped picks from (ANIM_GANG_TALK_A on), the first four only with a drink, and the speed the
-// player's car may have for the gang anims to stream. Real names unknown: Android has the literals
-#define GANG_NUM_TALK_ANIMS 8  // real name unknown
-#define GANG_NUM_DRINK_TALK_ANIMS 4  // real name unknown
-#define GANG_ANIMS_MAX_CAR_SPEED 0.2f  // real name unknown
+// player's car may have for the gang anims to stream. Real names unknown
+#define GANG_NUM_TALK_ANIMS 8
+#define GANG_NUM_DRINK_TALK_ANIMS 4
+#define GANG_ANIMS_MAX_CAR_SPEED 0.2f
 
-// 0x38 bytes
 class CTaskComplexGangLeader : public CTaskComplex
 {
     CPedGroup *m_pPedGroup;  // 0xc
@@ -96,29 +94,27 @@ public:
 
 // a gang follower: leaving the gang it wanders for at least 30 seconds; arriving at the player it speaks at 0.3;
 // standing it turns to a member on a roll of 20 of 30, else pauses 50 ms; it seeks the leader for up to 50 seconds,
-// re-checking every second, going to points 2 units ahead. Behind a moving leader and within 1 of its point's radius
-// it aims 2 units further and slows its walk by 0.0125 a frame down to 0.85, else it eases its walk speed to the wanted
-// one by 0.0125 when they're more than 0.013 apart (Android's TaskPartner.cpp names the same three fSpeedInc,
-// fMinSpeed and fSpeedEqual). A random gang of more than 3 loses it on a roll of 500 of 2000, and a pass is said 1.5
-// seconds on.
-// Real names unknown: Android has the literals
-#define GANG_FOLLOWER_LEAVE_WANDER_TIME 30000  // real name unknown
-#define GANG_FOLLOWER_ARRIVE_SAY_PROBABILITY 0.3f  // real name unknown
-#define GANG_FOLLOWER_TURN_ROLLS 30  // real name unknown
-#define GANG_FOLLOWER_TURN_ROLL 20  // real name unknown
-#define GANG_FOLLOWER_PAUSE_TIME 50  // real name unknown
-#define GANG_FOLLOWER_SEEK_TIME 50000  // real name unknown
-#define GANG_FOLLOWER_SEEK_PERIOD 1000  // real name unknown
-#define GANG_FOLLOWER_GOTO_POINT_DIST 2.0f  // real name unknown
-#define GANG_FOLLOWER_CATCH_UP_MARGIN 1.0f  // real name unknown: past the go-to point's target radius
-#define GANG_FOLLOWER_TARGET_EXTEND_DIST 2.0f  // real name unknown
-#define GANG_FOLLOWER_MIN_ANIM_SPEED 0.85f  // real name unknown
-#define GANG_FOLLOWER_ANIM_SPEED_INC 0.0125f  // real name unknown
-#define GANG_FOLLOWER_ANIM_SPEED_EQUAL 0.013f  // real name unknown
-#define GANG_FOLLOWER_MIN_MEMBERS_TO_LEAVE 3  // real name unknown
-#define GANG_FOLLOWER_LEAVE_ROLLS 2000  // real name unknown
-#define GANG_FOLLOWER_LEAVE_ROLL 500  // real name unknown
-#define GANG_PASS_OBJECT_SAY_DELAY 1500  // real name unknown
+// re-checking every second, going to points 2 units ahead. Behind a moving leader and within 1 of its point's radius it
+// aims 2 units further and slows its walk by 0.0125 a frame down to 0.85, else it eases its walk speed to the wanted
+// one by 0.0125 when they're more than 0.013 apart. A random gang of more than 3 loses it on a roll of 500 of 2000, and
+// a pass is said 1.5 seconds on. Real names unknown
+#define GANG_FOLLOWER_LEAVE_WANDER_TIME 30000
+#define GANG_FOLLOWER_ARRIVE_SAY_PROBABILITY 0.3f
+#define GANG_FOLLOWER_TURN_ROLLS 30
+#define GANG_FOLLOWER_TURN_ROLL 20
+#define GANG_FOLLOWER_PAUSE_TIME 50
+#define GANG_FOLLOWER_SEEK_TIME 50000
+#define GANG_FOLLOWER_SEEK_PERIOD 1000
+#define GANG_FOLLOWER_GOTO_POINT_DIST 2.0f
+#define GANG_FOLLOWER_CATCH_UP_MARGIN 1.0f  // past the go-to point's target radius
+#define GANG_FOLLOWER_TARGET_EXTEND_DIST 2.0f
+#define GANG_FOLLOWER_MIN_ANIM_SPEED 0.85f
+#define GANG_FOLLOWER_ANIM_SPEED_INC 0.0125f
+#define GANG_FOLLOWER_ANIM_SPEED_EQUAL 0.013f
+#define GANG_FOLLOWER_MIN_MEMBERS_TO_LEAVE 3
+#define GANG_FOLLOWER_LEAVE_ROLLS 2000
+#define GANG_FOLLOWER_LEAVE_ROLL 500
+#define GANG_PASS_OBJECT_SAY_DELAY 1500
 
 class CTaskComplexGangFollower : public CTaskComplex
 {
@@ -183,13 +179,12 @@ private:
 };
 
 // CTaskComplexTrackEntity's subtasks: a fine go-to within 0.25 of the target, a run along the node route within 0.5
-// slowing 0.2 out, and a 50 ms stand between them. Real names unknown: Android has the literals
-#define TRACK_ENTITY_FINE_TARGET_RADIUS 0.25f  // real name unknown
-#define TRACK_ENTITY_ROUTE_TARGET_RADIUS 0.5f  // real name unknown
-#define TRACK_ENTITY_ROUTE_SLOW_DOWN_DIST 0.2f  // real name unknown
-#define TRACK_ENTITY_STAND_TIME 50  // real name unknown
+// slowing 0.2 out, and a 50 ms stand between them. Real names unknown
+#define TRACK_ENTITY_FINE_TARGET_RADIUS 0.25f
+#define TRACK_ENTITY_ROUTE_TARGET_RADIUS 0.5f
+#define TRACK_ENTITY_ROUTE_SLOW_DOWN_DIST 0.2f
+#define TRACK_ENTITY_STAND_TIME 50
 
-// 0x58 bytes
 class CTaskComplexTrackEntity : public CTaskComplex
 {
     CEntity *m_pEntity;  // 0xc
@@ -221,58 +216,54 @@ private:
     void CalcMoveRatio(CPed *pPed);
 };
 
-// the hassle slots round the vehicle (CTaskGangHassleVehicle's m_posId, CVehicle's hassle pos ids).
-// Real names unknown: Android has the literals
-#define HASSLE_POS_LEFT_FRONT 0  // real name unknown
-#define HASSLE_POS_RIGHT_FRONT 1  // real name unknown
-#define HASSLE_POS_LEFT_REAR 2  // real name unknown
-#define HASSLE_POS_RIGHT_REAR 3  // real name unknown
-#define HASSLE_POS_BEHIND 4  // real name unknown
-#define HASSLE_POS_IN_FRONT 5  // real name unknown
+// the hassle slots round the vehicle (CTaskGangHassleVehicle's m_posId, CVehicle's hassle pos ids). Real names unknown
+#define HASSLE_POS_LEFT_FRONT 0
+#define HASSLE_POS_RIGHT_FRONT 1
+#define HASSLE_POS_LEFT_REAR 2
+#define HASSLE_POS_RIGHT_REAR 3
+#define HASSLE_POS_BEHIND 4
+#define HASSLE_POS_IN_FRONT 5
 // CTaskGangHassleVehicle: cars no wider than 4 and no longer than 8, hassled for 150 to 250 seconds, tracked by node
 // route from 10 units and given up past 40, fled to 30 units once it burns (under Vehicle.h's VEHICLE_HEALTH_ON_FIRE);
-// the driver who gets out is hassled for 12 to 20 seconds. Real names unknown: Android has the literals
-#define GANG_HASSLE_VEHICLE_MAX_WIDTH 4.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_MAX_LENGTH 8.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_TIME_MIN 150000  // real name unknown
-#define GANG_HASSLE_VEHICLE_TIME_MAX 250000  // real name unknown
-#define GANG_HASSLE_VEHICLE_NODE_ROUTE_DIST 10.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_GIVE_UP_DIST 40.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_FLEE_DIST 30.0f  // real name unknown
-#define GANG_HASSLE_DRIVER_TIME_MIN 12000  // real name unknown
-#define GANG_HASSLE_DRIVER_TIME_MAX 20000  // real name unknown
-// its ControlSubTask: with no track task the ped counts as 10 away; within 2 it looks at the driver for 1 to 3
-// seconds on a roll over 60 of 100, and while tracking shakes a fist on another such roll. It aligns to within 0.05 of
-// the slot's heading, starts tracking again past the radius and 0.05 more, and realigns past 0.1. Hassling, it says
-// one of 3 taunts and on a roll of 200 shakes the car (over 166), barges it (133), kicks it (100), plays an ambient
-// anim (70) or a hand signal (60), or goes back to tracking (40); the anim's hit lands at its 0.5, 0.7 or 0.5 second
-// mark, pushing up by 0.02 of the car's mass and striking it with a 0.5 sphere of a fight that idles 20 seconds.
-// Real names unknown: Android has the literals
-#define GANG_HASSLE_VEHICLE_FAR_DIST_SQR 100.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_LOOK_RANGE_SQR 4.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_LOOK_ROLL 60  // real name unknown
-#define GANG_HASSLE_VEHICLE_LOOK_TIME_MIN 1000  // real name unknown
-#define GANG_HASSLE_VEHICLE_LOOK_TIME_MAX 3000  // real name unknown
-#define GANG_HASSLE_VEHICLE_SHAKE_FIST_ROLL 60  // real name unknown
-#define GANG_HASSLE_VEHICLE_HEADING_TOLERANCE 0.05f  // real name unknown
-#define GANG_HASSLE_VEHICLE_RADIUS_MARGIN 0.05f  // real name unknown
-#define GANG_HASSLE_VEHICLE_HEADING_LOST 0.1f  // real name unknown
-#define GANG_HASSLE_VEHICLE_NUM_TAUNTS 3  // real name unknown
-#define GANG_HASSLE_VEHICLE_ANIM_ROLLS 200  // real name unknown
-#define GANG_HASSLE_VEHICLE_SHAKE_CAR_ROLL 166  // real name unknown
-#define GANG_HASSLE_VEHICLE_BARGE_CAR_ROLL 133  // real name unknown
-#define GANG_HASSLE_VEHICLE_KICK_CAR_ROLL 100  // real name unknown
-#define GANG_HASSLE_VEHICLE_AMBIENT_ROLL 70  // real name unknown
-#define GANG_HASSLE_VEHICLE_SIGNAL_ROLL 60  // real name unknown
-#define GANG_HASSLE_VEHICLE_RETRACK_ROLL 40  // real name unknown
-#define GANG_SHAKE_CAR_HIT_TIME 0.5f  // real name unknown
-#define GANG_BARGE_CAR_HIT_TIME 0.7f  // real name unknown
-#define GANG_KICK_CAR_HIT_TIME 0.5f  // real name unknown
-#define GANG_HASSLE_VEHICLE_HIT_FORCE 0.02f  // real name unknown: of the car's mass
-#define GANG_HASSLE_VEHICLE_STRIKE_RADIUS 0.5f  // real name unknown
-#define GANG_HASSLE_VEHICLE_FIGHT_IDLE_TIME 20000  // real name unknown
+// the driver who gets out is hassled for 12 to 20 seconds. Real names unknown
+#define GANG_HASSLE_VEHICLE_MAX_WIDTH 4.0f
+#define GANG_HASSLE_VEHICLE_MAX_LENGTH 8.0f
+#define GANG_HASSLE_VEHICLE_TIME_MIN 150000
+#define GANG_HASSLE_VEHICLE_TIME_MAX 250000
+#define GANG_HASSLE_VEHICLE_NODE_ROUTE_DIST 10.0f
+#define GANG_HASSLE_VEHICLE_GIVE_UP_DIST 40.0f
+#define GANG_HASSLE_VEHICLE_FLEE_DIST 30.0f
+#define GANG_HASSLE_DRIVER_TIME_MIN 12000
+#define GANG_HASSLE_DRIVER_TIME_MAX 20000
+// its ControlSubTask: with no track task the ped counts as 10 away; within 2 it looks at the driver for 1 to 3 seconds
+// on a roll over 60 of 100, and while tracking shakes a fist on another such roll. It aligns to within 0.05 of the
+// slot's heading, starts tracking again past the radius and 0.05 more, and realigns past 0.1. the anim's hit lands at
+// its 0.5, 0.7 or 0.5 second mark, pushing up by 0.02 of the car's mass and striking it with a 0.5 sphere of a fight
+// that idles 20 seconds. Real names unknown
+#define GANG_HASSLE_VEHICLE_FAR_DIST_SQR 100.0f
+#define GANG_HASSLE_VEHICLE_LOOK_RANGE_SQR 4.0f
+#define GANG_HASSLE_VEHICLE_LOOK_ROLL 60
+#define GANG_HASSLE_VEHICLE_LOOK_TIME_MIN 1000
+#define GANG_HASSLE_VEHICLE_LOOK_TIME_MAX 3000
+#define GANG_HASSLE_VEHICLE_SHAKE_FIST_ROLL 60
+#define GANG_HASSLE_VEHICLE_HEADING_TOLERANCE 0.05f
+#define GANG_HASSLE_VEHICLE_RADIUS_MARGIN 0.05f
+#define GANG_HASSLE_VEHICLE_HEADING_LOST 0.1f
+#define GANG_HASSLE_VEHICLE_NUM_TAUNTS 3
+#define GANG_HASSLE_VEHICLE_ANIM_ROLLS 200
+#define GANG_HASSLE_VEHICLE_SHAKE_CAR_ROLL 166
+#define GANG_HASSLE_VEHICLE_BARGE_CAR_ROLL 133
+#define GANG_HASSLE_VEHICLE_KICK_CAR_ROLL 100
+#define GANG_HASSLE_VEHICLE_AMBIENT_ROLL 70
+#define GANG_HASSLE_VEHICLE_SIGNAL_ROLL 60
+#define GANG_HASSLE_VEHICLE_RETRACK_ROLL 40
+#define GANG_SHAKE_CAR_HIT_TIME 0.5f
+#define GANG_BARGE_CAR_HIT_TIME 0.7f
+#define GANG_KICK_CAR_HIT_TIME 0.5f
+#define GANG_HASSLE_VEHICLE_HIT_FORCE 0.02f  // of the car's mass
+#define GANG_HASSLE_VEHICLE_STRIKE_RADIUS 0.5f
+#define GANG_HASSLE_VEHICLE_FIGHT_IDLE_TIME 20000
 
-// 0x44 bytes
 class CTaskGangHassleVehicle : public CTaskComplex
 {
 public:
@@ -307,16 +298,15 @@ public:
 };
 
 // CTaskGangHasslePed's hassle types (m_hassleType): eye the ped up, abuse it, or abuse it then attack it when the
-// hassle time runs out; it seeks the ped for 999999 ms, re-checking every second, to 3 to 5 times the seek's radius,
-// and plays the gang's ambient anims on its own range of 200 rolls. Real names unknown: Android has the literals
-#define GANG_HASSLE_EYE_UP 0  // real name unknown
-#define GANG_HASSLE_ABUSE 1  // real name unknown
-#define GANG_HASSLE_ATTACK 2  // real name unknown
-#define GANG_HASSLE_PED_SEEK_TIME 999999  // real name unknown
-#define GANG_HASSLE_PED_SEEK_PERIOD 1000  // real name unknown
-#define GANG_HASSLE_PED_RADIUS_MULT_MIN 3.0f  // real name unknown
-#define GANG_HASSLE_PED_RADIUS_MULT_MAX 5.0f  // real name unknown
-#define GANG_HASSLE_PED_ANIM_ROLLS 200  // real name unknown
+// hassle time runs out; Real names unknown
+#define GANG_HASSLE_EYE_UP 0
+#define GANG_HASSLE_ABUSE 1
+#define GANG_HASSLE_ATTACK 2
+#define GANG_HASSLE_PED_SEEK_TIME 999999
+#define GANG_HASSLE_PED_SEEK_PERIOD 1000
+#define GANG_HASSLE_PED_RADIUS_MULT_MIN 3.0f
+#define GANG_HASSLE_PED_RADIUS_MULT_MAX 5.0f
+#define GANG_HASSLE_PED_ANIM_ROLLS 200
 
 class CTaskGangHasslePed : public CTaskComplex
 {
@@ -340,13 +330,12 @@ public:
 };
 
 // CTaskComplexStareAtPed: stands 0.5 to 1.5 seconds between turns, looks at the ped for 9999999 ms, and while the ped
-// is within 8 units of the leader plays an ambient anim on a roll of 50 of 100.
-// Real names unknown: Android has the literals
-#define STARE_AT_PED_STAND_TIME_MIN 500  // real name unknown
-#define STARE_AT_PED_STAND_TIME_MAX 1500  // real name unknown
-#define STARE_AT_PED_LOOK_TIME 9999999  // real name unknown
-#define STARE_AT_PED_LEADER_RANGE_SQR 64.0f  // real name unknown
-#define STARE_AT_PED_ANIM_ROLL 50  // real name unknown
+// is within 8 units of the leader plays an ambient anim on a roll of 50 of 100. Real names unknown
+#define STARE_AT_PED_STAND_TIME_MIN 500
+#define STARE_AT_PED_STAND_TIME_MAX 1500
+#define STARE_AT_PED_LOOK_TIME 9999999
+#define STARE_AT_PED_LEADER_RANGE_SQR 64.0f
+#define STARE_AT_PED_ANIM_ROLL 50
 
 class CTaskComplexStareAtPed : public CTaskComplex
 {
@@ -378,10 +367,10 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
-// CTaskComplexSignalAtPed's random pause (an initial pause of -1) of up to 2 seconds and its 5 second look.
-// Real names unknown: Android has the literals
-#define SIGNAL_AT_PED_MAX_PAUSE 2000  // real name unknown
-#define SIGNAL_AT_PED_LOOK_TIME 5000  // real name unknown
+// CTaskComplexSignalAtPed's random pause (an initial pause of -1) of up to 2 seconds and its 5 second look. Real names
+// unknown
+#define SIGNAL_AT_PED_MAX_PAUSE 2000
+#define SIGNAL_AT_PED_LOOK_TIME 5000
 
 class CTaskComplexSignalAtPed : public CTaskComplex
 {
@@ -401,16 +390,15 @@ public:
 
 // CTaskGoToVehicleAndLean: the lean spot 0.5 out from the car's side, gone to within 0.05 slowing from 2 (no task when
 // already within 1, squared); it gives up when the car moves faster than 0.01 or the spot moves more than 0.1. The
-// lean's out anim is sped up to 3 when aborting. Real names unknown: Android has the literals
-#define LEAN_SIDE_GAP 0.5f  // real name unknown
-#define LEAN_GOTO_TARGET_RADIUS 0.05f  // real name unknown
-#define LEAN_GOTO_SLOW_DOWN_DIST 2.0f  // real name unknown
-#define LEAN_AT_TARGET_DIST_SQR 1.0f  // real name unknown
-#define LEAN_VEHICLE_MAX_SPEED 0.01f  // real name unknown
-#define LEAN_TARGET_MOVED_DIST 0.1f  // real name unknown
-#define LEAN_OUT_ABORT_ANIM_SPEED 3.0f  // real name unknown
+// lean's out anim is sped up to 3 when aborting. Real names unknown
+#define LEAN_SIDE_GAP 0.5f
+#define LEAN_GOTO_TARGET_RADIUS 0.05f
+#define LEAN_GOTO_SLOW_DOWN_DIST 2.0f
+#define LEAN_AT_TARGET_DIST_SQR 1.0f
+#define LEAN_VEHICLE_MAX_SPEED 0.01f
+#define LEAN_TARGET_MOVED_DIST 0.1f
+#define LEAN_OUT_ABORT_ANIM_SPEED 3.0f
 
-// 0x24 bytes
 class CTaskGoToVehicleAndLean : public CTaskComplex
 {
     CVehicle *m_pVehicle;  // 0xc
@@ -453,14 +441,12 @@ private:
     static void FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-// CTaskComplexPassObject: peds within 1.5 units pass it in a second, the passer pointing its right arm
-// (IKChainManager_c's arm 0) and standing for 999999 ms. Real names unknown: Android has the literals
-#define PASS_OBJECT_RANGE_SQR 2.25f  // real name unknown
-#define PASS_OBJECT_TIME 1000  // real name unknown
-#define PASS_OBJECT_STAND_TIME 999999  // real name unknown
-#define PASS_OBJECT_ARM 0  // real name unknown: the right arm
+// CTaskComplexPassObject: Real names unknown
+#define PASS_OBJECT_RANGE_SQR 2.25f
+#define PASS_OBJECT_TIME 1000
+#define PASS_OBJECT_STAND_TIME 999999
+#define PASS_OBJECT_ARM 0  // the right arm
 
-// 0x30 bytes
 class CTaskComplexPassObject : public CTaskComplex
 {
     CPed *m_pPed;  // 0xc
@@ -483,38 +469,37 @@ public:
 // CTaskComplexProstituteSolicit's timings: it seeks the car for up to 50 seconds, re-checking every second, waits 5
 // seconds for the answer, looks at the punter for 5 seconds coming and 2.5 leaving, and shows its offer for 5 seconds
 // and other texts for 2 or 3. It needs 20 dollars; the car must stand for 4 seconds; the sex lasts 15 seconds and 8
-// more after an interruption, is nearly over under 3 and leaves 3 for the end; CJ's mood lasts 2 minutes after.
-// Real names unknown: Android has the literals
-#define PROSTITUTE_SEEK_TIME 50000  // real name unknown
-#define PROSTITUTE_SEEK_PERIOD 1000  // real name unknown
-#define PROSTITUTE_ANSWER_WAIT_TIME 5000  // real name unknown
-#define PROSTITUTE_LOOK_TIME 5000  // real name unknown
-#define PROSTITUTE_LEAVE_LOOK_TIME 2500  // real name unknown
-#define PROSTITUTE_OFFER_MESSAGE_TIME 5000  // real name unknown
-#define PROSTITUTE_MESSAGE_TIME 3000  // real name unknown
-#define PROSTITUTE_SHORT_MESSAGE_TIME 2000  // real name unknown
-#define PROSTITUTE_MIN_MONEY 20  // real name unknown
-#define PROSTITUTE_CAR_STOPPED_TIME 4000  // real name unknown
-#define PROSTITUTE_SHAG_TIME 15000  // real name unknown
-#define PROSTITUTE_SHAG_RESUME_TIME 8000  // real name unknown
-#define PROSTITUTE_SHAG_NEARLY_OVER_TIME 3000  // real name unknown
-#define PROSTITUTE_SHAG_END_TIME 3000  // real name unknown
-#define PROSTITUTE_CJ_MOOD_TIME 120000  // real name unknown
-// the bounces: a random push of 0.5 to 0.9 down, half of it on the last second, every ms_iShagFreqSlow, Mid or Fast
-// ms over 10, 5 and 1 seconds left, as hard as the car's mass over 15 up to 150 (or the punter's mass); the last one
-// shakes the pad for a second at 120, and the sex speech goes at 0.5. Real names unknown: Android has the literals
-#define PROSTITUTE_BOUNCE_FORCE_MIN (-0.5f)  // real name unknown
-#define PROSTITUTE_BOUNCE_FORCE_MAX (-0.9f)  // real name unknown
-#define PROSTITUTE_SHAG_SLOW_TIME 10000  // real name unknown
-#define PROSTITUTE_SHAG_MID_TIME 5000  // real name unknown
-#define PROSTITUTE_SHAG_FAST_TIME 1000  // real name unknown
-#define PROSTITUTE_BOUNCE_MAX_FORCE 150.0f  // real name unknown
-#define PROSTITUTE_BOUNCE_MASS_DIV 15.0f  // real name unknown
-#define PROSTITUTE_PAD_SHAKE_TIME 1000  // real name unknown
-#define PROSTITUTE_PAD_SHAKE_FREQ 120  // real name unknown
-#define PROSTITUTE_SEX_SAY_PROBABILITY 0.5f  // real name unknown
+// more after an interruption, is nearly over under 3 and leaves 3 for the end; CJ's mood lasts 2 minutes after. Real
+// names unknown
+#define PROSTITUTE_SEEK_TIME 50000
+#define PROSTITUTE_SEEK_PERIOD 1000
+#define PROSTITUTE_ANSWER_WAIT_TIME 5000
+#define PROSTITUTE_LOOK_TIME 5000
+#define PROSTITUTE_LEAVE_LOOK_TIME 2500
+#define PROSTITUTE_OFFER_MESSAGE_TIME 5000
+#define PROSTITUTE_MESSAGE_TIME 3000
+#define PROSTITUTE_SHORT_MESSAGE_TIME 2000
+#define PROSTITUTE_MIN_MONEY 20
+#define PROSTITUTE_CAR_STOPPED_TIME 4000
+#define PROSTITUTE_SHAG_TIME 15000
+#define PROSTITUTE_SHAG_RESUME_TIME 8000
+#define PROSTITUTE_SHAG_NEARLY_OVER_TIME 3000
+#define PROSTITUTE_SHAG_END_TIME 3000
+#define PROSTITUTE_CJ_MOOD_TIME 120000
+// the bounces: a random push of 0.5 to 0.9 down, half of it on the last second, every ms_iShagFreqSlow, Mid or Fast ms
+// over 10, 5 and 1 seconds left, as hard as the car's mass over 15 up to 150 (or the punter's mass); the last one
+// shakes the pad for a second at 120, and the sex speech goes at 0.5. Real names unknown
+#define PROSTITUTE_BOUNCE_FORCE_MIN (-0.5f)
+#define PROSTITUTE_BOUNCE_FORCE_MAX (-0.9f)
+#define PROSTITUTE_SHAG_SLOW_TIME 10000
+#define PROSTITUTE_SHAG_MID_TIME 5000
+#define PROSTITUTE_SHAG_FAST_TIME 1000
+#define PROSTITUTE_BOUNCE_MAX_FORCE 150.0f
+#define PROSTITUTE_BOUNCE_MASS_DIV 15.0f
+#define PROSTITUTE_PAD_SHAKE_TIME 1000
+#define PROSTITUTE_PAD_SHAKE_FREQ 120
+#define PROSTITUTE_SEX_SAY_PROBABILITY 0.5f
 
-// 0x30 bytes
 class CTaskComplexProstituteSolicit : public CTaskComplex
 {
 public:
@@ -564,7 +549,6 @@ public:
     static bool IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed);
     static void GetRidOfPlayerProstitute();
     bool IsInSexCamMode() { return m_bSexCamModeEnabled; }
-    // libGTASA's DWARF declares this (TaskGangs.h:888); no libGTASA unit defines it
     static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);

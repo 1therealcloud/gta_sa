@@ -315,12 +315,12 @@ class CTaskComplexGoPickUpEntity : public CTaskComplex
     bool m_bAnimsReferenced;
 public:
     CTaskComplexGoPickUpEntity(CEntity *, AssocGroupId);
-    virtual ~CTaskComplexGoPickUpEntity();  // vtable 0
-    virtual CTask *Clone() const { return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup); }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY; }  // vtable 5
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    virtual ~CTaskComplexGoPickUpEntity();
+    virtual CTask *Clone() const { return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY; }
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
     CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
 };
 

@@ -73,7 +73,6 @@ extern UInt16 MI_GRASSHOUSE;
 extern UInt16 miCjCiggy;
 // Android's name for it, which PedGroup.cpp and TaskGangs.cpp read
 #define MI_GANG_SMOKE miCjCiggy
-// Android's (ModelIndices.h:158, after MI_GANG_SMOKE); ModelIndices.cpp defines it
 extern UInt16 MI_RHYMESBOOK;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
@@ -195,7 +194,6 @@ extern UInt16 miBomb;  // Android's MI_FREEFALL_BOMB
 extern UInt16 miAbCarcass;  // Android's MI_HANGING_CARCASS
 extern UInt16 miKmbAtm3;  // Android's MI_ATM
 
-// inline in Android's (modelindices.h lines 981-984 in its DWARF); PC's out-of-line copy is 59f050, among HandObject.cpp's
 inline bool IsMIMagnet(UInt32 MI)
 {
     return MI == MI_CRANE_MAGNET || MI == MI_CRANE_HARNESS || MI == MI_MINI_MAGNET || MI == MI_WRECKING_BALL ? true : false;

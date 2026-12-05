@@ -109,8 +109,6 @@ void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, v
     pTask->m_pAnim = NULL;
 }
 
-// The null test reads the officer through GetPlayerData() itself and the local is taken inside the block: with the
-// test on the local, cl adds 8 for the member's address ahead of the test
 void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 {
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);
@@ -375,9 +373,6 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
-    // libGTASA has one return (its epilogue on 629's return row) and pSubTask (573), NULL from the switch's line.
-    // The FINISHED and default arms are #3418's form (class U): an r15c splice of Android's text with them gives
-    // libGTASA's code, location lists and scopes, and their stores have no row; cl needs both
     CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
@@ -666,13 +661,6 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, co
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
-// The not-mad-driver arm keeps a dead store of the criminal's model index (`xor edx, edx; mov dx, [eax + 22h];
-// mov [esp + 58h], edx`, pPed's slot), as Steam's VC10 build does too (6bafe6); libGTASA has no rows for TaskPolice.cpp
-// 1531-1534 and 1539-1556, so the source had something there that clang compiled to nothing. Its stand-in is tagged
-// (was #2787). CreateSubTask has to be defined first, to inline here.
-// 2026-11-18: the else arm setting bProbabilityOfChase and one test after the if/else (Android's single return) lay the
-// store block out after the partner loop with no goto; the stand-in went from a false flag's block to a uint16 local
-// tested to pick between equal values (symptom 2026-11-17-2337).
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -690,7 +678,6 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             return NULL;
         for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
         {
-            // the DWARF's local (line 1518), which Android's text doesn't have
             CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
             if (pPassenger && pPassenger->IsPlayer())
                 return NULL;
@@ -709,11 +696,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             bProbabilityOfChase = CGeneral::GetRandomNumberInRange(0, KILL_CRIMINAL_MAD_DRIVER_CHASE_ODDS);
         else
         {
-            // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH
-            // #2787), accepted on class K's footing (#3296, 2026-11-20); libGTASA's rows leave 1531-1534 and 1539-1556
-            // code-less (see above), and mi is a guess: a uint16 local of the model index tested to pick between equal
-            // values keeps the original's dead store of it (zero-extended, into pPed's slot); what the original had
-            // here is unknown
+            // dead: mi is never used
             uint16 mi = m_pCriminal->m_nModelIndex;
             bProbabilityOfChase = 1;
             if (mi == 0)
@@ -855,7 +838,6 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
         pPed->m_pMyVehicle->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
         pPed->m_pMyVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
     }
-    // libGTASA's columns put this test at the function's depth (TaskPolice.cpp:1721), not inside the if above
     if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
         pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
 
@@ -979,15 +961,6 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
     return pSubTask;
 }
 
-// Read off the asm statement by statement (u45): the !IAmDriver arm sets newTaskType = KILL_PED_ON_FOOT once at its
-// start (one fewer 0x3e8 lets cl keep the bInVehicle mask 0x100 in ebx and pPed in ebp, as the original does), the kill
-// task is set before FindNextCriminalToKill, both evacuate tests go through DirToTarget, the response type is stored in
-// each arm (a word store per arm), stopDist is 16 then 5 for bikes, the missions are tested 55 then 54, and
-// CreateSubTask's TASK_FINISHED case has Android's `pSubTask = NULL;`. PC's float `CruiseSpeed + 10.0f` (fild / fadd /
-// __ftol2) and the evacuate event's weapon test (neg / sbb on the criminal's weapon slot) are the original's. The
-// weapon test is an `else if` with a store in each arm (x87c): written as a ?: inside SetResponseTaskType, the ?:'s
-// front-end temporary is a live range of its own (prio 32, eax in the allocator log) and the first AddEvent's
-// `lea edx, [esp + 0x38]` came out as eax.
 CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 {
     CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
@@ -1160,8 +1133,6 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 if (bEvacuateCar)
                 {
                     CEventAcquaintancePedHate event(pPed);
-                    // PC tests the criminal's weapon slot for the second choice, where Android's has only the
-                    // re-enter task
                     if (m_pCriminal->m_pMyVehicle->m_nHealth < KILL_CRIMINAL_EVACUATE_CAR_HEALTH)
                         event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
                     else if (m_pCriminal->GetWeapon())

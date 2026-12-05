@@ -1598,7 +1598,6 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
     if (GetStatus() == STATUS_PLAYER)

@@ -9,45 +9,42 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
-// The 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name,
-// a ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
-// unknown: Android has the literals
-#define EFFECT_TEXTURE_NAME_LENGTH 24  // real name unknown
-#define EFFECT_PARTICLE_NAME_LENGTH 24  // real name unknown
-#define PEDQUEUE_SCRIPT_NAME_LENGTH 8  // real name unknown
-#define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown; Control/entryexits.h defines it too, identically
-#define ROADSIGN_TEXT_SIZE 64  // real name unknown
-// The older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths). Real
-// name unknown
-#define EFFECT_LIGHT_DEFAULT_DIR_Z 100  // real name unknown
+// the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
+// ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
+// unknown
+#define EFFECT_TEXTURE_NAME_LENGTH 24
+#define EFFECT_PARTICLE_NAME_LENGTH 24
+#define PEDQUEUE_SCRIPT_NAME_LENGTH 8
+#define ENTRYEXIT_TITLE_LENGTH 8  // control/entryexits.h defines it too, identically
+#define ROADSIGN_TEXT_SIZE 64
+// the older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths)
+#define EFFECT_LIGHT_DEFAULT_DIR_Z 100
 // CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Control/entryexits.h
-// defines it too, identically. Real name unknown
-#define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24  // real name unknown
+// defines it too, identically
+#define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24
 
-// CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them (the model file's flags byte, plus its extra flags
-// byte shifted up by 8). Real names unknown: Android has the literals, and the DWARF has no names for them
-// - its corona's line-of-sight test (RegisterCorona's LOSCheck)
-#define LIGHT_FLAG_CORONA_LOS_CHECK 0x1  // real name unknown
+// CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them. Real names unknown
+#define LIGHT_FLAG_CORONA_LOS_CHECK 0x1
 // - its fog effect: bits 1-2 are a CPointLights::FOGEFF_ value (FOGEFF_ON or FOGEFF_ALWAYS)
-#define LIGHT_FLAG_FOG_ON 0x2  // real name unknown
-#define LIGHT_FLAG_FOG_ALWAYS 0x4  // real name unknown
-#define LIGHT_FLAG_FOG_SHIFT 1  // real name unknown
-#define LIGHT_FLAG_FOG_MASK 3  // real name unknown
+#define LIGHT_FLAG_FOG_ON 0x2
+#define LIGHT_FLAG_FOG_ALWAYS 0x4
+#define LIGHT_FLAG_FOG_SHIFT 1
+#define LIGHT_FLAG_FOG_MASK 3
 // - its corona's neon fade (RegisterCorona's bNeonFade)
-#define LIGHT_FLAG_CORONA_NEON_FADE 0x10  // real name unknown
+#define LIGHT_FLAG_CORONA_NEON_FADE 0x10
 // - it's lit by day (fading out as night comes) and at night (fading in)
-#define LIGHT_FLAG_AT_DAY 0x20  // real name unknown
-#define LIGHT_FLAG_AT_NIGHT 0x40  // real name unknown
+#define LIGHT_FLAG_AT_DAY 0x20
+#define LIGHT_FLAG_AT_NIGHT 0x40
 // - its corona flickers: a random dimming of up to 37% each frame
-#define LIGHT_FLAG_FLICKER 0x80  // real name unknown
+#define LIGHT_FLAG_FLICKER 0x80
 // - its corona is only seen from below, and has a white core (RegisterCorona's bOnlyFromBelow and bWhiteCore)
-#define LIGHT_FLAG_CORONA_ONLY_FROM_BELOW 0x100  // real name unknown
-#define LIGHT_FLAG_CORONA_WHITE_CORE 0x400  // real name unknown
+#define LIGHT_FLAG_CORONA_ONLY_FROM_BELOW 0x100
+#define LIGHT_FLAG_CORONA_WHITE_CORE 0x400
 // - it blinks fast (off three frames out of four) or slowly (on one frame in 64, at half on the next)
-#define LIGHT_FLAG_BLINK_FAST 0x200  // real name unknown
-#define LIGHT_FLAG_BLINK_SLOW 0x1000  // real name unknown
+#define LIGHT_FLAG_BLINK_FAST 0x200
+#define LIGHT_FLAG_BLINK_SLOW 0x1000
 // - it's seen only from the side its direction (m_lightDirX/Y/Z) points to
-#define LIGHT_FLAG_DIRECTIONAL 0x800  // real name unknown
+#define LIGHT_FLAG_DIRECTIONAL 0x800
 
 // CPedQueueAttr::m_type
 enum ePedQueueType
@@ -113,8 +110,7 @@ enum eFlashiness
     FL_CYCLE_3,
 };
 
-// The attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader: each union
-// member starts at 0x10 in a C2dEffect of 0x40 bytes.
+// the attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader
 struct CLightAttr
 {
     RwRGBA m_colour;
@@ -181,7 +177,7 @@ struct CInteriorAttr
     float m_rot;
 };
 
-// 0x2c bytes: the stream reader takes this size, or 4 less for the older format
+// the stream reader takes this size, or 4 less for the older format
 struct CEntryExitAttr
 {
     float prot;
@@ -229,7 +225,6 @@ struct CTriggerPointAttr
     Int32 Index;
 };
 
-// 0xc bytes, as the stream reader reads it
 struct CCoverPointAttr
 {
     float DirOfCoverX;
@@ -237,7 +232,6 @@ struct CCoverPointAttr
     Int8 Usage;
 };
 
-// 0x28 bytes, as the stream reader reads it
 struct CEscalatorAttr
 {
     float Coors1X;
@@ -295,10 +289,7 @@ public:
     CEffectUserList() { Flush(); }
     ~CEffectUserList() {}
     void Flush();
-    // libGTASA's DWARF declares this (2DEffect.h:571); no libGTASA unit defines it
     bool AddUserByModel(const int);
-    // returns the bool where Android's is void: script9.cpp's copy (492cb0) keeps i in edx and bFoundSlot in al, as a
-    // void one doesn't (cl 13 and VC10 alike; VC10's matches Steam's 498640)
     bool AddUserByType(const int iPedTypeID)
     {
         m_bUseList = true;
@@ -323,8 +314,7 @@ public:
         bool b = false;
         for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
         {
-            // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
-            // compares `cmp ecx, [esi + eax*4]`
+            // the model index first
             if (iModelIndex == m_userTypes[i])
             {
                 b = true;
@@ -333,9 +323,6 @@ public:
         }
         return b;
     }
-    // !m_bUseList first, as in IsUserModel: CAttractorScanner::GetNearestPedNotUsingAttractor tests it again after
-    // IsUserModel's loop (cmp byte ptr [eax + 20h]), where Android's has no test. The result in a local, as PC's copy
-    // (5FE960) clears al before the loop: without it CAttractorScanner::ScanForAttractorsInRange inlines it
     bool IsUserType(const int iPedType)
     {
         if (!m_bUseList)
@@ -353,7 +340,6 @@ public:
     }
 };
 
-// 0x24 bytes
 class CScriptedEffectPair
 {
 public:
@@ -377,7 +363,6 @@ public:
     void Flush();
 };
 
-// 0x94 bytes
 class CScriptedEffectPairs
 {
 public:
@@ -396,7 +381,6 @@ public:
 class CScripted2dEffects
 {
 public:
-    // libGTASA's DWARF declares this (2DEffect.h:769); no libGTASA unit defines it
     CScripted2dEffects();
     enum
     {

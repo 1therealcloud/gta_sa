@@ -239,8 +239,6 @@ bool CVendingMachine::Process()
     {
         if (GetPedTaskStatus(pPlayerPed, COMMAND_PERFORM_SEQUENCE_TASK) == CPedScriptedTaskRecordData::MAX_NUM_STAGES)
         {
-            CStats::IncrementStat(VENDING_STAT, VENDING_STAT_AMOUNT);
-            CStats::DisplayScriptStatUpdateMessage(true, VENDING_STAT, VENDING_STAT_AMOUNT);
 
             // get_char_health truncates to an int; set_char_health caps the player at his max
             const int32 Health = (int32)pPlayerPed->m_nHealth + VENDING_HEALTH;

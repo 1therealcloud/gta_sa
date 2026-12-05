@@ -1,4 +1,4 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c808)
+// camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants
 #include "../Core/Camera.h"
 #include "Bike.h"
 #include "Bmx.h"
@@ -54,11 +54,9 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// Maths.h's DEGTORAD: libGTASA has each conversion's operations at one column (Bike.cpp:180, 4232:40, 4706:26) (was
-// written out, `x * PI / 180.0f`)
+// maths.h's DEGTORAD
 
 
-// Android's tweak constants, in .rdata here in Android's order (from 871288), with this binary's values
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float BURST_GRIP_MULTIPLIER = 0.4f;
 static const float BIKE_LEAN_TO_PITCH_SCALE = -0.05f;
@@ -84,12 +82,10 @@ static const float QUADBIKE_FRONT_MULT = 0.65f;
 static const float QUADBIKE_BOTTOM_MULT = 0.75f;
 static const float QUADBIKE_TOP_MULT = 2.0f;
 
-// Android's (Bike.cpp:646), the original's at 8d3218; nothing on PC reads it
 float fFlySpeedMult = -0.6f;
 
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 
-// ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values
 static const float fDAxisX = 1.0f;
 static const float fDAxisXExtra = 100.0f;
 static const float fInAirXRes = 0.98f;
@@ -104,24 +100,22 @@ static const float fTestSkidMult2 = 0.9f;
 
 static const float BIKE_BALANCE_MOVESPEED_CAP = 0.1f;
 
-// Android's (Bike.cpp:2362-2365), the original's at 8d321c-8d322c; nothing on PC reads them
 bool8 bTestDbg = true;
 float fSteerAng1 = 1.0f;
 float fSteerAng2 = 1.0f;
 float fSteerAng3 = 1.0f;
 
 static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering: these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871304)
+// these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called named from its use in the mouse steering
+// of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871308)
+// named from its use in the mouse steering of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_RETURN_LIMIT = 0.35f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_87130c)
+// named from its use in the mouse steering of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
 
-// the steering's square, kept with its sign: only this function uses it (fBikeSteerSquared, in this file's .bss after
-// ProcessEntityCollision's static), and nothing says what it was called
-static float fBikeSteerSquared; // real name unknown: named from its use in CBike::ProcessControlInputs (was unk_c1c804)
+// the steering's square, kept with its sign: only this function uses it, and nothing says what it was called
+static float fBikeSteerSquared;  // named from its use in CBike::ProcessControlInputs
 
 float fBikeBurstForceMult = 0.02f;
 float fBikeBurstFallSpeed = 0.3f;
@@ -140,7 +134,6 @@ static const float BIKE_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
 
 static const float BIKE_SAND_MOVERES_MULT = 0.02f;
 
-// ProcessRiderAnims's tweak constants, Android's
 static const float PED_BIKE_FOOTDOWN_SPEED = 0.02f;
 static const float PED_BIKE_HEAD_WOBBLE = 6.0f;
 static const float PED_BIKE_BRAKELEANFWD = 0.1f;
@@ -171,8 +164,6 @@ RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
     return pObject;
 }
 
-// Android's, but for the order of the first wheel loop's stores, the literal 1.0f of the second (an immediate here, as
-// m_fExtraTractionMult reuses it), and the drag divided before it's halved, as CTrain's is
 CBike::CBike(int nModelIndex, UInt8 CreatedBy)
     : CVehicle(CreatedBy)
 {
@@ -317,16 +308,15 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());  // unused: libGTASA's DWARF declares it here, with no location
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
 
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBikeNodes);
 }
 
-// Android's, with PC's forms: pFrame is cleared once, at its declaration, the reset heights are an if, the swing arm
-// is read from m_aBikeNodes each time, the suspension's softening is 1 - 1 / (4 * force), and the height above the road
-// adds fLength last
+// pFrame is cleared once, at its declaration, the reset heights are an if, the swing arm is read from m_aBikeNodes each
+// time, the suspension's softening is 1 - 1 / (4 * force), and the height above the road adds fLength last
 void CBike::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -480,9 +470,6 @@ void CBike::SetupSuspensionLines()
     }
 }
 
-// PC passes the collision's own entity and position. The first
-// test compares with a double 0 (unk_859ef8), and the speeds read the player's vehicle through GetMoveSpeed, as with
-// the member directly cl evaluates the calls in another order
 void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                           CVector *pVecDamageNormal, eWeaponType weaponType)
 {
@@ -607,7 +594,6 @@ void CBike::dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fI
 {
 }
 
-// Android's, with PC's scaling for the player (0.75), and no third event for a player driver when there's a passenger
 bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
                                 CVector &vecDamagePos, CVector &vecDamageNormal)
 {
@@ -701,9 +687,6 @@ bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPiec
                                          fFallImpulse * BIKE_FALL_DAMAGE_MULT, WEAPONTYPE_RAMMEDBYCAR, dirOffset, 0,
                                          NULL, false, false);
                 pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
-                // RV: libGTASA declares a third CEventKnockOffBike event here (DWARF line 782, for a driver who is the
-                // player); declared, it calls PC's out-of-line CEventKnockOffBike constructor (4afcf0), and PC's
-                // function makes two such calls, both above, so PC's source didn't have it
             }
 
             return true;
@@ -739,7 +722,6 @@ void CBike::ReduceHornCounter()
         m_cHorn--;
 }
 
-// Android's, with the time step's floor compared the other way round and the mass ratio divided before the 1.05f
 void CBike::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -871,18 +853,6 @@ void CBike::ProcessBuoyancy()
     }
 }
 
-// PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst
-// wheel's lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and
-// fTestSkidMult1 on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to
-// fAdhesiveLimit itself (backed: libGTASA's location list for fAdhesiveLimit, #2155, untagged in #2777); Android's
-// `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at `sub esp, 12`; the static frames'
-// `!bSkipPhysics` is always true there, but it keeps their CVector operators out of line; the ratio loop counts with a
-// uint16 in a block of its own (an int gets it unrolled). Was FAKEMATCH #2345, eight unused locals, now eight named
-// limits (the original has about that many more numbered symbols: they fix fDotProd's x term and the length; the
-// DWARF's fSpeedMag in the wheelie arm is another; seven before vecOrigMoveSpeed's declaration took the line table's
-// one-line form, jnt 2026-11-19). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;` (libGTASA 2387, no
-// location) ahead of the spring loop changes nothing (7 ints: 0; 6 ints: 2 masked; 5: 6; none: 6), as a local that's
-// never referenced takes no number
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -895,9 +865,7 @@ void CBike::ProcessControl()
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // The bike's limits as named constants (fmb, 2026-11-24; was FAKEMATCH #2345's eight unused locals): the original
-    // numbers eight more locals here (8 with vecOrigMoveSpeed declared on one line as the line table has it, 7 with it
-    // split; 0-7 and 9-14 differ)
+    // the bike's limits as named constants
     const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
     const float fSideStandSteerAngle = 0.34906587f; // 20 degrees
     const float fStillSpeed = 0.01f;
@@ -1030,7 +998,6 @@ void CBike::ProcessControl()
         m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
         m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
 
-        // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
         if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
              (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
              GetDistanceTravelled() < fDistanceLimit) ||
@@ -1171,11 +1138,6 @@ void CBike::ProcessControl()
         }
 
         float ratio;
-        // a 16-bit count in a block of its own, as the original's loop isn't unrolled and the next ones count with an int
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-        // libGTASA's DWARF has no counter here: its only uint16 i is the one declared below (2318),
-        // ahead of the speeds loop, and ratio's loop counts with the function's i in Android's text. With that loop
-        // (or with this counter in the for, no block) cl's code differs from +3f or +91 at 0-16 unused ints (jnt2)
         {
             for (uint16 i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
             {
@@ -1390,10 +1352,6 @@ void CBike::ProcessControl()
                 CColPoint colTempPoint;
                 colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
                 colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
-                // fAdhesiveLimit, where Android has fSteerLimitNotSkid: libGTASA's location list for fAdhesiveLimit
-                // starts with d12 at 563028, right after this product's last multiply into s24 (Bike.cpp:2541), and holds
-                // it through the slippy `*=` (2545) to the asin's Min (2547), where fSteerLimitNotSkid's d0 range starts.
-                // In the frame, this is fAdhesiveLimit's slot for the wheels (esp+0x14)
                 fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(colTempPoint) * pBikeHandling->fSpeedSteerFrac *
                                      fAdhesiveScalar * 4.0f;
                 if (g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nRearWheelLine].GetSurfaceTypeB()) ==
@@ -1402,9 +1360,6 @@ void CBike::ProcessControl()
                         ADHESION_GROUP_SAND)
                     fAdhesiveLimit *= pBikeHandling->fSlippySpeedSteerMult;
 
-                // the steering-lock conversion is written out here and in fSideForce below, as the original has it
-                // (its rows put the multiply and divide at one column, 2548:59 and 2890:34; Maths.h's DEGTORAD, with
-                // its bracketed parameter, is 14 bytes off)
                 fSteerLimitNotSkid = CMaths::ASin(MIN(1.0f, fAdhesiveLimit / (fSpeed * fSpeed))) /
                                      (pHandling->fSteeringLock * PI / 180.0f);
 
@@ -1693,11 +1648,6 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2443).
-                // split; libGTASA declares vecTempSpeed and inlines its operator- on one line
-                // (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`. With it
-                // (and vecOrigMoveSpeed's one line): 0-14 unused ints all differ, the nearest 10 (8 bytes off at +1561),
-                // 9 15, 11 and 12 12, each an operand order
                 CVector vecTempSpeed;
                 vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;
                 m_vecOldSpeedForPlayback = vecOrigMoveSpeed;
@@ -1908,10 +1858,6 @@ void CBike::ProcessControl()
                                CTimer::GetTimeStep() * 0.5f * GetMatrix().GetRight(),
                            vecCOM + GetMatrix().GetForward());
 
-            // The DWARF's local, where Android declares it, but the length is worked out again at both uses below.
-            // libGTASA's DWARF inlines one Magnitude here (3326) and keeps fSpeedMag in d0 for both products, but PC's
-            // code computes the length at each product (fSpeedMag at both gives one, 0x25 bytes shorter): PC's text
-            // isn't mobile's here
             float fSpeedMag = m_vecMoveSpeed.Magnitude();
             static float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
             ApplyMoveForce(m_vecMoveSpeed.Magnitude() * m_fMass * pBikeHandling->fWheelieSteerMult *
@@ -1947,8 +1893,8 @@ void CBike::ProcessControl()
     }
 }
 
-// PC's: the player's inputs go by which player is driving, the bomb goes off on the car gun button with no bomb test,
-// and the lean force is scaled by half the sum of the pedal and the speed scale
+// the player's inputs go by which player is driving, the bomb goes off on the car gun button with no bomb test, and the
+// lean force is scaled by half the sum of the pedal and the speed scale
 bool CBike::ProcessAI(uint32 &nProcContFlags)
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -2193,8 +2139,6 @@ void CBike::ResetSuspension()
     }
 }
 
-// Android's, with CBmx::PreRender's forms, but for the siren's tests in another order, the exhaust test's dot product
-// and the status test written out as CBmx's is
 void CBike::PreRender()
 {
     CVehicle::PreRender();
@@ -2234,7 +2178,7 @@ void CBike::PreRender()
     if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER ||
         GetStatus() == STATUS_SIMPLE)
     {
-        // the other way round from Android's: set when the rear wheel skids, and flag 4 goes on when it isn't
+        // set when the rear wheel skids, and flag 4 goes on when it isn't
         bool8 bDoFrontSkidSmoke = false;
         if (m_aWheelState[1] == WS_SKIDDING)
             bDoFrontSkidSmoke = true;
@@ -2326,7 +2270,7 @@ void CBike::PreRender()
                                      CORONA_DEFAULT_PULL_TOWARDS_CAM, false, 30.0f, false, true);
         }
 
-        // the forward vector first: the original adds it to the position's y and z, and the position to its x
+        // the forward vector first
         CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition() + GetMatrix().GetForward() + GetMatrix().GetUp() * 0.5f,
                                CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, CPointLights::FOGEFF_OFF, true, NULL);
     }
@@ -2490,11 +2434,10 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     if (GetStatus() != STATUS_SIMPLE)
         m_nVehicleFlags.bVehicleColProcessed = true;
 
-    // libGTASA's DWARF has colModel and the rest in one block (4375-4516) that no test row opens
     {
         CColModel &colModel = GetColModel();
         CCollisionData *pColData = colModel.GetCollisionData();
-        int32 nNoOfCollisions = 0;  // const 0 from the start in the DWARF
+        int32 nNoOfCollisions = 0;
         int32 nNoOfWheelCollisions = 0;
 
         float aOldWheelRatios[4] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3]};
@@ -2555,7 +2498,7 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
                     m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
 
-                    // Vehicle first: the `||` is at column 38 (the inlined GetIsTypeVehicle is line 4526's)
+                    // vehicle first
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
                         m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
@@ -2594,14 +2537,8 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     }
 }
 
-// PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. The mouse is
-// read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (#1207): reading
-// NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
-    // RV: libGTASA declares two CEventKnockOffBike event locals at the top of this function (DWARF lines 4608 and 4620,
-    // mobile's stoppie and drowning knock-offs); declared, each calls PC's out-of-line CEventKnockOffBike constructor
-    // (4afcf0), and PC's function makes no such call, so PC's source didn't have them
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 
@@ -2742,7 +2679,7 @@ Bool8 CBike::GetAllWheelsOffGround()
 
 void CBike::DebugCode()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);  // unused: libGTASA's DWARF declares it here, with no location
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
 }
 
 void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
@@ -2808,8 +2745,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    // 0.5f first through GetWheelScale: libGTASA's multiply is at the `*` four columns into the argument (4901:38,
-    // 4915:38), with no row of the member's own for the scale's load
+    // 0.5f first through GetWheelScale
     pColData->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_R];
@@ -2899,8 +2835,6 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
     return bBurstTyre;
 }
 
-// PC tests the wheel status with ifs (the original compares with 2 then 1, where a switch decrements), casts the
-// burst wheel's random range to 16 bits, and compares the rail-track ratios with a literal 1.0f
 void CBike::DoBurstAndSoftGroundRatios()
 {
     int nWheelLine1 = 0, nWheelLine2 = 1;
@@ -3221,9 +3155,6 @@ void CBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 }
 
 
-// Android's, with PC's forms (no NULLs for the lean animations of a ped that isn't the player, the stop anim's blend
-// first, a double 0.0 for the fourth wheel count, MAX(0.0f, ...), the left lean squared first), and fBlendMult applied
-// to the two lean blends once, with the forward one set first
 void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                               tBikeHandlingData *pBikeHandData, int16 nFlags)
 {
@@ -3529,11 +3460,6 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     }
 }
 
-// Android's without its TestMatrix calls. The label's name was CBike__bikeAnimFixIsHere: its one caller is
-// CPedIntelligence::ProcessAfterPreRender, as Android's FixHandsToBars's is. The chassis test is libGTASA's: its rows
-// have the matrix set-up nested in the test (5893, two tabs in) and the rest at function level (5921 on, one tab in,
-// where the DWARF has its locals), so the test's other arm returns; Android's `if (... == NULL) return;` first is
-// 2007 bytes off
 void CBike::FixHandsToBars(CPed *pPed)
 {
     if (!m_nFixRightHand && !m_nFixLeftHand)
@@ -3652,10 +3578,6 @@ void CBike::FixHandsToBars(CPed *pPed)
 
     m_nFixLeftHand = 0;
     m_nFixRightHand = 0;
-    // The original runs the matrices' destructors in two places, here and at the very end for the NULL frame,
-    // so it left the function here: cl never copies that tail itself (the block log's `copy` of it is refused,
-    // cost 21 against a limit of 20), and without this return both paths share the end's copy. Android's early
-    // return after the test puts the NULL frame's copy right after the test instead
     return;
 }
 

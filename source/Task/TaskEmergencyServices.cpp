@@ -1,8 +1,4 @@
 #include "TaskEmergencyServices.h"
-// TaskCar.h ahead of TaskAnims.h: the original's copy of CTaskComplexDriveToPoint::SetTarget (658680) comes before
-// CTaskSimpleAbseil's (6586a0). Android's file backs only "ahead of TaskAttack.h"; it has TaskBasic.h and TaskGoTo.h
-// ahead of TaskCar.h, and that order (PC's TaskGoTo.h includes TaskAnims.h) leaves SetTarget out of place, so the
-// exact place is the original's layout
 #include "TaskCar.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
@@ -351,7 +347,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(CPed *pPed)
 {
-    CTask *pFirstSubTask;  // unused: libGTASA's DWARF declares it here, with no location
+    CTask *pFirstSubTask;  // unused
     if (m_pAmbulance)
     {
         if (m_bIsDriver)
@@ -382,9 +378,6 @@ void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed *pMedicPed, 
     m_vTarget = (vPos1 + vPos2) * 0.5f;
 }
 
-// Both ambulance distance tests: libGTASA's DWARF has the vAmbulancePos reference (604, 701) and FromSubtract inlined
-// at 703, with vDiff and fDiffSqr two lines apart at both (605/607, 702/704), where Android has
-// `vAmbulancePos - m_vTarget`
 CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -731,10 +724,6 @@ CTask *CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexDriveFireTruck::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
-    // the guard assigns, where Android returns early: libGTASA's epilogue sits on the final `return pReturnTask;`
-    // (1343:2), as r15c puts it only for a function with one return. Spliced into Android's file, the early return
-    // moves it to the closing brace (column 1) and the assignment keeps it on the return; code and DWARF are the same
-    // either way (spl, #3457's splice test)
     if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
     {
         pReturnTask = CreateFirstSubTask(pPed);
@@ -932,9 +921,6 @@ CTask *CTaskComplexUseSwatRope::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-// after ControlSubTask, where libGTASA defines it (:1569): CreateNextSubTask and CreateFirstSubTask call it, so they
-// wait, and come out after the class's ??_G (65a3c0) as in the original, while this comes out in the first pass
-// (659620)
 CTask *CTaskComplexUseSwatRope::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
     CTask *pSubTask = NULL;

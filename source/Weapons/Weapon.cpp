@@ -71,7 +71,7 @@ float SHOTGUN_SPREAD_RATE = 0.05f;
 int SHOTGUN_NUM_PELLETS = 15;
 int SPAS_NUM_PELLETS = 8;
 float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
-// Android's (Weapon.cpp:99), the original's at 8d612c with these values; nothing on PC reads it
+// nothing reads it
 float fReloadAnimSampleFraction[5] = {0.5f, 0.7f, 0.75f, 0.75f, 0.7f};
 
 CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
@@ -123,7 +123,7 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // stored, then clamped in place: the original stores m_nAmmoTotal twice, and cl adds no store the source lacks
+    // stored, then clamped in place
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
     m_nAmmoInClip = 0;
@@ -139,7 +139,7 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
     }
     if (id2 != -1)
     {
-        // the original looks the model up again and leaves pModelInfo unused (no location in the DWARF)
+        // PC looks the model up again and leaves pModelInfo unused
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(id2);
         CModelInfo::GetModelInfo(id2)->AddRef();
     }
@@ -277,8 +277,6 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         {
             CVector vecDiff = *pTargetPosn - pEntity->GetPosition();
             float fForce = (vecDiff.Magnitude() - 10.0f) * 0.1f;
-            // Two one-line ifs: libGTASA's rows 381 and 382 have the same two columns each (a MAX has one), and
-            // cl threads the 0.2 arm past the second test itself
             if (fForce < 0.2f) fForce = 0.2f;
             if (fForce > 1.0f) fForce = 1.0f;
             bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, fForce);
@@ -340,40 +338,6 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             }
         }
 
-        if (bPlayerFired)
-        {
-            switch (m_eWeaponType)
-            {
-            case WEAPONTYPE_PISTOL:
-            case WEAPONTYPE_PISTOL_SILENCED:
-            case WEAPONTYPE_DESERT_EAGLE:
-            case WEAPONTYPE_SHOTGUN:
-            case WEAPONTYPE_SAWNOFF_SHOTGUN:
-            case WEAPONTYPE_SPAS12_SHOTGUN:
-            case WEAPONTYPE_MICRO_UZI:
-            case WEAPONTYPE_MP5:
-            case WEAPONTYPE_AK47:
-            case WEAPONTYPE_M4:
-            case WEAPONTYPE_TEC9:
-            case WEAPONTYPE_COUNTRYRIFLE:
-            case WEAPONTYPE_SNIPERRIFLE:
-            case WEAPONTYPE_MINIGUN:
-                CStats::IncrementStat(ROUNDS_FIRED, 1.0f);
-                break;
-            case WEAPONTYPE_GRENADE:
-            case WEAPONTYPE_MOLOTOV:
-            case WEAPONTYPE_ROCKET:
-            case WEAPONTYPE_ROCKETLAUNCHER:
-            case WEAPONTYPE_ROCKETLAUNCHER_HS:
-            case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-            case WEAPONTYPE_DETONATOR:
-                CStats::IncrementStat(EXPLOSIVES_USED, 1.0f);
-                break;
-            default:
-                break;
-            }
-        }
-
         if (m_nAmmoInClip > 0)
             m_nAmmoInClip--;
         if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
@@ -417,7 +381,7 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     if (m_eState != WEAPONSTATE_READY && m_eState != WEAPONSTATE_FIRING)
         return false;
 
-    bool bWeaponFired = true;  // unused: libGTASA's DWARF (653, const 1)
+    bool bWeaponFired = true;  // unused
     if (m_nAmmoInClip <= 0)
         return false;
 
@@ -935,7 +899,6 @@ bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType 
     CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WeaponType, PieceType, dir, false,
                        pHitPed->m_nPedFlags.bInVehicle);
 
-    // one return of bReturnVal at the end here, where Android returns true from the first two branches
     if (pHitPed->m_nHealth <= 0.0f && CLocalisation::Blood() && CLocalisation::KickingWhenDown() &&
         pHitPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
         pHitPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DEAD)
@@ -1024,12 +987,6 @@ bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType 
     return bReturnVal;
 }
 
-// (solo23, 2026-11-14) With exception handling, every call refers to an alias built from the last block that declares
-// a local whose address is taken, which keeps that block's escaping locals live from the first call to the last
-// (docs/symptoms/2026-11-14-0515-with-exception-handling-the-last-block-with-an-address-taken-local-decides-what-every-call-keeps-live.md).
-// VecTarget's inline constructor makes the else block that one, and VecTarget itself never escapes, so the second
-// vBulletPath shares its slot as in the original (0x6c frame). With Android's `CVector VecTarget;` it's the second
-// vBulletPath's block, which costs vBulletPath a slot of its own (0x7c).
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
@@ -1061,14 +1018,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
 
         if ((pPlayerPed && pHitEntity != pEntity) || pEntity->GetStatus() == STATUS_PLAYER)
         {
-            if (pHitEntity->GetIsTypePed() || pHitEntity->GetIsTypeVehicle() || pHitEntity->GetIsTypeObject())
-            {
-                if (CStats::GetStatValue(BULLETS_HIT) <= CStats::GetStatValue(ROUNDS_FIRED))
-                {
-                    CStats::IncrementStat(BULLETS_HIT, 1.0f);
-                }
-            }
-
             if (m_eWeaponType >= WEAPONTYPE_PISTOL && m_eWeaponType <= WEAPONTYPE_TEC9)
             {
                 bool8 bValidShot = false;
@@ -1328,8 +1277,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     }
     else
     {
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2403).
-        // An inline constructor's call is needed (see above), its arguments are a guess
+        // its arguments are a guess
         CVector VecTarget(0.0f, 0.0f, 0.0f);
         CBulletTraces::AddTrace(pShotOrigin, pShotTarget, m_eWeaponType, pEntity);
     }
@@ -1511,13 +1459,6 @@ bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
     return true;
 }
 
-// Maths.h's RADTODEG: libGTASA puts every operation of FireAreaEffect's fShotHeading (2204:18), of the
-// fAngleOfIncidence lines (FireOneInstantHitRound, DoBulletImpact's two) and of Fire's fShotHeading at the right-hand
-// side's first column, so the original wrote them through a macro. In DoBulletImpact its outer brackets are the
-// scheduler node that puts the fmul ahead of the argument's push ecx (FireAreaEffect's was Maths.h's old constant,
-// pEntity->GetHeading() * RADTODEG). DoDriveByAutoAiming's fDistanceLimit is Maths.h's DEGTORAD, its multiply and
-// divide at one column too (3178:32), the argument's start (was fAutoAimAngle * PI / 180.0f)
-
 bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn)
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
@@ -1560,7 +1501,7 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
     }
     else
     {
-        // the original's degrees-to-radians factor is 0x3c8efa0c, a few ULPs below PI / 180.0f
+        // degrees-to-radians factor 0x3c8efa0c, a few ULPs below PI / 180.0f
         vecShotVector.x = -sinf(fShotHeading * 0.017453216f);
         vecShotVector.y = cosf(fShotHeading * 0.017453216f);
         vecShotVector.z = 0.0f;
@@ -1580,12 +1521,9 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
 
     if (m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
     {
-        if (CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
-                                                     vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
-                                                 0, true, false, 2.3f))
-        {
-            CStats::IncrementStat(FIRES_STARTED, 1.0f);
-        }
+        CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
+                                                 vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
+                                             0, true, false, 2.3f);
     }
 
     return true;
@@ -1641,7 +1579,6 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     {
         bFiredByPlayer = true;
 
-        // PC tests the modes in another order than Android's
         if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
               TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
               TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
@@ -1665,11 +1602,7 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     }
 
     vecShotVelocity.Normalise();
-    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2269),
-    // accepted on class K's footing (#3296, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
-    // const 0, so mobile compiled the reader out: the same scale in both arms. The original keeps bFiredByPlayer in bl
-    // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
-    // that it's this statement is a guess (the player's bullet speed and everyone else's)
+    // a stand-in for code that was there; that it's this statement is a guess (the player's bullet speed and everyone else's)
     if (bFiredByPlayer)
         vecShotVelocity *= SNIPER_BULLET_SPEED;
     else
@@ -1718,7 +1651,6 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
     ms_bPhotographHasBeenTaken = true;
     ms_bTakePhoto = true;
 
-    CStats::IncrementStat(PHOTOS_TAKEN, 1.0f);
 
     CPedPool &pool = CPools::GetPedPool();
     CPed *pPed;
@@ -1733,8 +1665,6 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         pPed = pool.GetSlot(i);
         if (pPed)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1164).
-            // Android's (ped - camera).Magnitude() sums y*y first here
             CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
             Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
 
@@ -1779,11 +1709,6 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         if (pObject)
         {
             ObjectCoors = pObject->GetPosition();
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-            // libGTASA's DWARF has no vecObjectCoors (Android's `CVector(ObjectCoors) - ...` is a
-            // temporary). The original copies the coordinates before it reads the camera's position: cl evaluates
-            // operator-'s arguments right to left, so Android's temporary is copied after it (the code differs from
-            // +358)
             CVector vecObjectCoors = ObjectCoors;
             Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
 
@@ -1819,7 +1744,6 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
     CEntity *pHitEntity;
     CVector2D vec2DShotVector;
 
-    // PC tests the modes in another order than Android's
     if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
           TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
           TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
@@ -1862,12 +1786,11 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 
     DoBulletImpact(pEntity, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
 
-    int32 nHeliDamage = 4;  // unused: libGTASA's DWARF (2677, const 4)
+    int32 nHeliDamage = 4;  // unused
 
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
     {
         float fCameraShakeMult = 0.0f;
-        // a switch here, where Android has an if chain
         switch (m_eWeaponType)
         {
         case WEAPONTYPE_AK47:
@@ -1902,7 +1825,6 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
     {
         ms_PelletTestCol.AllocateData(0, 0, MAX_NUM_PELLETS, 0, 0, false);
 
-        // the original stores the radius, the offset and the level in this order (Android sets the level first)
         ms_PelletTestCol.SetBoundRadius(1.0f);
         ms_PelletTestCol.SetBoundOffset(CVector(0.0f, 0.0f, 0.0f));
         ms_PelletTestCol.m_level = 0;
@@ -2102,24 +2024,15 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2011).
-    // the fRange local and the brackets round its lone Magnitude() call. The DWARF has no such
-    // local, and libGTASA's operator- and Magnitude are inlined at 2964, FindObjectsInRange's line, so the original
-    // passes the length straight. Passed straight, with or without the brackets, cl 13 computes HorizontalDist's ty
-    // product before the tx one and gives the matrix pointers other stack slots; through the local without the
-    // brackets it's 20 bytes off (Vector.h's Magnitude goes through the bracketed DotProduct)
     float fRange = ((*pShotTarget - *pShotOrigin).Magnitude());
     CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, MAX_AUTO_AIM_TARGETS - 1, ppResults, false, true,
                                true, false, false);
 
-    // the DWARF declares BestDist with Dist (2955), and its constant's range starts after FindObjectsInRange, on the
-    // row-less line 2966: assigned here, not initialised where it's declared
     BestDist = 10000.0f;
     for (i = 0; i < nNum; i++)
     {
         if (pEntity != ppResults[i] && ((CPed *)pEntity)->CanSeeEntity(ppResults[i], PI / 8.0f))
         {
-            // PC tests the statuses in another order than Android's
             if (ppResults[i]->GetStatus() != STATUS_TRAIN_MOVING && ppResults[i]->GetStatus() != STATUS_TRAIN_NOT_MOVING &&
                 ppResults[i]->GetStatus() != STATUS_WRECKED)
             {
@@ -2168,8 +2081,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     }
 }
 
-// vecShot is kept for the second Magnitude: the original recomputes it from the stack after FindObjectsInRange, so it
-// isn't Android's ShotLength. Matches with Vector.h's bracketed sum inside Magnitude (10 bytes off without it)
+// vecShot is kept for the second Magnitude
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[MAX_AUTO_AIM_TARGETS];
@@ -2185,16 +2097,11 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     FlatTarget = *pShotTarget;
     FlatTarget.z = 0.0f;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2808).
-    // the DWARF has no vecShot, only ShotLength (Magnitude inlined once, at its own line)
     CVector vecShot = *pShotTarget - *pShotOrigin;
 
     CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum,
                                MAX_AUTO_AIM_TARGETS - 1, ppResults, false, true, false, false, false);
 
-    // BestDist is set here, not in its declaration as Android has it: libGTASA's location list gives it the constant
-    // from +0x8a, the first instruction after this FindObjectsInRange call, which an r15c splice of this assignment
-    // reproduces (Android's initialiser starts it at +0x16)
     BestDist = 10000.0f;
     ShotGoingUpPerMeter = (pShotTarget->z - pShotOrigin->z) / vecShot.Magnitude();
 
@@ -2266,9 +2173,6 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
 
     nNum = nNumPeds + nNumVehicles;
 
-    // BestDist is set here, not in its declaration as Android has it: libGTASA's location list gives it the constant
-    // from +0xc8, right after the nNum sum, which an r15c splice of this assignment reproduces (Android's initialiser
-    // starts it at +0x22)
     BestDist = 10000.0f;
     for (i = 0; i < nNum; i++)
     {
@@ -2458,10 +2362,6 @@ void CWeapon::Update(CPed *pOwnerPed)
 }
 
 
-// The original's locals, from its DWARF: Temp unused, vecTarget for the hit ped's position, and vBulletPath
-// (`*pEndCoors - *pStartCoors`) declared in the hit block itself, not in a block of its own. Its address escapes (to
-// CVector::Normalise), so it's live with everything in that block, and that's what has cl store vecTarget's y before
-// it loads its z and push InflictDamage's argument after its vector's z store.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -2558,9 +2458,7 @@ bool CWeapon::IsTypeProjectile()
     return false;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2927; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_478 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+// PC-only stub, placeholder name
 void nullsub_478()
 {
 }
@@ -3086,7 +2984,6 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
 
         if (pOwner->GetIsTypePed() && ((CPed *)pOwner)->IsPlayer())
         {
-            // two ifs here, where Android has one ?: (and the ped test isn't an else): the 3.0f returns share one block
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
                 return 3.0f;
         }

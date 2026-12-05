@@ -18,6 +18,5 @@ public:
     virtual long GetSampleRate() = 0;
     virtual ~CAEStreamingDecoder();
     virtual int GetStreamID() = 0;
-    // libGTASA's DWARF declares this (AEStreamingDecoder.h:47); no libGTASA unit defines it
     unsigned int GetDataSize();
 };

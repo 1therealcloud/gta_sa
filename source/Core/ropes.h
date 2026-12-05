@@ -35,8 +35,8 @@ enum
 
 // a rope's points (aCoors, aSpeeds: point 0 is where it hangs from, the last one its end) and the ropes there can be
 // (CRopes::aRopes). Real names unknown: Android has the literals
-#define ROPE_NUM_POINTS 32  // real name unknown
-#define MAX_ROPES 8  // real name unknown
+#define ROPE_NUM_POINTS 32
+#define MAX_ROPES 8
 
 // 0x328 bytes: CRopes::aRopes' stride
 class CRope

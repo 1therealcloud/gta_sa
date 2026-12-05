@@ -61,61 +61,61 @@ public:
 
 // gpCoronaTexture's slots, one per CORONATYPE_ up to CORONATYPE_NONE, and the length of the sprite names Init reads
 // them by. Real names unknown: Android has the literals
-#define NUM_CORONA_TEXTURES 10  // real name unknown
-#define CORONA_SPRITE_NAME_LEN 26  // real name unknown
+#define NUM_CORONA_TEXTURES 10
+#define CORONA_SPRITE_NAME_LEN 26
 // SunFlareDef's and HeadLightsFlareDef's size (an entry with Sprite 0 ends each list). Real name unknown
-#define MAX_NUM_FLARE_DEFINITIONS 27  // real name unknown
+#define MAX_NUM_FLARE_DEFINITIONS 27
 
 // CCoronas::Update's camera look bits: when they change, the coronas take their new brightness at once for this many
 // frames. Real names unknown: Android has the literals
-#define CORONA_CAMLOOK_LEFT 1  // real name unknown
-#define CORONA_CAMLOOK_RIGHT 2  // real name unknown
-#define CORONA_CAMLOOK_BEHIND 4  // real name unknown
-#define CORONA_CAMLOOK_BEHIND_DIRECTION 8  // real name unknown
-#define CORONA_BRIGHTNESS_CHANGE_FRAMES 3  // real name unknown
+#define CORONA_CAMLOOK_LEFT 1
+#define CORONA_CAMLOOK_RIGHT 2
+#define CORONA_CAMLOOK_BEHIND 4
+#define CORONA_CAMLOOK_BEHIND_DIRECTION 8
+#define CORONA_BRIGHTNESS_CHANGE_FRAMES 3
 // LightsMult: the visible sun's corona dims it to the least, at this rate per time step, and it comes back to 1 at the
 // slower rate. Real names unknown
-#define CORONA_LIGHTSMULT_MIN 0.6f  // real name unknown
-#define CORONA_LIGHTSMULT_DIM_RATE 0.06f  // real name unknown
-#define CORONA_LIGHTSMULT_RECOVER_RATE 0.03f  // real name unknown
+#define CORONA_LIGHTSMULT_MIN 0.6f
+#define CORONA_LIGHTSMULT_DIM_RATE 0.06f
+#define CORONA_LIGHTSMULT_RECOVER_RATE 0.03f
 
 // GetDayNightBalance's minutes since midnight: full night until 6:00, day from 7:00 to 20:00, full night again from
 // 21:00, fading in between. Real names unknown: Android has the literals
-#define DAYNIGHT_NIGHT_END_MINUTES 360.0f  // real name unknown
-#define DAYNIGHT_DAY_START_MINUTES 420.0f  // real name unknown
-#define DAYNIGHT_DAY_END_MINUTES 1200.0f  // real name unknown
-#define DAYNIGHT_NIGHT_START_MINUTES 1260.0f  // real name unknown
+#define DAYNIGHT_NIGHT_END_MINUTES 360.0f
+#define DAYNIGHT_DAY_START_MINUTES 420.0f
+#define DAYNIGHT_DAY_END_MINUTES 1200.0f
+#define DAYNIGHT_NIGHT_START_MINUTES 1260.0f
 
 // RenderReflections: how far down a corona's ground is looked for, the greatest height above it that is still
 // reflected, the reflections' greatest range and their brightness at ground level. Real names unknown
-#define CORONA_GROUND_TEST_DEPTH (-1000.0f)  // real name unknown
-#define CORONA_REFLECTION_MAX_HEIGHT 20.0f  // real name unknown
-#define CORONA_REFLECTION_MAX_RANGE 55.0f  // real name unknown
-#define CORONA_REFLECTION_BRIGHTNESS 230.0f  // real name unknown
+#define CORONA_GROUND_TEST_DEPTH (-1000.0f)
+#define CORONA_REFLECTION_MAX_HEIGHT 20.0f
+#define CORONA_REFLECTION_MAX_RANGE 55.0f
+#define CORONA_REFLECTION_BRIGHTNESS 230.0f
 
 // RenderSunReflection: FadeVectorLocation's fade distance past a place's range, how far out the sun's reflection on the
 // sea starts, and its segments. Real names unknown
-#define SUN_REFLECTION_FADE_DIST 100.0f  // real name unknown
-#define SUN_REFLECTION_DIST 40.0f  // real name unknown
-#define NUM_SUN_REFLECTION_SEGMENTS 20  // real name unknown
+#define SUN_REFLECTION_FADE_DIST 100.0f
+#define SUN_REFLECTION_DIST 40.0f
+#define NUM_SUN_REFLECTION_SEGMENTS 20
 
 // RegisterCorona's neon fade: a neon corona isn't drawn nearer than this, and fades in up to the far distance. Real
 // names unknown
-#define CORONA_NEON_FADE_NEAR_DIST 35.0f  // real name unknown
-#define CORONA_NEON_FADE_FAR_DIST 50.0f  // real name unknown
+#define CORONA_NEON_FADE_NEAR_DIST 35.0f
+#define CORONA_NEON_FADE_FAR_DIST 50.0f
 
 // DoSunAndMoon: the sun's distance as a share of the far clip plane, its core's and corona's size per CTimeCycle sun
 // size, their range, and the screen position that marks the sun as off screen. Real names unknown
-#define SUN_DIST_FARCLIP_MULT 0.95f  // real name unknown
-#define SUN_CORE_SIZE_MULT 27.335f  // real name unknown
-#define SUN_CORONA_SIZE_MULT 60.0f  // real name unknown
-#define SUN_CORONA_RANGE 999999.88f  // real name unknown
-#define SUN_SCREEN_OFFSCREEN 1000000.0f  // real name unknown
+#define SUN_DIST_FARCLIP_MULT 0.95f
+#define SUN_CORE_SIZE_MULT 27.335f
+#define SUN_CORONA_SIZE_MULT 60.0f
+#define SUN_CORONA_RANGE 999999.88f
+#define SUN_SCREEN_OFFSCREEN 1000000.0f
 
 // RegisterCorona's usual arguments: the pull towards the camera and the fade speed. Real names unknown: Android has
 // the literals
-#define CORONA_DEFAULT_PULL_TOWARDS_CAM 1.5f  // real name unknown
-#define CORONA_DEFAULT_FADE_SPEED 15.0f  // real name unknown
+#define CORONA_DEFAULT_PULL_TOWARDS_CAM 1.5f
+#define CORONA_DEFAULT_FADE_SPEED 15.0f
 
 class CCoronas
 {

@@ -24,7 +24,7 @@ float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, flo
 float CCurves::CalcSpeedVariationInBend(const CVector &startCoors, const CVector &endCoors, float StartDirX,
                                         float StartDirY, float EndDirX, float EndDirY)
 {
-    float ReturnVal; // unused: libGTASA's DWARF declares it (curves.cpp:245) with no location; the arms return
+    float ReturnVal;  // unused
 
     float DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
 
@@ -64,7 +64,6 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     }
     else
     {
-        // set here and not where they're declared, as Android has them: the original stores the zeros in this arm only
         StraightDist1 = 0.0f;
         StraightDist2 = 0.0f;
         BendDist = (startCoors - endCoors).Magnitude2D();
@@ -75,10 +74,6 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     return TotalDist_Time;
 }
 
-// The blends are written with the b term first (`B * t + A * (1 - t)`), as cl evaluates operator+'s right operand first
-// and the original works out the (1 - t) product first, and the bend arm's two sides go to CoorsOnLine1 and CoorsOnLine2
-// before the blend, which is why they're function-scope locals. The brackets round CalcCorrectedDist's first argument
-// place the call's argument pop and resultCoor's pointer load as the original schedules them (tiny6)
 void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors, const CVector &startDir,
                              const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
                              CVector &resultSpeed)
@@ -166,8 +161,6 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
         return 0.0f;
     }
 
-    // the original multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped
-    // product chain to the end, so Total / TWOPI was grouped in the source (#1594)
     CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
     *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
 

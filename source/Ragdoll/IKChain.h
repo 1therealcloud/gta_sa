@@ -6,9 +6,9 @@
 
 // IKChainManager_c::LookAt's usual speed, blend time (ms) and priority, which most of its callers pass. Real names
 // unknown: Android has the literals
-#define LOOK_AT_DEFAULT_SPEED 0.25f  // real name unknown
-#define LOOK_AT_DEFAULT_BLEND_TIME 500  // real name unknown
-#define LOOK_AT_DEFAULT_PRIORITY 3  // real name unknown
+#define LOOK_AT_DEFAULT_SPEED 0.25f
+#define LOOK_AT_DEFAULT_BLEND_TIME 500
+#define LOOK_AT_DEFAULT_PRIORITY 3
 
 struct AnimBlendFrameData;
 class BoneNode_c;

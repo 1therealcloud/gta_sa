@@ -14,7 +14,6 @@ public:
     static void DebugInitTextBuffer();
     static void DebugAddText(const char *pText);
     static void DebugDisplayTextBuffer();
-    static void DebugLog(const char *fmt, ...) {}
     static void DebugMessage(const char *, ...);
     static void DebugString(const char *, int32, int32);
     static void DebugSystemError(const char *, int32);

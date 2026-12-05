@@ -25,7 +25,7 @@ class CEntityScanner
 {
     friend class CPedIntelligence;
 public:
-    // ScanForEntitiesInRange's iScanType: which sector list it scans (the DWARF's anonymous enum, PedIntelligence.h:87)
+    // ScanForEntitiesInRange's iScanType: which sector list it scans
     enum
     {
         VEHICLE_SCAN,
@@ -47,7 +47,7 @@ public:
     CEntity **GetEntitiesInRange() { return m_entities; }
     CTickCounter *GetTimer() { return &m_timer; }
 protected:
-    virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
+    virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);
     CEntity *GetClosestEntity() const { return m_pClosestEntity; }
 public:
     void Clear();
@@ -100,8 +100,6 @@ public:
     CAttractorScanner();
     void ScanForAttractorsInRange(const CPed &ped);
     void Activate();
-    // PC has no DeActivate or IsActivated: no function in the exe and nothing calls one (the DWARF declares them and no
-    // libGTASA unit defines one). Left out as the count payment for IsThreat's and ClearDecisions' bodies
     void Pause(int32);
     void ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped);
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
@@ -181,9 +179,6 @@ public:
     CObjectPotentialCollisionScanner() {}
     ~CObjectPotentialCollisionScanner() {}
     void ScanForObjectPotentialCollisionEvents(const CPed &ped);
-    // libGTASA has no body for this or the next three scanners' GetTimer() (Android's in-class bodies came from ours);
-    // PC's copies (5feb10, 5feb60, 5feb90, 5febd0) are among PedIntelligence.cpp's head copies of this header's
-    // inlines, in class order, as the other three GetTimer()s' are
     CTaskTimer *GetTimer() { return &m_timer; }
 };
 
@@ -252,11 +247,7 @@ public:
     CVehicleThreats();
     ~CVehicleThreats() {}
     void Add(const int);
-    // PC's returns false (5feba0, xor al, al: PedIntelligence.obj's copy at libGTASA's place, PedIntelligence.h:693;
-    // ScanForVehicleThreatEvents uses it)
     bool IsThreat(const CVehicle &) const { return false; }
-    // PC has no ClearThreats: no function in the exe and nothing calls it (the DWARF declares it, :708, and no libGTASA
-    // unit defines it). Left out as the count payment for IsThreat's and ClearDecisions' bodies (PedGroup.cpp 5f8180)
 };
 
 class CVehicleThreatScanner
@@ -282,7 +273,7 @@ public:
     CTaskTimer *GetTimer() { return &m_timer; }
 };
 
-// 0x18 bytes, from 0x174 of CPedIntelligence. PC keeps the healths in bytes, where Android's are uint16
+// 0x18 bytes, from 0x174 of CPedIntelligence; healths kept in bytes
 class CMentalState
 {
 public:
@@ -312,7 +303,6 @@ private:
     uint8 m_iLastCarHealth;  // 0x13
     uint8 m_bInCarLastTime;  // 0x14
 public:
-    // inline on PC (Android's is `inline` in PedIntelligence.cpp): CPedIntelligence's constructor has it inlined
     CMentalState()
         : m_iAngerAtPlayer(0),
           m_bInCarLastTime(false)
@@ -320,7 +310,6 @@ public:
         m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
     ~CMentalState() {}
-    // Android also tests IsSet(), which PC's IsOutOfTime() does already: the copy (420ff0) tests m_bIsActive once
     void IncrementAnger(const int iAnger)
     {
         if (m_angerTimer.IsOutOfTime())
@@ -337,7 +326,7 @@ class CEventScanner
 {
     friend class CPedIntelligence;
 public:
-    // ScanForEventsNow's iScanType: which scanner to run at once (the DWARF's anonymous enum, PedIntelligence.h:844)
+    // ScanForEventsNow's iScanType: which scanner to run at once
     enum
     {
         VEHICLE_POTENTIAL_COLLISION_SCAN,
@@ -371,9 +360,6 @@ class CPedStuckChecker
     uint16 m_nStuckCounter;  // 0x0c
     uint16 m_nStuck;  // 0x0e
 public:
-    // defined in PedIntelligence.cpp, as libGTASA's is (:71, before TestPedStuck) and Android's (:78); the original's
-    // copy is PedIntelligence.obj's 5ff980. That takes 2 symbols from this header's readers, paid by
-    // CPedIntelligence's ActivateEffectScanner and DeActivateEffectScanner below
     CPedStuckChecker();
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
     uint16 IsPedStuck() { return m_nStuck; }
@@ -382,7 +368,7 @@ public:
         m_nStuckCounter = 0;
         m_nStuck = 0;
     }
-    // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
+    // m_nStuck's values
     enum
     {
         PED_NOT_STUCK,
@@ -407,7 +393,7 @@ class CDecision
 {
     friend class CDecisionMaker;
 public:
-    // the responses one decision chooses among (the DWARF's anonymous enum, PedIntelligence.h:894)
+    // the responses one decision chooses among
     enum
     {
         MAX_NUM_CHOICES = 6
@@ -463,8 +449,7 @@ class CDecisionMaker
 {
     friend class CDecisionMakerTypes;
 public:
-    // one decision per event the decision makers respond to (m_eventIndices' values; the DWARF's anonymous enum,
-    // PedIntelligence.h:1008)
+    // one decision per event the decision makers respond to (m_eventIndices' values)
     enum
     {
         MAX_NUM_DECISIONS = 41
@@ -474,13 +459,8 @@ private:
 public:
     CDecisionMaker() { SetDefault(); }
     CDecisionMaker(const CDecisionMaker &);
-    // the DWARF declares it; PC has it (004634c0, an empty function), as CDecisionMakerTypes's constructor hands it to
-    // the vector constructor
     ~CDecisionMaker() {}
     CDecisionMaker &operator=(const CDecisionMaker &src);
-    // empty: libGTASA's DWARF has it at PedIntelligence.h:1032-1035, a declaration, braces and a blank. Its copy is
-    // PedIntelligence.obj's (5fec80)
-    void ClearDecisions() {}
     void AddDecision(const int index, const CDecision &decision);
     void FlushDecision(const int index);
     void AddEventResponse(const int index, const int iTaskType, float *pProbs, int *pBools);
@@ -539,7 +519,6 @@ private:
     CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
     static CDecisionMakerTypes *m_pPedDecisionTypes;
 public:
-    // inline in Android; PC calls an out-of-line copy (4684f0, among script.cpp's)
     static CDecisionMakerTypes *GetDecisionMakerTypes()
     {
         if (!m_pPedDecisionTypes)
@@ -547,13 +526,9 @@ public:
         return m_pPedDecisionTypes;
     }
     ~CDecisionMakerTypes();
-    // libGTASA's DWARF has Init's and Flush's bodies in the class (PedIntelligence.h:1157-1161 and :1162-1166, one line
-    // each between the braces), with no code on Android or PC. Init's line is taken to be the call to Flush: Flush is
-    // defined after it, so cl 13 compiles Init a pass late, and script.obj's copy of it (4650e0) comes in the end batch
-    // between CDecisionMaker()'s and CDecisionMakerTypes()'s, as the original's does
     void Init() { Flush(); }
     void Flush();
-    // PC's has no indexToReplace: it takes the first free slot
+    // no indexToReplace: takes the first free slot
     int AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType, const Bool8 bDecisionMakerForMission);
     void RemoveDecisionMaker(const int iDecisionMakerIndex);
     int CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission);
@@ -578,7 +553,6 @@ private:
     CDecisionMakerTypes()
         : m_iNoOfDecisionMakers(0)
     {
-        // Android's sets ScriptReferenceIndex first; PC's stores come out in this order
         for (int i = 0; i < MAX_NUM_DECISION_MAKER_TYPES; i++)
         {
             m_bIsActive[i] = false;
@@ -589,7 +563,6 @@ private:
     void LoadEventIndices(int *pMap, const char *pName);
 };
 
-// inline (pedintelligence.h lines 906-1188 in the DWARF), from their inlined copies
 inline CDecisionMaker &CDecisionMaker::operator=(const CDecisionMaker &src)
 {
     From(src);
@@ -636,10 +609,6 @@ inline void CDecisionMaker::SetDefault()
     }
 }
 
-// empty on Android and PC (libGTASA's DWARF has its body in the class, :1162). Defined here, after SetDefault, because
-// the original's script.obj has its copy (4634f0) between SetDefault's and CPedIntelligence::FindTaskPrimaryByType's:
-// this file defines CDecisionMaker's bodies after the class, where libGTASA has them in it, so Flush in the class would
-// come ahead of SetDefault (a definition order fitted to the original's layout)
 inline void CDecisionMakerTypes::Flush()
 {
 }
@@ -691,7 +660,7 @@ public:
     CDecisionMakerTypesFileLoader();
     ~CDecisionMakerTypesFileLoader();
     static void LoadDefaultDecisionMaker();
-    // PC's has no indexToReplace (its callers push three arguments)
+    // no indexToReplace
     static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
     static bool LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker);
     static void UnloadDecisionMaker(const int iDecisionMakerIndex);
@@ -700,8 +669,6 @@ public:
     static void GetGrpDMName(const int index, char *pName);
 };
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPedIntelligence
 {
     friend class CRunningScript;
@@ -744,17 +711,12 @@ public:
     static const float ms_fSenseRangeOfGangPeds;
     static const float ms_fFollowNodeThresholdDistance;
     static int ms_iDesiredMoveState;
-    // GetCurrentEventType to GetSenseRange in libGTASA's DWARF order (PedIntelligence.h:1404, 1405, 1407, 1417, 1432,
-    // 1449), as Events.obj's copies are in the original (4abe60-4abea0)
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
     int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
     int GetStaticCounter() const { return m_iStaticCounter; }
     CEventScanner *GetEventScanner() { return &m_eventScanner; }
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
-    // libGTASA's DWARF has it in the class ahead of these two (PedIntelligence.h:1452-1454), and AddTaskSecondaryAttack's
-    // and AddTaskSecondaryPartialAnim's bodies after the class (:1592, :1624), as script10.cpp's copies are (46a400,
-    // 46a420, 46a440)
     void SetInformRespectedFriends(const float f, const int N)
     {
         m_fMaxInformFriendDistance = f;
@@ -764,8 +726,6 @@ public:
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
     void FlushIntelligence();
-    // libGTASA's DWARF declares these two (PedIntelligence.h:1474, 1475), as Android's PedIntelligence.h does, and no
-    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
     int CountTasks(SArray<CTask *> &) const;
     int CountEvents() const;
     class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
@@ -776,13 +736,9 @@ public:
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
-    // Android only declares it, on this line, and libGTASA has no body; PC's out-of-line copy is
-    // PedGeometryAnalyser.cpp's (5f1360, right after GetNearbyVehicles's)
     int GetMaxNumVehiclesInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
-    // libGTASA's DWARF has it after GetPedDecisionMakerType, in the class (PedIntelligence.h:1312, :1317), so its body
-    // comes ahead of IncrementAngerAtPlayer's (:1420), as carctrl.cpp's copies are (421040, 421050)
     CTaskManager &GetTaskManager() { return m_taskManager; }
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -794,8 +750,6 @@ public:
     void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
     void AddTaskSecondaryIK(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_IK); }
     void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
-    // ahead of GetTaskPhysResponse, where libGTASA has them after (:1341, :1467, :1482): EventHandler.cpp's copies run
-    // GetNextEventResponseSequence 4b8580, StopTimers 4b8590, GetTaskPhysResponse 4b85a0
     int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
     void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
     CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE); }
@@ -808,8 +762,6 @@ public:
             p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
-    // Android declares it with no body and libGTASA has none (line 1343); PC's out-of-line copy is EventHandler.cpp's
-    // (4b85d0)
     CTask *GetTempTaskEventResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP); }
     CTask *GetNonTempTaskEventResponse() const
     {
@@ -822,27 +774,18 @@ public:
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIORITY_DEFAULT); }
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     CTask *GetTaskSecondarySay() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY); }
-    // after GetTaskSecondarySay, where libGTASA has it after AddTaskDefault (:1325): EventHandler.cpp's copies run
-    // GetTaskSecondarySay 4b8600, ClearTaskEventResponse 4b8610, RemoveEvent 4b8620
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
-    // ahead of GetTaskSecondaryPartialAnim, where libGTASA has it after (:1357, :1493): Events.cpp's copies run
-    // IsPedStuckInAir 4abef0, GetTaskSecondaryPartialAnim 4abf00
     uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
     CTask *GetTaskSecondaryPartialAnim() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM); }
     CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
     CTask *GetTaskSecondary(const int iType) const { return m_taskManager.GetTaskSecondary(iType); }
-    // inline in Android; PC calls an out-of-line copy (421050). Here, ahead of GetTaskActive, where libGTASA has it
-    // after (:1361, :1420): carctrl.cpp's copies run IncrementAngerAtPlayer 421050, GetTaskActive 4210c0
     void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
     CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
-    // libGTASA's DWARF declares it after GetTaskActiveSimplest and ahead of HasEvent (PedIntelligence.h:1362, 1374, 1399),
-    // and PedTaskRecord.obj's copy comes ahead of HasEvent's in the original (608310)
     bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     void FlushImmediately(const bool bRestartDefaultTasks);
-    // inline in Android; PC calls an out-of-line copy (41bee0)
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
@@ -865,17 +808,10 @@ public:
     void ProcessAfterPreRender();
     void ProcessEventHandler();
     void RecordEventForScript(const int iEventType, const int iEventPriority);
-    // libGTASA's line 1480 declares it (returning uint8) and has no body, as Android's has none; PC's out-of-line copy
-    // is script11.cpp's (470090)
     uint8 GetRecordedEventForScript() const { return m_iHighestPriorityEventType; }
     void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
     bool IsPedGoingForCarDoor();
     class CTaskSimpleFight *GetTaskFighting() const;
-    // ahead of the FindTask* bodies, as PedIntelligence.cpp's copies run: GetMentalState 5fecb0, AddTaskSecondaryDuck
-    // 5fecc0, FindTaskEventResponseByType 5fece0, FindTaskDefaultByType 5fed10. libGTASA has AddTaskSecondaryDuck ahead
-    // of them too (:1328, :1369, :1371), but GetMentalState after (:1419). Android declares GetPedDecisionMakerTypeInGroup
-    // with no body; libGTASA has it at :1314, ahead of the FindTask* members too, and PC's copy (5feca0) comes between
-    // CDecisionMakerTypes::GetEventIndex's (5fec90) and GetMentalState's (5fecb0)
     int GetPedDecisionMakerTypeInGroup() const { return m_iDecisionMakerTypeInGroup; }
     CMentalState &GetMentalState() { return m_mentalState; }
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
@@ -913,8 +849,6 @@ public:
     void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
     bool IsRespondingToEvent(const int iEventType) const;
-    // Android declares it with no body and libGTASA has none (line 1431); PC's out-of-line copy is PedFight.cpp's
-    // (5f0040)
     CCollisionEventScanner *GetCollisionScanner() { return &m_collisionEventScanner; }
     void SetHearingRange(const float fRange);
     void SetSeeingRange(const float fRange);
@@ -924,14 +858,8 @@ public:
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
-    // libGTASA's DWARF declares these two (:1434-1435), as Android's PedIntelligence.h does, and no libGTASA unit
-    // defines them; PC has no function for either and nothing calls one. They're the count payment (+2) for
-    // CPedStuckChecker's constructor in PedIntelligence.cpp (#3750)
     void ActivateEffectScanner();
     void DeActivateEffectScanner();
-    // PC has none of libGTASA's IsAttractorScannerActivated, PauseEffectScanner, ResetStaticCounter,
-    // SetNextEventResponseSequence, GetTaskPrimarySimplest or GetTaskDefaultSimplest either: no function in the exe and
-    // nothing calls one (the DWARF declares them, :1365-1466, and no libGTASA unit defines one)
     C2dEffect *GetEffectInUse() const;
     void SetEffectInUse(C2dEffect *pEffect);
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;

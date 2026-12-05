@@ -2,7 +2,6 @@
 #include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskFlee.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (852ff0-853090, #383)
 #include "../Vehicles/handlingMgr.h"
 
 uint8 CTaskCategories::ComputeTaskCategory(const CTask *pTask)
@@ -57,7 +56,7 @@ void CTaskCategories::IsFollowPedTask(const CTask *pTask, bool &bIsFollowPedTask
 void CTaskCategories::IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bool &bIsFleePlayerTask)
 {
     const CEntity *pFleeEntity = NULL;
-    bool bReturnValue = false;  // unused: libGTASA's DWARF (112, const 0)
+    bool bReturnValue = false;
     bIsFleePedTask = false;
     bIsFleePlayerTask = false;
 

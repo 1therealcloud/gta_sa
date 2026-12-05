@@ -14,9 +14,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
-// Android's include: with it, ParseToken comes out in the original's place (#3750)
 #include "../Text/text.h"
-// the original's file works out Camera.h's constants at startup (854d80, #383)
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 
@@ -28,12 +26,9 @@ CFontDetails CFont::Details;
 CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[NUM_FONT_TEXTURES];
 CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
-// Android's (font.cpp), after the sprites; the original's .bss has it between fontBuffer and PS2Symbol (c718b0), as
-// the precompiled header lays the plain ones out last defined first
 CFontSize CFont::Size[NUM_FONT_TEXTURES];
 
-// Android's (font.cpp), defined here: PC's entry 0x30 is 0 where Android's is 0x5f. The original's .data has it at 8d5bd8,
-// this file's only .data
+// entry 0x30 is 0
 extern "C" UInt16 foreign_table[128] = {
     0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
@@ -194,7 +189,6 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     else
         Character = RemapCharacterWithoutGraphic(Character);
 
-    // the width in a local: summed straight from the table, the original's last block is scheduled otherwise
     if (proportional)
     {
         float fWidth = Size[new_font].x[Character];
@@ -293,9 +287,7 @@ void CFont::Shutdown()
     CTxdStore::RemoveTxdSlot(fontTxdId);
 }
 
-// a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it. Its own
-// parentheses are what RenderFontBuffer needs (#1766)
-// real name unknown: named from its use in CFont::PrintChar and RenderFontBuffer (was UNK_MACRO_719840)
+// a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it
 #define BUTTON_SPRITE_WIDTH() (RenderState.ScaleY * 17.0f)
 
 void CFont::InitPerFrame()
@@ -308,7 +300,6 @@ void CFont::InitPerFrame()
     CSprite::InitSpriteBuffer();
 }
 
-// PC's has no Japanese, Korean or Russian branch, and only clips against the screen's edges.
 void CFont::PrintChar(float x, float y, uint8 Character)
 {
     if (y < 0.0f || RsGlobal.screenHeight < y || x < 0.0f || RsGlobal.screenWidth < x)
@@ -558,7 +549,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
         Details.Shadow = false;
     }
 
-    // Android's 26 counts its 16-bit characters: PC's text is 8-bit, and the original keeps 52 bytes free
+    // the text is 8-bit: 52 bytes are kept free
     if (pFontBufferPosn >= &fontBuffer[FONT_BUFFER_SIZE] - (pCharacterEnd - pCharacterStart + 52))
         RenderFontBuffer();
 
@@ -619,7 +610,6 @@ void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
 
     NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
-    // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
     Bottomy -= NumberLines * (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING);
 
     if (Details.Slope != 0.0f)
@@ -670,28 +660,7 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
-// A stand-in for text neither binary can recover (was FAKEMATCH #2647), accepted on class K's footing (#3296,
-// 2026-11-20): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source. It's
-// redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its own
-// load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c puts
-// that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag, a
-// repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its text
-// isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a folded term
-// leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before
-// it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load with the loop's
-// test instead.
-// colour2's (#2632) store placement is the original's: the newline arm's LineCharStart/NumberSpaces/LastWordEndx/
-// FirstWord resets after the fCurrentX if/else; TempCoorx = x in else arms; FirstWord, PreviousColourTokenUsed and
-// LastWordEndx set ahead of the fCurrentX test; and fCurrentX zeroed at its declaration and again in the else arm.
-// (ccv, 2026-11-18) Android's text with these placements, compiled with r15c, gives libGTASA's location lists for all
-// of the function's variables exactly (and its code); Android's own placements leave TempCoorx in d9 where libGTASA
-// has no location, LastWordEndx's zero starting at +0x88/+0x500 for libGTASA's +0x48/+0x4d2, and without the
-// declaration's zero (either test form) fCurrentX lacks or adds a range. That's what keeps FirstWord in bl
-// (Details.Centre's range drops from -38 to -58).
-// PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
-// line is always copied into NewTempChars ahead of the rest of the string. The space after a word is PC's own: the
-// original pushes 0 for GetCharacterSize and steps past the space with no test (GetNextSpace only stops at ' ', '\0'
-// or '~', and the other two are tested first).
+// the loop's second term, `&& *pNewStringChars`, is redundant
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
@@ -708,9 +677,6 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     CRGBA original_colour = Details.Color;
 
     FirstWord = true;
-    // RV (#3296): libGTASA's location list starts PreviousColourTokenUsed at a constant 0 from +0x3c, which Android's
-    // initialiser reproduces under r15c, and so does an assignment after the colour copy. Its address goes to
-    // ParseToken, so cl 13 keeps the store where it's written: as an initialiser it's 716 bytes off from +0x11
     PreviousColourTokenUsed = 0;
     LastWordEndx = 0.0f;
 
@@ -801,7 +767,6 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
             NewLine = false;
 
-            // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
             fCurrentY += HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
 
             if (Details.Centre || Details.RightJustify)
@@ -885,7 +850,6 @@ void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
     }
 
     pRect->top = y - FONT_TEXT_RECT_MARGIN;
-    // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
     pRect->bottom =
         y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines +
         FONT_TEXT_RECT_MARGIN;
@@ -993,10 +957,6 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         if (!shadow)
         {
             uint32 r, g, b;
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2397).
-            // the DWARF has only r, g and b. With red's product in its Min call too, as Android has
-            // it, cl stores the int for the fild after the first push; green's and blue's are Android's (lev2,
-            // 2026-11-21: with fRed, either or both in place match; without it, every set differs)
             float fRed = color.red * FONT_HIGHLIGHT_SCALE;
             r = CMaths::Min(fRed, 255.0f);
             g = CMaths::Min(color.green * FONT_HIGHLIGHT_SCALE, 255.0f);

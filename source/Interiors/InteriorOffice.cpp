@@ -2,7 +2,6 @@
 #include "FurnitureManager.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f760-84f800, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -156,7 +155,7 @@ int32 Interior_c::Office_PlaceEdgeDesks(int32 type, int32 x, int32 y, int32 dir,
     for (int32 i = 0; i < numDesks; i++)
     {
         int32 deskDir = (dir + 2) & 3;
-        bool8 check1 = false;  // check1, check2 unused: libGTASA's DWARF (109, 110, const 0)
+        bool8 check1 = false;  // check1, check2 unused
         bool8 check2 = false;
 
         if (wall == 0)

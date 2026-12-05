@@ -1,7 +1,6 @@
 #include "Clock.h"
 #include "Stats.h"
 #include "Timer.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84d7a0-84d840, #383)
 #include "Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -120,7 +119,6 @@ void CClock::Update()
                     CurrentDay = 1;
                 else
                     CurrentDay++;
-                CStats::IncrementStat(STAT_DAYS_PASSED_IN_GAME, 1.0f);
                 if (ms_nGameClockDays >= daysInMonth[ms_nGameClockMonths - 1])
                 {
                     ms_nGameClockDays = 1;

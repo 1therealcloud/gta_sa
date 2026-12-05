@@ -249,16 +249,12 @@ int32 BoneNode_c::GetIdFromBoneTag(int32 boneTag)
     return -1;
 }
 
-// Android's, but for the x and z angles, which PC keeps in floats like yr: the asm multiplies all four by 180.0f and
-// 1 / PI in single precision
+// keeps the x and z angles in floats like yr
 void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
 {
     float matrix[3][3];
     float cx, sx;
     float sy, cy, yr;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-    // xr and zr aren't in libGTASA's DWARF; Android scales atan2 in place (70 bytes differ: their
-    // float stores)
     float xr, zr;
     float cz, sz;
 
@@ -301,11 +297,6 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
     }
 }
 
-// Android's form, written into quat and divided by the magnitude. The degrees are converted to radians written out,
-// as QuatToEuler converts back: with Maths.h's DEGTORAD, `(x) * PI / 180.0f`, cl folds the 1/180 into tx's 0.5f (218
-// bytes off). The products in the quaternion terms are bracketed: each float bracket pair is a scheduler node, and these
-// give the original's x87 order further down (where `quat` is loaded into eax before the magnitude sum's z term; 22 bytes
-// off without them)
 void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
 {
     float rx, ry, rz;

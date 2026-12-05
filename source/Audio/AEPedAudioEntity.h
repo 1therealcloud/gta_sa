@@ -45,7 +45,7 @@ public:
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                        CPhysical *pTargetPhysical, UInt8 TargetSurfaceType, tAudioEvent SecondaryAudioEvent,
                        UInt32 PlayDelayMs);
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
     void Service();
     void TurnOnJetPack();
     void TurnOffJetPack();

@@ -7,7 +7,7 @@
 
 class CPed;
 
-// 0x18c bytes: CTaskSimplePlayHandSignalAnim::StartAnim allocates it with CObject::operator new(0x18c)
+// CTaskSimplePlayHandSignalAnim::StartAnim allocates it with CObject::operator new(0x18c)
 class CHandObject : public CObject
 {
 private:
@@ -18,7 +18,7 @@ private:
 
 public:
     CHandObject(int32, CPed *, bool);
-    virtual void ProcessControl();  // vtable 10
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual void ProcessControl();
+    virtual void PreRender();
+    virtual void Render();
 };

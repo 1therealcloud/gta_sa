@@ -16,9 +16,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/Route.h"
-// TaskSeekEntity.h and TaskSecondary.h after Route.h: the original's copies run Route.h's CPatrolRoute and CNodeRoute
-// (6677c0-667900), CEntitySeekPosCalculatorFixedPos's (667930-667980), then CTaskSimpleHoldEntity::GetIsAnimPlaying
-// (667990)
 #include "TaskSeekEntity.h"
 #include "TaskSecondary.h"
 #include "../Control/entryexits.h"
@@ -53,18 +50,15 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
-// the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840). Defined ahead of
-// g_VehicleAtRestSqr, as libGTASA's DWARF declares them (TaskGoTo.cpp:63 and :65)
+// the cosine of 22.5 degrees
 const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
 
-// the squared speed below which a vehicle counts as stopped. Defined ahead of CTaskSimpleGoTo::ms_fTargetRadius: the
-// original's .rdata (86fc74) has it first, and cl writes a file's constants in definition order
+// the squared speed below which a vehicle counts as stopped
 const float g_VehicleAtRestSqr = 0.015625f;
 
 const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
 
-// a cosine ease from 1 down to 0 over s in [0, 1] (placeholder name), as both CalcBlendRatio functions write it.
-// Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
+// a cosine ease from 1 down to 0 over s in [0, 1]
 #define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
 
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, const float fTargetRadius)
@@ -213,8 +207,6 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
         CVector2D vDir;
         vDiff.FromSubtract(vTarget, vPedPos);
         const float dz = CMaths::Abs(vPedPos.z - vTarget.z);
-        // one assignment through CVector2D::operator=(const CVector &) where Android sets x and y: PC's copy of that
-        // operator (6672f0) starts this file's run, and no other file here emits it
         vDir = vDiff;
         const float fDistSqr = vDir.MagnitudeSqr();
         vDir.Normalise();
@@ -237,9 +229,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
                 }
                 else
                 {
-                    // starts false and is set where every test passes: libGTASA's DWARF has bCanSprint const 0 (r15c
-                    // gives that for this form; Android's `= true` with `= false` in the arms gives const 1), and the
-                    // first test's row (322) has the `!` and the call one column apart
+                    // starts false and is set where every test passes
                     bool bCanSprint = false;
                     if (!CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
                              ->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
@@ -1019,9 +1009,6 @@ CTask *CTaskComplexFollowPointRoute::CreateSubTask(const int iTaskType, CPed *pP
     return p;
 }
 
-// The rest is in an `else` after the TASK_FINISHED test's `return NULL`, which keeps that test's copy of the shared
-// return: without it cl keeps the bInVehicle test's copy (early returns, nested ifs, an else-if chain with one exit and a
-// ternary all did that).
 CTask *CTaskComplexFollowPointRoute::CreateNextSubTask(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_FINISHED)
@@ -1108,8 +1095,6 @@ int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     return iSubTaskType;
 }
 
-// Android has w.Magnitude() and DotProduct(vDiff, w): the first sums the dot product's products z, x, y and the
-// second w's squares x, y swapped; the original sums both z, y, x, as these do
 CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -1435,10 +1420,6 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
     return m_pPointRoute ? m_pPointRoute->GetSize() : 0;
 }
 
-// (s24, 2026-11-13) Matches with ch21's form: the index clamp's two GetSize() reads through a reference local,
-// the later Get(index) reads left on the member. The local supplies the C2 temporaries the reloaded route needs to
-// be the lea's base (docs/symptoms/2026-11-13-1316-a-reference-local-*). Android has no such local: was FAKEMATCH #2264,
-// whose body lists every form tried before (index shapes, accessors, probes, parentheses and statement searches).
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -1447,8 +1428,6 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     m_SpeedIncreaseAmt = m_SpeedDecreaseAmt;
     if (m_iMoveState > PEDMOVE_WALK)
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2264).
-        // a reference local Android lacks, for the operand order of vec_to_next's lea
         const CPointRoute &route = *m_pPointRoute;
         int index = m_iProgress;
         if (index >= route.GetSize())
@@ -2119,7 +2098,6 @@ CTask *CTaskComplexWander::CreateSubTask(const CPed *pPed, const int iSubTaskTyp
     return pSubTask;
 }
 
-// PC passes the local iDir by value where Android passes m_iDir: the original pushes the dword at iDir's stack slot
 void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && !m_NextNode.IsEmpty() &&
@@ -2243,10 +2221,6 @@ CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8
 const float CTaskComplexAvoidOtherPedWhileWandering::ms_fPedAvoidRadius = 1.05f;
 const int CTaskComplexAvoidOtherPedWhileWandering::ms_iPeriod = 200;
 
-// libGTASA's DWARF declares vecNext and vecLast at the function's top (3468, with distSqNext/distSqLast on 3469) and
-// inlines GetCoors, GetPosition and operator- on one line in each block (3473, 3483), MagnitudeSqr on the next. As
-// named locals, cl numbers the two vectors ahead of the difference's temporaries, and both MagnitudeSqr() sums come
-// out z, y, x as in the original (a vDiff in each block summed the last one z, x, y: docs/symptoms/2026-11-11-1511).
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
     CVector vecNext, vecLast;
@@ -2403,10 +2377,6 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
     sphere.Set(fMaxRadius + ms_fPedAvoidRadius, vCentre, 0, 0, 255);
 }
 
-// The loop as the original's DWARF and line table have it: pPed is read from the slot first (3773, its load at the
-// column of `ppNearbyPeds[i]` after a `(CPed *)`), tested, and the found arm reads the slot again (3776:28, the
-// reload after AreInSameGroup) with an else storing NULL. Android's `CPed *pPed = NULL; if (...) pPed = ...;` gave
-// cl's pointer walk and a counter in memory.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
@@ -2487,9 +2457,6 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &pe
     return must_avoid;
 }
 
-// At libGTASA's place (TaskGoTo.cpp:3913, after ComputeDetourTarget at :3858 and ahead of CTaskComplexAvoidEntity at
-// :4059). It waits on ComputeDetourTarget, CColSphere's first user, and comes out at the original's 6721b0, ahead of
-// CTaskComplexAvoidEntity::CreateFirstSubTask
 CTask *CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed *pPed)
 {
     if (!m_pOtherPed)
@@ -2662,9 +2629,6 @@ CTask *CTaskComplexAvoidEntity::CreateNextSubTask(CPed *pPed)
     return NULL;
 }
 
-// At libGTASA's place (:4171, ahead of NearbyEntitiesInSphere at :4191). Defined ahead of ComputeDetourTarget(const
-// CPed &), which waits for CColSphere's implicit constructor, it waits a pass longer and comes out after
-// CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask, at the original's 672530
 CTask *CTaskComplexAvoidEntity::CreateFirstSubTask(CPed *pPed)
 {
     m_vStartPoint = pPed->GetPosition();
@@ -2681,7 +2645,7 @@ CTask *CTaskComplexAvoidEntity::CreateFirstSubTask(CPed *pPed)
 bool CTaskComplexAvoidEntity::NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere,
                                                      CEntity **nearbyEntities, CEntity **accountedEntities)
 {
-    // the original's body (lines 4199-4229) leaves no code: only its result, always false
+    // always false
     bool bNearbyEntityInSphere = false;
     return bNearbyEntityInSphere;
 }
@@ -3228,8 +3192,7 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveStat
 {
 }
 
-// set from CTaskSimpleGoTo's by its own dynamic initialiser (852860), into this file's .bss (c18db4), where TaskCar.cpp
-// and script8.cpp read it: the original's .rdata has no 0.5f for it, Android's text has the constant
+// set from CTaskSimpleGoTo's by its own dynamic initialiser
 const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = CTaskSimpleGoTo::ms_fTargetRadius;
 const float CTaskComplexGoToPointAnyMeans::ms_fOnFootDistance = 50.0f;
 
@@ -3312,7 +3275,6 @@ CTask *CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed *pPed)
         // a ped told to use a car model gets one made for it after 3 seconds on foot
         if (m_iDesiredCarModel != -1 && !m_forceMakeCarTimer.IsSet())
             m_forceMakeCarTimer.Set(CTimer::GetTimeInMilliseconds(), GOTO_ANY_MEANS_MAKE_CAR_TIME);
-        // the original tests m_bIsActive twice here (test al, al / je twice), where Android has IsOutOfTime alone
         if (m_forceMakeCarTimer.IsSet() && m_forceMakeCarTimer.IsOutOfTime())
         {
             pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN, pPed);
@@ -3588,10 +3550,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
         break;
     }
     case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
-        // one return, as libGTASA's epilogue on 6357's row has it: Android's `!= 0` block, with the empty route's
-        // NULL store, the same value p already holds, as its else (class U, as the #3296 ruling on #3418's arms: an
-        // r15c splice gives libGTASA's code and location lists with it and without it, and it has no row); cl needs
-        // it, without it the block is 11 bytes off
         if (m_pRoute->GetSize() != 0)
         {
             if (m_iProgress == m_pRoute->GetSize())
@@ -3615,8 +3573,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
     return p;
 }
 
-// IsEmpty() as Android has it: its body tests the strcmp with the constant first (`0 == strcmp`, TaskAnims.h), which
-// keeps strcmp's int (sbb eax, eax / sbb eax, -1) here as the original does, and gives its copy (667460)
 CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
@@ -3683,7 +3639,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
             }
         }
 
-        // reset before the test, not inside it as Android has it: cl keeps `this` in ebx from the prologue only then
         fMinDist = FLT_MAX;
         if (-1 == iBestProgress)
         {
@@ -3737,8 +3692,7 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
         REGISTER_REFERENCE(m_pDoor, (CEntity **)&m_pDoor);
 }
 
-// the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
-// lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
+// the door offsets
 static float offsetFromDoorHinge = 0.75f;
 static float offsetBeforeOpen = -0.5f;
 static float offsetGoingIn = 2.0f;
@@ -3757,7 +3711,6 @@ CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen()
 {
     if (m_pDoor)
         CLEAN_UP_REFERENCE(m_pDoor, (CEntity **)&m_pDoor);
-    // PC gives the player's controls back here, which Android doesn't
     if (m_bPlayerControlDisabled)
         CPad::GetPad(0)->EnableControlsPedCode();
 }
@@ -3797,7 +3750,7 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CVector forward = m_pDoor->GetMatrix().GetForward();
         bool bGoingIn;
         bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
-        CVector vec;  // unused: libGTASA's DWARF declares it here, with no location
+        CVector vec;  // unused
         posn += right * offsetFromDoorHinge;
         if (bGoingIn)
         {
@@ -3912,9 +3865,6 @@ bool CTaskComplexUseEntryExit::MakeAbortable(CPed *pPed, const int iPriority, co
         return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
     return false;
 }
-
-// libGTASA's row 6789 puts the heading's multiply by PI and its divide by 180 both at 6789:28, the right-hand side's
-// start: Maths.h's one-column DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was spawnrot * (PI / 180.0f))
 
 void CTaskComplexUseEntryExit::UseEntryExit(CPed *pPed)
 {
@@ -4053,10 +4003,6 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed *pPed, const int iPr
 
 CTask *CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed *pPed)
 {
-    // libGTASA has one return (its epilogue on 7007's row) and p (6976), NULL before the switch. The scratch-head
-    // case and the default are #3418's form (class U): an r15c splice of Android's text with them gives libGTASA's
-    // code, location lists and scopes, and their stores have no row; cl needs both (without them the initialiser
-    // stays live in edi across GetTaskType)
     CTask *p = NULL;
     switch (m_pSubTask->GetTaskType())
     {
@@ -4068,7 +4014,7 @@ CTask *CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed *pPed)
         pPed->Say(CONTEXT_GLOBAL_STEALTH_NOTHING_THERE, 0, 1.0f, false, false, false);
         p = new CTaskSimpleScratchHead();
         break;
-    // PC has a case for the scratch, which ends the task like the default
+    // the scratch ends the task like the default
     case CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD:
         p = NULL;
         break;

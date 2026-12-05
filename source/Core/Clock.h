@@ -3,7 +3,7 @@
 #include "dma.h"
 
 // the clock's speed a new game starts with: a game minute per real second. Real name unknown: Android has the literal
-#define CLOCK_DEFAULT_MS_PER_GAME_MINUTE 1000  // real name unknown
+#define CLOCK_DEFAULT_MS_PER_GAME_MINUTE 1000
 
 class CClock
 {

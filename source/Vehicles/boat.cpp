@@ -1,7 +1,5 @@
 #include <string.h>
 #include <stdio.h>
-// Camera.h ahead of handlingMgr.h (Boat.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (872178), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ff0)
 #include "../Core/Camera.h"
 #include "Boat.h"
 #include "Heli.h"
@@ -32,11 +30,8 @@
 #include "../Weapons/explosion.h"
 #include "../Core/ModelIds.h"
 
-// Maths.h's DEGTORAD: libGTASA's row 782:25 puts the multiply and the divide in one column (was
-// `(pHandling->fSteeringLock * PI / 180.0f)`)
 
-
-// gpWaterRaster, the water's raster (Android gets it from gpWaterTex)
+// gpWaterRaster, the water's raster
 #include "WaterLevel.h"
 
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
@@ -49,7 +44,6 @@ float fShapeLength = 0.4f;
 float fShapeTime = 0.05f;
 float fRangeMult = 0.6f;
 
-// defined last to first of the original's .bss (c278f8-c279cf), as the precompiled header lays out the last defined first
 float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
 static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
 static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
@@ -195,9 +189,6 @@ void CBoat::PreRender()
     while (m_fPropellerAngle > TWOPI)
         m_fPropellerAngle -= TWOPI;
 
-    // Android counts up to 10 in steps of 2, and the original tests for 8 and moves 10, 11 and -1.0f in as constants,
-    // which cl 13 only gives from source that assigns them after a test for 8 (it doesn't peel the loop). libGTASA can't
-    // say otherwise, as clang unrolled the loop
     while (true)
     {
         if (m_aBoatNodes[nCompStatic])
@@ -228,8 +219,6 @@ void CBoat::PreRender()
         fRotationDirn = -1.0f;
     }
 
-    // A switch with one case, as libGTASA's row 415 shows: the compare at the keyword (:2) with no load in the main
-    // file (GetModelIndex inlined); an `if` puts the compare at the condition's start
     switch (GetModelIndex())
     {
     case MODEL_MARQUIS:
@@ -336,9 +325,7 @@ void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
     posn = pMatrix->pos;
 }
 
-// PC's: the fire's offsets are
-// 1 lower than Android's, with 1 added after. The tests of bTakeLessDamage are the other way round from Android's, and
-// the health tests in the other order, as the original's branches go
+// the fire's offsets are 1 lower, with 1 added after
 void CBoat::ProcessControl()
 {
     m_VehicleAudioEntity.Service();
@@ -673,8 +660,6 @@ void CBoat::Render()
     }
 
     bool bDoSecondPoly = false;  // unused
-    // A switch with one case, as libGTASA's row 694 shows: the compare at the keyword (:2) and the member's load in the
-    // main file 7 further right (:9), as the switch above has them (595:2/595:9); no GetModelIndex record at 694
     switch (m_nModelIndex)
     {
     case MODEL_COASTG:
@@ -707,16 +692,13 @@ void CBoat::Render()
 }
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering: these follow BOAT_STEER_SMOOTH_RATE, and nothing says what they were called
-// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872190)
+// mouse steering tuning
 static const float BOAT_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872194)
 static const float BOAT_MOUSE_STEER_RETURN_LIMIT = 0.5f;
-// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872198)
 static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
-// PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, as CAutomobile::ProcessControlInputs
-// does, the steering angle goes with the square of fSteer, and the pad number is clamped after it is stored
+// steers with the mouse, as CAutomobile::ProcessControlInputs does; the steering angle goes with the square of
+// fSteer, and the pad number is clamped after it is stored
 void CBoat::ProcessControlInputs(uint8 CtrlNum)
 {
     nPadNum = CtrlNum;
@@ -799,7 +781,7 @@ void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 void CBoat::DisplayHandlingData()
 {
     char szBuffer[64];
-    int x = 1, y = 3;  // unused: libGTASA's DWARF (1282; x const 1, y's location list starts at 3)
+    int x = 1, y = 3;  // unused
 
     sprintf(szBuffer, "Thrust %3.2f", pHandling->Transmission.m_fEngineAcceleration * pHandling->fMass);
 
@@ -809,7 +791,7 @@ void CBoat::DisplayHandlingData()
 void CBoat::ModifyHandlingValue(const bool &bPlus)
 {
     float fSign = -1.0f;
-    int nSign = 1;  // unused: libGTASA's DWARF (1321, const 1)
+    int nSign = 1;  // unused
 
     if (bPlus)
         fSign = 1.0f;
@@ -883,9 +865,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         pComponent->SetTurnMass(25.0f);
         pComponent->SetAirResistance(0.99f);
         pComponent->SetElasticity(0.1f);
-        // A stand-in for text neither binary can recover (was FAKEMATCH #1075), accepted as class K by the
-        // maintainer (#3296, 2026-11-20).
-        // Android's 0.008f * 10.0f / 0.75f, which cl folds one bit lower, as in SpawnFlyingComponent
+        // 0.008f * 10.0f / 0.75f, folded one bit lower
         pComponent->SetBuoyancyConstant(0.10666668f);
 
         CObject::nNoTempObjects++;
@@ -946,10 +926,6 @@ void CBoat::PruneWakeTrail()
 
 bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat **apBoatList)
 {
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares nFoundBoats an int (line 1609); the original keeps it in bl, and an
-    // int is 11 bytes off
     UInt8 nFoundBoats = 0;
     CBoat *pBoat;
     float fRadius;
@@ -970,7 +946,6 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
                 CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius + SemiSize)
             {
                 apBoatList[nFoundBoats] = pBoat;
-                // Android's has ++ (`inc bl`); the original's `mov bl, 1` is this assignment, as cl emits it as written
                 nFoundBoats = 1;
                 break;
             }
@@ -1004,8 +979,6 @@ void CBoat::AddWakePoint(CVector pos)
         else
             i = MIN(m_nNumWakeCoords, BOAT_LAST_WAKE_POINT);
 
-        // a while, not Android's for: libGTASA has the step on its own line at the body's end (1521:5), the test
-        // at 1516:3
         while (i > 0)
         {
             m_vecWakeCoords[i] = m_vecWakeCoords[i - 1];

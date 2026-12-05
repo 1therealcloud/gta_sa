@@ -4,6 +4,8 @@
 #include <rwcore.h>
 #include "dma.h"
 
+RwBool Initialise3D(void *param);
+
 enum eLevelName
 {
     LEVEL_GENERIC,

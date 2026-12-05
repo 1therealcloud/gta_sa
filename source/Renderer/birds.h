@@ -38,27 +38,27 @@ public:
 // the bird slots (CBirds::aBirds); name ours, not the original's (unconfirmed)
 #define MAX_NUM_BIRDS 6
 // no more than this many vultures fly at once (CBirds::Update). Real name unknown: Android has the literal
-#define MAX_NUM_VULTURES 3  // real name unknown
+#define MAX_NUM_VULTURES 3
 
 // each type's range: a flock is created this far from the camera, and a bird is removed once it's further away (2D).
 // Real names unknown: Android has the literals
-#define BIRD_RANGE_SEAGULL 45.0f  // real name unknown
-#define BIRD_RANGE_VULTURE 80.0f  // real name unknown
-#define BIRD_RANGE_PIGEON 40.0f  // real name unknown
+#define BIRD_RANGE_SEAGULL 45.0f
+#define BIRD_RANGE_VULTURE 80.0f
+#define BIRD_RANGE_PIGEON 40.0f
 // CBirds::Update makes a flock at most once every BIRDS_CREATION_FRAME_MASK + 1 frames, between the hours after
 // BIRDS_CREATION_START_HOUR and before BIRDS_CREATION_END_HOUR, and seagulls within BIRDS_SEAGULL_WATER_DIST of water.
 // Real names unknown: Android has the literals
-#define BIRDS_CREATION_FRAME_MASK 511  // real name unknown
-#define BIRDS_CREATION_START_HOUR 5  // real name unknown
-#define BIRDS_CREATION_END_HOUR 22  // real name unknown
-#define BIRDS_SEAGULL_WATER_DIST 30.0f  // real name unknown
+#define BIRDS_CREATION_FRAME_MASK 511
+#define BIRDS_CREATION_START_HOUR 5
+#define BIRDS_CREATION_END_HOUR 22
+#define BIRDS_SEAGULL_WATER_DIST 30.0f
 // a gliding vulture's FlapTime: one flap every 1000 seconds. Real name unknown
-#define BIRD_GLIDE_FLAP_TIME 1000000  // real name unknown
+#define BIRD_GLIDE_FLAP_TIME 1000000
 // CBirds::Render draws a bird as two mirrored halves of this many vertices and indices. Real names unknown
-#define BIRD_VERTICES_PER_HALF 8  // real name unknown
-#define BIRD_INDICES_PER_HALF 30  // real name unknown
+#define BIRD_VERTICES_PER_HALF 8
+#define BIRD_INDICES_PER_HALF 30
 // HandleGunShot's sphere round a bird. Real name unknown: Android has the literal
-#define BIRD_SHOT_RADIUS 0.5f  // real name unknown
+#define BIRD_SHOT_RADIUS 0.5f
 
 class CBirds
 {

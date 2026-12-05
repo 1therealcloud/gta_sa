@@ -56,7 +56,7 @@ typedef struct
 #define MI_CLUMP_COLLISION_STREAMED_WITH_MODEL 0x800
 
 // SetClump's growth of a skinned clump's bounding sphere. Real name unknown: Android has the literal
-#define MI_SKINNED_BOUND_SPHERE_SCALE 1.2f  // real name unknown
+#define MI_SKINNED_BOUND_SPHERE_SCALE 1.2f
 
 // 0x24 bytes
 class CClumpModelInfo : public CBaseModelInfo

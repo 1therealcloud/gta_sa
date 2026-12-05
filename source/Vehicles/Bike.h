@@ -93,45 +93,45 @@ public:
     CBike(int, UInt8);
     // the virtuals are in libGTASA's DWARF declaration order (Bike.h:120-198), the order of the original's copies of the
     // in-class bodies in Bike.obj (6b58a0-6b5950). All but ProcessAI override CVehicle's, so their slots don't move
-    virtual void PlayCarHorn();  // vtable 54
-    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
-    virtual ~CBike();  // vtable 0
-    virtual void SetupSuspensionLines();  // vtable 48
-    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
-    virtual void ProcessControl();  // vtable 10
-    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
-    virtual void ProcessControlCollisionCheck(bool bDoMovement);  // vtable 23
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
-    virtual bool IsComponentPresent(int32 component) const;  // vtable 26
-    virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
-    virtual bool SetUpWheelColModel(CColModel *pColModel);  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);  // vtable 44
-    virtual void DoBurstAndSoftGroundRatios();  // vtable 52
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
-    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
-    virtual CRideAnimData *GetRideAnimData() { return &RideAnimData; }  // vtable 47
+    virtual void PlayCarHorn();
+    virtual int GetNumContactWheels() { return nNoOfContactWheels; }
+    virtual ~CBike();
+    virtual void SetupSuspensionLines();
+    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }
+    virtual void ProcessControl();
+    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual void ProcessControlCollisionCheck(bool bDoMovement);
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void PreRender();
+    virtual void Render();
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn);
+    virtual bool IsComponentPresent(int32 component) const;
+    virtual void RemoveRefsToVehicle(CEntity *pEntity);
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
+    virtual bool SetUpWheelColModel(CColModel *pColModel);
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
+    virtual void DoBurstAndSoftGroundRatios();
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);
+    virtual CRideAnimData *GetRideAnimData() { return &RideAnimData; }
     virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {
-    }  // vtable 28
-    virtual bool IsDoorReady(eDoors DoorID) const { return true; }  // vtable 32
-    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
-    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
-    virtual bool IsDoorMissing(eDoors DoorID) const { return true; }  // vtable 38
-    virtual bool IsDoorReady(uint32 iDoorID) const { return true; }  // vtable 31
-    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
-    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
-    virtual bool IsDoorMissing(uint32 iDoorID) const { return true; }  // vtable 37
-    virtual void Fix();  // vtable 50
-    virtual void SetupDamageAfterLoad();  // vtable 51
-    virtual float FindWheelWidth(bool bRear);  // vtable 63
+    }
+    virtual bool IsDoorReady(eDoors DoorID) const { return true; }
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }
+    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }
+    virtual bool IsDoorMissing(eDoors DoorID) const { return true; }
+    virtual bool IsDoorReady(uint32 iDoorID) const { return true; }
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }
+    virtual bool IsDoorMissing(uint32 iDoorID) const { return true; }
+    virtual void Fix();
+    virtual void SetupDamageAfterLoad();
+    virtual float FindWheelWidth(bool bRear);
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
-    virtual void SetModelIndex(uint32 index);  // vtable 5
+                               CVector *pVecDamageNormal, eWeaponType weaponType);
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual void SetModelIndex(uint32 index);
     Bool8 GetAllWheelsOffGround();
     void ReduceHornCounter();
     void PlayHornIfNecessary();

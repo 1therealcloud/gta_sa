@@ -3,8 +3,6 @@
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
-// Object.h (CEntity through CObject) and handlingMgr.h right after Pad.h: the original's copies have
-// CEntity::UpdateRwMatrix (446f90) and cHandlingDataMgr::GetPointer (446fc0) after CPad's and ahead of CAESound's
 #include "../Objects/Object.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
@@ -51,8 +49,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/ModelIds.h"
 
-// real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
-// so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
+// nothing refers to it
 int32 garagesUnreferencedWord;
 
 CGarage CGarages::aGarages[MAX_NUM_GARAGES];
@@ -254,9 +251,6 @@ bool CGarage::SlideDoorClosed()
     return false;
 }
 
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// `or ax, -1` is 66 83 C8 FF here, where cl gives 66 0D FF FF: nothing else differs
 Int16 CGarages::FindGarageIndex(char *pName)
 {
     Int16 C;
@@ -271,7 +265,6 @@ Int16 CGarages::FindGarageIndex(char *pName)
 
 void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
 {
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:723), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Type = NewType;
@@ -354,19 +347,11 @@ void CGarage::Update(Int32 MyIndex)
         }
     }
 
-    // libGTASA's DWARF has no inlined GetState() on this line (858: a plain State load at column 40); its only GetState
-    // is the respray switch's (885). With both of those as the DWARF has them, cl's bytes are the original's. (lev2,
-    // 2026-11-21: either alone differs, 48 bytes from +1096)
     if (Flags.bDeActivated && State == GSTATE_CLOSED)
         return;
 
     if (Flags.bRotatyDoor)
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-        // libGTASA's DWARF has no inlined GetState() on this line (867; Android's text reads State).
-        // cl's bytes follow the count of these inlined `this` temporaries more than where they are: with the DWARF's
-        // forms at 858 and 885 (above and below) it matches, and this line's or 1112's form as well is one fewer and
-        // differs (lev2, 2026-11-21: 858+867+885, 858+885+1112 and all four differ; 867+885 alone matches too)
         if ((GetState() == GSTATE_OPENING && Openness > GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS) ||
             State == GSTATE_OPEN)
         {
@@ -383,7 +368,6 @@ void CGarage::Update(Int32 MyIndex)
     case GARAGE_RESPRAY:
         if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
         {
-            // libGTASA's DWARF has GetState() inlined on this switch (885)
             switch (GetState())
             {
             case GSTATE_OPEN:
@@ -434,7 +418,6 @@ void CGarage::Update(Int32 MyIndex)
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_RESPRAY, 0.0f, 1.0f);
                     TimeOfNextEvent = CTimer::GetTimeInMilliseconds() + GARAGE_REOPEN_DELAY;
 
-                    CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
                     CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
                 }
 
@@ -477,7 +460,6 @@ void CGarage::Update(Int32 MyIndex)
                                 FindPlayerVehicle()->Fix();
                             }
 
-                            CStats::IncrementStat(SPRAYINGS, 1.0f);
 
                             // upside down: turn it the right way up (the up and right vectors negated)
                             if (FindPlayerVehicle()->GetMatrix().zz < 0.0f)
@@ -546,10 +528,6 @@ void CGarage::Update(Int32 MyIndex)
                                 }
                             }
 
-                            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-                            // libGTASA's DWARF has no inlined SetBodyDirtLevel on this line (1112;
-                            // Android's text stores nBodyDirtLevel); with `nBodyDirtLevel = 0.0f` cl differs (see the
-                            // rotary door's State above)
                             pPlayerVehicle->SetBodyDirtLevel(0.0f);
 
                             pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
@@ -566,7 +544,6 @@ void CGarage::Update(Int32 MyIndex)
                                 CWorld::Players[CWorld::PlayerInFocus].Score =
                                     MAX(0, CWorld::Players[CWorld::PlayerInFocus].Score - RESPRAY_COST);
                             }
-                            CStats::IncrementStat(SPRAYING_BUDGET, RESPRAY_COST_STAT);
 
                             CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
                         }
@@ -822,9 +799,6 @@ bool CGarage::IsEntityTouching3D(CEntity *pEntity)
     return false;
 }
 
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the same instructions, with the base and index of three references swapped, a 2-byte loop padding, one `je` short where cl has it long, and junk after the last `ret`
 bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
@@ -898,8 +872,6 @@ void CGarages::PrintMessages()
 {
     if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
     {
-        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
-        // arguments right to left, and the original calls Get before the numbers are pushed
         char *pString;
 
         CFont::SetScale(GARAGE_MESSAGE_SCALE_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)),
@@ -959,9 +931,6 @@ void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
     pDoor->GetMatrix().zz = UpVector.z;
 }
 
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the inlined strcmp's first `cmp al, bl` is 38 D8 here, where cl gives 3A C3: nothing else differs
 void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
 {
     if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
@@ -987,7 +956,6 @@ void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Dur
 
 void CGarages::DeActivateGarage(Int16 NumGarage)
 {
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3484), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = true;
@@ -995,7 +963,6 @@ void CGarages::DeActivateGarage(Int16 NumGarage)
 
 void CGarages::ActivateGarage(Int16 NumGarage)
 {
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3500), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = false;
@@ -1003,7 +970,6 @@ void CGarages::ActivateGarage(Int16 NumGarage)
 
 bool CGarages::IsGarageOpen(Int16 NumGarage)
 {
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3648), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     if (pGarage->GetState() == CGarage::GSTATE_OPEN ||
@@ -1165,8 +1131,7 @@ void CGarage::TidyUpGarageClose()
 void CGarages::PlayerArrestedOrDied()
 {
     Int32 Index;
-    // unused: libGTASA's DWARF lists it (4959, no location) before Index (4958, const 0), so it is a static (a plain
-    // local with no location would come after the ones with a value)
+    // unused
     static UInt32 GarageToBeTidied;
 
     for (Index = 0; Index < MAX_NUM_GARAGES; Index++)
@@ -1305,9 +1270,6 @@ bool CGarage::IsPointInsideGarage(CVector Point, float Margin)
     return true;
 }
 
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the loop's padding is three `nop`s, where cl has a `lea ecx, [ecx]`
 bool CGarages::IsPointWithinAnyGarage(CVector &Point)
 {
     Int32 Garage;

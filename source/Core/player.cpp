@@ -419,7 +419,6 @@ void CPlayerInfo::KillPlayer()
         return;
 
     PlayerState = PLAYERSTATE_HASDIED;
-    CStats::IncrementStat(TIMES_DIED, 1.0f);
 }
 
 // PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health

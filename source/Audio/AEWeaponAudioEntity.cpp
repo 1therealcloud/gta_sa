@@ -1,5 +1,4 @@
 #include "AEWeaponAudioEntity.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
@@ -351,8 +350,6 @@ void CAEWeaponAudioEntity::WeaponReload(eWeaponType WeaponType, CPhysical *pPare
         return;
     }
 
-    // libGTASA's selects sit on each if/else's true arm (column 5); the rows can't tell how the else arms were laid
-    // out (sel2)
     switch (WeaponType)
     {
     case WEAPONTYPE_PISTOL:
@@ -609,10 +606,6 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fDistance = vRelativePosition.Magnitude();
         fNormalisedDistance = fDistance / (1.25f * fRolloffFactor);
 
-        // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-        // fInverseRolloff, fNearDistance, fNearVolume and fFarDistance aren't in libGTASA's DWARF;
-        // Android divides by fRolloffFactor in place (979 bytes differ with cl)
         float fInverseRolloff = 1.0f / fRolloffFactor;
         float fNearDistance = 5.0f * fInverseRolloff;
 
@@ -693,8 +686,6 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         AESoundManager.RequestNewSound(&ScratchSound);
     }
 
-    // The bracket round the first test is libGTASA's (row 980: the `!=` at 14, the `&&` at 21, one and two columns
-    // after the bare form's)
     if ((TailID != -1) && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_PLANE && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE)
     {
         if (CAEAudioUtility::ResolveProbability(0.5f))
@@ -709,15 +700,11 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         }
 
         CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, pParentPhysical);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-        // fTailRolloffFactor isn't in libGTASA's DWARF; Android writes 3.5f * fRolloffFactor at each
-        // use
         float fTailRolloffFactor = fRolloffFactor * 3.5f;
         fNormalisedDistance = vRelativePosition.Magnitude() / fTailRolloffFactor;
         fTailVolume = fEventVolume - 20.0f + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);
 
-        // MIN: libGTASA's row 1005 has no column for the compare (3, 16, 74, as the macro gives; written out, the
-        // compare adds one). The vRight call below reuses the value, so its row can't tell the two apart
+        // MIN: written out, the compare adds one)
         ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, TailID, this, vLeft, MIN(fTailVolume, 0.0f),
                                 fTailRolloffFactor,
                                 fFrequencyScalingFactorL, 1.0f, 0, 0x1405, 0.0f, 0);
@@ -858,7 +845,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical *pParentPhysical, tAu
             }
 
             fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO];
-            // The DWARF gives fRolloffFactor 1.0f; 0.66f * fRolloffFactor as in PlayGunSounds is a guess
+            // 0.66f * fRolloffFactor as in PlayGunSounds is a guess
             fRolloffFactor = 1.0f;
             fFrequencyScalingFactor = 1.0f;
 

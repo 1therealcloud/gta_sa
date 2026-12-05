@@ -32,223 +32,223 @@
 
 // The cars kept from removal (RegisterVehicleOfInterest) and for how long (ms). Real names unknown: Android has the
 // literals
-#define NUM_CARS_TO_KEEP 2  // real name unknown
-#define CARS_TO_KEEP_TIME 180000  // real name unknown
+#define NUM_CARS_TO_KEEP 2
+#define CARS_TO_KEEP_TIME 180000
 
 // a top-down camera's forward z, and the extended removal range's cap
-#define TOP_DOWN_CAM_FORWARD_Z 0.9f  // real name unknown: a camera looking down steeper than this is top-down
-#define CAR_MAX_EXTENDED_REMOVAL_RANGE 255  // real name unknown
+#define TOP_DOWN_CAM_FORWARD_Z 0.9f  // a camera looking down steeper than this is top-down
+#define CAR_MAX_EXTENDED_REMOVAL_RANGE 255
 
 // the scripted boats' and cars' cruise speeds
-#define SCRIPT_BOAT_CRUISE_SPEED 20  // real name unknown
-#define SCRIPT_CAR_CRUISE_SPEED 13  // real name unknown
+#define SCRIPT_BOAT_CRUISE_SPEED 20
+#define SCRIPT_CAR_CRUISE_SPEED 13
 
 // A BMX rides this far (in lanes) to the side of its lane
-#define BMX_LANE_OFFSET 0.27f  // real name unknown
+#define BMX_LANE_OFFSET 0.27f
 // A move speed (per frame) times this is in CruiseSpeed's units, and a cruise speed times this a move speed
-#define CARCTRL_SPEED_SCALE 60.0f  // real name unknown
-#define CRUISE_SPEED_TO_MOVE_SPEED 0.02f  // real name unknown
+#define CARCTRL_SPEED_SCALE 60.0f
+#define CRUISE_SPEED_TO_MOVE_SPEED 0.02f
 
 // PossiblyRemoveVehicle and RemoveCarsIfThePoolGetsFull: the removal distances (normally, times
 // GenerationDistMultiplier; for a car the player won't miss; with a top-down camera), the car pool's free slots kept,
 // the tilt a simple car is removed at, the stuck cars' and the wrecks' removal (ms, and the player's distance), and the
 // distance road block peds are made within
-#define CAR_REMOVAL_DIST 170.0f  // real name unknown
-#define CAR_REMOVAL_DIST_SMALL 45.0f  // real name unknown
-#define CAR_REMOVAL_DIST_TOP_DOWN 70.0f  // real name unknown
-#define CAR_POOL_MIN_FREE_SLOTS 8  // real name unknown
-#define CAR_REMOVAL_MIN_UP_Z 0.74f  // real name unknown
-#define CAR_REMOVAL_STUCK_TIME 5000  // real name unknown
-#define CAR_REMOVAL_STUCK_MIN_DIST 22.0f  // real name unknown
-#define WRECK_REMOVAL_TIME 60000  // real name unknown
-#define WRECK_REMOVAL_MIN_DIST 6.5f  // real name unknown
+#define CAR_REMOVAL_DIST 170.0f
+#define CAR_REMOVAL_DIST_SMALL 45.0f
+#define CAR_REMOVAL_DIST_TOP_DOWN 70.0f
+#define CAR_POOL_MIN_FREE_SLOTS 8
+#define CAR_REMOVAL_MIN_UP_Z 0.74f
+#define CAR_REMOVAL_STUCK_TIME 5000
+#define CAR_REMOVAL_STUCK_MIN_DIST 22.0f
+#define WRECK_REMOVAL_TIME 60000
+#define WRECK_REMOVAL_MIN_DIST 6.5f
 
 // UpdateCarOnRails and SlowCarOnRailsDownForTrafficAndLights: the curve's per-car direction wobble, and the speed
 // changes per time step
-#define CAR_ON_RAILS_DIR_WOBBLE 0.009f  // real name unknown
-#define CAR_ON_RAILS_STOP_SPEED 0.1f  // real name unknown
-#define CAR_ON_RAILS_DECELERATION 0.7f  // real name unknown
-#define CAR_ON_RAILS_ACCELERATION 0.05f  // real name unknown
+#define CAR_ON_RAILS_DIR_WOBBLE 0.009f
+#define CAR_ON_RAILS_STOP_SPEED 0.1f
+#define CAR_ON_RAILS_DECELERATION 0.7f
+#define CAR_ON_RAILS_ACCELERATION 0.05f
 
 // The traffic and ped scans: their ranges, the heights a thing counts as on the car's level, how close a ped makes a
 // car slow down, wait or brake (and for how long, ms), the side margin a ped is warned within, and the stuck cars' jam
 // (ms) and its way out (ms)
-#define TRAFFIC_SCAN_RANGE 14.0f  // real name unknown
-#define PED_DANGER_SCAN_RANGE_PLAYER 44.0f  // real name unknown
-#define PED_DANGER_SCAN_RANGE 11.0f  // real name unknown
-#define PED_SLOW_MAX_Z_DIFF 6.0f  // real name unknown
-#define SLOW_DOWN_MAX_Z_DIFF 10.0f  // real name unknown: for cars and objects
-#define CARCTRL_SAME_LEVEL_HEIGHT 3.0f  // real name unknown: from the car's height along its slope
-#define BIKE_PED_AVOID_WIDTH_MULT 1.6f  // real name unknown
-#define PED_SLOW_DOWN_DIST 13.0f  // real name unknown
-#define PED_WAIT_DIST 4.0f  // real name unknown
-#define PED_BRAKE_DIST 2.5f  // real name unknown
-#define PED_STOP_TIME 4000  // real name unknown
-#define PED_WARN_SIDE_MARGIN 0.35f  // real name unknown
-#define CAR_COLLISION_SLOW_TIME 1.5f  // real name unknown: a collision this soon (in frames per unit speed) slows us
-#define CAR_JAM_TIME 15000  // real name unknown
-#define CAR_JAM_AVOID_TIME 1000  // real name unknown
-#define OBJECT_SLOW_DOWN_DIST 20.0f  // real name unknown
-#define OBJECT_STOP_DIST 7.0f  // real name unknown
-#define OBJECT_SLOW_DOWN_RANGE 13.0f  // real name unknown: from OBJECT_STOP_DIST to OBJECT_SLOW_DOWN_DIST
+#define TRAFFIC_SCAN_RANGE 14.0f
+#define PED_DANGER_SCAN_RANGE_PLAYER 44.0f
+#define PED_DANGER_SCAN_RANGE 11.0f
+#define PED_SLOW_MAX_Z_DIFF 6.0f
+#define SLOW_DOWN_MAX_Z_DIFF 10.0f  // for cars and objects
+#define CARCTRL_SAME_LEVEL_HEIGHT 3.0f  // from the car's height along its slope
+#define BIKE_PED_AVOID_WIDTH_MULT 1.6f
+#define PED_SLOW_DOWN_DIST 13.0f
+#define PED_WAIT_DIST 4.0f
+#define PED_BRAKE_DIST 2.5f
+#define PED_STOP_TIME 4000
+#define PED_WARN_SIDE_MARGIN 0.35f
+#define CAR_COLLISION_SLOW_TIME 1.5f  // a collision this soon (in frames per unit speed) slows us
+#define CAR_JAM_TIME 15000
+#define CAR_JAM_AVOID_TIME 1000
+#define OBJECT_SLOW_DOWN_DIST 20.0f
+#define OBJECT_STOP_DIST 7.0f
+#define OBJECT_SLOW_DOWN_RANGE 13.0f  // from OBJECT_STOP_DIST to OBJECT_SLOW_DOWN_DIST
 
 // Weaving through traffic: the scan range (times the speed and CheckDistMult), the heights things count within, the
 // margin round a car's box, the step a free angle turns by (6 degrees) and how many steps, and the size a ped or an
 // object blocks (plus the car's width times WEAVE_CAR_WIDTH_MULT)
-#define WEAVE_SCAN_RANGE 12.0f  // real name unknown
-#define WEAVE_MAX_Z_DIFF 8.0f  // real name unknown: for cars and objects
-#define WEAVE_PED_MAX_Z_DIFF 4.0f  // real name unknown
-#define WEAVE_OBJECT_MIN_UP_Z 0.9f  // real name unknown: an object leaning more is ignored
-#define WEAVE_CAR_BOX_MARGIN 0.2f  // real name unknown
-#define WEAVE_ANGLE_STEP 0.10471976f  // real name unknown
-#define WEAVE_MAX_ANGLE_STEPS 8  // real name unknown
-#define WEAVE_PED_SIZE 0.8f  // real name unknown
-#define WEAVE_OBJECT_SIZE 0.3f  // real name unknown
-#define WEAVE_CAR_WIDTH_MULT 2.4f  // real name unknown
+#define WEAVE_SCAN_RANGE 12.0f
+#define WEAVE_MAX_Z_DIFF 8.0f  // for cars and objects
+#define WEAVE_PED_MAX_Z_DIFF 4.0f
+#define WEAVE_OBJECT_MIN_UP_Z 0.9f  // an object leaning more is ignored
+#define WEAVE_CAR_BOX_MARGIN 0.2f
+#define WEAVE_ANGLE_STEP 0.10471976f
+#define WEAVE_MAX_ANGLE_STEPS 8
+#define WEAVE_PED_SIZE 0.8f
+#define WEAVE_OBJECT_SIZE 0.3f
+#define WEAVE_CAR_WIDTH_MULT 2.4f
 // where the poles of the traffic lights and street lights cars weave round stand in their models
-#define TRAFFICLIGHTS_POLE_X 2.957f  // real name unknown
-#define TRAFFICLIGHTS_POLE_Y 0.147f  // real name unknown
-#define LAMPPOST1_POLE_X 0.744f  // real name unknown
-#define LAMPPOST2_POLE_X 0.043f  // real name unknown
-#define LAMPPOST3_POLE_X 1.143f  // real name unknown
-#define LAMPPOST3_POLE_Y 0.145f  // real name unknown
-#define DOUBLESTREETLIGHT1_POLE_Y 0.048f  // real name unknown: negative, behind it
+#define TRAFFICLIGHTS_POLE_X 2.957f
+#define TRAFFICLIGHTS_POLE_Y 0.147f
+#define LAMPPOST1_POLE_X 0.744f
+#define LAMPPOST2_POLE_X 0.043f
+#define LAMPPOST3_POLE_X 1.143f
+#define LAMPPOST3_POLE_Y 0.145f
+#define DOUBLESTREETLIGHT1_POLE_Y 0.048f  // negative, behind it
 
 // IsThisAnAppropriateNode, PickNextNode* and FindPathDirection: the space a parking place needs, the largest car a
 // drive-through takes (height, half width, half length), the wait at its window (ms), the turn tests' dot products, the
 // chase's node search and the longest detour it takes (times the straight line), the links long enough for a lane
 // change, the lane change counter's least value and the least time to the next link (ms)
-#define PARKING_CLEAR_RADIUS 5.0f  // real name unknown
-#define DRIVE_THROUGH_MAX_HEIGHT 1.5f  // real name unknown
-#define DRIVE_THROUGH_MAX_WIDTH 2.0f  // real name unknown
-#define DRIVE_THROUGH_MAX_LENGTH 4.0f  // real name unknown
-#define DRIVE_THROUGH_WINDOW_WAIT_TIME 4500  // real name unknown
-#define PATHDIR_STRAIGHT_DOT 0.4f  // real name unknown
-#define PATHDIR_SHARP_TURN_DOT 0.3f  // real name unknown: negative
-#define CHASE_NODE_SEARCH_DIST 50.0f  // real name unknown
-#define CHASE_MAX_DETOUR_RATIO 3.0f  // real name unknown
-#define LANE_CHANGE_MIN_LINK_LENGTH 16.0f  // real name unknown
-#define LANE_CHANGE_COUNTER_MIN 4  // real name unknown
-#define MIN_TIME_TO_GET_TO_NEXT_LINK 10  // real name unknown
-#define FIND_LINK_MAX_NEIGHBOURS 12  // real name unknown
+#define PARKING_CLEAR_RADIUS 5.0f
+#define DRIVE_THROUGH_MAX_HEIGHT 1.5f
+#define DRIVE_THROUGH_MAX_WIDTH 2.0f
+#define DRIVE_THROUGH_MAX_LENGTH 4.0f
+#define DRIVE_THROUGH_WINDOW_WAIT_TIME 4500
+#define PATHDIR_STRAIGHT_DOT 0.4f
+#define PATHDIR_SHARP_TURN_DOT 0.3f  // negative
+#define CHASE_NODE_SEARCH_DIST 50.0f
+#define CHASE_MAX_DETOUR_RATIO 3.0f
+#define LANE_CHANGE_MIN_LINK_LENGTH 16.0f
+#define LANE_CHANGE_COUNTER_MIN 4
+#define MIN_TIME_TO_GET_TO_NEXT_LINK 10
+#define FIND_LINK_MAX_NEIGHBOURS 12
 
 // DragCarToPoint: the share of the car's length between its height samples, how far up and down they look (further
 // for a car floating this many frames), and the probe's height above the last one
-#define DRAG_LENGTH_FRACTION 0.95f  // real name unknown
-#define DRAG_HEIGHT_SAMPLE_RANGE 3.0f  // real name unknown
-#define DRAG_FLOATING_FRAMES 16  // real name unknown
-#define DRAG_FLOATING_SAMPLE_RANGE 100.0f  // real name unknown
-#define DRAG_PROBE_HEIGHT 1.5f  // real name unknown
+#define DRAG_LENGTH_FRACTION 0.95f
+#define DRAG_HEIGHT_SAMPLE_RANGE 3.0f
+#define DRAG_FLOATING_FRAMES 16
+#define DRAG_FLOATING_SAMPLE_RANGE 100.0f
+#define DRAG_PROBE_HEIGHT 1.5f
 
 // SteerAICarWithPhysics and its missions: the area that has to be loaded, the temp actions' times (ms) and values, the
 // distances the missions keep
-#define NODES_LOADED_CHECK_RANGE 270.0f  // real name unknown
-#define REVERSE_FIRST_TIME 2000  // real name unknown
-#define SWERVE_STEER_ANGLE 0.25f  // real name unknown
-#define SWERVE_BACK_TIME 1250  // real name unknown: the steering turns back this long before the end
-#define SWERVE_STOP_WAIT_TIME 4000  // real name unknown
-#define BOOST_ACCELERATION 0.012f  // real name unknown
-#define RAM_TURN_TIME 250  // real name unknown
-#define FOLLOW_CAR_SPEED_MATCH_RANGE 10.0f  // real name unknown: beyond the follow distance
-#define APPROACH_PLAYER_STOP_DIST 10.0f  // real name unknown
-#define APPROACH_PLAYER_SIDE_OFFSET 4.0f  // real name unknown
-#define ESCORT_GAP 7.0f  // real name unknown: between the cars' boxes
-#define CIRCLE_ENTITY_RADIUS 10.0f  // real name unknown
-#define TARGET_REVERSE_DIST 8.0f  // real name unknown: GOTOCOORDINATES reverses within this of its target
-#define TARGET_REVERSE_TIME 2000  // real name unknown
+#define NODES_LOADED_CHECK_RANGE 270.0f
+#define REVERSE_FIRST_TIME 2000
+#define SWERVE_STEER_ANGLE 0.25f
+#define SWERVE_BACK_TIME 1250  // the steering turns back this long before the end
+#define SWERVE_STOP_WAIT_TIME 4000
+#define BOOST_ACCELERATION 0.012f
+#define RAM_TURN_TIME 250
+#define FOLLOW_CAR_SPEED_MATCH_RANGE 10.0f  // beyond the follow distance
+#define APPROACH_PLAYER_STOP_DIST 10.0f
+#define APPROACH_PLAYER_SIDE_OFFSET 4.0f
+#define ESCORT_GAP 7.0f  // between the cars' boxes
+#define CIRCLE_ENTITY_RADIUS 10.0f
+#define TARGET_REVERSE_DIST 8.0f  // GOTOCOORDINATES reverses within this of its target
+#define TARGET_REVERSE_TIME 2000
 
 // Following the path: how close to the link (and once past it) the next link is taken, and the dot product that takes
 // it anyway; the distance past which the car aims at the link itself; the bend slow-down's distance and least cruise
 // speed
-#define FOLLOW_PATH_NEXT_LINK_DIST 5.0f  // real name unknown
-#define FOLLOW_PATH_NEXT_LINK_DIST_PASSED 8.0f  // real name unknown
-#define RACING_NEXT_LINK_DIST 8.0f  // real name unknown
-#define RACING_NEXT_LINK_DIST_PASSED 12.0f  // real name unknown
-#define NEXT_LINK_DOT 0.7f  // real name unknown
-#define FOLLOW_PATH_FAR_LINK_DIST 40.0f  // real name unknown
-#define BEND_SLOW_DOWN_DIST 40.0f  // real name unknown
-#define BEND_SLOW_DOWN_MIN_CRUISE_SPEED 12  // real name unknown
+#define FOLLOW_PATH_NEXT_LINK_DIST 5.0f
+#define FOLLOW_PATH_NEXT_LINK_DIST_PASSED 8.0f
+#define RACING_NEXT_LINK_DIST 8.0f
+#define RACING_NEXT_LINK_DIST_PASSED 12.0f
+#define NEXT_LINK_DOT 0.7f
+#define FOLLOW_PATH_FAR_LINK_DIST 40.0f
+#define BEND_SLOW_DOWN_DIST 40.0f
+#define BEND_SLOW_DOWN_MIN_CRUISE_SPEED 12
 
 // The racing lines: the links looked at, the least turns (degrees) a bend has (on a wide road), the distance it slows
 // down over, the furthest bend looked at, and the links too short to count
-#define RACING_NUM_LINKS 8  // real name unknown
-#define RACING_BMX_MIN_TURN_DEG 20.0f  // real name unknown
-#define RACING_BMX_MIN_TURN_WIDE_DEG 40.0f  // real name unknown
-#define RACING_MIN_TURN_DEG 30.0f  // real name unknown
-#define RACING_MIN_TURN_WIDE_DEG 60.0f  // real name unknown
-#define RACING_BMX_BEND_SLOWDOWN_DIST 50.0f  // real name unknown
-#define RACING_BEND_SLOWDOWN_DIST 40.0f  // real name unknown
-#define RACING_MAX_BEND_DIST 60.0f  // real name unknown
-#define RACING_SHORT_LINK_LENGTH 10.0f  // real name unknown
+#define RACING_NUM_LINKS 8
+#define RACING_BMX_MIN_TURN_DEG 20.0f
+#define RACING_BMX_MIN_TURN_WIDE_DEG 40.0f
+#define RACING_MIN_TURN_DEG 30.0f
+#define RACING_MIN_TURN_WIDE_DEG 60.0f
+#define RACING_BMX_BEND_SLOWDOWN_DIST 50.0f
+#define RACING_BEND_SLOWDOWN_DIST 40.0f
+#define RACING_MAX_BEND_DIST 60.0f
+#define RACING_SHORT_LINK_LENGTH 10.0f
 
 // FindPercDependingOnDistToLink's distances, ClipTargetOrientationToLink's margin from the road's edge (in lanes), and
 // a recording's first frames, in which it goes at least this speed
-#define LINK_PERC_NEAR_DIST 5.0f  // real name unknown
-#define LINK_PERC_FAR_DIST 15.0f  // real name unknown
-#define LINK_PERC_RANGE 10.0f  // real name unknown: from LINK_PERC_NEAR_DIST to LINK_PERC_FAR_DIST
-#define ROAD_EDGE_MARGIN 0.3f  // real name unknown
-#define RECORDING_START_FRAMES 25  // real name unknown
-#define RECORDING_START_MIN_SPEED 5.0f  // real name unknown
+#define LINK_PERC_NEAR_DIST 5.0f
+#define LINK_PERC_FAR_DIST 15.0f
+#define LINK_PERC_RANGE 10.0f  // from LINK_PERC_NEAR_DIST to LINK_PERC_FAR_DIST
+#define ROAD_EDGE_MARGIN 0.3f
+#define RECORDING_START_FRAMES 25
+#define RECORDING_START_MIN_SPEED 5.0f
 
 // Blocking a target: its velocity's limit, the distances it's reached and the handbrake stop is kept within, and the
 // time (ms) the player sits still before cops get out; parking's cruise speed limit
-#define BLOCK_TARGET_MAX_VEL 0.13f  // real name unknown
-#define BLOCK_TARGET_REACHED_DIST 5.0f  // real name unknown
-#define BLOCK_HANDBRAKE_STOP_DIST 10.0f  // real name unknown
-#define BLOCK_GET_OUT_TIME 2500  // real name unknown
-#define PARK_MAX_CRUISE_SPEED 8  // real name unknown
+#define BLOCK_TARGET_MAX_VEL 0.13f
+#define BLOCK_TARGET_REACHED_DIST 5.0f
+#define BLOCK_HANDBRAKE_STOP_DIST 10.0f
+#define BLOCK_GET_OUT_TIME 2500
+#define PARK_MAX_CRUISE_SPEED 8
 
 // The planes: the terrain rays' angles and how often (ms period, by random seed) the heading is checked and how many
 // tried, the take-off speed and the time on the ground before the gear goes up (ms); the dog fight's moves (distance,
 // height and times, ms); the heat-seeking missiles (interval ms, range, aim); the attack's diversions
-#define PLANE_NUM_TERRAIN_ANGLES 6  // real name unknown
-#define PLANE_TERRAIN_CHECK_PERIOD 1000  // real name unknown
-#define PLANE_TERRAIN_NUM_TRIES 20  // real name unknown
-#define PLANE_TAKEOFF_SPEED 32.0f  // real name unknown: Android's TAKEOFFSPEED_RCBARON is the RC Baron's
-#define PLANE_ON_GROUND_GEAR_TIME 4000  // real name unknown
-#define DOGFIGHT_MOVE_DIST 70.0f  // real name unknown
-#define DOGFIGHT_MAX_HEIGHT_DIFF 15.0f  // real name unknown
-#define DOGFIGHT_FLY_STRAIGHT_TIME 1500  // real name unknown
-#define DOGFIGHT_SHARP_TURN_TIME 700  // real name unknown
-#define DOGFIGHT_FLY_UP_TIME 3000  // real name unknown
-#define HS_MISSILE_INTERVAL 2000  // real name unknown
-#define HS_MISSILE_MAX_DIST 160.0f  // real name unknown
-#define HS_MISSILE_MIN_DIST 30.0f  // real name unknown
-#define HS_MISSILE_AIM_DOT 0.8f  // real name unknown
-#define PLANE_DIVERSION_REACHED_DIST 50.0f  // real name unknown
-#define PLANE_DIVERSION_RANGE 300.0f  // real name unknown
-#define PLANE_DIVERSION_HEIGHT 50.0f  // real name unknown
+#define PLANE_NUM_TERRAIN_ANGLES 6
+#define PLANE_TERRAIN_CHECK_PERIOD 1000
+#define PLANE_TERRAIN_NUM_TRIES 20
+#define PLANE_TAKEOFF_SPEED 32.0f  // Android's TAKEOFFSPEED_RCBARON is the RC Baron's
+#define PLANE_ON_GROUND_GEAR_TIME 4000
+#define DOGFIGHT_MOVE_DIST 70.0f
+#define DOGFIGHT_MAX_HEIGHT_DIFF 15.0f
+#define DOGFIGHT_FLY_STRAIGHT_TIME 1500
+#define DOGFIGHT_SHARP_TURN_TIME 700
+#define DOGFIGHT_FLY_UP_TIME 3000
+#define HS_MISSILE_INTERVAL 2000
+#define HS_MISSILE_MAX_DIST 160.0f
+#define HS_MISSILE_MIN_DIST 30.0f
+#define HS_MISSILE_AIM_DOT 0.8f
+#define PLANE_DIVERSION_REACHED_DIST 50.0f
+#define PLANE_DIVERSION_RANGE 300.0f
+#define PLANE_DIVERSION_HEIGHT 50.0f
 
 // The helis: how often (ms period) the terrain is checked, when a heli leaves (ms after its creation, or below these
 // healths), the rockets (interval ms, range, distance from the line ahead), and the heights kept over a followed target
-#define HELI_TERRAIN_CHECK_PERIOD 500  // real name unknown
-#define HELI_LEAVE_AFTER_TIME 50000  // real name unknown
-#define HELI_NEWS_FLEE_HEALTH 300.0f  // real name unknown
-#define HELI_ATTACK_FLEE_HEALTH 230.0f  // real name unknown
-#define HELI_ROCKET_INTERVAL 250  // real name unknown
-#define HELI_ROCKET_RANGE 80.0f  // real name unknown
-#define HELI_ROCKET_LINE_DIST 7.0f  // real name unknown
-#define HELI_FOLLOW_MIN_HEIGHT 6.0f  // real name unknown
-#define HELI_FOLLOW_FAR_DIST 50.0f  // real name unknown
-#define HELI_FOLLOW_FAR_MIN_HEIGHT 25.0f  // real name unknown
+#define HELI_TERRAIN_CHECK_PERIOD 500
+#define HELI_LEAVE_AFTER_TIME 50000
+#define HELI_NEWS_FLEE_HEALTH 300.0f
+#define HELI_ATTACK_FLEE_HEALTH 230.0f
+#define HELI_ROCKET_INTERVAL 250
+#define HELI_ROCKET_RANGE 80.0f
+#define HELI_ROCKET_LINE_DIST 7.0f
+#define HELI_FOLLOW_MIN_HEIGHT 6.0f
+#define HELI_FOLLOW_FAR_DIST 50.0f
+#define HELI_FOLLOW_FAR_MIN_HEIGHT 25.0f
 
 // SwitchVehicleToRealPhysics's grace before a car counts as stuck (ms)
-#define SWITCH_TO_PHYSICS_NOT_STUCK_TIME 2000  // real name unknown
+#define SWITCH_TO_PHYSICS_NOT_STUCK_TIME 2000
 
 // ReconsiderRoute (ms period, tries, the furthest path taken) and FindNodesThisCarIsNearestTo (the neighbouring
 // regions' margins, the search distance, the weight of height and of direction)
-#define RECONSIDER_ROUTE_INTERVAL 2000  // real name unknown
-#define RECONSIDER_ROUTE_MAX_TRIES 4  // real name unknown
-#define RECONSIDER_ROUTE_MAX_DIST 90000.0f  // real name unknown
-#define NEAREST_NODES_REGION_MARGIN 200.0f  // real name unknown
-#define NEAREST_NODES_REGION_FAR_EDGE 550.0f  // real name unknown: a region's size less the margin
-#define NEAREST_NODES_SEARCH_DIST 150.0f  // real name unknown
-#define NEAREST_NODES_Z_SCALE 3.0f  // real name unknown
-#define NEAREST_NODES_DIRECTION_WEIGHT 5.0f  // real name unknown
+#define RECONSIDER_ROUTE_INTERVAL 2000
+#define RECONSIDER_ROUTE_MAX_TRIES 4
+#define RECONSIDER_ROUTE_MAX_DIST 90000.0f
+#define NEAREST_NODES_REGION_MARGIN 200.0f
+#define NEAREST_NODES_REGION_FAR_EDGE 550.0f  // a region's size less the margin
+#define NEAREST_NODES_SEARCH_DIST 150.0f
+#define NEAREST_NODES_Z_SCALE 3.0f
+#define NEAREST_NODES_DIRECTION_WEIGHT 5.0f
 
 // FindSpeedMultiplierWithSpeedFromNodes's slow and fast nodes' multipliers
-#define NODE_SPEED_MULT_SLOW 0.65f  // real name unknown
-#define NODE_SPEED_MULT_FAST 2.3f  // real name unknown
+#define NODE_SPEED_MULT_SLOW 0.65f
+#define NODE_SPEED_MULT_FAST 2.3f
 
 class CAutomobile;
 class CEntity;

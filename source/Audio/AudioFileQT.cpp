@@ -1,11 +1,8 @@
-// PC only: the QuickTime decoder, for the user's tracks that Windows Media and the others can't read, through
-// QuickTime for Windows (QTML) and a sound converter on the movie's first sound track. Android doesn't have it. Written
-// from the asm.
+// the QuickTime decoder, for user tracks that Windows Media and the others can't read, through QuickTime for
+// Windows (QTML) and a sound converter on the movie's first sound track
 #include <stddef.h>
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
-// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cb50, #383): its 0.005 at 85f36c comes
-// right before CAudioFileQT's vtable, and its store, b61d74, right after g_quickTimeLoaded
 #include "../Core/Camera.h"
 #include "AudioFileQT.h"
 
@@ -153,10 +150,6 @@ CAudioFileQT::~CAudioFileQT()
     }
 }
 
-// QuickTime is PC only, so the original's layout is the evidence for this order: its `??_G` (4e7c50) comes out at the
-// end of cl 13's first pass, ahead of loadQuickTime (4e7c70) and Initialise (4e7cb0), so both were held, and a
-// function is held when it calls one defined after it (docs/symptoms/2026-11-28-0533-cpx-*). Defined here, ahead of
-// StartQuickTime and GetMovieMedia, they are; the prototypes are what that order needs
 OSErr StartQuickTime();
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo);
@@ -308,18 +301,6 @@ OSErr StartQuickTime()
 }
 
 // the movie in the file at the path, and its first sound track's media
-// Every error leaves through one `bail:` return, the error idiom of Apple's QuickTime sample code, so most likely the
-// original's (maintainer, #3296, closing #2827). QuickTime is PC only, so libGTASA has nothing for this function. The
-// original's `mov eax, 0FFFFF827h` is a variable's 32-bit def, not
-// a returned constant (`mov ax`, #2568), so invalidTrack shares its return with other defs; with all four failures on
-// that return, cl splits it per def before colouring, so FSpGetFInfo's and OpenMovieFile's results stay in eax,
-// NewMovieFromFile's leaves through the 16-bit `mov ax, si`, and esi's save stays after the early tests (#2597). The
-// direct `return err;`/`return invalidTrack;` text gives `mov ax`, and the forms with only some failures on `bail` put
-// esi's save at the entry or make the last copy `mov eax, esi`. VC10 compiles this text to Steam's copy (4f2c60) byte
-// for byte, as it did the direct returns, so Steam doesn't choose between them. Forms tried are on #127.
-// (fm-2827, 2026-11-18) Flat `if (err == noErr) { ... }` blocks in sequence, one per call, with the track test inside
-// the last one or in a block of its own, are the nested form's 66 bytes (esi saved at the entry). The body in a
-// `do { ... break; } while (0);` with each `goto bail;` a `break;` matches, but it is the same jump spelled otherwise.
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;

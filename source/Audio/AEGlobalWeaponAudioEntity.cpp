@@ -1,5 +1,4 @@
 #include "AEGlobalWeaponAudioEntity.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84c540)
 #include "../Core/Camera.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

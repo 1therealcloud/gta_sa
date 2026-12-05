@@ -70,10 +70,10 @@ typedef struct
 // how many of a station's last music tracks, idents, adverts and DJ banter lines CAERadioTrackManager remembers, so as
 // not to play them again too soon (the history arrays' depths, newest first). Real names unknown: Android has the
 // literals
-#define RADIO_MUSIC_TRACK_HISTORY_SIZE 20  // real name unknown
-#define RADIO_IDENT_HISTORY_SIZE 8  // real name unknown
-#define RADIO_ADVERT_HISTORY_SIZE 40  // real name unknown
-#define RADIO_DJ_BANTER_HISTORY_SIZE 15  // real name unknown
+#define RADIO_MUSIC_TRACK_HISTORY_SIZE 20
+#define RADIO_IDENT_HISTORY_SIZE 8
+#define RADIO_ADVERT_HISTORY_SIZE 40
+#define RADIO_DJ_BANTER_HISTORY_SIZE 15
 
 class CAERadioTrackManager
 {

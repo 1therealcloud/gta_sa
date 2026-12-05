@@ -219,9 +219,6 @@ public:
     static void RemoveScriptTextureDictionary();
     static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);
 
-    // no missions in multiplayer
-    static bool8 IsPlayerOnAMission() { return FALSE; }
-
     static void ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt);
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
     static Bool8 IsPedStopped(CPed *pPedToCheck);

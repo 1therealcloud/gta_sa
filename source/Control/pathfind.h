@@ -5,14 +5,14 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-// The path map's regions: 8 x 8 regions of 750 m over the 6000 m square map (from -3000, -3000), indexed X + Y * 8,
-// then 8 slots for interiors' node lists (regions 64-71). Names Android's (ours, not the original's).
+// the path map's regions: 8 x 8 regions of 750 m over the 6000 m square map (from -3000, -3000), indexed X + Y * 8,
+// then 8 slots for interiors' node lists (regions 64-71)
 #define NUM_PATH_MAP_AREA_X 8
 #define NUM_PATH_MAP_AREA_Y 8
 #define NUM_PATH_MAP_AREAS (NUM_PATH_MAP_AREA_X * NUM_PATH_MAP_AREA_Y)
 #define NUM_PATH_INTERIOR_AREAS 8
 #define PATH_MAP_AREA_SIZE 750.0f
-#define PATH_MAP_HALF_WIDTH 3000.0f  // Android's name; same as WORLD_HALF_SIZE (World.h)
+#define PATH_MAP_HALF_WIDTH 3000.0f  // same as WORLD_HALF_SIZE (World.h)
 
 // DoPathSearch's hash table of open nodes, by distance to the target modulo its size
 #define PF_HASH_TABLE_SIZE 512
@@ -35,96 +35,96 @@
 #define EMPTY_LINK_ADDRESS 0xffff
 
 // InteriorID's value for a free interior slot
-#define PF_EMPTY_INTERIOR_ID 0xffffffff  // real name unknown
+#define PF_EMPTY_INTERIOR_ID 0xffffffff
 
 // Nodes' and links' coordinates and nodes' widths are stored in eighths of a unit: a Width over 8 is the width in
 // units, over 16 half of it
-#define PF_COORS_SCALE 8.0f  // real name unknown
-#define PF_HALF_WIDTH_SCALE 16.0f  // real name unknown
+#define PF_COORS_SCALE 8.0f
+#define PF_HALF_WIDTH_SCALE 16.0f
 
 // A node's Density's highest value (4 bits): interior nodes get it, and the ped creation draws its threshold below it
-#define PF_MAX_DENSITY 15  // real name unknown
+#define PF_MAX_DENSITY 15
 
 // The path searches' distances: no cutoff (and larger than any distance found), the distance given back when there is
 // no path, and the closest-node searches' starting distance
-#define PF_HUGE_DIST 999999.9f  // real name unknown
-#define PF_NO_PATH_DIST 100000.0f  // real name unknown
-#define PF_NODE_SEARCH_START_DIST 10000.0f  // real name unknown
+#define PF_HUGE_DIST 999999.9f
+#define PF_NO_PATH_DIST 100000.0f
+#define PF_NODE_SEARCH_START_DIST 10000.0f
 
 // DoPathSearch: it gives up this many nodes short of aNodesToBeCleared's end, and a backtracking step sets its
 // neighbour counter past any node's count to end the loop
-#define PF_CLEAR_LIST_MARGIN 50  // real name unknown
-#define PF_NEIGHBOURS_DONE 29030  // real name unknown
+#define PF_CLEAR_LIST_MARGIN 50
+#define PF_NEIGHBOURS_DONE 29030
 
 // CountFloodFillGroups: the group a node gets when the colour count wraps to 0 in Group's byte
-#define PF_WRAPPED_COLOUR_GROUP 128  // real name unknown
+#define PF_WRAPPED_COLOUR_GROUP 128
 
 // FindNextNodeWandering: past this distance (or the node's width) from the current node it starts from the nearest
 // node instead. Its Direction and the direction it finds are compass octants, 0 north (+y), clockwise to 7 north-west
-#define PF_WANDER_MAX_NODE_DIST 7.0f  // real name unknown
-#define PF_DIR_NORTH 0  // real name unknown
-#define PF_DIR_NORTH_EAST 1  // real name unknown
-#define PF_DIR_EAST 2  // real name unknown
-#define PF_DIR_SOUTH_EAST 3  // real name unknown
-#define PF_DIR_SOUTH 4  // real name unknown
-#define PF_DIR_SOUTH_WEST 5  // real name unknown
-#define PF_DIR_WEST 6  // real name unknown
-#define PF_DIR_NORTH_WEST 7  // real name unknown
+#define PF_WANDER_MAX_NODE_DIST 7.0f
+#define PF_DIR_NORTH 0
+#define PF_DIR_NORTH_EAST 1
+#define PF_DIR_EAST 2
+#define PF_DIR_SOUTH_EAST 3
+#define PF_DIR_SOUTH 4
+#define PF_DIR_SOUTH_WEST 5
+#define PF_DIR_WEST 6
+#define PF_DIR_NORTH_WEST 7
 
 // GeneratePedCreationCoors and its interior form: the margin added to the outer radius for the nodes tried, the tries
 // at a node and at a point on its link, the visibility sphere's radius, the ground probe's height above the point and
 // the most the ground may differ; interiors' nodes are within 50 units and above 900
-#define PF_PED_CREATION_RANGE_MARGIN 30.0f  // real name unknown
-#define PF_PED_CREATION_TRIES 300  // real name unknown
-#define PF_PED_CREATION_INTERIOR_TRIES 200  // real name unknown
-#define PF_PED_CREATION_POINT_TRIES 5  // real name unknown
-#define PF_PED_CREATION_VISIBLE_RADIUS 2.0f  // real name unknown
-#define PF_PED_CREATION_GROUND_PROBE 2.0f  // real name unknown
-#define PF_PED_CREATION_MAX_GROUND_DIFF 3.0f  // real name unknown
-#define PF_INTERIOR_PED_CREATION_RANGE 50.0f  // real name unknown
-#define PF_INTERIOR_MIN_Z 900.0f  // real name unknown
+#define PF_PED_CREATION_RANGE_MARGIN 30.0f
+#define PF_PED_CREATION_TRIES 300
+#define PF_PED_CREATION_INTERIOR_TRIES 200
+#define PF_PED_CREATION_POINT_TRIES 5
+#define PF_PED_CREATION_VISIBLE_RADIUS 2.0f
+#define PF_PED_CREATION_GROUND_PROBE 2.0f
+#define PF_PED_CREATION_MAX_GROUND_DIFF 3.0f
+#define PF_INTERIOR_PED_CREATION_RANGE 50.0f
+#define PF_INTERIOR_MIN_Z 900.0f
 
 // TestCoorsCloseness: the search's node cutoff, and the path distance that counts as close
-#define PF_CLOSENESS_NODE_CUTOFF 50.0f  // real name unknown
-#define PF_CLOSENESS_DIST 100.0f  // real name unknown
+#define PF_CLOSENESS_NODE_CUTOFF 50.0f
+#define PF_CLOSENESS_DIST 100.0f
 
 // CalcRoadDensity: the square round the point whose car nodes count, and the lane length that makes a density of 1
-#define PF_ROAD_DENSITY_RANGE 80.0f  // real name unknown
-#define PF_ROAD_DENSITY_SCALE 2500.0f  // real name unknown
+#define PF_ROAD_DENSITY_RANGE 80.0f
+#define PF_ROAD_DENSITY_SCALE 2500.0f
 
 // The closest-node searches: the scale on a node's distance, the weight of its height difference and of its distance
 // to its links, how far out (in rings of regions) FindNodeClosestToCoors looks, the nodes Find2NodesForCarCreation
 // takes and the weight FindNodeClosestToCoorsFavourDirection puts on the direction
-#define PF_CLOSEST_NODE_DIST_SCALE 0.3f  // real name unknown
-#define PF_NODE_SEARCH_Z_WEIGHT 3.0f  // real name unknown
-#define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f  // real name unknown
-#define PF_NUM_SEARCH_RINGS 5  // real name unknown: rings 1 to 4 round the centre region
-#define PF_CAR_CREATION_NUM_NODES 4  // real name unknown
-#define PF_FAVOUR_DIRECTION_WEIGHT 20.0f  // real name unknown
+#define PF_CLOSEST_NODE_DIST_SCALE 0.3f
+#define PF_NODE_SEARCH_Z_WEIGHT 3.0f
+#define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f
+#define PF_NUM_SEARCH_RINGS 5  // rings 1 to 4 round the centre region
+#define PF_CAR_CREATION_NUM_NODES 4
+#define PF_FAVOUR_DIRECTION_WEIGHT 20.0f
 
 // The node switches TidyUpNodeSwitchesAfterMission keeps (presumably the ones set up before any mission), and the
 // neighbours to switch that make a node a junction, where a switch stops spreading along the road
-#define PF_NUM_PERMANENT_NODE_SWITCHES 54  // real name unknown
-#define PF_JUNCTION_NUM_NEIGHBOURS 3  // real name unknown
+#define PF_NUM_PERMANENT_NODE_SWITCHES 54
+#define PF_JUNCTION_NUM_NEIGHBOURS 3
 
 // FindNodeCoorsForScript's offset to the side of a node with width, plus its half width
-#define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f  // real name unknown
+#define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f
 // TakeWidthIntoAccountForWandering/ForCoors: the scale on the seed's nibble (-7 to 8) times the width
-#define PF_WANDER_WIDTH_SPREAD 0.00775f  // real name unknown
+#define PF_WANDER_WIDTH_SPREAD 0.00775f
 // OneWayLaneOffset: a link's Width over this is its offset in lanes
-#define PF_ONE_WAY_LANE_WIDTH_SCALE 86.4f  // real name unknown
+#define PF_ONE_WAY_LANE_WIDTH_SCALE 86.4f
 
 // UpdateStreaming: it runs when the time crosses a multiple of 512 ms, and loads the regions within these ranges of
 // the player (and of LoadSceneForPathNodes' centre), and of the extra position and mission vehicles
-#define PF_STREAMING_PERIOD_MASK 511  // real name unknown
-#define PF_PLAYER_STREAM_RANGE 350.0f  // real name unknown
-#define PF_EXTRA_STREAM_RANGE 300.0f  // real name unknown
+#define PF_STREAMING_PERIOD_MASK 511
+#define PF_PLAYER_STREAM_RANGE 350.0f
+#define PF_EXTRA_STREAM_RANGE 300.0f
 
 // Interiors: the cutoff for an interior node's nearest exterior node, the group an interior's nodes get when it has no
 // link outside (its slot added), and the distance a dynamic link is given
-#define PF_INTERIOR_EXTERIOR_NODE_RANGE 3.0f  // real name unknown
-#define PF_INTERIOR_GROUP_BASE 100  // real name unknown
-#define PF_DYNAMIC_LINK_DIST 5  // real name unknown
+#define PF_INTERIOR_EXTERIOR_NODE_RANGE 3.0f
+#define PF_INTERIOR_GROUP_BASE 100
+#define PF_DYNAMIC_LINK_DIST 5
 
 class CMatrix;
 class CNodeRoute;
@@ -162,13 +162,10 @@ public:
     bool IsInterior();
     bool operator==(const CNodeAddress &Other) const { return Region == Other.Region && Index == Other.Index; }
     bool operator!=(const CNodeAddress &Other) const { return Region != Other.Region || Index != Other.Index; }
-    // one expression: Android's ifs leave a setb behind in FindLinksToGoWithTheseNodes
     bool operator<(const CNodeAddress &Other) const
     {
         return Region < Other.Region || (Region == Other.Region && Index < Other.Index);
     }
-    // libGTASA's DWARF declares operator<=, operator> and operator>= here (pathfind.h:131-133): left out, as no libGTASA
-    // unit defines them and PC has no copy (a count payment for CPathNode's list accessors after CPathFind's class)
 };
 
 class CLinkAddress
@@ -185,15 +182,9 @@ public:
     bool operator!=(const CLinkAddress &Other) { return Address != Other.Address; }
 };
 
-// a link's direction from its byte. In libGTASA's rows the FindLinkPointer, the byte's load and the multiply by 0.01f
-// are all at one column, a macro's, and its own parentheses are the ones cl needs round the product
-// (docs/symptoms/2026-11-14-1418)
-// real name unknown: named as Android's pathfind.h names it (itself invented, #2577), 11 characters as the columns give
-// with the member as the argument in carctrl.cpp, Route.cpp and trafficlights.cpp alike (was UNK_MACRO_422760)
+// a link's direction from its byte
 #define DIRB_TO_FLT(d) ((d) * 0.01f)
 
-// CPathNode ahead of CCarPathLink, as libGTASA's DWARF (pathfind.h:263, :343) and Android's pathfind.h have them, and as
-// the original's copies of their GetCoors come (carctrl.obj 420a10, 420a60)
 class CPathNode
 {
 public:
@@ -250,8 +241,6 @@ public:
         CoorsZ = Z * 8.0f;
     }
     void SetCoors(CVector);
-    // The parentheses round each coordinate: CWorld::RemoveFallenPeds and RemoveFallenCars only store the copy of the
-    // position in the original's order with them, and the CVector & form's copy (667310) only gives its order with them
     CVector GetCoors() { return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
     void GetCoors(CVector &v) const { v = CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
 };
@@ -276,7 +265,6 @@ public:
     void SetCoorsY(float);
     float GetCoorsX() { return (CoorsX / 8.0f); }
     float GetCoorsY() { return (CoorsY / 8.0f); }
-    // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
     CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), 0.0f); }
 };
 
@@ -302,7 +290,7 @@ public:
         ANFLAG_CROSSESROAD = 1,
         ANFLAG_TRAFFICLIGHT,
     };
-    // PC: 0xda4 and 0xea4, 64 entries each where Android has 72 (Init's loop still clears 72 of each)
+    // 0xda4 and 0xea4, 64 entries each (Init's loop still clears 72 of each)
     CLinkAddress *pAdjacentLinks[NUM_PATH_MAP_AREAS];
     CTempPathNode *pTNodes[NUM_PATH_MAP_AREAS];
     Int32 NumNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
@@ -467,8 +455,6 @@ extern CNodeAddress EmptyNodeAddress;
 // pathfind.cpp's (C linkage, as pathfind.cpp defines it)
 extern "C" bool bDontBuildPaths;
 
-// CPathNode's list accessors, defined after CPathFind's class as libGTASA's DWARF has them (pathfind.h:684-690, declared
-// at :300-303), which is where the original's copies come (pathfind.obj 44cfa0-44cfd0, after FindHashValue)
 inline CPathNode *CPathNode::GetPrevious() { return pPrevious; }
 inline CPathNode *CPathNode::GetNext() { return pNext; }
 inline void CPathNode::SetPrevious(CPathNode *pPtr) { pPrevious = pPtr; }

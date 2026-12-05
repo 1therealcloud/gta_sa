@@ -23,9 +23,6 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 
-// The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
-// the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and
-// fgMovingFogAlphaFader (2602), so they're all defined here
 static UInt8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
 static UInt8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
 static UInt8 BowBlue[NUM_RAINBOW_BANDS] = {0, 0, 0, 10, 30, 30};
@@ -34,14 +31,8 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
-// real name unknown: nothing in the original refers to c6aa80-c6aa83, between gpCloudTex and the header constants (the
-// recurring unread word of docs/journal/2026-11-19-2330-dat3-bss-modelinfo.md), so it's defined first, as the
-// precompiled header lays out the last defined first (was the end of texCloudmasked)
 int32 cloudsUnreferencedWord;
 
-// Android's definitions, in its order, but for m_fFrothIntensity: the original has one dword between
-// m_VolumetricCloudsUsedNum and ms_cameraRoll (c6aa60), where Android has ms_HorizonTilt and m_fFrothIntensity. Nothing
-// reads either, so which one PC has isn't known
 RwTexture *gpCloudTex[2];
 RwTexture *gpMoonMask;
 float CClouds::CloudRotation;
@@ -54,7 +45,6 @@ float CClouds::ms_HorizonTilt;
 CVector CClouds::m_FrothCoors;
 Int32 CClouds::m_VolumetricCloudsUsedNum;
 float CClouds::m_fVolumetricCloudMaxDistance;
-// their implicit constructors' copies (712f80, 712f90) are this file's
 CClouds::volumeClouds CClouds::ms_vc;
 CClouds::movingFog CClouds::ms_mf;
 
@@ -62,9 +52,6 @@ static float LowCloudsX[NUM_LOW_CLOUDS] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f
 static float LowCloudsY[NUM_LOW_CLOUDS] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[NUM_LOW_CLOUDS] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
-// real name unknown: nothing on PC reads these 113 floats, between LowCloudsZ and StarCoorsX in the original's .data
-// (8d5428-8d55ec), with no counterpart in Android or the DWARF; cl 8-aligns an array this large, as the zeros before it
-// (8d5424) say. One array or several, the bytes are the same
 float aUnusedCloudValues[113] = {
     0.0f,   60.0f,  72.0f,  48.0f,  21.0f,  12.0f,  9.0f,   -3.0f,  -8.4f,  -18.0f, -15.0f, -36.0f, -40.0f, -48.0f, -60.0f,
     -24.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, -20.0f, 10.0f,  30.0f,
@@ -79,7 +66,7 @@ static float StarCoorsX[NUM_STAR_POSITIONS] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0
 static float StarCoorsY[NUM_STAR_POSITIONS] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
 static float StarSizes[NUM_STAR_POSITIONS] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
 
-// only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
+// only RenderBottomFromHeight's draft uses it so far
 static float RandomArray[NUM_CLOUD_RANDOM_VALUES] = {
     0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
     0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
@@ -240,9 +227,6 @@ void CClouds::Render()
                 }
             }
 
-            // y is -0.0f in the original: the DWARF gives the inlined constructor's y (line 517) the constant 0x80000000,
-            // where the loop's (line 485) has 0x0, so -0.0f + the camera's y folds away (#454). Whether it was written
-            // -0.0f or as an expression that folds to it can't be told from the binary
             CVector Coors(100.0f, -0.0f, 10.0f);
             Coors += TheCamera.GetPosition();
             Coors.y += -90.0f;
@@ -382,21 +366,10 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-// Matches with CMaths::MultNorm's product bracketed in Maths.h (was FAKEMATCH #2818, w16a 2026-11-16). From the grey
-// colour on, the function is one block, scheduled in regions of 82 nodes, and each bracket leaves one more node at
-// each of the six inlined MultNorm calls. Those six nodes, all ahead of the first cut, put every region edge where the
-// original's is; without them the first poly's cut fell 6 nodes early.
-// The two vectors the original keeps on the x87 stack are the expressions they are, written at each use (ch5,
-// 2026-11-13): Right * 1.4f (Right = Right * 1.4f gives Right new slots and a 0x84 frame) and -Forward (-Forward +
-// Right * 1.4f where Android has Right - Forward: the original negates Forward once, three fchs, and adds). cl keeps
-// both across the calls because SetUpOneSkyPoly is defined above and uses no x87 register.
-// The clamp is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the
-// height ratio and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order, and it reads
-// the camera's position again for it where Android reads Center.z.
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
-    // always draws; and the bands are 0.1 and 0.3 deep where Android's are 0.05 and 0.15
+    // always draws
     CVector VertexCoors;
     CVector Forward = TheCamera.GetForward();
     Forward.z = 0.0f;
@@ -462,12 +435,6 @@ void CClouds::RenderSkyPolys()
     CBrightLights::RenderOutGeometryBuffer();
 }
 
-// Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,
-// the random array is read modulo its size, the height alpha is an if/else, and the highlights are MIN(255.0f, c). The
-// lift needs the literal 190.0f: with LayerTopHeight cl subtracts the 10.0f first, either way round.
-// The first loop builds its vectors with constructors where Android assigns members: Coors from a temporary (the
-// original builds it at esp+3c and copies it to esp+48), and Offset1 and Offset2 with their zero members, which is
-// what leaves Coors.x - Offset1.x shared by two vertices and the other three sums computed twice.
 void CClouds::RenderBottomFromHeight()
 {
     Int32 i, Alpha2;
@@ -886,9 +853,6 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.pos[i].y = pos.y + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
             ms_vc.pos[i].z = pos.z + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
 
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #798).
-            // Android copies the whole vector, which here keeps
-            // &ms_vc.pos[i] in a register and spills n
             pos.x = ms_vc.pos[i].x;
             pos.y = ms_vc.pos[i].y;
             pos.z = ms_vc.pos[i].z;
@@ -898,7 +862,6 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
     {
         float maxRandomDistanceX = m_fVolumetricCloudMaxDistance;
         float maxRandomDistanceY = m_fVolumetricCloudMaxDistance;
-        // the global again, not maxRandomDistanceX as Android has: the asm loads it three times
         float maxRandomDistanceZ = m_fVolumetricCloudMaxDistance * 0.25f;
 
         CVector posMain = TheCamera.GetPosition();
@@ -925,7 +888,6 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
 
 float CClouds::VolumetricCloudsGetMaxDistance()
 {
-    // not Android's CMaths::Min(farPlane, 600.0f): the asm loads 600 first and keeps a copy of farPlane
     float maxDistance = VOLUMETRIC_CLOUD_MAX_DIST;
     float farPlane = RwCameraGetFarClipPlane(Scene.camera);
 
@@ -935,11 +897,6 @@ float CClouds::VolumetricCloudsGetMaxDistance()
     return maxDistance;
 }
 
-// Android's, but for this build's fade: fDist is worked out ahead of the test that uses it, the fade's own test is the
-// other way round (no alpha left or past the far distance first, and the sum in the else), and a full buffer is only
-// n == maxImmediateModeVerticesAvailable, as in MovingFogRender. With those the loop's registers are the original's,
-// and so is Android's posCreate += pVehicle->GetPosition(): the address goes in esi in each arm of GetPosition, which
-// keeps cl from folding the two arms into lea / jne / lea, and the call is laid out once in each.
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
@@ -1141,11 +1098,6 @@ void CClouds::VolumetricCloudsRender()
                 alpha[a] = CMaths::Abs(dot) * alphaCloud;
             }
 
-            // Accepted as the original's: RV, PC's own code excludes mobile's form
-            // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-            // libGTASA's DWARF declares color as a CRGBA[3] (2096, as Android's
-            // CRGBA color[3] = {CRGBA(r, g, b, alpha[0]), ...}); with that form cl calls PC's out-of-line CRGBA::CRGBA and
-            // differs (1013 bytes, and MovingFogRender with it), where the asm stores the bytes
             RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
             for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
@@ -1399,7 +1351,6 @@ void CClouds::MovingFogRender()
             {
                 RwReal vx, vy, vz;
 
-                // an if chain here, a switch in Android
                 if (ms_mf.quadVT[i] == 0)
                 {
                     vx = x + right.x + up.x;

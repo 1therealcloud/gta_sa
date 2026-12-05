@@ -1,4 +1,4 @@
-// PC's layout, which is 0x308 bytes here and differs from Android's from m_aDirtMaterials on.
+// PC's layout, 0x308 bytes
 #pragma once
 
 #include <rwcore.h>
@@ -10,13 +10,11 @@
 #include "../Maths/Vector.h"
 #include "../Templates/Pool.h"
 
-// The DWARF's anonymous enum (VehicleModelInfo.h:98), as Android's VehicleModelInfo.h has it
 enum
 {
     VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY,  // streamed out again soon after a car of it is created
 };
 
-// The DWARF's VehicleType (VehicleModelInfo.h:104), where Android has it
 enum VehicleType
 {
     VEHICLE_TYPE_NONE = -1,
@@ -113,8 +111,7 @@ enum VehiclePartPosn
     VEHICLE_MISC_B_POSN,
     VEHICLE_MAX_POSNS,
 };
-// the other vehicles' positions, which reuse the slots above: the rest of the DWARF's enum (Android's VehiclePartPosn
-// has them as enumerators). Defines here, as more enumerators would cost every unit that reads this header a symbol
+// the other vehicles' positions, which reuse the slots above
 #define TRAIN_FRONT_POS 9
 #define TRAIN_MID_POS 10
 #define TRAIN_REAR_POS 11
@@ -134,73 +131,65 @@ enum VehiclePartPosn
 #define BIKE_MISC_B_POSN 12
 #define BIKE_MAX_POSNS 13
 
-#define NUM_VEHICLE_STRUCTURES 127  // real name unknown: CVehicleStructure's pool size (50 in the original, 127 for multiplayer)
+#define NUM_VEHICLE_STRUCTURES 127  // CVehicleStructure's pool size (50 in the original, 127 for multiplayer)
 
-// CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low
-// nibbles (15: none) and its kind in the top nibble (0: no rule). Android's names, not confirmed as the original's;
-// defines, as VehicleModelInfo.cpp's DWARF has no enum for them
+// CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low nibbles (15: none) and its kind in the top nibble (0: no rule)
 #define COMPRULE_ONE_OF 1  // one of the listed extras
 #define COMPRULE_ONE_OF_IF_RAIN 2  // the same, only while it rains (IsValidCompRule)
 #define COMPRULE_ONE_OF_OR_NONE 3  // one of the listed extras or none
 #define COMPRULE_ANY 4  // any of the first five extras
-// the rules' layout. Real names unknown: Android has the literals
-#define COMPRULE_MAX_COMPS 3  // real name unknown: the extras a rule lists
-#define COMPRULE_COMP_BITS 4  // real name unknown: one extra's number
-#define COMPRULE_COMP_MASK 0xf  // real name unknown
-#define COMPRULE_NO_COMP 15  // real name unknown: an empty slot in a rule
-#define COMPRULE_COMPS_MASK 0xfff  // real name unknown: a rule's three extras
-#define COMPRULE_KIND_SHIFT 12  // real name unknown: a rule's kind, above its extras
-#define COMPRULE_SECOND_SHIFT 16  // real name unknown: the second rule
-#define COMPRULE_ANY_NUM_EXTRAS 5  // real name unknown: COMPRULE_ANY's choice
+// the rules' layout
+#define COMPRULE_MAX_COMPS 3  // the extras a rule lists
+#define COMPRULE_COMP_BITS 4  // one extra's number
+#define COMPRULE_COMP_MASK 0xf
+#define COMPRULE_NO_COMP 15  // an empty slot in a rule
+#define COMPRULE_COMPS_MASK 0xfff  // a rule's three extras
+#define COMPRULE_KIND_SHIFT 12  // a rule's kind, above its extras
+#define COMPRULE_SECOND_SHIFT 16  // the second rule
+#define COMPRULE_ANY_NUM_EXTRAS 5  // COMPRULE_ANY's choice
 
-// a vehicle's tables. Real names unknown: Android has the literals
-#define NUM_VEHICLE_EXTRAS 6  // real name unknown: CVehicleStructure::m_pXtraAtomic, extra1 to extra6
-#define NUM_VEHICLE_COLOURS 128  // real name unknown: carcols.dat's colours (ms_vehicleColourTable)
-#define NUM_VEHICLE_COLOUR_SLOTS 4  // real name unknown: a vehicle's primary to fourth colour
-#define MAX_POSSIBLE_VEHICLE_COLOURS 8  // real name unknown: carcols.dat's colour sets per vehicle
-#define NUM_VEHICLE_REMAPS 4  // real name unknown: m_remaps
-#define NUM_WHEEL_UPGRADE_CLASSES 4  // real name unknown: ms_numWheelUpgrades and ms_upgradeWheels' rows
-#define MAX_WHEEL_UPGRADES 15  // real name unknown: ms_upgradeWheels' columns
-#define MAX_LINKED_UPGRADES 30  // real name unknown: CLinkedUpgradeList's pairs
-#define VEHICLE_GAME_NAME_LENGTH 8  // real name unknown: m_gameName, the GXT key of the vehicle's name
-// tabCustomPlateText's characters, plus a NUL: CustomCarPlateMgr.h's CARPLATE_NUM_CHARS, which this header doesn't
-// include. Real name unknown
-#define CARPLATE_TEXT_LENGTH 8  // real name unknown
-#define VEHICLE_COLOUR_NONE 255  // real name unknown: m_lastCol before a colour is chosen
-#define VEHICLE_COLOUR_PINK 126  // real name unknown: the pink cars cheat's colour
-#define VEHICLE_STEER_ANGLE_NOT_SET 999.99f  // real name unknown: Init's m_steerAngle, not set yet
-#define VEHICLE_MAX_NUM_TIMES_USED 120  // real name unknown: IncreaseNumTimesUsed's cap
+// a vehicle's tables
+#define NUM_VEHICLE_EXTRAS 6  // CVehicleStructure::m_pXtraAtomic, extra1 to extra6
+#define NUM_VEHICLE_COLOURS 128  // carcols.dat's colours (ms_vehicleColourTable)
+#define NUM_VEHICLE_COLOUR_SLOTS 4  // a vehicle's primary to fourth colour
+#define MAX_POSSIBLE_VEHICLE_COLOURS 8  // carcols.dat's colour sets per vehicle
+#define NUM_VEHICLE_REMAPS 4  // m_remaps
+#define NUM_WHEEL_UPGRADE_CLASSES 4  // ms_numWheelUpgrades and ms_upgradeWheels' rows
+#define MAX_WHEEL_UPGRADES 15  // ms_upgradeWheels' columns
+#define MAX_LINKED_UPGRADES 30  // CLinkedUpgradeList's pairs
+#define VEHICLE_GAME_NAME_LENGTH 8  // m_gameName, the GXT key of the vehicle's name
+// tabCustomPlateText's characters plus a NUL (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS)
+#define CARPLATE_TEXT_LENGTH 8
+#define VEHICLE_COLOUR_NONE 255  // m_lastCol before a colour is chosen
+#define VEHICLE_COLOUR_PINK 126  // the pink cars cheat's colour
+#define VEHICLE_STEER_ANGLE_NOT_SET 999.99f  // Init's m_steerAngle, not set yet
+#define VEHICLE_MAX_NUM_TIMES_USED 120  // IncreaseNumTimesUsed's cap
 
-// the material colours that mark a vehicle's paint and its lights in its model. Real names unknown: Android has the
-// literals
-#define VEHICLE_MATCOL_MASK 0xffffff  // real name unknown: the colour's RGB
-#define VEHICLE_MATCOL_PRIMARY 0x00ff3c  // real name unknown
-#define VEHICLE_MATCOL_SECONDARY 0xaf00ff  // real name unknown
-#define VEHICLE_MATCOL_TERTIARY 0xffff00  // real name unknown
-#define VEHICLE_MATCOL_QUATERNARY 0xff00ff  // real name unknown
-#define VEHICLE_MATCOL_LIGHT_FRONT_LEFT 0x00afff  // real name unknown
-#define VEHICLE_MATCOL_LIGHT_FRONT_RIGHT 0xc8ff00  // real name unknown
-#define VEHICLE_MATCOL_LIGHT_REAR_LEFT 0x00ffb9  // real name unknown
-#define VEHICLE_MATCOL_LIGHT_REAR_RIGHT 0x003cff  // real name unknown
+// the material colours that mark a vehicle's paint and its lights in its model
+#define VEHICLE_MATCOL_MASK 0xffffff  // the colour's RGB
+#define VEHICLE_MATCOL_PRIMARY 0x00ff3c
+#define VEHICLE_MATCOL_SECONDARY 0xaf00ff
+#define VEHICLE_MATCOL_TERTIARY 0xffff00
+#define VEHICLE_MATCOL_QUATERNARY 0xff00ff
+#define VEHICLE_MATCOL_LIGHT_FRONT_LEFT 0x00afff
+#define VEHICLE_MATCOL_LIGHT_FRONT_RIGHT 0xc8ff00
+#define VEHICLE_MATCOL_LIGHT_REAR_LEFT 0x00ffb9
+#define VEHICLE_MATCOL_LIGHT_REAR_RIGHT 0x003cff
 
-// the environment map's coefficient passes to the materials as an integer, in thousandths, and this value turns the
-// map off instead (DisableEnvMap). Real names unknown: Android has the literals
-#define ENVMAP_COEFF_SCALE 1000.0f  // real name unknown
-#define ENVMAP_DISABLED 0xffff  // real name unknown
+// the environment map's coefficient passes to the materials as an integer, in thousandths, and ENVMAP_DISABLED turns the map off (DisableEnvMap)
+#define ENVMAP_COEFF_SCALE 1000.0f
+#define ENVMAP_DISABLED 0xffff
 
-// AddVehicleRemapTxd's model search: the vehicles' ids, from the first (MODEL_LANDSTAL) to past the last. Real name
-// unknown: Android has the literal
-#define VEHICLE_REMAP_SEARCH_LAST_MODEL 630  // real name unknown
+// AddVehicleRemapTxd's model search: the vehicles' ids, from the first (MODEL_LANDSTAL) to past the last
+#define VEHICLE_REMAP_SEARCH_LAST_MODEL 630
 
 class CVehicle;
 
-// real name unknown: named from what it does: a txd named after a vehicle with digits is one of its remaps (was sub_4c9360)
+// a txd named after a vehicle with digits is one of its remaps
 void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
 // the common vehicle textures (VehicleModelInfo.cpp)
 extern RwTexDictionary *vehicleTxd;
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
@@ -272,7 +261,7 @@ private:
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
 public:
-    // ms_lightsOn's indices: the DWARF's anonymous enum in the class (VehicleModelInfo.h:274)
+    // ms_lightsOn's indices
     enum
     {
         FRONT_LEFT_LIGHT,
@@ -294,11 +283,7 @@ public:
         int16 FindOtherUpgrade(int16 modelId) const;
     };
 
-    // pCustomPlateMaterial, nCarplateDesign and ms_linkedUpgrades are private in libGTASA's DWARF, which has no friend
-    // records. CVehicle's plate and upgrade functions read them directly, and Android's VehicleModelInfo.h makes
-    // CVehicle a friend. ms_linkedUpgrades stays public: CRunningScript's ProcessCommands1700To1799 reads it too, and
-    // Android's other friend here, `friend class CRunningScript;`, is a name more in every unit reading this header
-    // (+1 on Stats.cpp's keys, which have no room)
+    // ms_linkedUpgrades stays public: CRunningScript reads it too
     friend class CVehicle;
     static CLinkedUpgradeList ms_linkedUpgrades;
 
@@ -327,8 +312,7 @@ public:
     virtual int32 GetAnimFileIndex()
     {
 #if defined(GTA_PORT)
-        // an index in a pointer's slot (ConvertAnimFileIndex): a 64-bit port takes it through a pointer-wide integer.
-        // The matching builds keep the one cast, as an added one in a header moves the count-fragile functions
+        // an index in a pointer's slot (ConvertAnimFileIndex)
         return (int32)(s_native)m_animFileIndex;
 #else
         return (int32)m_animFileIndex;
@@ -336,16 +320,13 @@ public:
     }
     int32 GetVehicleClass() const { return m_vehicleType; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
-    // libGTASA's DWARF declares it here (VehicleModelInfo.h:343, between :342 and :345); Automobile.cpp's copies run
-    // GetWheelScale 6a06f0, GetWheelModelId 6a0710
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     int32 GetWheelModelId() { return m_wheelId; }
     bool GetOriginalCompPosition(CVector &posn, int32 nId);
     int32 GetNumberOfDoors() { return m_numDoors; }
     void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
     const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
-    // a boat's front seat is in its first position slot (the slots' names are Android's). An if and two returns, where
-    // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
+    // a boat's front seat is in its first position slot
     const CVector &GetFrontSeatPosn()
     {
         if (m_vehicleType == VEHICLE_TYPE_BOAT)
@@ -364,8 +345,7 @@ public:
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     uint8 GetNumPossibleColours() { return m_numPossibleColours; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
-    // libGTASA's DWARF declares these two (VehicleModelInfo.h:389, 394), as Android's VehicleModelInfo.h does, and no
-    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    // declared but never defined
     void AvoidSameVehicleColour(UInt8 *, UInt8 *, UInt8 *, UInt8 *);
     static void UpdateVehicleColour(RpClump *, CVehicleModelInfo *);
     void DisableEnvMap();
@@ -374,16 +354,12 @@ public:
     int32 GetNumRemaps();
     void AddRemap(int16 txdIndex);
     int32 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
-    // GetVehicleColour, SetRemapTexture and GetComponentsUsed come in Android's and the DWARF's order (:374, :413, :424):
-    // they touch the statics first, and VehicleModelInfo.cpp's .bss has those statics in the reverse of that order
     static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static void LoadEnvironmentMaps();
     void SetRenderPipelines();
     void SetCarCustomPlate();
     static void ShutdownEnvironmentMaps();
     static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
-    // SetComponentsToUse at libGTASA's DWARF place (VehicleModelInfo.h:423, ahead of :424); garages.cpp's copies run
-    // GetHandlingId 447080, GetVehicleColour 447090, SetComponentsToUse 4470a0
     static void SetComponentsToUse(int8 comp1, int8 comp2)
     {
         ms_compsToUse[0] = comp1;
@@ -409,8 +385,6 @@ public:
     static void SetupLightFlags(CVehicle *pVehicle);
     void SetCustomCarPlateText(char *pText);
     char *GetCustomCarPlateText();
-    // ahead of SetCustomCarPlateDesign, where libGTASA's DWARF declares it after GetCustomCarPlateDesign (:299):
-    // script10.cpp's copies run CustomCarPlatingAvailable 46a540, SetCustomCarPlateDesign 46a550
     bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     void SetCustomCarPlateDesign(uint8 carplateDesign) { nCarplateDesign = carplateDesign; }
     uint8 GetCustomCarPlateDesign() { return nCarplateDesign; }
@@ -419,7 +393,7 @@ public:
     static RpAtomic *SetEditableMaterialsCB(RpAtomic *pAtomic, void *pData);
     void SetAtomicRenderCallbacks();
     void SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags);
-    // libGTASA's DWARF declares this (VehicleModelInfo.h:482 private); no libGTASA unit defines it
+    // declared but never defined
 private:
     void SetVehicleComponentFlags();
 public:
@@ -445,12 +419,11 @@ public:
     void SetVehicleFreq(int32 freq) { m_freq = freq; }
     int32 GetVehicleFreq() { return m_freq; }
     void SetFlags(int32 flags) { m_flags = flags; }
-    // Android's declarations (VehicleModelInfo.h:298), with no body there either
+    // no body
     void SetFlag(int32);
     void ClearFlag(int32);
     bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
     void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
-    // GetClump is CClumpModelInfo's only, as in Android and the DWARF (4c73a0 is its copy, in this unit's range)
     bool IsCompDamageModelAvailable(uint32 nCompIndex)
     {
         return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);

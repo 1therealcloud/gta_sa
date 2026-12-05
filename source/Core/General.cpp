@@ -55,9 +55,6 @@ float CGeneral::LimitRadianAngle(float fLimitAngle)
     return fLimitAngle;
 }
 
-// each quotient goes into Value on a line of its own, as libGTASA.so's line table has it (the divides on 139, 144, 152,
-// ..., each ATan on the next line, and Value the only local in the DWARF); in one expression, as Android writes it, cl
-// folds -X / Y into X / Y with a sign change
 float CGeneral::GetATanOfXY(float X, float Y)
 {
     float Value;

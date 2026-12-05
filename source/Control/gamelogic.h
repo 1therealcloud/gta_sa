@@ -54,22 +54,15 @@ public:
     static Int32 NumAfterDeathStartPoints;
     static CVector AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
     static float AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
-    static CVector ShortCutDropOffForMission;
-    static float ShortCutDropOffOrientationForMission;
-    static bool MissionDropOffReadyToBeUsed;
     static void InitAtStartOfGame();
     static void Update();
     static void ForceDeathRestart();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading);
-    // libGTASA's DWARF declares this (GameLogic.h:124); no libGTASA unit defines it
-    static void PlayerFailedCriticalMission();
     static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
     static bool IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CVector TestPoint);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
                                                       CVector *pVecToBarrier);
     static Int32 FindCityClosestToPoint(CVector Point);
-    static bool Save();
-    static bool Load();
 };

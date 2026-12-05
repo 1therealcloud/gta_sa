@@ -56,7 +56,6 @@ UInt16 CScriptState::MessageWidth;
 intro_script_rectangle CScriptState::IntroRectangles[NUM_INTRO_RECTANGLES];
 UInt16 CScriptState::NumberOfIntroRectanglesThisFrame;
 CSprite2d CScriptState::ScriptSprites[NUM_SCRIPT_SPRITES];
-UInt32 CScriptState::LastMissionPassedTime;
 const Bool8 CScriptState::DbgFlag = FALSE;
 Bool8 CScriptState::bPlayerIsOffTheMap;
 UInt8 CScriptState::RadarZoomValue;
@@ -109,7 +108,6 @@ void CScriptState::Init()
 {
     UInt16 Counter;
 
-    LastMissionPassedTime = -1;
 
     bMiniGameInProgress = false;
     bPlayerIsOffTheMap = false;

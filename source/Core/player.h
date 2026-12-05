@@ -213,7 +213,6 @@ public:
     bool Load();
     void KillPlayer();
     void WorkOutEnergyFromHunger();
-    void PlayerFailedCriticalMission();
     void CancelPlayerEnteringCars(CVehicle *pSpecificCar);
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void BlowUpRCBuggy(bool bCauseExplosion);

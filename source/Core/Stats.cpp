@@ -36,7 +36,6 @@ float CStats::StatReactionValue[59];
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
 bool8 CStats::bShowUpdateStats = true;
-Char CStats::LastMissionPassedName[8];
 // PC only: Init clears it
 bool8 CStats::m_byteB794D4 = 0;
 UInt32 CStats::m_SprintStaminaCounter = 0;
@@ -75,7 +74,6 @@ void CStats::Init()
     for (i = 0; i < 32; i++)
         PedsKilledOfThisType[i] = 0;
 
-    memset(LastMissionPassedName, 0, 8);
 
     PopulateFavoriteRadioStationList();
 

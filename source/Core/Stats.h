@@ -448,7 +448,6 @@ public:
     static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
     static bool8 bShowUpdateStats;
-    static Char LastMissionPassedName[8];
     static UInt32 m_SprintStaminaCounter;
     static UInt32 m_CycleStaminaCounter;
     static UInt32 m_CycleSkillCounter;

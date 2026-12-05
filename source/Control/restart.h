@@ -19,6 +19,4 @@ public:
     static void Initialise();
     static void AddHospitalRestartPoint(const CVector &NewPoint, const float NewHeading, Int32 WhenToUse);
     static void FindClosestHospitalRestartPoint(CVector TestPoint, CVector *ClosestPoint, float *pHeading);
-    static bool Save();
-    static bool Load();
 };

@@ -190,7 +190,6 @@ public:
     static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
     static UInt16 NumberOfIntroRectanglesThisFrame;
     static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
-    static UInt32 LastMissionPassedTime;
     static const Bool8 DbgFlag;
     static Bool8 bPlayerIsOffTheMap;
     static UInt8 RadarZoomValue;

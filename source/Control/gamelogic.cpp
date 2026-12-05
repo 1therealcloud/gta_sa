@@ -84,8 +84,7 @@
 // precompiled header the plain ones come out last defined first (f2PlayerStartHeading at 96a840 to ActivePlayers at
 // 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
 // nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
-// (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8). Nothing on PC reads ShortCutDropOffForMission (96a9a0),
-// ShortCutDropOffOrientationForMission (96a848) or MissionDropOffReadyToBeUsed (96a844), but the original has them
+// (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8)
 UInt8 CGameLogic::ActivePlayers;
 UInt8 CGameLogic::GameState;
 UInt32 CGameLogic::TimeOfLastEvent;
@@ -93,9 +92,6 @@ bool CGameLogic::bPenaltyForDeathApplies = true;
 Int32 CGameLogic::NumAfterDeathStartPoints;
 CVector CGameLogic::AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
 float CGameLogic::AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
-CVector CGameLogic::ShortCutDropOffForMission;
-float CGameLogic::ShortCutDropOffOrientationForMission;
-bool CGameLogic::MissionDropOffReadyToBeUsed;
 
 // The functions are in libGTASA's definition order (its decl_lines, which Android's file follows)
 void CGameLogic::InitAtStartOfGame()
@@ -237,72 +233,6 @@ void CGameLogic::Update()
             PassTime(RESTART_PASS_TIME_MINUTES);
 
             CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
-
-            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
-
-            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
-            TheCamera.ResetCamShakeForce();
-            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-            CPad::GetPad(0)->StopShaking(0);
-
-            CReferences::RemoveReferencesToPlayer();
-
-            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
-        }
-        break;
-    }
-    case GAMESTATE_FAILEDMISSION:
-    case GAMESTATE_PASSEDMISSION:
-    {
-        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
-
-        if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && OldTimeSinceEvent <= RESTART_WAIT_BEFORE_FADE)
-        {
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(RESTART_FADE_OUT_TIME, CCamera::FADE_OUT);
-        }
-
-        if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && !TheCamera.m_bFading)
-        {
-            CVector Temp;
-
-            pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
-            GameState = GAMESTATE_PLAYING;
-
-            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
-            {
-                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
-                {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
-                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
-
-                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
-                    {
-                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-                    }
-                }
-                else
-                {
-                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
-                }
-            }
-
-            CMessages::ClearMessages(false);
-            CCarCtrl::ClearInterestingVehicleList();
-            CGarages::CloseHideOutGaragesBeforeSave();
-            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
-
-            vCurrentPos = pPlayerInfo->pPed->GetPosition();
-            if (pPlayerInfo->pPed->m_pLastEntryExit)
-            {
-                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
-            }
-
-            CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
 
             RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
 

@@ -1470,25 +1470,8 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     bFat = CStats::GetStatValue(FAT) >= AE_FAT &&
            CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
 
-    {
-        if (CScriptState::LastMissionPassedTime != 0xffffffff)
-        {
-            if (nCurrentTime >= CScriptState::LastMissionPassedTime)
-            {
-                if (nCurrentTime < CScriptState::LastMissionPassedTime + 180000)
-                    nBaseMood = MOOD_WR;
-                else
-                    nBaseMood = MOOD_CR;
-            }
-            else
-            {
-                CScriptState::LastMissionPassedTime = nCurrentTime;
-                nBaseMood = MOOD_CR;
-            }
-        }
-        else
-            nBaseMood = MOOD_CR;
-    }
+    // no mission passes in multiplayer
+    nBaseMood = MOOD_CR;
 
     if (s_nCJMoodOverrideTime > nCurrentTime)
     {

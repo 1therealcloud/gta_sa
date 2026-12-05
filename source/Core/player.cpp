@@ -486,17 +486,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
         lastGameClockHours = CClock::GetGameClockHours();
 }
 
-void CPlayerInfo::PlayerFailedCriticalMission()
-{
-    if (PlayerState != PLAYERSTATE_PLAYING)
-        return;
-
-    PlayerState = PLAYERSTATE_FAILEDMISSION;
-    CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
-    CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-    CDarkel::ResetOnPlayerDeath();
-}
-
 void CPlayerInfo::CancelPlayerEnteringCars(CVehicle *pSpecificCar)
 {
 }

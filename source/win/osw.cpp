@@ -339,7 +339,8 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
 
 void psCameraShowRaster(RwCamera *camera)
 {
-    if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
+    // the frame limiter caps by time, vsync only keeps the loading screen from tearing
+    if (CLoadingScreen::IsActive())
     {
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     }
@@ -3687,6 +3688,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     int i;
 
     SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
+    // 1ms sleeps for the frame limiter
+    timeBeginPeriod(1);
 
 #if defined(NONMATCHING)
     // a restart for another renderer (#4688): the old process gone first
@@ -3906,12 +3909,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                 if (bRWInitialised)
                 {
-                    if ((!FrontEndMenuManager.m_PrefsFrameLimiter &&
-                         !AudioEngine.IsBeatInfoPresent()) ||
-                        1000.0f / RsGlobal.maxFPS < ms)
-                    {
+                    // sa-mp's /fpslimit: the menu frame limiter caps at RsGlobal.maxFPS, off is uncapped
+                    float period = 1000.0f / RsGlobal.maxFPS;
+                    if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
                         RsEventHandler(rsIDLE, (void *)TRUE);
-                    }
+                    else if (period - ms > 2.0f)
+                        Sleep((DWORD)(period - ms) - 1);
                 }
 
                 break;

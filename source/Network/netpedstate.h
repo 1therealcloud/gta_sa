@@ -39,6 +39,14 @@ void NetPedSetCarrying(CPed *pPed, bool bOn);
 // cuffed blocks sprint, carry blocks jump/sprint/crouch (sa-mp clears those pad buttons)
 void NetPedBlockInput(CPed *pPed, CControllerState &pad);
 
+// sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories: bone pose overrides while cuffed or carrying
+void NetProcessPedPoses();
+
+// remote parachute canopy object
+void NetPedProcessParachuteEvent(CPed *pPed, const char *szName);
+void NetPedCheckParachuteWeapon(CPed *pPed);
+void NetPedDestroyParachute(CPed *pPed);
+
 // true while a scripted (named) anim runs on the ped
 bool NetPedHasNamedAnim(CPed *pPed);
 

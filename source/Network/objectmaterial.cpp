@@ -143,6 +143,17 @@ static void LoadTexture(NetObjectMaterial *pMat)
     if (!pMat->szTxd[0] || !_stricmp(pMat->szTxd, "none") || !pMat->szTexture[0])
         return;
     int slot = CTxdStore::FindTxdSlot(pMat->szTxd);
+    // model 0 is sa-mp's shared blanktex, loaded once from its own txd and kept
+    if (slot < 0 && pMat->iModel == 0)
+    {
+        slot = CTxdStore::AddTxdSlot(pMat->szTxd);
+        if (!CTxdStore::LoadTxd(slot, "SAMP\\blanktex.txd"))
+        {
+            CTxdStore::RemoveTxdSlot(slot);
+            return;
+        }
+        CTxdStore::AddRef(slot);
+    }
     if (slot < 0)
         return;
     if (!CTxdStore::GetTxd(slot))
@@ -365,11 +376,6 @@ static RpAtomic *SwapAtomicMaterials(RpAtomic *pAtomic, void *data)
             RwRGBA rgba = {col.red, col.green, col.blue, col.alpha};
             RpMaterialSetColor(pMaterial, &rgba);
             bColour = true;
-        }
-        else if (pMat->byteType == 2)
-        {
-            RwRGBA white = {255, 255, 255, 255};
-            RpMaterialSetColor(pMaterial, &white);
         }
     }
     if (bColour)

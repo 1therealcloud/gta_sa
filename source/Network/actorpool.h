@@ -45,6 +45,7 @@ public:
     NetActor *GetNetActor(WORD wActorID) { return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? &m_Actors[wActorID] : nullptr; }
     bool GetSlotState(WORD wActorID) { return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID]; }
     WORD FindIDFromGtaPtr(CPed *pGtaPed);
+    WORD FindInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd);
     int GetLastActorId() { return m_iLastActorId; }
 
     void ApplyAnimation(WORD wActorID, const char *szAnimLib, const char *szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);

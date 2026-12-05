@@ -19,6 +19,7 @@
 #include "actorpool.h"
 #include "audiostream.h"
 #include "pedattachments.h"
+#include "netpedstate.h"
 #include "objectmaterial.h"
 
 #include <RakNetStatistics.h>
@@ -327,6 +328,7 @@ void CNetGame::ProcessGameStuff()
 
     NetCheckpointsProcess();
     NetProcessCamera();
+    NetProcessPedPoses();
     NetProcessAttachedObjects();
     NetAudioStreamProcess();
     // scores and pings are only asked for while the scoreboard draws (GuiScoreBoardUpdate)

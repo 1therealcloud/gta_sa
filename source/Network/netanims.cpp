@@ -1,4 +1,5 @@
 #include "netanims.h"
+#include "netpedstate.h"
 #include "nethooks.h"
 #include "netutil.h"
 #include "../Core/KeyGen.h"
@@ -1952,6 +1953,8 @@ void NetApplyPackedAnimation(CPed *pPed, DWORD dwPacked)
     DWORD dwDirection = (dwFlags >> 4) & 3;
     int iTime = dwDirection == 2 ? 1 : (dwDirection == 1 ? -1 : 0);
     NetApplyAnimation(pPed, szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+    if (!memcmp(szLibrary, "PARACHUTE", 10))
+        NetPedProcessParachuteEvent(pPed, szName);
 }
 
 void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX,

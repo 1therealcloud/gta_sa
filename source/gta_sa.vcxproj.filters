@@ -1264,7 +1264,7 @@
     <ClCompile Include="Network\gui\textdrawselection.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
-\    <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Scripts\World.h">

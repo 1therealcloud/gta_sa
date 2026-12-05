@@ -193,7 +193,8 @@ void CGuiFont::AddGlyph(unsigned char c, float x, float y, DWORD color)
         Flush();
 
     // half texel offset maps texels to pixels 1:1 on d3d9
-    float x0 = x - 0.5f, y0 = y - 0.5f;
+    // glyphs sit one texel into their cell, so this lands them where d3dx drew them
+    float x0 = x - 1.5f, y0 = y - 1.5f;
     float x1 = x0 + m_nCellW[c], y1 = y0 + m_nCellH;
     float u0 = (float)m_nCellX[c] / m_nAtlasW, v0 = (float)m_nCellY[c] / m_nAtlasH;
     float u1 = (float)(m_nCellX[c] + m_nCellW[c]) / m_nAtlasW, v1 = (float)(m_nCellY[c] + m_nCellH) / m_nAtlasH;
@@ -299,7 +300,7 @@ void CGuiFont::DrawTextRect(const char *text, const RECT &rect, DWORD color, DWO
 }
 
 CFontRender::CFontRender()
-    : m_pFont(nullptr), m_pSmallFont(nullptr), m_pDeathFont(nullptr), m_pPlateFont(nullptr), m_nFontHeight(0),
+    : m_pFont(nullptr), m_pSmallFont(nullptr), m_pDeathFont(nullptr), m_pPlateFont(nullptr), m_pDialogFont(nullptr), m_nFontHeight(0),
       m_nSmallFontHeight(0)
 {
     CreateFonts();
@@ -324,6 +325,8 @@ void CFontRender::CreateFonts()
     m_pDeathFont->Create(FontGetFace(), FontGetDeathWindowHeight(), weight);
     m_pPlateFont = new CGuiFont;
     m_pPlateFont->Create("Arial", 38, 700);
+    m_pDialogFont = new CGuiFont;
+    m_pDialogFont->Create(FontGetFace(), FontGetDialogHeight(), weight);
     m_nFontHeight = m_pFont->GetHeight();
     m_nSmallFontHeight = m_pSmallFont->GetHeight();
 }
@@ -334,7 +337,8 @@ void CFontRender::DestroyFonts()
     delete m_pSmallFont;
     delete m_pDeathFont;
     delete m_pPlateFont;
-    m_pFont = m_pSmallFont = m_pDeathFont = m_pPlateFont = nullptr;
+    delete m_pDialogFont;
+    m_pFont = m_pSmallFont = m_pDeathFont = m_pPlateFont = m_pDialogFont = nullptr;
 }
 
 SIZE CFontRender::MeasureText(const char *text, DWORD format)

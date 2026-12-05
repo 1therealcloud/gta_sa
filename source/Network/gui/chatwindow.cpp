@@ -3,6 +3,7 @@
 #include "fontrender.h"
 #include "guidialog.h"
 #include "gui.h"
+#include "guibase.h"
 #include "../../Text/messages.h"
 
 #include <stdarg.h>
@@ -235,7 +236,24 @@ void CChatWindow::AddDebugMessage(const char *format, ...)
 
 void CChatWindow::RenderEntry(const char *text, RECT rect, DWORD color)
 {
-    m_pFontRenderer->RenderText(text, rect, color | 0xff000000, m_nMode == CHAT_WINDOW_MODE_FULL);
+    CGuiFont *font = m_pFontRenderer->m_pFont;
+    if (m_nMode == CHAT_WINDOW_MODE_FULL)
+    {
+        // samp's black outline: plain text at 1px offsets, 2px wide above 1280 wide
+        static const POINT thin[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        static const POINT thick[] = {{0, -2}, {-1, -1}, {1, -1}, {0, 2}, {-1, 1}, {1, 1}, {-2, 0}, {2, 0}};
+        const POINT *offsets = thin;
+        int count = 4;
+        if (GuiScreenWidth() > 1280)
+            offsets = thick, count = 8;
+        char plain[512];
+        strncpy_s(plain, text, _TRUNCATE);
+        ChatStripColorTags(plain);
+        for (int i = 0; i < count; i++)
+            font->DrawText(plain, (float)(rect.left + offsets[i].x), (float)(rect.top + offsets[i].y), 0xff000000, false);
+    }
+    // tags switch to opaque colours like samp's font hook
+    font->DrawText(text, (float)rect.left, (float)rect.top, color | 0xff000000, true);
 }
 
 void CChatWindow::Render()

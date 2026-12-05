@@ -46,6 +46,7 @@ public:
     CGuiFont *m_pSmallFont;
     CGuiFont *m_pDeathFont;
     CGuiFont *m_pPlateFont;
+    CGuiFont *m_pDialogFont;
     int m_nFontHeight, m_nSmallFontHeight;
 
     CFontRender();

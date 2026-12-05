@@ -589,6 +589,9 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA *pData, DWORD dwTime)
         return;
     m_dwLastNetworkTimestamp = dwTime;
     memcpy(&m_ofSync, pData, sizeof(ONFOOT_SYNC_DATA));
+    if ((int)m_ofSync.iCurrentAnimationID < 0)
+        m_ofSync.iCurrentAnimationID = 0;
+    m_byteSpecialAction = pData->byteSpecialAction;
     m_fReportedHealth = pData->byteHealth;
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
@@ -605,6 +608,7 @@ void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA *pData, DWORD dwTime)
     m_VehicleID = pData->VehicleID;
     m_fReportedHealth = pData->bytePlayerHealth;
     m_fReportedArmour = pData->bytePlayerArmour;
+    m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
     m_dwLastRecvTick = NetGetTickCount();
     SetState(PLAYER_STATE_DRIVER);
@@ -617,6 +621,7 @@ void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA *pData)
     m_bPassengerDriveByMode = pData->GetDriveBy();
     m_fReportedHealth = pData->bytePlayerHealth;
     m_fReportedArmour = pData->bytePlayerArmour;
+    m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
     m_dwLastRecvTick = NetGetTickCount();
     SetState(PLAYER_STATE_PASSENGER);
@@ -693,6 +698,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
+    #pragma todo("sa-mp records this player as the vehicle unoccupied syncer owner and sets m_dwRemoteUnoccupiedSync after a smooth update")
     if (!pVehicle || pVehicle->pDriver || pVehicle->m_pTowingVehicle)
         return;
     CVector vecCur = pVehicle->GetPosition();
@@ -841,6 +847,7 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector *vecPos, float fRota
         CRadar::ChangeBlipColour(m_iArrowMarker, GetPlayerColorAsRGBA());
     }
     m_vecOnFootTargetPos = *vecPos;
+    m_fReportedHealth = 100.0f;
     m_dwLastRecvTick = NetGetTickCount();
     m_byteState = PLAYER_STATE_SPAWNED;
     return true;
@@ -859,6 +866,7 @@ void CRemotePlayer::Remove()
     m_iGameSlot = -1;
     m_pPlayerPed = nullptr;
     m_byteState = PLAYER_STATE_NONE;
+    m_bShowNameTag = true;
     ResetAllSyncAttributes();
 }
 
@@ -875,7 +883,7 @@ void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
     if (!pNetGame || !m_pPlayerPed)
         return;
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    if (!pVehicle)
+    if (!pVehicle || PedIsInVehicle(m_pPlayerPed))
         return;
     CTask *pTask;
     if (bPassenger)

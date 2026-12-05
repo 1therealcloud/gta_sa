@@ -17,6 +17,7 @@
 #include "../Core/Stats.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Hud.h"
+#include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -898,7 +899,9 @@ static void ScrSetIngameTimer(RPCParameters *p)
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     DWORD dwTime = 0;
     bs.Read(dwTime);
-    // todo: CGame::SetTimer equivalent (sa-mp writes the game timer)
+    // as sa-mp's CGame::SetTimer: only while the clock is off, top two bits dropped
+    if (!CHud::m_ClockState)
+        CTimer::m_snTimeInMilliseconds = dwTime & 0x3FFFFFFF;
 }
 
 struct NetRpcEntry

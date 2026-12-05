@@ -32,6 +32,7 @@
 #include "../Renderer/Streaming.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/shopping.h"
+#include "../Control/entryexits.h"
 
 #include <string.h>
 
@@ -485,7 +486,20 @@ static void ScrSetPlayerShopName(RPCParameters *rpcParams)
     // sa-mp loads the shop section (names over 8 chars are skipped like sa-mp does)
     if (szShop[0] && strlen(szShop) <= 8)
         CShopping::LoadShop(szShop);
-    // todo: sa-mp also points the ped's last entry exit at the name so shop scripts see it
+    // sa-mp points the ped's last entry exit at the name so the shop code (ammunation etc) reads it as the title;
+    // here a zeroed entry exit (area 0, no link) carries the name instead of a raw string
+    static CEntryExit s_ShopEntryExit;
+    CPlayerPed *pPed = LocalPed();
+    if (!pPed)
+        return;
+    if (szShop[0])
+    {
+        memset(&s_ShopEntryExit, 0, sizeof(s_ShopEntryExit));
+        strncpy(s_ShopEntryExit.cTitle, szShop, ENTRYEXIT_TITLE_LENGTH);
+        pPed->m_pLastEntryExit = &s_ShopEntryExit;
+    }
+    else if (pPed->m_pLastEntryExit == &s_ShopEntryExit)
+        pPed->m_pLastEntryExit = nullptr;
 }
 
 static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)
@@ -1236,7 +1250,8 @@ static void ScrDisplayGameText(RPCParameters *rpcParams)
     char *szMessage = szMessages[iStyle];
     bsData.Read(szMessage, iLength);
     szMessage[iLength] = 0;
-    // todo: sa-mp's custom styles and ascii to gxt char conversion
+    // 0.3.7 only has the game's 7 styles and hands the text over as is; it clears prints first (COMMAND_CLEAR_PRINTS)
+    CMessages::ClearMessages(false);
     CMessages::AddBigMessage(szMessage, iTime, (UInt16)iStyle);
 }
 

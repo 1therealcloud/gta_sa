@@ -3622,7 +3622,8 @@ CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone()
 
 void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 {
-    pPed->RemoveWeaponModel(330);
+    if (CStreaming::HasModelLoaded(330))  // sa-mp: the phone model may not be loaded
+        pPed->RemoveWeaponModel(330);
     pPed->SetCurrentWeapon(pPed->m_eStoredWeapon);
     pPed->m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
     if (pPed->GetPlayerData())
@@ -3755,7 +3756,10 @@ CTask *CTaskComplexUseMobilePhone::ControlSubTask(CPed *pPed)
         if (pStartAnim)
         {
             if (pStartAnim->GetCurrentTime() >= PHONE_IN_MODEL_ANIM_TIME)
-                pPed->AddWeaponModel(330);
+            {
+                if (CStreaming::HasModelLoaded(330))  // sa-mp: the phone model may not be loaded
+                    pPed->AddWeaponModel(330);
+            }
         }
         else if (pEndAnim)
         {

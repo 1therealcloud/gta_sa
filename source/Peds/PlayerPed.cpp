@@ -10,7 +10,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
@@ -50,7 +49,6 @@
 #include "../Task/TaskPlayer.h"
 
 #include "../Task/TaskBasic.h"
-#include "Gangs.h"
 #include "PedParachute.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
@@ -1017,7 +1015,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad *pPad)
 
 void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 {
-    if (!CDarkel::FrenzyOnGoing() && m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
+    if (m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
     {
         if (GetWeaponLockOnTarget() == NULL && !GetPlayerData()->m_bFreeAiming &&
             !GetPlayerData()->m_bDontAllowWeaponChange && !GetPlayerData()->m_bInVehicleDontAllowWeaponChange)
@@ -1915,10 +1913,6 @@ CPed *CPlayerPed::FindPedToAttack()
 
 void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
 {
-    CEntity *pTargetEnt = GetWeaponLockOnTarget();
-    if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
-        pTargetEnt = m_pMouseLockOnRecruitPed;
-
     // ME (#3296): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
     // (Android's text), which PC's group controls, driven by the press time alone, don't have (spl, rvn, 2026-11-21)
     if (FindPlayerVehicle() == NULL)
@@ -1934,16 +1928,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         {
             if (GetPlayerData()->m_DPadUpPressedInMilliseconds != 0 &&
                 GetPlayerData()->m_DPadUpPressedInMilliseconds < PLAYER_GROUP_DISBAND_HOLD_TIME)
-            {
-                if (pTargetEnt && pTargetEnt->GetIsTypePed() &&
-                    ((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2)
-                {
-                    if (!GetPlayerData()->m_GroupStuffDisabled)
-                        MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
-                }
-                else
-                    TellGroupToStartFollowingPlayer(true, true, false);
-            }
+                TellGroupToStartFollowingPlayer(true, true, false);
             GetPlayerData()->m_DPadUpPressedInMilliseconds = 0;
         }
     }
@@ -1963,29 +1948,8 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         {
             if (GetPlayerData()->m_DPadDownPressedInMilliseconds != 0 &&
                 GetPlayerData()->m_DPadDownPressedInMilliseconds < PLAYER_GROUP_DISBAND_HOLD_TIME)
-            {
-                if (pTargetEnt && pTargetEnt->GetIsTypePed() && ((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2)
-                    MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
-                else
-                    TellGroupToStartFollowingPlayer(false, true, false);
-            }
+                TellGroupToStartFollowingPlayer(false, true, false);
             GetPlayerData()->m_DPadDownPressedInMilliseconds = 0;
-        }
-    }
-
-    if ((CTimer::m_FrameCounter & 31) == 6)
-    {
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-        int32 i;
-
-        for (i = pool.GetSize(); i--;)
-        {
-            if ((pPed = pool.GetSlot(i)) != NULL && pPed->GetPedType() == PEDTYPE_GANG2)
-            {
-                pPed->m_acquaintances.ClearAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
-                                                          CPedType::GetPedFlag(PEDTYPE_COP));
-            }
         }
     }
 }
@@ -2030,77 +1994,6 @@ void CPlayerPed::DisbandPlayerGroup()
     }
 
     CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->RemoveAllFollowers(true);
-}
-
-void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
-{
-    if (pCandidate->m_nPedFlags.bDruggedUp)
-    {
-        Say(CONTEXT_GLOBAL_DRUGGED_IGNORE, 0, 1.0f, false, false, false);
-        return;
-    }
-
-    CTask *pActiveTask = pCandidate->GetPedIntelligence()->GetTaskManager().FindActiveTaskByType(
-        CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-    if (pActiveTask)
-        return;
-
-    if (pCandidate->GetPedType() == PEDTYPE_GANG2 &&
-        !CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pCandidate))
-    {
-        CAEPedSpeechAudioEntity::SetCJMood(-1, 10000, 1, -1, -1);
-        Say(CONTEXT_GLOBAL_JOIN_ME_ASK, 0, 1.0f, true, false, false);
-
-        Int32 NumThatCanJoin = CStats::FindMaxNumberOfGroupMembers();
-        NumThatCanJoin = MIN(NumThatCanJoin, GetPlayerData()->m_nScriptLimitToGangSize);
-        if (CStats::GetStatValue(CITIES_PASSED) == 1.0f || CStats::GetStatValue(CITIES_PASSED) == 2.0f)
-            NumThatCanJoin = 0;
-
-        if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                NumThatCanJoin &&
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                NumThatCanJoin)
-        {
-            CPedGroup *pCandidatesGroup = CPedGroups::GetPedsGroup(pCandidate);
-            if (pCandidatesGroup)
-                pCandidatesGroup->GetGroupMembership()->RemoveMember(pCandidate);
-
-            CEventScriptCommand event(
-                TASK_PRIORITY_PRIMARY,
-                new CTaskComplexBeInGroup(FindPlayerPed()->GetPlayerData()->m_PlayerGroup, false), false);
-            pCandidate->GetPedIntelligence()->AddEvent(event, false);
-
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->AddFollower(pCandidate);
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
-
-            pCandidate->GiveWeaponWhenJoiningGang();
-
-            CEventNewGangMember *pNewGangMemberEvent = new CEventNewGangMember(pCandidate);
-            CEventGroupEvent groupEvent(this, pNewGangMemberEvent);
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->AddEvent(groupEvent);
-
-            pCandidate->m_nPedFlags.bDrownsInWater = false;
-
-            UInt32 Colour = (gaGangColoursR[1] << 24) | (gaGangColoursG[1] << 16) | (gaGangColoursB[1] << 8) | 255;
-            Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pCandidate), Colour,
-                                               BLIPDISPLAY_BLIPONLY, (Char *)"CODEPLR");
-            CRadar::ChangeBlipScale(Blip, 2);
-            CRadar::ChangeBlipColour(Blip, Colour);
-            CRadar::SetBlipFriendly(Blip, true);
-            pCandidate->m_nPedFlags.bClearRadarBlipOnDeath = true;
-
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetMaxSeparation(
-                CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
-
-            pCandidate->Say(CONTEXT_GLOBAL_JOIN_GANG_YES, 2500, 1.0f, true, false, false);
-        }
-        else
-        {
-            pCandidate->Say(CONTEXT_GLOBAL_JOIN_GANG_NO, 2500, 1.0f, true, false, false);
-            CEventDontJoinPlayerGroup event(this);
-            pCandidate->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
 }
 
 void CPlayerPed::PlayerHasJustAttackedSomeone()

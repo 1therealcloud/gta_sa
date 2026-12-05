@@ -1,6 +1,5 @@
 #include "population.h"
 #include "copped.h"
-#include "Gangs.h"
 #include "Ped.h"
 // TaskAttack.h after Ped.h, ahead of PedGroup.h: the original's copies of CTaskComplexKillPedOnFoot's setters
 // (610d50, 610d70) come after PedModelInfo.h's CanPedDriveCars (610d30)
@@ -11,7 +10,6 @@
 #include "../Collision/Collision.h"
 #include "../Animation/AnimManager.h"
 #include "../Collision/ColStore.h"
-#include "../Control/darkel.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/pathfind.h"
 #include "../Core/Camera.h"
@@ -88,7 +86,6 @@ Int32 CPopulation::ms_nTotalGangPeds;
 Int32 CPopulation::ms_nTotalPeds;
 Int32 CPopulation::ms_nTotalMissionPeds;
 bool CPopulation::m_bIsHospital;
-CLoadedCarGroup CPopulation::m_LoadedGangCars[NUM_LOADED_GANG_CAR_GROUPS];
 CLoadedCarGroup CPopulation::m_AppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_InAppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_LoadedBoats;
@@ -272,9 +269,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
             !(pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetType() == ENTITY_TYPE_VEHICLE))
         {
             int32 timeSinceDead = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
-            if (pPed->GetPedState() == PED_DEAD &&
-                (timeSinceDead > POP_DEAD_PED_FADE_TIME ||
-                 ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > POP_DEAD_PED_FADE_TIME_FRENZY)))
+            if (pPed->GetPedState() == PED_DEAD && timeSinceDead > POP_DEAD_PED_FADE_TIME)
             {
                 pPed->m_nPedFlags.bFadeOut = true;
             }
@@ -975,11 +970,6 @@ bool CPopulation::IsSkateable(const CVector &vPos)
     return false;
 }
 
-Int32 CPopulation::ChooseGangOccupation(int32 gang)
-{
-    return CGangs::ChooseGangPedModel(gang);
-}
-
 // sa-mp's random peds are off (0x612710 xor eax,eax; ret): this creates none
 CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask)
 {
@@ -1179,11 +1169,6 @@ void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
         CStreaming::SetModelTxdIsDeletable(MODEL_WMYSGRD);
         break;
     }
-}
-
-Int32 CPopulation::PickGangCar(Int32 Gang)
-{
-    return m_LoadedGangCars[Gang].PickRandomCar(false, false);
 }
 
 void CLoadedCarGroup::Clear()

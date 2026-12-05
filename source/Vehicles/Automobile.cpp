@@ -44,7 +44,6 @@
 #include "../Renderer/glass.h"
 #include <rpmatfx.h>
 #include "../Collision/ColLine.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Core/Fire.h"
@@ -5947,23 +5946,9 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-        CCarCtrl::NumAmbulancesOnDuty--;
-    }
-
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-        CCarCtrl::NumFireTrucksOnDuty--;
-    }
-
     ChangeLawEnforcerState(false);
 
     gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
-
-    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     CVector vecExplosionPos = GetPosition();
     float fOffsetRange = 0.1f;
@@ -6080,24 +6065,10 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-        CCarCtrl::NumAmbulancesOnDuty--;
-    }
-
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-        CCarCtrl::NumFireTrucksOnDuty--;
-    }
-
     ChangeLawEnforcerState(false);
 
     if (!bNoExplosion)
     {
-        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
-
         gFireManager.StartFire(this, NULL, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
         CExplosion::AddExplosion(this, NULL, EXP_TYPE_MOLOTOV, GetPosition(), 0, bMakeSound, -1.0f, false);
     }

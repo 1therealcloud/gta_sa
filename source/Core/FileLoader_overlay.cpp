@@ -2540,7 +2540,6 @@ void CStreaming::Init2()
 
     ms_pExtraObjectsDir = new CDirectory(550);
     ms_currentZoneType = -1;
-    ms_loadedGangs = 0;
     ms_lastCullZone = -1;
     ms_numPriorityRequests = 0;
 

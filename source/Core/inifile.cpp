@@ -1,12 +1,10 @@
 #include "inifile.h"
 #include "Debug.h"
 #include "FileMgr.h"
-#include "../Control/carctrl.h"
 #include "../Peds/population.h"
 #include <stdio.h>
 
 float CIniFile::PedNumberMultiplier = 1.0f;
-float CIniFile::CarNumberMultiplier = 1.0f;
 
 void CIniFile::LoadIniFile()
 {
@@ -27,18 +25,8 @@ void CIniFile::LoadIniFile()
         if (3.0f < PedNumberMultiplier)
             PedNumberMultiplier = 3.0f;
 
-        CFileMgr::ReadLine(fid, gString, 200);
-        sscanf(gString, "%f", &CarNumberMultiplier);
-
-        if (0.5f > CarNumberMultiplier)
-            CarNumberMultiplier = 0.5f;
-        if (3.0f < CarNumberMultiplier)
-            CarNumberMultiplier = 3.0f;
-
         CFileMgr::CloseFile(fid);
     }
 
     CPopulation::MaxNumberOfPedsInUse = 25;
-
-    CCarCtrl::MaxNumberOfCarsInUse = 12;
 }

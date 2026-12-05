@@ -84,31 +84,11 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Core/ModelIds.h"
 
-// Android's definitions (its 79-107), in its order, which the original's .bss (969070-9690e8) follows. Under the
-// precompiled header the plain ones come out last defined first (bSequenceOtherWay at 969070 to apCarsToKeep at
-// 969084), then those with a zero initialiser in definition order (gpTestCar at 96908c to bCarIsBeingCreated at
-// 9690cc: class K, #3296), then the header constants. Nothing on PC reads gpTestCar, gpPhysicsCar, MiamiViceCycle or
-// LastTimeMiamiViceGenerated, but the original has them
-CAutomobile *gpTestCar = NULL;
-CAutomobile *gpPhysicsCar = NULL;
-
-float CCarCtrl::CarDensityMultiplier = 1.0f;
 int32 CCarCtrl::NumRandomCars = 0;
 Int32 CCarCtrl::NumLawEnforcerCars = 0;
 int32 CCarCtrl::NumMissionCars = 0;
 int32 CCarCtrl::NumParkedCars = 0;
 int32 CCarCtrl::NumPermanentVehicles = 0;
-int32 CCarCtrl::NumAmbulancesOnDuty = 0;
-int32 CCarCtrl::NumFireTrucksOnDuty = 0;
-UInt32 CCarCtrl::LastTimeAmbulanceCreated = 0;
-UInt32 CCarCtrl::LastTimeFireTruckCreated = 0;
-UInt32 CCarCtrl::LastTimeLawEnforcerCreated = 0;
-float CCarCtrl::TimeNextMadDriverChaseCreated = 0.0f;
-bool CCarCtrl::bCarsGeneratedAroundCamera = false;
-Int32 CCarCtrl::MaxNumberOfCarsInUse = 12;
-Int32 CCarCtrl::MiamiViceCycle = 0;
-UInt32 CCarCtrl::LastTimeMiamiViceGenerated = 0;
-bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
 bool CCarCtrl::bCarIsBeingCreated = false;
 
 CVehicle *apCarsToKeep[NUM_CARS_TO_KEEP];
@@ -130,30 +110,16 @@ void CCarCtrl::Init()
 {
     Int32 C;
 
-    CarDensityMultiplier = 1.0f;
     NumLawEnforcerCars = NumRandomCars = 0;
     NumMissionCars = 0;
     NumParkedCars = 0;
     NumPermanentVehicles = 0;
-    NumAmbulancesOnDuty = 0;
-    NumFireTrucksOnDuty = 0;
-    LastTimeAmbulanceCreated = 0;
-    LastTimeFireTruckCreated = 0;
-    TimeNextMadDriverChaseCreated =
-        CGeneral::GetRandomNumberInRange(MAD_DRIVER_CHASE_MIN_TIME, MAD_DRIVER_CHASE_MAX_TIME);
-    bAllowEmergencyServicesToBeCreated = true;
-    bCarsGeneratedAroundCamera = false;
-
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
         apCarsToKeep[C] = NULL;
     }
 
-    for (C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
-    {
-        CPopulation::m_LoadedGangCars[C].Clear();
-    }
     CPopulation::m_AppropriateLoadedCars.Clear();
     CPopulation::m_InAppropriateLoadedCars.Clear();
     CPopulation::m_LoadedBoats.Clear();
@@ -163,27 +129,16 @@ void CCarCtrl::ReInit()
 {
     Int32 C;
 
-    CarDensityMultiplier = 1.0f;
     NumLawEnforcerCars = NumRandomCars = 0;
     NumMissionCars = 0;
     NumParkedCars = 0;
     NumPermanentVehicles = 0;
-    NumAmbulancesOnDuty = 0;
-    NumFireTrucksOnDuty = 0;
-    LastTimeLawEnforcerCreated = 0;
-
-    bAllowEmergencyServicesToBeCreated = true;
-
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
         apCarsToKeep[C] = NULL;
     }
 
-    for (C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
-    {
-        CPopulation::m_LoadedGangCars[C].Clear();
-    }
     CPopulation::m_AppropriateLoadedCars.Clear();
     CPopulation::m_InAppropriateLoadedCars.Clear();
     CPopulation::m_LoadedBoats.Clear();
@@ -494,7 +449,7 @@ void CCarCtrl::RemoveCarsIfThePoolGetsFull()
 // (docs/symptoms/2026-11-13-0452-a-return-at-the-functions-end-turns-round-which-copies-the-tail-merges-keep.md)
 void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
-    CVector Player, TempVec;
+    CVector Player;
     float VehicleBoxDeleteSize;
     float DiffX, DiffY, Dist;
 
@@ -549,24 +504,20 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         if (Dist > VehicleBoxDeleteSize &&
             pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
         {
-            TempVec = pVehicle->GetPosition();
-            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+            if (IsThisVehicleInteresting(pVehicle))
             {
-                if (IsThisVehicleInteresting(pVehicle))
-                {
-                    pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
-                }
-                else if (pVehicle->GetIsOnScreen())
-                {
-                    pVehicle->m_nVehicleFlags.bFadeOut = true;
-                }
-                else
-                {
-                    CWorld::Remove(pVehicle);
-                    delete pVehicle;
-                }
-                return;
+                pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
             }
+            else if (pVehicle->GetIsOnScreen())
+            {
+                pVehicle->m_nVehicleFlags.bFadeOut = true;
+            }
+            else
+            {
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+            }
+            return;
         }
 
         if (pVehicle->GetStatus() == STATUS_SIMPLE)
@@ -609,13 +560,9 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             !IsThisVehicleInteresting(pVehicle) && !pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
             !CTrafficLights::ShouldCarStopForLight(pVehicle, true) && !CTrafficLights::ShouldCarStopForBridge(pVehicle))
         {
-            TempVec = pVehicle->GetPosition();
-            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
-            {
-                CWorld::Remove(pVehicle);
-                delete pVehicle;
-                return;
-            }
+            CWorld::Remove(pVehicle);
+            delete pVehicle;
+            return;
         }
     }
 
@@ -624,13 +571,9 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
         (pVehicle->GetPosition() - Player).MagnitudeSqr() > WRECK_REMOVAL_MIN_DIST * WRECK_REMOVAL_MIN_DIST)
     {
-        TempVec = pVehicle->GetPosition();
-        if (!CGarages::IsPointWithinHideOutGarage(TempVec))
-        {
-            CWorld::Remove(pVehicle);
-            delete pVehicle;
-            return;
-        }
+        CWorld::Remove(pVehicle);
+        delete pVehicle;
+        return;
     }
 }
 

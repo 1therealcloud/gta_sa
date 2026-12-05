@@ -65,7 +65,6 @@ int IsInRange10To15(int n) // real name unknown: named from what it does; nothin
 // libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). NUM_BIG_MESSAGE_ROWS follows BIG_MESSAGE_7 here,
 // so it is 7 (messages.h)
 
-#include "../Control/darkel.h"
 
 // The file's .bss, defined last to first of the original's (baa388-bab213), as the precompiled header lays out the
 // last defined first
@@ -389,8 +388,8 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     CFont::SetDropColor(CRGBA(0, 0, 0, 255));
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
 
-    // no count for infinite ammo (9999 or more), in a frenzy, or for weapons without ammo
-    if (CMaths::Min((float)HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) != (float)HUD_MAX_AMMO_SHOWN && !CDarkel::FrenzyOnGoing() &&
+    // no count for infinite ammo (9999 or more), or for weapons without ammo
+    if (CMaths::Min((float)HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) != (float)HUD_MAX_AMMO_SHOWN &&
         pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED &&
         pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_DETONATOR &&
         (pPed->GetWeapon()->m_eWeaponType < WEAPONTYPE_DILDO1 ||

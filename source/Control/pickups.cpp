@@ -9,7 +9,6 @@
 #include "pickups.h"
 #include "../Core/Camera.h"
 #include "gamelogic.h"
-#include "darkel.h"
 #include "../Scripts/ScriptState.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/AudioEngine.h"
@@ -639,12 +638,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
 
                         if (weaponType >= 0 && weaponType < WEAPONTYPE_LAST_WEAPONTYPE)
                         {
-                        if (CDarkel::FrenzyOnGoing())
-                        {
-                            bHelpMessageDisplayed = false;
-                            bPickedUp = false;
-                        }
-                        else if (weaponType != WEAPONTYPE_UNARMED)
+                        if (weaponType != WEAPONTYPE_UNARMED)
                         {
                             Int32 Slot = CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
                             Int32 PlayersWeaponInSlot = pPlayerPed->m_WeaponSlots[Slot].m_eWeaponType;
@@ -717,8 +711,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                          pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
                         pObject->GetModelIndex() == MI_PICKUP_BRIBE ||
                         (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY &&
-                         (CScriptState::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() ||
-                          !CLocalisation::KillFrenzy())) ||
+                         (CScriptState::IsPlayerOnAMission() || !CLocalisation::KillFrenzy())) ||
                         (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
                         (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f) ||
                         (Type == PICKUP_2P && CScriptState::IsPlayerOnAMission())))
@@ -984,7 +977,7 @@ bool CPickup::PickUpShouldBeInvisible()
 {
     if (MI == MI_PICKUP_KILLFRENZY)
     {
-        if (CScriptState::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CLocalisation::KillFrenzy())
+        if (CScriptState::IsPlayerOnAMission() || !CLocalisation::KillFrenzy())
             return true;
     }
 

@@ -1532,50 +1532,6 @@ public:
     virtual bool IsValid(CPed *pPed) const;  // vtable 14
 };
 
-class CEventNewGangMember : public CEvent
-{
-public:
-    CPed *m_pPed;
-    CEventNewGangMember(CPed *pPed)
-        : m_pPed(pPed)
-    {
-        if (m_pPed)
-            REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
-    virtual ~CEventNewGangMember()  // vtable 0
-    {
-        if (m_pPed)
-            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
-    virtual int GetEventType() const { return CEventTypes::EVENT_NEW_GANG_MEMBER; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventNewGangMember(m_pPed); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-};
-
-class CEventDontJoinPlayerGroup : public CEvent
-{
-public:
-    CPed *m_pPed;
-    CEventDontJoinPlayerGroup(CPed *pPed)
-        : m_pPed(pPed)
-    {
-        if (m_pPed)
-            REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
-    virtual ~CEventDontJoinPlayerGroup()  // vtable 0
-    {
-        if (m_pPed)
-            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
-    virtual int GetEventType() const { return CEventTypes::EVENT_DONT_JOIN_GROUP; }  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const { return 0; }  // vtable 3
-    virtual CEvent *Clone() const { return new CEventDontJoinPlayerGroup(m_pPed); }  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const { return true; }  // vtable 5
-};
-
 class CEventCreatePartnerTask : public CEvent
 {
 public:
@@ -1975,8 +1931,6 @@ inline int CEventDanger::GetEventPriority() const { return 20; }
 inline int CEventEscalator::GetEventPriority() const { return 56; }
 inline int CEventVehicleOnFire::GetEventPriority() const { return 54; }
 inline int CEventSeenCop::GetEventPriority() const { return 21; }
-inline int CEventNewGangMember::GetEventPriority() const { return 42; }
-inline int CEventDontJoinPlayerGroup::GetEventPriority() const { return 43; }
 inline int CEventAreaCodes::GetEventPriority() const { return 55; }
 inline int CEventSeenPanickedPed::GetEventPriority() const { return 13; }
 inline int CEventDeath::GetEventPriority() const { return 73; }

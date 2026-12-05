@@ -117,8 +117,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../RwStuff/ClumpLoad.h"
 
 
-Int32 CurrentGangMemberToLoad;
-Int32 timeBeforeNextGangLoad;
 Int32 timeBeforeNextLoad;
 static int32 gForcedLayer;  // not in Android's
 static bool gbForceLayerRead;
@@ -150,8 +148,6 @@ Int32 CStreaming::ms_currentZoneType;
 Int32 CStreaming::ms_pedsLoaded[8];
 Int32 CStreaming::ms_NextPedToLoadFromGroup[18];
 int32 CStreaming::ms_numPedsLoaded;
-int16 CStreaming::ms_loadedGangs;
-int16 CStreaming::ms_loadedGangCars;
 int32 CStreaming::ms_lastCullZone;
 int32 CStreaming::ms_numPriorityRequests;
 bool CStreaming::m_bStreamHarvesterModelsThisFrame;
@@ -3040,156 +3036,6 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     }
     else
         timeBeforeNextLoad--;
-
-    if (timeBeforeNextGangLoad < 0)
-    {
-        timeBeforeNextGangLoad = 550;
-        Int32 OldGangMemberToLoad = CurrentGangMemberToLoad;
-        CurrentGangMemberToLoad = (CurrentGangMemberToLoad + 1) % 21;
-
-        // ped groups 18 to 27: the gangs (unnamed)
-        for (i = 0; i < NUM_GANGS; i++)
-        {
-            int32 mask = 1 << i;
-            if (ms_loadedGangs & mask)
-            {
-                Int32 NumPedsInGroup = CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, POP_WORLD_ZONE_DEFAULT);
-                Int32 OldInMemory1 = OldGangMemberToLoad % NumPedsInGroup;
-                Int32 OldInMemory2 = (OldGangMemberToLoad + 1) % NumPedsInGroup;
-                Int32 NewInMemory1 = CurrentGangMemberToLoad % NumPedsInGroup;
-                Int32 NewInMemory2 = (CurrentGangMemberToLoad + 1) % NumPedsInGroup;
-
-                for (Int32 Index = 0; Index < NumPedsInGroup; Index++)
-                {
-                    if ((Index == OldInMemory1 || Index == OldInMemory2) &&
-                        !(Index == NewInMemory1 || Index == NewInMemory2))
-                    {
-                        SetModelIsDeletable(
-                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT));
-                        SetModelTxdIsDeletable(
-                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT));
-                    }
-                    else if ((Index == NewInMemory1 || Index == NewInMemory2) &&
-                             !(Index == OldInMemory1 || Index == OldInMemory2))
-                        RequestModel(
-                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT),
-                            STRFLAG_DONTDELETE);
-                }
-            }
-        }
-    }
-    else
-        timeBeforeNextGangLoad--;
-}
-
-void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
-{
-    Int32 i;
-
-    if (!CPopCycle::m_pCurrZoneInfo)
-        return;
-
-    int32 requiredGangs = 0;
-    int32 requiredGangCars = 0;
-
-    // ped and car groups 18 to 27: the gangs (unnamed)
-    for (i = 0; i < NUM_GANGS; i++)
-    {
-        if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[i])
-            requiredGangs |= 1 << i;
-    }
-
-    requiredGangCars = requiredGangs;
-
-    if (requiredGangs != ms_loadedGangs || requiredGangCars != ms_loadedGangCars)
-    {
-        for (i = 0; i < NUM_GANGS; i++)
-        {
-            int32 mask = 1 << i;
-
-            if ((requiredGangs & mask) && !(ms_loadedGangs & mask))
-            {
-                RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
-                                                         CurrentGangMemberToLoad %
-                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS,
-                                                                                            POP_WORLD_ZONE_DEFAULT),
-                                                         POP_WORLD_ZONE_DEFAULT),
-                             STRFLAG_FORCE_LOAD);
-                RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
-                                                         (CurrentGangMemberToLoad + 1) %
-                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS,
-                                                                                            POP_WORLD_ZONE_DEFAULT),
-                                                         POP_WORLD_ZONE_DEFAULT),
-                             STRFLAG_FORCE_LOAD);
-                ms_loadedGangs |= mask;
-            }
-            else if (!(requiredGangs & mask) && (ms_loadedGangs & mask))
-            {
-                for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, POP_WORLD_ZONE_DEFAULT);
-                     C++)
-                {
-                    SetModelIsDeletable(
-                        CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT));
-                    SetModelTxdIsDeletable(
-                        CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT));
-                }
-                ms_loadedGangs &= ~mask;
-            }
-
-            if (CPopulation::m_LoadedGangCars[i].CountMembers() >= 1)
-                continue;
-
-            if ((requiredGangCars & mask) && !(ms_loadedGangCars & mask))
-            {
-                Int32 RandomIndex =
-                    CGeneral::GetRandomNumber() % CPopulation::GetNumCarsInGroup(i + POPCYCLE_TYPEGROUPS);
-                Int32 MI = CPopulation::GetCarGroupCar(i + POPCYCLE_TYPEGROUPS, RandomIndex);
-                if (!HasModelLoaded(MI))
-                    RequestModel(MI, STRFLAG_FORCE_LOAD);
-            }
-            else if (!(requiredGangCars & mask) && (ms_loadedGangCars & mask))
-            {
-                CLoadedCarGroup TempList = CPopulation::m_LoadedGangCars[i];
-                for (Int32 C = 0; C < TempList.CountMembers(); C++)
-                {
-                    Int32 ToBeRemovedMI = TempList.GetMember(C);
-                    bool bStillNeeded = false;
-
-                    for (Int32 A = 0; A < CPopulation::m_AppropriateLoadedCars.CountMembers(); A++)
-                    {
-                        if (ToBeRemovedMI == CPopulation::m_AppropriateLoadedCars.GetMember(A))
-                            bStillNeeded = true;
-                    }
-
-                    for (Int32 GangLoop = 0; GangLoop < NUM_GANGS; GangLoop++)
-                    {
-                        if (GangLoop != i)
-                        {
-                            if (ms_loadedGangs & (1 << GangLoop))
-                            {
-                                for (Int32 K = 0; K < 23; K++)
-                                {
-                                    if (!CPopulation::GetCarGroupCarIsEmpty(GangLoop + 18, K))
-                                    {
-                                        if (CPopulation::GetCarGroupCar(GangLoop + 18, K) == ToBeRemovedMI)
-                                            bStillNeeded = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!bStillNeeded)
-                    {
-                        SetModelIsDeletable(ToBeRemovedMI);
-                        SetModelTxdIsDeletable(ToBeRemovedMI);
-                    }
-                }
-            }
-        }
-
-        ms_loadedGangCars = requiredGangCars;
-    }
 }
 
 void CStreaming::ReclassifyLoadedCars()
@@ -3234,12 +3080,6 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
             return true;
     }
 
-    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
-    {
-        if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang] > 0 && CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
-            return true;
-    }
-
     return false;
 }
 
@@ -3263,23 +3103,7 @@ void CStreaming::RemoveCurrentZonesModels()
 
     RequestModel(7, STRFLAG_DONTDELETE);
 
-    for (i = 0; i < NUM_GANGS; i++)
-    {
-        for (Int32 C = 0; C < 5; C++)
-        {
-            if (!CPopulation::GetPedGroupPedIsEmpty(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT))
-            {
-                SetModelIsDeletable(
-                    CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + POPCYCLE_TYPEGROUPS][0]][C]);
-                SetModelTxdIsDeletable(
-                    CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + POPCYCLE_TYPEGROUPS][0]][C]);
-            }
-        }
-    }
-
     ms_currentZoneType = -1;
-    ms_loadedGangs = 0;
-    ms_loadedGangCars = 0;
 }
 
 bool CStreaming::RemoveLoadedZoneModel()
@@ -3378,8 +3202,6 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
 {
     if (PlayerIsFlyingFast())
         return;
-
-    StreamZoneModels_Gangs(posn);
 
     static Int32 LoadCarPopType;
     if (CPopCycle::m_pCurrZoneInfo && CPopCycle::m_pCurrZoneInfo->ZonePopulationType != LoadCarPopType)
@@ -3579,12 +3401,6 @@ bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
             CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
     }
 
-    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
-    {
-        if (CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
-            CPopulation::m_LoadedGangCars[Gang].AddMember(MI);
-    }
-
     ms_vehiclesLoaded.AddMember(MI);
     return true;
 }
@@ -3700,8 +3516,6 @@ void CStreaming::RemoveCarModel(Int32 modelId)
     CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
     CPopulation::m_InAppropriateLoadedCars.RemoveMember(modelId);
     CPopulation::m_LoadedBoats.RemoveMember(modelId);
-    for (Int32 C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
-        CPopulation::m_LoadedGangCars[C].RemoveMember(modelId);
     ms_vehiclesLoaded.RemoveMember(modelId);
     CPopulation::RemoveSpecificDriverModelsForCar(modelId);
 }

@@ -190,7 +190,6 @@ public:
     static bool StreamAmbulanceAndMedic(bool bInMemory);
     static bool StreamFireEngineAndFireman(bool bInMemory);
     static void StreamZoneModels(const CVector &posn);
-    static void StreamZoneModels_Gangs(const CVector &posn);
     static void LoadInitialPeds();
     static void RemoveInappropriatePedModels();
     static void RequestSpecialChar(int32 index, const char *pName, int32 flags);
@@ -308,8 +307,6 @@ private:
     static bool ms_bEnableRequestListPurge;
     static int32 desiredNumVehiclesLoaded;
     static Int32 ms_currentZoneType;
-    static int16 ms_loadedGangs;
-    static int16 ms_loadedGangCars;
     static int32 ms_lastCullZone;
     static int32 ms_numPriorityRequests;
     static bool m_bHarvesterModelsRequested;

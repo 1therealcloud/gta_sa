@@ -154,9 +154,6 @@ public:
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);
-    static CEntity *FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange,
-                                                           CVector vecSource, float *pTargetScreenX,
-                                                           float *pTargetScreenY);
     static void CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *pColPoint, eWeaponType nWeaponType,
                                                 const CVector &vecShotStart, const CVector &vecShotEnd);
     bool FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn);

@@ -3543,33 +3543,27 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
                     {
                         if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
                         {
-                            if (!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition()))
+                            if (pVehicle->pDriver)
                             {
-                                if (pVehicle->pDriver)
-                                {
-                                    CPopulation::RemovePed(pVehicle->pDriver);
-                                    CLEAR_REFERENCE(pVehicle->pDriver);
-                                    pVehicle->pDriver = NULL;
-                                }
-
-                                for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
-                                {
-                                    if (pVehicle->pPassengers[i])
-                                    {
-                                        CPed *pTempPed = pVehicle->pPassengers[i];
-                                        pVehicle->RemovePassenger(pTempPed);
-                                        CPopulation::RemovePed(pTempPed);
-                                    }
-                                }
-
-                                if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
-                                    CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
-
-                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-
-                                Remove(pVehicle);
-                                delete pVehicle;
+                                CPopulation::RemovePed(pVehicle->pDriver);
+                                CLEAR_REFERENCE(pVehicle->pDriver);
+                                pVehicle->pDriver = NULL;
                             }
+
+                            for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                            {
+                                if (pVehicle->pPassengers[i])
+                                {
+                                    CPed *pTempPed = pVehicle->pPassengers[i];
+                                    pVehicle->RemovePassenger(pTempPed);
+                                    CPopulation::RemovePed(pTempPed);
+                                }
+                            }
+
+                            CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                            Remove(pVehicle);
+                            delete pVehicle;
                         }
                     }
                 }
@@ -3637,9 +3631,6 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
                                 CPopulation::RemovePed(pTempPed);
                             }
                         }
-
-                        if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
-                            CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
 
                         CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 

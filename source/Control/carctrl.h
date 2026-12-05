@@ -35,12 +35,6 @@
 #define NUM_CARS_TO_KEEP 2  // real name unknown
 #define CARS_TO_KEEP_TIME 180000  // real name unknown
 
-// The countdown (seconds) to the next mad driver police chase, normally and in the LA riots
-#define MAD_DRIVER_CHASE_MIN_TIME 600.0f  // real name unknown
-#define MAD_DRIVER_CHASE_MAX_TIME 1200.0f  // real name unknown
-#define MAD_DRIVER_CHASE_RIOT_MIN_TIME 240.0f  // real name unknown
-#define MAD_DRIVER_CHASE_RIOT_MAX_TIME 480.0f  // real name unknown
-
 // a top-down camera's forward z, and the extended removal range's cap
 #define TOP_DOWN_CAM_FORWARD_Z 0.9f  // real name unknown: a camera looking down steeper than this is top-down
 #define CAR_MAX_EXTENDED_REMOVAL_RANGE 255  // real name unknown
@@ -241,16 +235,6 @@
 // SwitchVehicleToRealPhysics's grace before a car counts as stuck (ms)
 #define SWITCH_TO_PHYSICS_NOT_STUCK_TIME 2000  // real name unknown
 
-// The emergency services: the accidents and fires they need, their creation intervals (ms), tries, distance and clear
-// radius
-#define AMBULANCE_MIN_ACCIDENTS 2  // real name unknown
-#define AMBULANCE_GEN_INTERVAL 30000  // real name unknown
-#define FIRE_TRUCK_MIN_FIRES 3  // real name unknown
-#define FIRE_TRUCK_GEN_INTERVAL 35000  // real name unknown
-#define EMERGENCY_CAR_CREATION_TRIES 5  // real name unknown
-#define EMERGENCY_CAR_CREATION_DIST 160.0f  // real name unknown: on and off screen
-#define EMERGENCY_CAR_CLEAR_RADIUS 10.0f  // real name unknown
-
 // ReconsiderRoute (ms period, tries, the furthest path taken) and FindNodesThisCarIsNearestTo (the neighbouring
 // regions' margins, the search distance, the weight of height and of direction)
 #define RECONSIDER_ROUTE_INTERVAL 2000  // real name unknown
@@ -272,7 +256,6 @@ class CHeli;
 class CPhysical;
 class CPlane;
 class CPtrList;
-class CSector;  // RemoveDistantCarsSector's parameter (Android's carctrl.h declares it)
 class CVector;
 class CVehicle;
 
@@ -282,23 +265,11 @@ public:
     static void UpdateCarOnRails(CVehicle *pVehicle);
     static void SteerAICarWithPhysics(CVehicle *pVehicle);
     static void ReconsiderRoute(CVehicle *pVeh);
-    static Int32 MaxNumberOfCarsInUse;
     static Int32 NumLawEnforcerCars;
-    static int32 NumAmbulancesOnDuty;
-    static int32 NumFireTrucksOnDuty;
-    static float CarDensityMultiplier;
     static int32 NumRandomCars;
     static int32 NumMissionCars;
     static int32 NumParkedCars;
     static int32 NumPermanentVehicles;
-    static UInt32 LastTimeAmbulanceCreated;
-    static UInt32 LastTimeFireTruckCreated;
-    static UInt32 LastTimeLawEnforcerCreated;
-    static float TimeNextMadDriverChaseCreated;
-    static bool bCarsGeneratedAroundCamera;
-    static Int32 MiamiViceCycle;
-    static UInt32 LastTimeMiamiViceGenerated;
-    static bool bAllowEmergencyServicesToBeCreated;
     static void Init();
     static void ReInit();
     static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
@@ -368,12 +339,6 @@ public:
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle *pVehicle);
     static void RemoveCarsIfThePoolGetsFull();
-    // libGTASA's DWARF declares this (carctrl.h:166); no libGTASA unit defines it
-    static void RemoveDistantCarsSector(CSector &);
-    // libGTASA's DWARF declares this (carctrl.h:168); no libGTASA unit defines it
-    static void RemoveDistantCarsSectorList(CPtrList &);
-    // libGTASA's DWARF declares this (carctrl.h:172); no libGTASA unit defines it: a payment (#3499)
-    static Int32 CountCarsOfType(Int32);
     static bool PickNextNodeAccordingStrategy(CVehicle *pVehicle);
     static bool PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase);
     static bool PickNextNodeToFollowPath(CVehicle *pVehicle);

@@ -26,7 +26,6 @@
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
 #include "../Vehicles/WaterLevel.h"
-#include "../Control/darkel.h"
 #include "../Core/General.h"
 #include "../Core/Stats.h"
 #include "../Core/SurfaceTable.h"
@@ -2930,83 +2929,6 @@ bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &ve
     return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
                                       bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
                                       bIgnoreSomeObjectsForCamera, true);
-}
-
-CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange, CVector vecSource,
-                                                         float *pTargetScreenX, float *pTargetScreenY)
-{
-    CVector ScreenCoords;
-    CEntity *pResult = NULL;
-    float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
-
-    ScreenX = (ScreenX + 1.0f) * 0.5f * RsGlobal.screenWidth;
-    ScreenY = (ScreenY + 1.0f) * 0.5f * RsGlobal.screenHeight;
-
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
-    Int32 i = PedPool.GetSize();
-
-    while (i--)
-    {
-        pPed = PedPool.GetSlot(i);
-        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle)
-        {
-            if (CDarkel::ThisPedShouldBeKilledForFrenzy(pPed))
-            {
-                if (CSprite::CalcScreenCoors(pPed->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
-                {
-                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
-                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
-
-                    if (Distance < TestDist && (pPed->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
-                    {
-                        TestDist = Distance;
-                        pResult = pPed;
-
-                        if (pTargetScreenX)
-                        {
-                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    i = VehiclePool.GetSize();
-
-    while (i--)
-    {
-        pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle && pVehicle != FindPlayerVehicle())
-        {
-            if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(pVehicle))
-            {
-                if (CSprite::CalcScreenCoors(pVehicle->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
-                {
-                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
-                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
-
-                    if (Distance < TestDist && (pVehicle->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
-                    {
-                        TestDist = Distance;
-                        pResult = pVehicle;
-
-                        if (pTargetScreenX)
-                        {
-                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return pResult;
 }
 
 CEntity *CWeapon::PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,

@@ -9,7 +9,6 @@
 #include "Automobile.h"
 #include "Heli.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Core/Fire.h"
@@ -32,7 +31,6 @@
 #include "../Collision/ColTriangle.h"
 #include "Planes.h"
 #include "train.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -499,17 +497,6 @@ CVehicle::~CVehicle()
 
     CCarCtrl::UpdateCarCount(this, true);
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        CCarCtrl::NumAmbulancesOnDuty--;
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-    }
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        CCarCtrl::NumFireTrucksOnDuty--;
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-    }
-
     if (m_nSpecialColModel > -1)
     {
         m_aSpecialColVehicle[m_nSpecialColModel] = NULL;
@@ -540,11 +527,6 @@ CVehicle::~CVehicle()
     if (RopeIndex >= 0)
     {
         CRopes::aRopes[RopeIndex].Remove();
-    }
-
-    if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < VEHICLE_HEALTH_ON_FIRE)
-    {
-        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     }
 }
 
@@ -1868,7 +1850,6 @@ void CVehicle::KillPedsInVehicle()
 {
     if (pDriver)
     {
-        CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
         CEventVehicleDied event(this);
         pDriver->GetPedIntelligence()->AddEvent(event, false);
     }
@@ -1877,7 +1858,6 @@ void CVehicle::KillPedsInVehicle()
     {
         if (pPassengers[Pass])
         {
-            CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
             CEventVehicleDied event(this);
             pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -2122,7 +2102,6 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
 
     if (pVehicle->pDriver)
     {
-        CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
         pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
     }
 
@@ -2130,7 +2109,6 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
     {
         if (pVehicle->pPassengers[Passenger])
         {
-            CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
             pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
         }
     }
@@ -6379,8 +6357,6 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     }
 }
 
-// PC's turns the lights on for the gang drivers' test, then returns the flag: Android returns true or false in each
-// branch, with a switch over the gang types
 bool8 CVehicle::GetVehicleLightsStatus()
 {
     bool8 lightsOn = false;
@@ -6392,9 +6368,6 @@ bool8 CVehicle::GetVehicleLightsStatus()
         lightsOn = true;
     if (m_lightingFromCollision < 0.05f && CCullZones::CamNoRain())
         lightsOn = true;
-    if (lightsOn && pDriver && CPedType::IsGangType(pDriver->GetPedType()) && (pDriver->RandomSeed & 1) &&
-        CPopCycle::m_bCurrentZoneIsGangArea)
-        return false;
     return lightsOn;
 }
 

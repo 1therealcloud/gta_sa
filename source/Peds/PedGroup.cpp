@@ -1350,9 +1350,6 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     case CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION:
         pAllocator = ComputeResponseVehicleDamage(rEvent, pPedGroup, pOriginatorPed);
         break;
-    case CEventTypes::EVENT_NEW_GANG_MEMBER:
-        pAllocator = ComputeResponseNewGangMember(rEvent, pPedGroup, pOriginatorPed);
-        break;
     case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP:
     case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER:
         pAllocator = ComputeResponsePlayerCommand(rEvent, pPedGroup, pOriginatorPed);
@@ -2045,32 +2042,6 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseVehicleDamage(const CEvent &r
         }
     }
     return pAllocator;
-}
-
-CTaskAllocator *CGroupEventHandler::ComputeResponseNewGangMember(const CEvent &rEvent, CPedGroup *pPedGroup,
-                                                                 CPed *pOriginatorPed)
-{
-    CPed *pNewPed = ((const CEventNewGangMember &)rEvent).m_pPed;
-    CPedGroupMembership *pMembership = pPedGroup->GetGroupMembership();
-    CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    if (pMembership->IsMember(pNewPed))
-    {
-        CTaskComplexSequence taskSeq;
-
-        taskSeq.AddTask(new CTaskComplexLeaveAnyCar(0, false, true));
-        taskSeq.AddTask(new CTaskComplexGangJoinRespond(true));
-
-        if (pMembership->GetLeader() == FindPlayerPed(0))
-        {
-            CTaskSimpleGoToPoint *pTask2 =
-                new CTaskSimpleGoToPoint(PEDMOVE_RUN, FindPlayerPed(0)->GetPosition(), 3.0f, true, false);
-            taskSeq.AddTask(pTask2);
-        }
-
-        pIntelligence->SetEventResponseTask(pNewPed, true, taskSeq, false, CTaskSimpleNone(), -1);
-    }
-    return NULL;
 }
 
 CTaskAllocator *CGroupEventHandler::ComputeResponsePlayerCommand(const CEvent &rEvent, CPedGroup *pPedGroup,

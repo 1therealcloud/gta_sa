@@ -40,10 +40,8 @@ enum
 #define NUM_CAR_GROUPS 34  // real name unknown
 #define MAX_CARS_IN_CAR_GROUP 23  // real name unknown
 #define POP_GROUP_EMPTY_SLOT 2000  // real name unknown
-// the most models a CLoadedCarGroup holds, and m_LoadedGangCars' groups (one more than the gangs). Real names
-// unknown: Android has the literals
+// the most models a CLoadedCarGroup holds. Real name unknown: Android has the literal
 #define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown
-#define NUM_LOADED_GANG_CAR_GROUPS 11  // real name unknown
 // the most random peds, as Initialise sets it. Real name unknown: Android has the literal
 #define POP_DEFAULT_MAX_PEDS 25  // real name unknown
 // gangs are kept this much further out than other peds. Real name unknown: Android has the literal
@@ -58,7 +56,6 @@ enum
 // how long a dead ped lies before it fades: normally, in a frenzy and in a gang war. Real names unknown: Android has
 // the literals
 #define POP_DEAD_PED_FADE_TIME 30000  // real name unknown
-#define POP_DEAD_PED_FADE_TIME_FRENZY 15000  // real name unknown
 // ManageAllPopulation's batches of the object and dummy pools (one a frame), and the free ped slots below which
 // RemovePedsIfThePoolGetsFull removes one. Real names unknown: Android has the literals
 #define POP_NUM_MANAGE_BATCHES 32  // real name unknown
@@ -90,7 +87,6 @@ public:
     static bool m_bIsHospital;
     static bool m_bMoreCarsAndFewerPeds;
     static float PedDensityMultiplier;
-    static CLoadedCarGroup m_LoadedGangCars[NUM_LOADED_GANG_CAR_GROUPS];
     static void Initialise();
     static Int32 FindPedRaceFromName(char *NameString);
     static void ManageAllPopulation();
@@ -117,7 +113,6 @@ public:
     static void ManageObject(CObject *pObj, const CVector &vecCentre);
     static void UpdatePedCount(CPed *pPed, UInt8 AddOrSub);
     static bool TestSafeForRealObject(class CDummyObject *pDummy);
-    static Int32 PickGangCar(Int32 Gang);
     static Int32 MaxNumberOfPedsInUse;
     static Int32 NumMiamiViceCops;
     static UInt16 m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
@@ -137,7 +132,6 @@ public:
     static bool m_bDontCreateRandomCops;
     static CPed *AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask);
     static void RemovePed(CPed *pPed);
-    static Int32 ChooseGangOccupation(int32 gang);
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                           Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);

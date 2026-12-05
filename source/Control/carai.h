@@ -141,11 +141,6 @@ class CVehicle;
 #define CARAI_SIREN_HORN_TIME 45  // real name unknown
 // AutoPilot.SpeedMultiplier's change a time step
 #define CARAI_SPEED_MULT_CHANGE_RATE 0.01f  // real name unknown
-// cop cars cruising a gang area, every 16th frame: slower by one for each gang member this close
-#define CARAI_GANG_AREA_FRAME_MASK 15  // real name unknown
-#define CARAI_GANG_AREA_FRAME 14  // real name unknown
-#define CARAI_GANG_AREA_PED_DIST 10.0f  // real name unknown
-#define CARAI_GANG_AREA_CRUISE_SPEED 10  // real name unknown
 
 class CCarAI
 {

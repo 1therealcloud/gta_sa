@@ -20,7 +20,6 @@
 #include "../Event/EventGroup.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxManager.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -2772,7 +2771,6 @@ void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_CAR, GetPosition(), 0, true, -1.0f, bInACutscene);
 
-    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 
 void CBike::RemoveRefsToVehicle(CEntity *pEntity)

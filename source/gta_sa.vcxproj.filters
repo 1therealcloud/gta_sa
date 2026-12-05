@@ -354,9 +354,6 @@
     <ClCompile Include="Control\curves.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\darkel.cpp">
-      <Filter>Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\entryexits.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -754,9 +751,6 @@
       <Filter>Peds</Filter>
     </ClCompile>
     <ClCompile Include="Peds\EmergencyPed.cpp">
-      <Filter>Peds</Filter>
-    </ClCompile>
-    <ClCompile Include="Peds\Gangs.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
     <ClCompile Include="Peds\Ped.cpp">
@@ -1556,9 +1550,6 @@
     <ClInclude Include="Control\curves.h">
       <Filter>Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\darkel.h">
-      <Filter>Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\entryexits.h">
       <Filter>Control</Filter>
     </ClInclude>
@@ -1950,9 +1941,6 @@
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\EmergencyPed.h">
-      <Filter>Peds</Filter>
-    </ClInclude>
-    <ClInclude Include="Peds\Gangs.h">
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\Ped.h">

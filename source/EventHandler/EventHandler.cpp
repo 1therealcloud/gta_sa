@@ -57,7 +57,6 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/Stats.h"
-#include "../Control/darkel.h"
 #include "../Peds/PedGroup.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Buildings/Building.h"
@@ -677,9 +676,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent *pEvent, CTask *pAbortedTask
         break;
     case CEventTypes::EVENT_DANGER:
         ComputeDangerResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-        break;
-    case CEventTypes::EVENT_DONT_JOIN_GROUP:
-        ComputeDontJoinGroupResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
     }
 }
@@ -2562,15 +2558,10 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
         {
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
-            CDarkel::RegisterKillByPlayer(pPed, eWeaponUsed, bHeadShot, ((CPed *)pInflictor)->GetPedType());
         }
         else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle())
         {
             CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-        }
-        else
-        {
-            CDarkel::RegisterKillNotByPlayer(pPed, eWeaponUsed);
         }
     }
 }
@@ -4673,11 +4664,6 @@ void CEventHandler::ComputeSeenCopResponse(CEvent *pEvent, CTask *pTaskActive, C
 void CEventHandler::ComputeOnEscalatorResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     m_pTaskEventResponse = new CTaskSimpleOnEscalator();
-}
-
-void CEventHandler::ComputeDontJoinGroupResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
-{
-    m_pTaskEventResponse = new CTaskComplexGangJoinRespond(false);
 }
 
 void CEventHandler::ComputeDangerResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)

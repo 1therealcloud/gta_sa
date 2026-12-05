@@ -44,7 +44,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
@@ -60,7 +59,6 @@
 #include "../FrontEnd/menusystem.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Objects/BreakObject.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
@@ -256,7 +254,6 @@ void CGame::Process()
 
 
         CHeli::UpdateHelis();
-        CDarkel::Update();
 
         CSkidmarks::Update();
 

@@ -190,7 +190,6 @@
     <ClCompile Include="Control\carai.cpp" />
     <ClCompile Include="Control\carctrl.cpp" />
     <ClCompile Include="Control\curves.cpp" />
-    <ClCompile Include="Control\darkel.cpp" />
     <ClCompile Include="Control\entryexits.cpp" />
     <ClCompile Include="Control\gamelogic.cpp" />
     <ClCompile Include="Control\garages.cpp" />
@@ -329,7 +328,6 @@
     <ClCompile Include="Peds\CopPed.cpp" />
     <ClCompile Include="Peds\DummyPed.cpp" />
     <ClCompile Include="Peds\EmergencyPed.cpp" />
-    <ClCompile Include="Peds\Gangs.cpp" />
     <ClCompile Include="Peds\Ped.cpp" />
     <ClCompile Include="Peds\PedAI.cpp" />
     <ClCompile Include="Peds\PedAttractor.cpp" />
@@ -600,7 +598,6 @@
     <ClInclude Include="Control\carctrl.h" />
     <ClInclude Include="Control\commands.h" />
     <ClInclude Include="Control\curves.h" />
-    <ClInclude Include="Control\darkel.h" />
     <ClInclude Include="Control\entryexits.h" />
     <ClInclude Include="Control\gamelogic.h" />
     <ClInclude Include="Control\garages.h" />
@@ -735,7 +732,6 @@
     <ClInclude Include="Peds\copped.h" />
     <ClInclude Include="Peds\DummyPed.h" />
     <ClInclude Include="Peds\EmergencyPed.h" />
-    <ClInclude Include="Peds\Gangs.h" />
     <ClInclude Include="Peds\Ped.h" />
     <ClInclude Include="Peds\PedAttractor.h" />
     <ClInclude Include="Peds\PedGeometryAnalyser.h" />

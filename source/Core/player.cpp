@@ -14,7 +14,6 @@
 #include "Wanted.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pathfind.h"
@@ -365,8 +364,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (CCarCtrl::bCarsGeneratedAroundCamera)
-        return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle())
@@ -376,8 +373,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
 
 const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
 {
-    if (CCarCtrl::bCarsGeneratedAroundCamera)
-        return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle(Player))
@@ -424,7 +419,6 @@ void CPlayerInfo::KillPlayer()
         return;
 
     PlayerState = PLAYERSTATE_HASDIED;
-    CDarkel::ResetOnPlayerDeath();
     CStats::IncrementStat(TIMES_DIED, 1.0f);
 }
 

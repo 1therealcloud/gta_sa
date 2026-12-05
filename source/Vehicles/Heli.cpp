@@ -9,7 +9,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
 #include "../Core/Clock.h"
@@ -1115,23 +1114,9 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
 
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-        CCarCtrl::NumAmbulancesOnDuty--;
-    }
-
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-        CCarCtrl::NumFireTrucksOnDuty--;
-    }
-
     ChangeLawEnforcerState(false);
 
     gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
-
-    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN)
         CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_TINY, GetPosition(), 0, true, -1.0f, false);

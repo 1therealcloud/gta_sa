@@ -53,22 +53,14 @@ class CVehicle;
 #define GANG_AMBIENT_ANIM_ROLL_MIN 50  // real name unknown: a roll above this and below the max plays an anim
 #define GANG_AMBIENT_ANIM_ROLL_MAX 56  // real name unknown
 #define GANG_HAND_SIGNAL_ROLL 100  // real name unknown
-// ScanForStuff's two scans: on a roll under 5 of 100, a car to lean on within 300 (squared) and 5 up or down, for 10
-// to 25 seconds and no scan for a minute; on a roll of 20, a lone gang ped to recruit (up to 7 followers) and greet
-// when it is 4 to 10 units from the nearest member, and no scan for 10 seconds. Real names unknown: Android has the
-// literals
+// ScanForStuff's scan: on a roll under 5 of 100, a car to lean on within 300 (squared) and 5 up or down, for 10 to 25
+// seconds and no scan for a minute. Real names unknown: Android has the literals
 #define GANG_SCAN_LEAN_ROLL 5  // real name unknown
-#define GANG_SCAN_RECRUIT_ROLL 20  // real name unknown
 #define GANG_LEAN_VEHICLE_RANGE_SQR 300.0f  // real name unknown
 #define GANG_LEAN_VEHICLE_MAX_HEIGHT_DIFF 5.0f  // real name unknown
 #define GANG_LEAN_TIME_MIN 10000  // real name unknown
 #define GANG_LEAN_TIME_MAX 25000  // real name unknown
 #define GANG_LEAN_SCAN_DELAY 60000  // real name unknown
-#define GANG_MAX_FOLLOWERS 7  // real name unknown: CPedGroupMembership::MAX_NUM_MEMBERS less the leader
-#define GANG_GREET_FAR_DIST_SQR 1000000000.0f  // real name unknown: the nearest member search's start
-#define GANG_GREET_MAX_DIST_SQR 100.0f  // real name unknown
-#define GANG_GREET_MIN_DIST_SQR 16.0f  // real name unknown
-#define GANG_RECRUIT_SCAN_DELAY 10000  // real name unknown
 // the talk anims a gang ped picks from (ANIM_GANG_TALK_A on), the first four only with a drink, and the speed the
 // player's car may have for the gang anims to stream. Real names unknown: Android has the literals
 #define GANG_NUM_TALK_ANIMS 8  // real name unknown
@@ -486,30 +478,6 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void AbortIK(CPed *pPed);
-};
-
-// CTaskComplexGangJoinRespond waits a quarter second at a time, 10 times at most, for the gang anims.
-// Real names unknown: Android has the literals
-#define GANG_JOIN_RESPOND_MAX_ATTEMPTS 10  // real name unknown
-#define GANG_JOIN_RESPOND_WAIT_TIME 250  // real name unknown
-
-// 0x14 bytes
-class CTaskComplexGangJoinRespond : public CTaskComplex
-{
-    bool8 m_response;  // 0xc
-    bool8 m_animsReferenced;  // 0xd
-    int32 m_attempts;  // 0x10
-public:
-    CTaskComplexGangJoinRespond(bool8);
-    virtual ~CTaskComplexGangJoinRespond();
-    virtual CTask *Clone() const { return new CTaskComplexGangJoinRespond(m_response); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_JOIN_RESPOND; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskGangs.h:763); no libGTASA unit defines it
-    static CTask *CreateTask();
 };
 
 // CTaskComplexProstituteSolicit's timings: it seeks the car for up to 50 seconds, re-checking every second, waits 5

@@ -61,7 +61,6 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
-#include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
@@ -75,7 +74,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Renderer/birds.h"
@@ -490,8 +488,6 @@ bool CGame::Init2(const char *pDatFile)
 
     CScriptState::Init();
 
-    CGangs::Initialise();
-
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
 
     CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
@@ -500,7 +496,6 @@ bool CGame::Init2(const char *pDatFile)
     LoadingScreen(NULL, NULL, NULL);
 
     CMovingThings::Init();
-    CDarkel::Init();
 
     LoadingScreen(NULL, NULL, NULL);
 
@@ -1667,7 +1662,6 @@ void CPopCycle::Initialise()
                 m_nMaxNumPeds[Time][TimeOfWeek][Zone] = nMaxNumPeds;
                 m_nMaxNumCars[Time][TimeOfWeek][Zone] = nMaxNumCars;
                 m_nPercDealers[Time][TimeOfWeek][Zone] = nPercDealers;
-                m_nPercGang[Time][TimeOfWeek][Zone] = nPercGang;
                 m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
                 m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
                 m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;

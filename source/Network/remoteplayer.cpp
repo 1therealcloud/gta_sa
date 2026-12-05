@@ -201,7 +201,7 @@ void CRemotePlayer::Process()
             return;
         m_VehicleID = wVeh;
         m_pCurrentVehicle = pVehicle;
-        m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.byteSeatID : 0;
+        m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.GetSeatID() : 0;
 
         if (!PedIsInVehicle(m_pPlayerPed) || m_pPlayerPed->m_pMyVehicle != pVehicle)
             HandleVehicleEntryExit();
@@ -224,11 +224,11 @@ void CRemotePlayer::Process()
         if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && PedIsInVehicle(m_pPlayerPed))
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
-            if (m_psSync.byteDriveBy && !NetPedHasDriveBy(m_pPlayerPed))
+            if (m_psSync.GetDriveBy() && !NetPedHasDriveBy(m_pPlayerPed))
                 NetPedStartDriveBy(m_pPlayerPed);
-            else if (!m_psSync.byteDriveBy && NetPedHasDriveBy(m_pPlayerPed))
+            else if (!m_psSync.GetDriveBy() && NetPedHasDriveBy(m_pPlayerPed))
                 NetPedStopDriveBy(m_pPlayerPed);
-            NetPedSetCuffed(m_pPlayerPed, m_psSync.byteCuffed != 0);
+            NetPedSetCuffed(m_pPlayerPed, m_psSync.GetCuffed());
         }
         if (m_byteState != PLAYER_STATE_DRIVER)
             m_byteUpdateFromNetwork = 0;
@@ -567,7 +567,7 @@ void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA *pData)
 {
     memcpy(&m_psSync, pData, sizeof(PASSENGER_SYNC_DATA));
     m_VehicleID = pData->VehicleID;
-    m_bPassengerDriveByMode = pData->byteDriveBy != 0;
+    m_bPassengerDriveByMode = pData->GetDriveBy();
     m_fReportedHealth = pData->bytePlayerHealth;
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteUpdateFromNetwork = 1;
@@ -585,7 +585,7 @@ void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA *pData)
         m_pPlayerPed->GetPlayerData()->m_fLookPitch = pData->fAimZ;
     // 3 reloading, 2 more than one bullet, 0/1 last bullet or none
     CWeapon *pWeapon = m_pPlayerPed->GetWeapon();
-    BYTE byteState = pData->byteWeaponState;
+    BYTE byteState = pData->GetWeaponState();
     if (byteState == 3)
         pWeapon->m_eState = WEAPONSTATE_RELOADING;
     else if (byteState != 2)
@@ -978,7 +978,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     vecRight.Normalise();
     cam.Up = CrossProduct(vecRight, cam.Front);
     cam.Mode = m_aimSync.byteCamMode;
-    cam.FOV = m_aimSync.byteCamExtZoom * (1.0f / 63.0f) * 35.0f + 35.0f;
+    cam.FOV = m_aimSync.GetCamExtZoom() * (1.0f / 63.0f) * 35.0f + 35.0f;
     CDraw::SetAspectRatio(m_aimSync.aspect_ratio * (1.0f / 255.0f) + 1.0f);
 
     m_bControlStateApplied = true;

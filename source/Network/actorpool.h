@@ -8,15 +8,21 @@ class CPed;
 // wire layout of CreateActor (0.3.7)
 struct NEW_ACTOR
 {
-    WORD wActorID;
-    int iSkinID;
+    uint16_t wActorID;
+    int32_t iSkinID;
     CVector vecPos;
     float fRotation;
     float fHealth;
-    BYTE bInvulnerable;
+    uint8_t bInvulnerable;
 };
-static_assert(sizeof(NEW_ACTOR) == 27, "NEW_ACTOR");
 #pragma pack(pop)
+NET_WIRE_SIZE(NEW_ACTOR, 27);
+NET_WIRE_OFFSET(NEW_ACTOR, wActorID, 0);
+NET_WIRE_OFFSET(NEW_ACTOR, iSkinID, 2);
+NET_WIRE_OFFSET(NEW_ACTOR, vecPos, 6);
+NET_WIRE_OFFSET(NEW_ACTOR, fRotation, 18);
+NET_WIRE_OFFSET(NEW_ACTOR, fHealth, 22);
+NET_WIRE_OFFSET(NEW_ACTOR, bInvulnerable, 26);
 
 struct NetActor
 {

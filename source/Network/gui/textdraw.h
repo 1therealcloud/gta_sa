@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <rwcore.h>
+#include <stdint.h>
 
 #define MAX_TEXT_DRAW_LINE 800
 
@@ -9,19 +10,19 @@
 // wire layout of RPC_ShowTextDraw
 struct TextDrawTransmit
 {
-    BYTE flags;  // 1 box, 2 left, 4 right, 8 center, 16 proportional
+    uint8_t flags;  // 1 box, 2 left, 4 right, 8 center, 16 proportional
     float letterWidth, letterHeight;
-    DWORD letterColor;
+    uint32_t letterColor;
     float lineWidth, lineHeight;
-    DWORD boxColor;
-    BYTE shadow, outline;
-    DWORD backgroundColor;
-    BYTE style, selectable;
+    uint32_t boxColor;
+    uint8_t shadow, outline;
+    uint32_t backgroundColor;
+    uint8_t style, selectable;
     float x, y;
-    short model;
+    int16_t model;
     float rotation[3];
     float zoom;
-    short vehicleColor1, vehicleColor2;
+    int16_t vehicleColor1, vehicleColor2;
 };
 #pragma pack(pop)
 

@@ -1,11 +1,15 @@
 #pragma once
 
 #include "../Maths/Vector.h"
-
-#include <stdint.h>
-#include <stddef.h>
+#include "netwire.h"
 
 // wire layouts must stay byte-identical to sa-mp 0.3.7
+
+// CVector is three packed floats inside every sync record
+NET_WIRE_SIZE(CVector, 12);
+NET_WIRE_OFFSET(CVector, x, 0);
+NET_WIRE_OFFSET(CVector, y, 4);
+NET_WIRE_OFFSET(CVector, z, 8);
 
 #pragma pack(push, 1)
 
@@ -13,7 +17,6 @@ struct NetQuaternion
 {
     float w, x, y, z;
 };
-static_assert(sizeof(NetQuaternion) == 16, "NetQuaternion");
 
 // packet ids (raknet user packets)
 enum
@@ -87,13 +90,6 @@ struct ONFOOT_SYNC_DATA
     uint16_t wSurfInfo;
     uint32_t iCurrentAnimationID; // low word anim id, high word flags
 };
-static_assert(sizeof(ONFOOT_SYNC_DATA) == 68, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, vecPos) == 6, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, quat) == 18, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, byteHealth) == 34, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, vecMoveSpeed) == 38, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, vecSurfOffsets) == 50, "ONFOOT_SYNC_DATA");
-static_assert(offsetof(ONFOOT_SYNC_DATA, iCurrentAnimationID) == 64, "ONFOOT_SYNC_DATA");
 
 struct INCAR_SYNC_DATA
 {
@@ -107,12 +103,10 @@ struct INCAR_SYNC_DATA
     uint16_t TrailerID;
     uint32_t fTrainSpeed; // float bits for trains, bike lean / hydra thrust otherwise
 };
-static_assert(sizeof(INCAR_SYNC_DATA) == 63, "INCAR_SYNC_DATA");
-static_assert(offsetof(INCAR_SYNC_DATA, quat) == 8, "INCAR_SYNC_DATA");
-static_assert(offsetof(INCAR_SYNC_DATA, vecPos) == 24, "INCAR_SYNC_DATA");
-static_assert(offsetof(INCAR_SYNC_DATA, fCarHealth) == 48, "INCAR_SYNC_DATA");
-static_assert(offsetof(INCAR_SYNC_DATA, TrailerID) == 57, "INCAR_SYNC_DATA");
-static_assert(offsetof(INCAR_SYNC_DATA, fTrainSpeed) == 59, "INCAR_SYNC_DATA");
+
+// sa-mp packs zoom and weapon state by hand (zoom & 0x3f, weapon << 6), no bitfields on the wire
+#define AIM_ZOOM_MASK 0x3F
+#define AIM_WEAPONSTATE_SHIFT 6
 
 struct AIM_SYNC_DATA
 {
@@ -120,12 +114,20 @@ struct AIM_SYNC_DATA
     CVector vecAimf1;
     CVector vecAimPos;
     float fAimZ;
-    uint8_t byteCamExtZoom : 6;
-    uint8_t byteWeaponState : 2;
+    uint8_t byteZoomWeaponState; // bits 0-5 camera extended zoom, bits 6-7 weapon state
     uint8_t aspect_ratio;
+
+    uint8_t GetCamExtZoom() const { return (uint8_t)(byteZoomWeaponState & AIM_ZOOM_MASK); }
+    uint8_t GetWeaponState() const { return (uint8_t)(byteZoomWeaponState >> AIM_WEAPONSTATE_SHIFT); }
+    void SetCamExtZoom(uint8_t zoom)
+    {
+        byteZoomWeaponState = (uint8_t)((byteZoomWeaponState & ~AIM_ZOOM_MASK) | (zoom & AIM_ZOOM_MASK));
+    }
+    void SetWeaponState(uint8_t state)
+    {
+        byteZoomWeaponState = (uint8_t)((byteZoomWeaponState & AIM_ZOOM_MASK) | ((state & 3) << AIM_WEAPONSTATE_SHIFT));
+    }
 };
-static_assert(sizeof(AIM_SYNC_DATA) == 31, "AIM_SYNC_DATA");
-static_assert(offsetof(AIM_SYNC_DATA, fAimZ) == 25, "AIM_SYNC_DATA");
 
 struct TRAILER_SYNC_DATA
 {
@@ -134,19 +136,29 @@ struct TRAILER_SYNC_DATA
     NetQuaternion quat;
     CVector vecMoveSpeed, vecTurnSpeed;
 };
-static_assert(sizeof(TRAILER_SYNC_DATA) == 54, "TRAILER_SYNC_DATA");
+
+// sa-mp: seat & 0x3f, drive-by 0x40, cuffed 0x80
+#define PASSENGER_SEAT_MASK 0x3F
+#define PASSENGER_DRIVEBY_BIT 0x40
+#define PASSENGER_CUFFED_BIT 0x80
 
 struct PASSENGER_SYNC_DATA
 {
     uint16_t VehicleID;
-    uint8_t byteSeatID : 6;
-    uint8_t byteDriveBy : 1;
-    uint8_t byteCuffed : 1;
+    uint8_t byteSeatFlags; // bits 0-5 seat, bit 6 drive-by, bit 7 cuffed
     uint8_t byteCurrentWeapon, bytePlayerHealth, bytePlayerArmour;
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;
+
+    uint8_t GetSeatID() const { return (uint8_t)(byteSeatFlags & PASSENGER_SEAT_MASK); }
+    bool GetDriveBy() const { return (byteSeatFlags & PASSENGER_DRIVEBY_BIT) != 0; }
+    bool GetCuffed() const { return (byteSeatFlags & PASSENGER_CUFFED_BIT) != 0; }
+    void SetSeatFlags(uint8_t seat, bool driveBy, bool cuffed)
+    {
+        byteSeatFlags = (uint8_t)((seat & PASSENGER_SEAT_MASK) | (driveBy ? PASSENGER_DRIVEBY_BIT : 0) |
+                                  (cuffed ? PASSENGER_CUFFED_BIT : 0));
+    }
 };
-static_assert(sizeof(PASSENGER_SYNC_DATA) == 24, "PASSENGER_SYNC_DATA");
 
 struct UNOCCUPIED_SYNC_DATA
 {
@@ -155,7 +167,6 @@ struct UNOCCUPIED_SYNC_DATA
     CVector vecRoll, vecDirection, vecPos, vecMoveSpeed, vecTurnSpeed;
     float fHealth;
 };
-static_assert(sizeof(UNOCCUPIED_SYNC_DATA) == 67, "UNOCCUPIED_SYNC_DATA");
 
 struct BULLET_SYNC_DATA
 {
@@ -164,14 +175,12 @@ struct BULLET_SYNC_DATA
     CVector vecOrigin, vecHitPos, vecOffsets;
     uint8_t byteWeaponID;
 };
-static_assert(sizeof(BULLET_SYNC_DATA) == 40, "BULLET_SYNC_DATA");
 
 struct SPECTATOR_SYNC_DATA
 {
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;
 };
-static_assert(sizeof(SPECTATOR_SYNC_DATA) == 18, "SPECTATOR_SYNC_DATA");
 
 // bullet hit types
 enum
@@ -184,6 +193,94 @@ enum
 };
 
 #pragma pack(pop)
+
+NET_WIRE_SIZE(NetQuaternion, 16);
+NET_WIRE_OFFSET(NetQuaternion, w, 0);
+NET_WIRE_OFFSET(NetQuaternion, x, 4);
+NET_WIRE_OFFSET(NetQuaternion, y, 8);
+NET_WIRE_OFFSET(NetQuaternion, z, 12);
+
+NET_WIRE_SIZE(ONFOOT_SYNC_DATA, 68);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, lrAnalog, 0);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, udAnalog, 2);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, wKeys, 4);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, vecPos, 6);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, quat, 18);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, byteHealth, 34);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, byteArmour, 35);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, byteCurrentWeapon, 36);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, byteSpecialAction, 37);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, vecMoveSpeed, 38);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, vecSurfOffsets, 50);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, wSurfInfo, 62);
+NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, iCurrentAnimationID, 64);
+
+NET_WIRE_SIZE(INCAR_SYNC_DATA, 63);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, VehicleID, 0);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, lrAnalog, 2);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, udAnalog, 4);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, wKeys, 6);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, quat, 8);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, vecPos, 24);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, vecMoveSpeed, 36);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, fCarHealth, 48);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, bytePlayerHealth, 52);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, bytePlayerArmour, 53);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, byteCurrentWeapon, 54);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, byteSirenOn, 55);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, byteLandingGearState, 56);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, TrailerID, 57);
+NET_WIRE_OFFSET(INCAR_SYNC_DATA, fTrainSpeed, 59);
+
+NET_WIRE_SIZE(AIM_SYNC_DATA, 31);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, byteCamMode, 0);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, vecAimf1, 1);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, vecAimPos, 13);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, fAimZ, 25);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, byteZoomWeaponState, 29);
+NET_WIRE_OFFSET(AIM_SYNC_DATA, aspect_ratio, 30);
+
+NET_WIRE_SIZE(TRAILER_SYNC_DATA, 54);
+NET_WIRE_OFFSET(TRAILER_SYNC_DATA, trailerID, 0);
+NET_WIRE_OFFSET(TRAILER_SYNC_DATA, vecPos, 2);
+NET_WIRE_OFFSET(TRAILER_SYNC_DATA, quat, 14);
+NET_WIRE_OFFSET(TRAILER_SYNC_DATA, vecMoveSpeed, 30);
+NET_WIRE_OFFSET(TRAILER_SYNC_DATA, vecTurnSpeed, 42);
+
+NET_WIRE_SIZE(PASSENGER_SYNC_DATA, 24);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, VehicleID, 0);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, byteSeatFlags, 2);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, byteCurrentWeapon, 3);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, bytePlayerHealth, 4);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, bytePlayerArmour, 5);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, lrAnalog, 6);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, udAnalog, 8);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, wKeys, 10);
+NET_WIRE_OFFSET(PASSENGER_SYNC_DATA, vecPos, 12);
+
+NET_WIRE_SIZE(UNOCCUPIED_SYNC_DATA, 67);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, VehicleID, 0);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, byteSeatID, 2);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, vecRoll, 3);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, vecDirection, 15);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, vecPos, 27);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, vecMoveSpeed, 39);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, vecTurnSpeed, 51);
+NET_WIRE_OFFSET(UNOCCUPIED_SYNC_DATA, fHealth, 63);
+
+NET_WIRE_SIZE(BULLET_SYNC_DATA, 40);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, byteHitType, 0);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, wHitID, 1);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, vecOrigin, 3);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, vecHitPos, 15);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, vecOffsets, 27);
+NET_WIRE_OFFSET(BULLET_SYNC_DATA, byteWeaponID, 39);
+
+NET_WIRE_SIZE(SPECTATOR_SYNC_DATA, 18);
+NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, lrAnalog, 0);
+NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, udAnalog, 2);
+NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, wKeys, 4);
+NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, vecPos, 6);
 
 // unpacked onfoot/incar health byte: high nibble health, low nibble armour, 15 means 100
 inline uint8_t NetUnpackHealthNibble(uint8_t nibble)

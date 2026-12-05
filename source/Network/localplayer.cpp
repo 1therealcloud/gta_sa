@@ -688,9 +688,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
     PASSENGER_SYNC_DATA psSync;
     memset(&psSync, 0, sizeof(psSync));
     psSync.VehicleID = wVehicleID;
-    psSync.byteSeatID = GetPassengerSeat(pVehicle) & 0x3F;
-    psSync.byteDriveBy = m_bPassengerDriveByMode ? 1 : 0;
-    psSync.byteCuffed = NetPedIsCuffed(pPed) ? 1 : 0;
+    psSync.SetSeatFlags(GetPassengerSeat(pVehicle), m_bPassengerDriveByMode, NetPedIsCuffed(pPed));
     psSync.byteCurrentWeapon = (BYTE)(GetAim() << 6) | ((BYTE)pPed->GetWeapon()->m_eWeaponType & 0x3F);
     psSync.bytePlayerHealth = PackFloat(pPed->m_nHealth);
     psSync.bytePlayerArmour = PackFloat(pPed->m_nArmour);
@@ -730,7 +728,7 @@ void CLocalPlayer::SendAimSyncData()
     aimSync.fAimZ = pPed->GetPlayerData() ? pPed->GetPlayerData()->m_fLookPitch : 0.0f;
     // (fov - 35) / 35 and (aspect - 1), scaled and truncated through __int64
     DWORD dwZoom = (DWORD)(__int64)((double)((cam.FOV - 35.0f) / 35.0f) * 63.0);
-    aimSync.byteCamExtZoom = (BYTE)(dwZoom & 0x3F);
+    aimSync.SetCamExtZoom((BYTE)(dwZoom & 0x3F));
     aimSync.aspect_ratio = (BYTE)(DWORD)(__int64)((double)(CDraw::GetAspectRatio() - 1.0f) * 255.0);
 
     // reloading 3, otherwise the ammo in the clip capped at 2
@@ -744,7 +742,7 @@ void CLocalPlayer::SendAimSyncData()
         if (dwState > 1)
             dwState = 2;
     }
-    aimSync.byteWeaponState = (BYTE)dwState;
+    aimSync.SetWeaponState((BYTE)dwState);
 
     if (HasDataChanged(&aimSync, &m_AimData, sizeof(aimSync)))
     {

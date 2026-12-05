@@ -34,10 +34,12 @@
 #include <RakClientInterface.h>
 #include <StringCompressor.h>
 
+#include <assert.h>
 #include <string.h>
 
 // SrvNetStats history, read by the gui's net stats page
 BYTE g_SrvNetStats[0x128];
+static_assert(sizeof(g_SrvNetStats) == 0x128, "SrvNetStats is read raw");
 
 // as sa-mp's CGame::SetWorldWeather: a running clock only gets the forced type and blends to it
 static void SetWorldWeather(BYTE byteWeather)
@@ -336,6 +338,27 @@ static void ScmEvent(RPCParameters *p)
 
 #pragma todo("rpc 96 ScmEvent is never sent: sa-mp's scm reports our paintjob/mod/respray/mod shop events (HIGH, RELIABLE_SEQUENCED; id, param 1, param 2, event as dwords)")
 
+// ClientCheck hashes these gta_sa objects raw (server offset + length), so their x86 layout is part of the wire
+NET_GAME_SIZE(CBaseModelInfo, 0x20);
+NET_GAME_SIZE(CColModel, 0x30);
+static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
+static_assert(offsetof(CColModel, m_pColData) == 0x2c, "CColModel::m_pColData gta_sa offset");
+static_assert(offsetof(CPhysical, m_nPhysicalFlags) == 0x40, "CPhysical::m_nPhysicalFlags gta_sa offset");
+static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");
+
+// bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
+// bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2
+static bool PhysicalFlagsLayoutIsOriginal()
+{
+    CPhysical::CPhysicalFlags flags;
+    memset(&flags, 0, sizeof(flags));
+    flags.bExtraHeavy = 1;
+    flags.bCarriedByRope = 1;
+    uint32_t value;
+    memcpy(&value, &flags, sizeof(value));
+    return value == 0x80000001u;
+}
+
 static BYTE ClientCheckChecksum(const void *pData, WORD wLength)
 {
     BYTE result = 0;
@@ -388,17 +411,18 @@ static void ClientCheck(RPCParameters *p)
         break;
     case 2: // physical flags of the ped or the driven vehicle
     {
+        assert(PhysicalFlagsLayoutIsOriginal());
         CPlayerPed *pPed = NetGetLocalPed();
         if (pPed)
         {
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
             {
-                dwArg = *(DWORD *)((BYTE *)pPed->m_pMyVehicle + 0x40);
+                memcpy(&dwArg, &pPed->m_pMyVehicle->m_nPhysicalFlags, sizeof(dwArg));
                 byteResult = 2;
             }
             else
             {
-                dwArg = *(DWORD *)((BYTE *)pPed + 0x40);
+                memcpy(&dwArg, &pPed->m_nPhysicalFlags, sizeof(dwArg));
                 byteResult = 1;
             }
         }

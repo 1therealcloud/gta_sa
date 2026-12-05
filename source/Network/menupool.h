@@ -10,11 +10,16 @@
 // wire layout of the InitMenu interaction block (0.3.7)
 struct MENU_INT
 {
-    BOOL bMenu;
-    BOOL bRow[MAX_MENU_ITEMS];
-    BOOL bPadding[8 - ((MAX_MENU_ITEMS + 1) % 8)];
+    int32_t bMenu;
+    int32_t bRow[MAX_MENU_ITEMS];
+    int32_t bPadding[8 - ((MAX_MENU_ITEMS + 1) % 8)];
 };
 #pragma pack(pop)
+// only bMenu and bRow are sent (13 dwords), the padding keeps sa-mp's 64 byte block
+NET_WIRE_SIZE(MENU_INT, 64);
+NET_WIRE_OFFSET(MENU_INT, bMenu, 0);
+NET_WIRE_OFFSET(MENU_INT, bRow, 4);
+NET_WIRE_OFFSET(MENU_INT, bPadding, 52);
 
 // sa-mp side data of one script menu, shown through the engine's CMenuSystem
 struct NetMenu

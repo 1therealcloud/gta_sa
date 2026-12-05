@@ -11,16 +11,23 @@ class CEntity;
 // wire layout of SetSpawnInfo / RequestClass replies (0.3.7, no custom model)
 struct PLAYER_SPAWN_INFO
 {
-    BYTE byteTeam;
-    int iSkin;
-    BYTE unk;
+    uint8_t byteTeam;
+    int32_t iSkin;
+    uint8_t unk;
     CVector vecPos;
     float fRotation;
-    int iSpawnWeapons[3];
-    int iSpawnWeaponsAmmo[3];
+    int32_t iSpawnWeapons[3];
+    int32_t iSpawnWeaponsAmmo[3];
 };
-static_assert(sizeof(PLAYER_SPAWN_INFO) == 46, "PLAYER_SPAWN_INFO");
 #pragma pack(pop)
+NET_WIRE_SIZE(PLAYER_SPAWN_INFO, 46);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, byteTeam, 0);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSkin, 1);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, unk, 5);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, vecPos, 6);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, fRotation, 18);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSpawnWeapons, 22);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSpawnWeaponsAmmo, 34);
 
 class CLocalPlayer
 {

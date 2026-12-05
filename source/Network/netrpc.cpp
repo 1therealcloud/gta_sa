@@ -19,6 +19,7 @@
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Hud.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -97,7 +98,6 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(s->bVehicleFriendlyFire);
 
     s->bStuntBonus = bStunt;
-    s->bHoldTime = bLanMode;
     pNetGame->m_bZoneNames = s->bZoneNames;
     pNetGame->m_bInstagib = s->bInstagib;
     pNetGame->m_bNameTagLOS = s->bNameTagLOS;
@@ -279,9 +279,35 @@ static void ScmEvent(RPCParameters *p)
         pVehicle->m_colour1 = (BYTE)dwParam1;
         pVehicle->m_colour2 = (BYTE)dwParam2;
         break;
-    case 4: // interior link for passengers
-        pVehiclePool->LinkToInterior((WORD)dwVehicle, (int)dwParam1);
+    case 4: // interior link for a local passenger riding with a remote driver
+    {
+        CNetVehiclePool *pPool = pVehiclePool;
+        CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+        CRemotePlayer *pRemote = (wPlayerID <= MAX_PLAYERS && pPlayerPool) ? pPlayerPool->GetAt(wPlayerID) : nullptr;
+        CPlayerPed *pLocalPed = NetGetLocalPed();
+        CPlayerPed *pRemotePed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        if (!pRemote || !pLocalPed || !pRemotePed || !pPool)
+            break;
+        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle)
+            break;
+        CVehicle *pRemoteCar = pRemotePed->m_pMyVehicle;
+        if (!pRemoteCar || pRemoteCar->pDriver != pRemotePed || pRemoteCar->pDriver == pLocalPed ||
+            pLocalPed->m_pMyVehicle != pRemoteCar)
+            break;
+        if (dwParam1)
+        {
+            pRemoteCar->SetAreaCode((uint8)dwParam2);
+            pLocalPed->SetAreaCode((uint8)dwParam2);
+            CWorld::Players[0].MakePlayerSafe(true, 10.0f);
+        }
+        else
+        {
+            pRemoteCar->SetAreaCode(0);
+            pLocalPed->SetAreaCode(0);
+            CWorld::Players[0].MakePlayerSafe(false, 10.0f);
+        }
         break;
+    }
     }
 }
 
@@ -449,7 +475,6 @@ static void EnterVehicle(RPCParameters *p)
     bs.Read(wVehicleID);
     bs.Read(bytePassenger);
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
-    #pragma todo("sa-mp compares against its vehicle marker distance global")
     if (pRemote && pRemote->GetDistanceFromLocalPlayer() < 200.0f)
         pRemote->EnterVehicle(wVehicleID, bytePassenger != 0);
 }

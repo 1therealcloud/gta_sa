@@ -1277,11 +1277,8 @@ void CPlayerPed::ProcessAnimGroups()
         int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
         requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED);
     }
-    if (m_motionAnimGroup != requiredMotionGroup)
-    {
-        m_motionAnimGroup = requiredMotionGroup;
-        ReApplyMoveAnims();
-    }
+    // sa-mp: keep the skin's walk style, the motion group isn't taken from weapon/stats
+    (void)requiredMotionGroup;
 
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
     bool bRemoveStdMeleeCombo = false;
@@ -1351,7 +1348,9 @@ void CPlayerPed::ProcessAnimGroups()
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferenced)->GetAnimBlock();
         int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
-        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        // sa-mp: fighting style changes can drop a ref twice, don't underflow
+        if (pAnimBlock && CAnimManager::GetNumRefsToAnimBlock(blockIndex) > 0)
+            CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
     }
 
@@ -1360,7 +1359,9 @@ void CPlayerPed::ProcessAnimGroups()
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)->GetAnimBlock();
         int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
-        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        // sa-mp: fighting style changes can drop a ref twice, don't underflow
+        if (pAnimBlock && CAnimManager::GetNumRefsToAnimBlock(blockIndex) > 0)
+            CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
 }
@@ -1370,7 +1371,9 @@ void CPlayerPed::ClearWeaponTarget()
     if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
     {
         SetWeaponLockOnTarget(NULL);
-        TheCamera.ClearPlayerWeaponMode();
+        // sa-mp: only the local player owns the camera
+        if (this == CWorld::Players[0].pPed)
+            TheCamera.ClearPlayerWeaponMode();
         CWeaponEffects::ClearCrossHair(GetPedType());
     }
 }

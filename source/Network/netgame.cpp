@@ -1,3 +1,4 @@
+#include "../Control/shopping.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "netgame.h"
 #include "netrpc.h"
@@ -300,6 +301,14 @@ void CNetGame::Process()
 void CNetGame::ProcessGameStuff()
 {
     ClientProcessHeadMove();
+
+    // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
+    if (m_Settings.bDisableEnterExits)
+    {
+        CPlayerPed *pLocalPed = NetGetLocalPed();
+        if (pLocalPed && !pLocalPed->m_pLastEntryExit && strlen(CShopping::GetShopLoaded()))
+            CShopping::LoadShop("");
+    }
 
     if (m_pPlayerPool)
         m_pPlayerPool->Process();

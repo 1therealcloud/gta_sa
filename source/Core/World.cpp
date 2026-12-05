@@ -1724,6 +1724,7 @@ void CWorld::Process()
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 
     ProcessAttachedEntities();
+    NetHook_WorldAttachedEntitiesProcessed();
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)

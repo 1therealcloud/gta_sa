@@ -65,6 +65,8 @@ struct NetVehicle
     char szNumberPlate[33];
     int iInterior;
     DWORD dwLastUnoccupiedSync;
+    WORD wUnoccupiedSyncer;  // player id that last synced it while empty
+    bool bLocalUnoccupiedSync, bRemoteUnoccupiedSync;
     bool bEngineOn;
     bool bLightsOn;
     int iEngineState;  // -1 auto, 0 off, 1 on (SetVehicleParamsEx)

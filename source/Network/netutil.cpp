@@ -488,6 +488,10 @@ void NetProcessCamera()
 void NetSetRequiredVehicleModels(const BYTE byteCounts[212])
 {
     static bool s_bKept[212];
+    // sa-mp releases every loaded vehicle model first, not only its own kept set
+    for (int i = 0; i < 212; i++)
+        if (CStreaming::HasModelLoaded(400 + i))
+            CStreaming::SetMissionDoesntRequireModel(400 + i);
     for (int i = 0; i < 212; i++)
     {
         if (s_bKept[i])
@@ -669,4 +673,21 @@ void NetRestoreRemovedBuildings()
         if (IsLiveWorldEntity(pEntity))
             CWorld::Add(pEntity);
     }
+}
+
+unsigned int NetGetStreamingBudget()
+{
+    MEMORYSTATUSEX memStatus;
+    memStatus.dwLength = sizeof(memStatus);
+    GlobalMemoryStatusEx(&memStatus);
+    unsigned int physMB = (unsigned int)(memStatus.ullTotalPhys >> 20);
+    if (physMB > 4000)
+        return 0x40000000;
+    if (physMB > 2000)
+        return 0x20000000;
+    if (physMB > 1000)
+        return 0x10000000;
+    if (physMB > 500)
+        return 0x8000000;
+    return 0x6000000;
 }

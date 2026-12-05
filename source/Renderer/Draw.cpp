@@ -26,9 +26,11 @@ void CDraw::SetFOV(float fFOV)
 
 float CDraw::CalculateAspectRatio()
 {
-    // any resolution: the ratio comes from the real screen size
-    if (RsGlobal.screenWidth > 0 && RsGlobal.screenHeight > 0)
-        ms_fAspectRatio = (float)RsGlobal.screenWidth / (float)RsGlobal.screenHeight;
+    // as the original (6ff420): the menu's widescreen 16:9, otherwise 4:3 (5:4 with the camera's widescreen)
+    if (FrontEndMenuManager.m_PrefsUseWideScreen)
+        ms_fAspectRatio = 16.0f / 9.0f;
+    else if (TheCamera.m_WideScreenOn)
+        ms_fAspectRatio = 5.0f / 4.0f;
     else
         ms_fAspectRatio = 4.0f / 3.0f;
 

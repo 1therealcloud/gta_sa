@@ -1134,6 +1134,9 @@ void ToggleWindowedMode()
         RsEventHandler(rsCAMERASIZE, &rect);
     }
 
+    // sa-mp: exclusive mouse only in fullscreen, the pad makes it again with the new mode
+    DIReleaseMouse();
+
     s_toggling = FALSE;
     ScreenSizeChanged(TRUE);
     FrontEndMenuManager.CentreMousePointer();
@@ -2263,8 +2266,14 @@ HRESULT DInput_InitMouseDevice(bool exclusive)
     HRESULT hr;
     DWORD flags;
 
-    // the mouse is never exclusive
-    flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
+    if (exclusive)
+    {
+        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
+    }
+    else
+    {
+        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
+    }
 
     hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
 

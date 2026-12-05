@@ -2717,9 +2717,6 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterP
     if (vDiff.MagnitudeSqr() > ms_fMaxSolicitDistanceSqr)
         return false;
 
-    if (CScriptState::IsPlayerOnAMission())
-        return false;
-
     return true;
 }
 

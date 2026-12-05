@@ -1205,6 +1205,9 @@
     <ClCompile Include="Network\gui\cmdprocs.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
+    <ClCompile Include="Network\gui\clientconfig.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
     <ClCompile Include="Network\gui\cmdwindow.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
@@ -2340,6 +2343,9 @@
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\cmdprocs.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\clientconfig.h">
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\cmdwindow.h">

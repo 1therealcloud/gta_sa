@@ -463,6 +463,7 @@
     <ClCompile Include="Network\gui\chatbubble.cpp" />
     <ClCompile Include="Network\gui\chatwindow.cpp" />
     <ClCompile Include="Network\gui\cmdprocs.cpp" />
+    <ClCompile Include="Network\gui\clientconfig.cpp" />
     <ClCompile Include="Network\gui\cmdwindow.cpp" />
     <ClCompile Include="Network\gui\deathwindow.cpp" />
     <ClCompile Include="Network\gui\dialog.cpp" />
@@ -868,6 +869,7 @@
     <ClInclude Include="Network\gui\chatbubble.h" />
     <ClInclude Include="Network\gui\chatwindow.h" />
     <ClInclude Include="Network\gui\cmdprocs.h" />
+    <ClInclude Include="Network\gui\clientconfig.h" />
     <ClInclude Include="Network\gui\cmdwindow.h" />
     <ClInclude Include="Network\gui\deathwindow.h" />
     <ClInclude Include="Network\gui\dialog.h" />

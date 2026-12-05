@@ -18,6 +18,7 @@
 #include "../Vehicles/train.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Population.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/HierarchyIds.h"
 
@@ -142,9 +143,12 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
         }
         if (pVehicle)
         {
-            #pragma todo("also delete the driver ped the train spawned with")
             if (pVehicle->pDriver)
+            {
+                CPed *pDriver = pVehicle->pDriver;
                 pVehicle->RemoveDriver(false);
+                CPopulation::RemovePed(pDriver);
+            }
             m_pLastTrain = pVehicle;
         }
     }

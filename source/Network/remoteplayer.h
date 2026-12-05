@@ -94,6 +94,8 @@ private:
     void HandleVehicleEntryExit();
     void HandleAnimations();
     void ArmSyncedWeapon(BYTE byteWeapon);
+    CEntity *GetSurfingEntity();
+    void ApplySurfingMatrix(CEntity *pEntity);
 
     WORD m_wPlayerID;
     CPlayerPed *m_pPlayerPed;

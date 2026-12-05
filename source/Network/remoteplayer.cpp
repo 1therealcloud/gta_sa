@@ -6,6 +6,7 @@
 #include "guiinterface.h"
 #include "netanims.h"
 #include "netpedstate.h"
+#include "objectpool.h"
 
 #include "../Core/World.h"
 #include "../Core/Pad.h"
@@ -165,13 +166,25 @@ void CRemotePlayer::Process()
             m_pPlayerPed->GetMatrix().GetForward() = mat.GetForward();
             float fHeading = atan2f(-mat.GetForward().x, mat.GetForward().y);
             NetSetPedHeading(m_pPlayerPed, fHeading * (180.0f / 3.14159265f));
-            UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
+            if (!GetSurfingEntity())
+                UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
             ProcessSpecialActions(m_ofSync.byteSpecialAction);
             HandleAnimations();
             ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
-            // todo: surfing on vehicles/objects (wSurfInfo)
+            // sa-mp drops collision while riding a vehicle and while entering one
+            if (GetSurfingEntity())
+            {
+                if (m_ofSync.wSurfInfo < MAX_VEHICLES)
+                    m_pPlayerPed->SetUsesCollision(false);
+            }
+            else
+                m_pPlayerPed->SetUsesCollision(m_ofSync.byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE);
         }
-        UpdateOnFootTargetPosition();
+        CEntity *pSurf = GetSurfingEntity();
+        if (pSurf)
+            ApplySurfingMatrix(pSurf);
+        else
+            UpdateOnFootTargetPosition();
     }
     else if (m_byteState == PLAYER_STATE_DRIVER || m_byteState == PLAYER_STATE_PASSENGER)
     {
@@ -413,6 +426,29 @@ void CRemotePlayer::HandleAnimations()
     // the remote's anim ended: a zero length partial anim stops ours
     if (!m_bScriptedAnimation && !dwAnim && NetPedHasNamedAnim(m_pPlayerPed))
         NetApplyAnimation(m_pPlayerPed, "CARRY", "crry_prtial", 4.0f, false, false, false, false, 0);
+}
+
+// wSurfInfo: vehicle id below MAX_VEHICLES, object id + MAX_VEHICLES above
+CEntity *CRemotePlayer::GetSurfingEntity()
+{
+    WORD wID = m_ofSync.wSurfInfo;
+    if (m_byteState != PLAYER_STATE_ONFOOT || !wID || wID == 0xffff || wID >= MAX_VEHICLES + MAX_OBJECTS + 1100)
+        return nullptr;
+    if (wID < MAX_VEHICLES)
+        return (CEntity *)pNetGame->GetVehiclePool()->GetAt(wID);
+    if (!pNetGame->GetObjectPool())
+        return nullptr;
+    return (CEntity *)pNetGame->GetObjectPool()->GetAt((WORD)(wID - MAX_VEHICLES));
+}
+
+void CRemotePlayer::ApplySurfingMatrix(CEntity *pEntity)
+{
+    // sa-mp ignores offsets past +-100
+    const CVector &vecOff = m_ofSync.vecSurfOffsets;
+    if (fabsf(vecOff.x) > 100.0f || fabsf(vecOff.y) > 100.0f || fabsf(vecOff.z) > 100.0f)
+        return;
+    CVector vecPos = pEntity->GetMatrix() * vecOff;
+    m_pPlayerPed->SetPosition(vecPos);
 }
 
 void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)

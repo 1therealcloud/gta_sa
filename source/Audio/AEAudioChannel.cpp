@@ -13,21 +13,15 @@ DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #include "AESmoothFadeThread.h"
 #include "../Maths/Vector.h"
 #include <stdlib.h>
-// The EAX 4.0 SDK's eax.h (deps/eax40) under <initguid.h>, as dsound.h's GUIDs are above: its 22 GUIDs
-// (85eedc-85f03c), selectany, which cl writes last defined first, ahead of this file's vtable. This file is the first in
-// link order of the two that read them (AEAudioHardwarePC.cpp sets EAXPROPERTYID_EAX40_Context's property 2 to
-// EAXPROPERTYID_EAX40_FXSlot0). The asm's labels were unk_85ef9c (EAXPROPERTYID_EAX40_Source), unk_85efdc
-// (EAXPROPERTYID_EAX40_FXSlot0) and EAX_GUIDS (EAXPROPERTYID_EAX40_Context)
+// the EAX 4.0 SDK's GUIDs
 #include <initguid.h>
 #include <eax/eax.h>
 
-// from this binary: Android's channel is written for OpenAL, and this one for DirectSound, so little of it could be kept
+// a DirectSound channel
 
 int g_numSoundChannelsUsed;
 
-// the values SetReverbAndDepth sets as FXSlot0's property 2 (the original's .data, 48 of them: 0 to 22 and 2, then 1
-// to 23 and 3)
-// real name unknown: named from its use in CAEAudioChannel::SetReverbAndDepth (was unk_8ac198)
+// the values SetReverbAndDepth sets as FXSlot0's property 2
 Int32 aReverbEnvironments[48] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2,
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 3,
@@ -72,8 +66,6 @@ CAEAudioChannel::~CAEAudioChannel()
     m_pDirectSound3DBuffer = NULL;
 }
 
-// Android's place (AEAudioChannel.cpp:36), ahead of IsBufferPlaying: the forward call holds it to the second pass,
-// after CAEAudioChannel's scalar deleting destructor, as the original has it (4d7c00, 4d7c60)
 void CAEAudioChannel::SetVolume(float fVolume)
 {
     if (m_pDirectSoundBuffer)
@@ -128,7 +120,6 @@ UInt32 CAEAudioChannel::GetCurrentPlaybackPosition()
 
 Int16 CAEAudioChannel::ConvertFromBytesToMS(UInt32 dwBytes)
 {
-    // libGTASA's DWARF: ReturnVal (286), its location list starting at -1; the call's row is 289:14, `ReturnVal = `
     Int32 ReturnVal = -1;
 
     ReturnVal = CAEAudioUtility::ConvertFromBytesToMS(dwBytes, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
@@ -141,8 +132,6 @@ Int32 CAEAudioChannel::ConvertFromMsToBytes(UInt32 dwMs)
     return CAEAudioUtility::ConvertFromMSToBytes(dwMs, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
 }
 
-// Android's place (AEAudioChannel.cpp:103), ahead of SetFrequency, which holds it to the second pass after SetVolume
-// (4d7d00)
 void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
 {
     if (fScalingFactor == 0.0f)

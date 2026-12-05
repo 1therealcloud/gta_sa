@@ -34,7 +34,6 @@ Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
     {
         int32 itemReqd;
 
-        // PC compares the byte with -1, which is never true (Android has 255)
         if (rating == -1)
         {
             int32 numItems = m_furnitureList.GetNumItems();
@@ -73,7 +72,6 @@ Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
 
 int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
 {
-    // PC compares the byte with -1, which is never true (Android has 255)
     if (rating == -1)
     {
         int32 numItems = m_furnitureList.GetNumItems();
@@ -300,8 +298,6 @@ int32 FurnitureManager_c::GetGroupId(char *groupString)
     return -1;
 }
 
-// PC's tests every subgroup, in their order. An else-if chain that ends in an else gives the original's blocks: each
-// return value's block goes with the last test that returns it, and the earlier tests jump forward to it
 int32 FurnitureManager_c::GetSubGroupId(char *subGroupString)
 {
     if (strcmp(subGroupString, "SHOP_UNIT1_L") == 0)

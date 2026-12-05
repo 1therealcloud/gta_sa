@@ -139,11 +139,7 @@
 class CAutomobile;
 class CBoat;
 
-// The file's .bss (b728e4-b72928), Android's definitions in Android's order. The original has the plain ones reversed
-// (gNumMemMoved to currLevel), then currArea to m_pWorkingMatrix2 in this order, the way cl lays out globals
-// with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"); without one, Entity.h's
-// IsInCurrentArea, which reads currArea, would put it last. Android has none on them; the `= 0`s stand for what the PC
-// binary shows and neither binary can spell out. Nothing on PC reads gpCar and gpBoat (b72918, b7291c).
+// nothing reads gpCar and gpBoat
 eLevelName CGame::currLevel;
 int32 CGame::currArea = 0;
 char CGame::aDatFile[32];
@@ -304,9 +300,6 @@ void CGame::Process()
 
         CWorld::Process();
 
-        // ME (#3296): libGTASA's eOldMode, eMode, TotalCarsOnMap, bCpraceActive and bHeist4Active are mobile's traffic
-        // setting (MobileSettings MS_Traffic) and cprace/heist4 car density here (Android's text), which PC doesn't
-        // have (rvn2, 2026-11-21)
         g_LoadMonitor.EndFrame();
 
         if (!CTimer::bSkipProcessThisFrame)
@@ -493,7 +486,7 @@ bool TidyUpModelInfo2(CEntity *pEntity, bool bQuit)
 void CGame::DrasticTidyUpMemory(bool bWait)
 {
     if (0)
-        TidyUpMemory(false, false);  // FAKEMATCH (#4398)
+        TidyUpMemory(false, false);
     D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
     D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
 }
@@ -501,7 +494,7 @@ void CGame::DrasticTidyUpMemory(bool bWait)
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 {
     if (0)
-        CanSeeOutSideFromCurrArea();  // FAKEMATCH (#4398)
+        CanSeeOutSideFromCurrArea();
     if (FindPlayerPed(0) && bWait)
     {
         D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
@@ -509,13 +502,11 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
     }
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2911; closed as unimprovable, maintainer 2026-11-19)
-// EmptyGameFunction is written as a free function with an invented name: nothing in the exe
-// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyGameFunction() // real name unknown: an empty function nothing calls (was sub_53C530)
+// empty function nothing calls; real name unknown
+void EmptyGameFunction()
 {
     if (0)
-        CGame::CanSeeOutSideFromCurrArea();  // FAKEMATCH (#4398)
+        CGame::CanSeeOutSideFromCurrArea();
 }
 
 bool CGame::CanSeeOutSideFromCurrArea()
@@ -636,21 +627,8 @@ bool CGame::Shutdown()
     return true;
 }
 
-// The functions are defined in Android's order (its DWARF's decl_lines), the original's: LoadHandlingData's two reloads
-// follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad,
-// with room for 48 more symbols ahead of it and none fewer (crX's cwprobe on main c6611453b; pay14 replaced blk2's
-// unbacked forward declarations here with the same count of libGTASA's DWARF-only declarations in Coronas.h,
-// CustomCarPlateMgr.h and glass.h; 29 more and 19 fewer with #3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
-// and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback sits before InitialiseRenderWare, which
-// installs it.
 
-
-// the HUD's sprites and their masks (Android's name and type). Defined ahead of the named constants below, which
-// libGTASA's DWARF has after it (WeaponFilenames at Init_overlay.cpp:1795, MIN_REAL_GROUND_DIST and
-// INIT_TARGET_ZM_CLOSE_IN at :3937 and :3939): cl 13 writes a unit's data in reverse definition order, so only then does
-// the original's .rdata have the named constants (86a45c) ahead of these strings (86a470-86a4fc), as LINK 7 lays it
-// out. libGTASA has the table just ahead of CHud::Initialise and the constants ahead of CCamera::Init, but here the
-// constants stay at the top: cHandlingDataMgr::LoadHandlingData's count window (5bd830) has no downward room
+// the hud's sprites and their masks
 static sFilename WeaponFilenames[] = {
     {"fist", "fistm"},
     {"siteM16", "siteM16m"},
@@ -660,25 +638,18 @@ static sFilename WeaponFilenames[] = {
     {"SkipIcon", "SkipIconA"},
 };
 
-// PC names the distances CCamera::Init (still asm) sets Cams[0]'s ground zooms from, where Android has literals: it reads
-// the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
-// are worked out at startup (850440, 850460) and never read. The first two names are libGTASA's DWARF names (two
-// constants of Init_overlay.cpp with the same values); the other names are unknown, so they're named from their use.
-// Their 3.35f and 5.85f are literals: the original has them after the file's last string with its other literal
-// constants (86ab80, 86ab84), not among its named constants (86a45c-86a470), and libGTASA names no other constant
-static const float MIN_REAL_GROUND_DIST = 1.85f;  // was CAM_MIN_REAL_GROUND_DIST (unk_86a468)
-// CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST (0.23378f, Android's literal)
-static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;  // was CAM_TARGET_CLOSE_IN_DIST (unk_86a46c)
-// real name unknown: worked out at startup, never read (was unk_bd0130)
+// the distances CCamera::Init sets Cams[0]'s ground zooms from
+static const float MIN_REAL_GROUND_DIST = 1.85f;
+// CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST
+static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;
+// worked out at startup, never read
 static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
-// real name unknown: worked out at startup, never read (was unk_bd0134)
+// worked out at startup, never read
 static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
-// declared in the file, as Android's Init_overlay.cpp:149 declares it (no Android header declares it). An extern in
-// Camera.h would number it ahead of Camera.cpp's gHandShaker, and Process_DW_BirdyCam (51b850) differs (cmk)
 // defined in Camera.cpp
 extern bool gPlayerPedVisible;
 
@@ -699,7 +670,6 @@ void GameInit()
 void ValidateVersion()
 {
     char buffer[128];
-    // the DWARF's local (Init_overlay.cpp:466)
     const char *pGta3 = "grandtheftauto3";
     s_native id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
     int32 i = 0;
@@ -731,7 +701,7 @@ void ValidateVersion()
         ;
 }
 
-// PC only: InitialiseRenderWare chains this in front of the callback RenderWare had
+// InitialiseRenderWare chains this in front of the callback RenderWare had
 static rwD3D9DeviceRestoreCallBack savedD3DDeviceRestoreCallback;
 
 static void D3DDeviceRestoreCallback()
@@ -799,8 +769,7 @@ bool CGame::InitialiseRenderWare()
     return true;
 }
 
-// sub_5BA150: Android's DoHaspChecks sits here in its file (after InitialiseRenderWare, before
-// InitialiseEssentialsAfterRW), and the body is its `return true`
+// always true
 bool DoHaspChecks()
 {
     return true;
@@ -914,7 +883,7 @@ bool CGame::InitialiseCoreDataAfterRW()
         return false;
     if (!g_boneNodeMan.Init())
         return false;
-    // the original returns true only when the IK chain manager fails to initialise
+    // returns true only when the ik chain manager fails to initialise
     if (!g_ikChainMan.Init())
         return true;
 
@@ -1359,10 +1328,6 @@ void cHandlingDataMgr::Initialise()
     m_aResistanceTable[RT_ROLLING] = 0.98f;
 }
 
-// PC's tests the first character with an if chain where Android has a switch, and builds the anim group's flags with
-// CMaths::Pow. Which of `this` and the block's handling pointer each block reloads first after its first strtok is a tie
-// that the number of declarations the file sees decides: two more externs in ModelIndices.h flipped both blocks, and
-// Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*)
 void cHandlingDataMgr::LoadHandlingData()
 {
     s_native fid;
@@ -1922,7 +1887,7 @@ void CPedStats::LoadPedStats()
     int32 nFear, nTemper, nLawfulness, nSexiness, nFlags, nDefaultDecisionMaker;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
 
-    ePedStats CurrentPedStat = PEDSTAT_NUM;  // unused: the DWARF has it as the constant 43
+    ePedStats CurrentPedStat = PEDSTAT_NUM;  // unused
 
     fid = CFileMgr::OpenFile("DATA\\PEDSTATS.DAT", "r");
 
@@ -1986,8 +1951,6 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
     CFileMgr::CloseFile(fileID);
 }
 
-// filed under PedIntelligence.cpp in functions.csv, but it's Android's Init_overlay.cpp function and sits among this
-// file's; compiling it here emits the Set*DecisionMaker copies at 5bd510-5bd5d0 and CDecisionMaker's operator= (5bd4e0)
 void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
 {
     CDecisionMakerTypes::GetDecisionMakerTypes()->LoadEventIndices();
@@ -2032,9 +1995,7 @@ void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
     LoadDecisionMaker("RANDOM2.grp", 1, false);
 }
 
-// PC's has no colorcycle.dat part and works the sun's direction out from two angles. The hour is an Int16 here, where
-// Android has an int: that gives the original's two stack counters for it (the hour and twice it), with a third counting
-// down, and its frame
+// no colorcycle.dat part; the sun's direction is worked out from two angles
 void CTimeCycle::Initialise(bool bPalFile)
 {
     int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
@@ -2047,16 +2008,8 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
     float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
     float fCloudAlpha;
-    // RV (#3296): libGTASA's location list starts fDirLightMult at a constant 1.28f (+0x1e), which Android's
-    // `float fDirLightMult = 1.28f;` reproduces under r15c. Its address goes to sscanf, so cl 13 keeps that store (953
-    // bytes off from +0xf, and a 1.28f constant PC's .rdata doesn't have), and PC has none (cro)
     float fDirLightMult;
     s_native fid;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
-    // file's next two functions move): cl indexes with the int itself (esi, `lea edi, [esi+esi]`), where the original
-    // keeps two offsets and a down-counter from 23, as cl does for an Int16. PC never holds i's value, so its code
-    // shows no width either way
     Int16 i;
     Int16 Weathers;
     char *pLine;
@@ -2140,11 +2093,7 @@ void CTimeCycle::Initialise(bool bPalFile)
 
     CFileMgr::CloseFile(fid);
 
-    // A stand-in for text neither binary can recover (was FAKEMATCH #3489's fAzimuth local), accepted as class K by
-    // the maintainer (#3296, 2026-11-20), as SpawnFlyingComponent's 0.10666668f (#1075) is. Android writes
-    // -3.0f * PI / 4.0f at both calls, and libGTASA's DWARF has no local here (the direction folds to constants).
-    // cl folds that product in double, so the double passed to cos and sin differs in its low bits (86a6c8); the
-    // original's is the product rounded to float, and -2.3561945f is that float
+    // -3 * PI / 4 rounded to float
     m_vecDirnLightToSun.x = cos(-2.3561945f) * cos(PI / 4.0f);
     m_vecDirnLightToSun.y = sin(-2.3561945f) * cos(PI / 4.0f);
     m_vecDirnLightToSun.z = sin(PI / 4.0f);
@@ -2247,8 +2196,6 @@ void CPopCycle::Initialise()
 
 void CCamera::Init()
 {
-    // PC's clears m_pRwCamera again after the memset, sets only the vertical mouse acceleration below, scales
-    // m_cameraMatrix and assigns the zooms in chains (stored right to left)
     memset((uint8 *)this + sizeof(CPlaceable), 0, sizeof(CCamera) - sizeof(CPlaceable));
     m_pRwCamera = NULL;
 
@@ -2394,7 +2341,7 @@ void CCamera::Init()
     m_uiTimeWeEnteredIdle = 0;
 
     LODDistMultiplier = 1.0f;
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    // SetCamDirectlyBehind written out
     m_bCamDirectlyBehind = false;
     m_bCamDirectlyInFront = false;
 
@@ -2448,7 +2395,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     char file[32];
     char type[32];
     int32 numAnims;
-    CAnimManager::AnimAssocDefinition *pDef;  // PC's isn't initialised
+    CAnimManager::AnimAssocDefinition *pDef;
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile("DATA\\ANIMGRP.DAT", "rb");
@@ -2481,7 +2428,6 @@ void CAnimManager::ReadAnimAssociationDefinitions()
 
 void InitModelIndices()
 {
-    // PC's has Android's list, under the binary's names where it has them (ModelIndices.h)
     MI_TRAFFICLIGHTS = -1;
     MI_TRAFFICLIGHTS_VERTICAL = -1;
     MI_TRAFFICLIGHTS_MIAMI = -1;
@@ -2665,7 +2611,6 @@ void CStreaming::ReadIniFile()
         {
             CPostEffects::m_bRadiosity = atoi(pToken2) != 0;
         }
-        // PC only
         else if (!CGeneral::faststricmp(pToken1, "def_brightness_pal"))
         {
             FrontEndMenuManager.m_field3c = atoi(pToken2);
@@ -2674,9 +2619,6 @@ void CStreaming::ReadIniFile()
 
     CFileMgr::CloseFile(fid);
 }
-
-// WeaponModelInfo.h here, ahead of the CWeaponInfo functions: the original's copy run has CWeaponModelInfo::SetWeaponInfo
-// (5bcf20) after CStreaming::ReadIniFile and ahead of CWeaponInfo::FindWeaponFireType, not among the copies at the head
 
 void CWeaponInfo::Initialise()
 {
@@ -2708,7 +2650,7 @@ void CWeaponInfo::Initialise()
         aWeaponInfo[i].m_fLifeSpan = 0.0f;
         aWeaponInfo[i].m_fSpread = 0.0f;
         aWeaponInfo[i].m_nAimOffsetIndex = 0;
-        aWeaponInfo[i].m_nFlags = 0;  // PC stores it here, Android after m_fMoveSpeed
+        aWeaponInfo[i].m_nFlags = 0;
         aWeaponInfo[i].m_defaultCombo = MCOMBO_UNARMED_1;
         aWeaponInfo[i].m_nCombosAvailable = 1;
     }
@@ -2811,7 +2753,6 @@ void CWeaponInfo::LoadWeaponData()
             WeaponType = FindWeaponType(aWeaponName);
             if (WeaponType >= WEAPONTYPE_PISTOL && WeaponType <= WEAPONTYPE_TEC9)
             {
-                // an if chain on PC, where Android's is a switch
                 if (nSkillLevel == WEAPONSKILL_POOR)
                     WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL;
                 else if (nSkillLevel == WEAPONSKILL_STD)
@@ -2875,8 +2816,7 @@ void CWeaponInfo::LoadWeaponData()
                 aWeaponInfo[WeaponTypeSlot].m_nAimOffsetIndex =
                     aWeaponInfo[WeaponTypeSlot].m_animGroup - ANIM_ATTACK_PYTHON;
 
-            // a weapon's model takes the entry of the standard skill. The else and the reset at the loop's end, not at
-            // its start, leave the DWARF's one value for the flag: the constant 0 of its declaration
+            // a weapon's model takes the entry of the standard skill
             if (nSkillLevel == WEAPONSKILL_STD && WeaponType != WEAPONTYPE_DETONATOR)
             {
                 bAssocWeaponModel = true;
@@ -2983,7 +2923,6 @@ void CPopulation::LoadPedGroups()
         start = 0;
         for (i = 0; i < 21; i++)
         {
-            // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
                 start++;
 
@@ -3029,8 +2968,6 @@ void CPopulation::LoadCarGroups()
     char line[1024];
     char modelname[256];
     int32 start, end;
-    // i before carsingroup: mem2reg then promotes carsingroup first, and arm64 gets the original's loop phi order
-    // (carsingroup zeroed before i ahead of the loop). The DWARF doesn't record the order within the line.
     int32 cargrp, i, carsingroup;
     CBaseModelInfo *pModelInfo;
 
@@ -3052,7 +2989,6 @@ void CPopulation::LoadCarGroups()
         start = 0;
         for (i = 0; i < 23; i++)
         {
-            // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
                 start++;
 
@@ -3244,9 +3180,6 @@ void CTaskSimpleFight::LoadMeleeData()
                 bReadingLevels = true;
         }
 
-        // the DWARF has lineNo as a constant 0: the increment is dead, but it gives every pass that doesn't
-        // `continue` one common tail (lines 5284-5291 have no code), which puts the loop's latch after the
-        // '#'/'\0' test as in the original (a dead filePosn++ compiles the same)
         lineNo++;
     }
 
@@ -3254,9 +3187,6 @@ void CTaskSimpleFight::LoadMeleeData()
 }
 
 // GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
-// An if chain where libGTASA has a switch (5298:5): PC compares H, L, G and B in that order, each followed by its return,
-// and a switch under cl 13 tests in ascending order ahead of every case (a byte-indexed table for these four), so PC's
-// text isn't mobile's switch (docs/symptoms 2026-11-21-0448)
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
     if (pString[0] == 'H')
@@ -3267,7 +3197,6 @@ uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
         return MHIT_LEVEL_GROUND;
     else if (pString[0] == 'B')
         return MHIT_LEVEL_BEHIND;
-    // PC's compares the first character with multi-character constants where Android calls strcmp
     else if (pString[0] == 'HL')
         return MHIT_LEVEL_HIGH_LONG;
     else if (pString[0] == 'LL')

@@ -1,5 +1,4 @@
 #include "explosion.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855920-8559c0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Audio/AEExplosionAudioEntity.h"
@@ -55,7 +54,6 @@ void CExplosion::ClearAllExplosions()
         gaExplosion[i].m_bMakeSound = true;
         gaExplosion[i].m_fuelTime = 0;
 
-        // this i is the one indexing gaExplosion too, as the strides of 0x88 and 0x80 in the original show
         for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
         {
             gaExplosion[i].m_fuelDir[i].x = 0.0f;
@@ -145,8 +143,6 @@ void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
 
 void CExplosion::Update()
 {
-    // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 1024); declared, it calls PC's out-of-line
-    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
     for (int32 I = 0; I < MAX_EXPLOSIONS; I++)
     {
         CExplosion *pExplosion = &gaExplosion[I];
@@ -271,9 +267,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
                               CVector vecExplosionPosition, uint32 ActivationDelay, bool8 bMakeSound, float fCamShake,
                               bool8 noDamage)
 {
-    // RV: libGTASA declares CRGBA dummyColor and explosionColor (DWARF lines 241 and 242); declared, each calls PC's
-    // out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's source didn't have
-    // them
     bool bExplosionFumbled = false;
     bool bFoundGround;
     float WaterZ;
@@ -720,8 +713,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             for (int32 i = 0; i < NumFiresToBeCreated; i++)
             {
                 CVector pos = pExplosion->m_vecExplosionPosition;
-                // libGTASA's row 934 has one column, at the `i` (`i != 0` gives a second one at the `!=`); its copy of
-                // the position is on the declaration's row 932, before the test, so not Android's two-armed form
                 if (i)
                 {
                     pos.x += CGeneral::GetRandomNumberInRange(-4.0f, 4.0f);

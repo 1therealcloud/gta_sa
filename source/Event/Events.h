@@ -5,18 +5,11 @@
 #include "../Core/dma.h"
 #include "../Animation/AnimManager.h"
 #include "../Core/Timer.h"
-// ahead of Vehicle.h and Wanted.h, as the audio headers aren't precompiled (precompiled.h): carai.cpp then parses
-// Placeable.h before Vehicle.h's AEVehicleAudioEntity.h brings in the audio headers' bodies, so
-// CPlaceable::GetPosition's IL stays ahead of matrix.h's precompiled GetTranslate and holds its callers, as the
-// original's carai.obj has EntitiesGoHeadOn, the GetCarToGoToCoors* and GetCarToParkAtCoors after
-// MellowOutChaseSpeedBoat (#3751, aeh)
 #include "../Objects/Object.h"
 #include "../Core/player.h"
 #include "../Peds/PedType.h"
 #include "../Task/TaskTypes.h"
 #include "../Maths/Vector.h"
-// Vehicle.h ahead of Ped.h, and Wanted.h between Ped.h and PlayerPed.h, as the original's carai.obj has their copies:
-// CVehicle's (41bdc0-41be10), then CPed's (41be20-41be40), CWanted::PoliceBackOff (41be50), and GetWantedLevel (41be60)
 #include "../Vehicles/Vehicle.h"
 #include "../Peds/Ped.h"
 #include "../Core/Wanted.h"
@@ -25,56 +18,55 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "EventTypes.h"
-// Android's Events.h includes it too (Android Events.h:25)
 #include "../Ragdoll/IKChain.h"
 
 // GetSoundLevel's distance to the listener when the event has no position of its own (all but CEventSoundQuiet)
-#define EVENT_SOUND_DEFAULT_RANGE 1000.0f  // real name unknown
+#define EVENT_SOUND_DEFAULT_RANGE 1000.0f
 // CEventSoundQuiet: affects a ped only this loud at it, and a repeat from the same source within this many ms (or
 // the same place) only this much louder; CEventSoundLoud: only this loud at the ped
-#define SOUND_QUIET_MIN_LEVEL 30.0f  // real name unknown
-#define SOUND_QUIET_REPEAT_TIME 2000  // real name unknown
-#define SOUND_QUIET_MIN_RISE 3.0f  // real name unknown
-#define SOUND_LOUD_MIN_LEVEL 70.0f  // real name unknown
+#define SOUND_QUIET_MIN_LEVEL 30.0f
+#define SOUND_QUIET_REPEAT_TIME 2000
+#define SOUND_QUIET_MIN_RISE 3.0f
+#define SOUND_LOUD_MIN_LEVEL 70.0f
 
 // CInformGroupEventQueue::Add: how long the group waits to hear of a hated or disliked ped in a vehicle, when the ped
 // who saw it is neither in the player's group nor a mission ped
-#define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000  // real name unknown
+#define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000
 
 // CEventGunShot: the range non-mission peds hear a shot from
-#define GUNSHOT_SENSE_RANGE 45.0f  // real name unknown
+#define GUNSHOT_SENSE_RANGE 45.0f
 
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
-#define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f  // real name unknown
+#define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f
 
 // CPedDamageResponseCalculator: the damage the player's hits count as havoc from; the frames a bleeding weapon's hit
 // bleeds for; the share of the damage the player takes; friendly fire's share and cap; the health a fall from a moving
 // car leaves at least; and the low pain line's most damage and least health
-#define HAVOC_MIN_DAMAGE 3.0f  // real name unknown
-#define DAMAGE_BLEEDING_FRAMES 200  // real name unknown
-#define PLAYER_DAMAGE_MULT 0.33f  // real name unknown
-#define FRIENDLY_DAMAGE_MULT 0.1f  // real name unknown
-#define FRIENDLY_DAMAGE_MAX 12.5f  // real name unknown
-#define FALL_OUT_OF_CAR_MIN_HEALTH 5.0f  // real name unknown
-#define PAIN_LOW_MAX_DAMAGE 5.0f  // real name unknown
-#define PAIN_LOW_MIN_HEALTH 10.0f  // real name unknown
+#define HAVOC_MIN_DAMAGE 3.0f
+#define DAMAGE_BLEEDING_FRAMES 200
+#define PLAYER_DAMAGE_MULT 0.33f
+#define FRIENDLY_DAMAGE_MULT 0.1f
+#define FRIENDLY_DAMAGE_MAX 12.5f
+#define FALL_OUT_OF_CAR_MIN_HEALTH 5.0f
+#define PAIN_LOW_MAX_DAMAGE 5.0f
+#define PAIN_LOW_MIN_HEALTH 10.0f
 
 // CEventDamage::ComputeDamageAnim: a weapon doing more damage than this knocks the ped down
-#define KNOCKDOWN_WEAPON_DAMAGE 50  // real name unknown
+#define KNOCKDOWN_WEAPON_DAMAGE 50
 
 // CEventAttractor: how long a ped looks at the attractor
-#define ATTRACTOR_LOOK_AT_TIME_MIN 2000  // real name unknown
-#define ATTRACTOR_LOOK_AT_TIME_MAX 4000  // real name unknown
+#define ATTRACTOR_LOOK_AT_TIME_MIN 2000
+#define ATTRACTOR_LOOK_AT_TIME_MAX 4000
 
 // CEventVehicleOnFire and CEventSeenPanickedPed: a ped on foot reacts within 10m (squared)
-#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f  // real name unknown
-#define PANICKED_PED_RANGE_SQR 100.0f  // real name unknown
+#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f
+#define PANICKED_PED_RANGE_SQR 100.0f
 
 // CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
-#define FIRE_WALK_RADIUS_SMALL 0.7f  // real name unknown
-#define FIRE_WALK_RADIUS_MEDIUM 1.0f  // real name unknown
-#define FIRE_WALK_RADIUS_LARGE 1.5f  // real name unknown
-#define FIRE_WALK_RADIUS_MARGIN 0.35f  // real name unknown
+#define FIRE_WALK_RADIUS_SMALL 0.7f
+#define FIRE_WALK_RADIUS_MEDIUM 1.0f
+#define FIRE_WALK_RADIUS_LARGE 1.5f
+#define FIRE_WALK_RADIUS_MARGIN 0.35f
 
 class C2dEffect;
 class CBuilding;
@@ -134,16 +126,7 @@ public:
     void Flush();
 };
 
-// The queues' limits are the DWARF's anonymous enums in the two classes (Events.h:138, 193), as Android's Events.h has
-// them. SetFacialResponseTaskType (Events.h:239) is a libGTASA DWARF declaration that no unit of libGTASA defines
-// (Android's Events.h has it too); it pays for the count-fragile units' header moves (#3499). ms_iQueueSize,
-// CountEvents and CountTasks are the DWARF's declarations in both queues too (Events.h:158, 153-154 and 211, 206-207),
-// Android's Events.h has them, and no unit of libGTASA defines them: PC has nothing of them (no code, data, row or
-// symbol). #3528 added them as count payments and #4251 took them back as one (-10, for the GetEventPriority bodies
-// below and Store.h's ForAllItemsUsed). ms_iQueueSize and CountEvents are back as the payment (+6 in Events.h's
-// readers) for PedGroup.cpp's TaskAnims.h line, where the original's copy order puts it, which moves
-// AllocateDefaultTasks' (5f8180) key -7 (#3750). CountTasks stays out: its SArray (Android's std::vector) isn't
-// declared ahead of Events.h in every reader
+// the queues' limits
 class CInformFriendsEventQueue
 {
     enum
@@ -559,8 +542,6 @@ public:
         m_bDamageCalculated = false;
         m_bAffectsPed = false;
     }
-    // a user destructor in the original's DWARF (Events.h:619, between the constructor and SetDamageCalculated); its
-    // copy is 4abc90
     ~CPedDamageResponse() {}
     void SetDamageCalculated() { m_bDamageCalculated = true; }
 };
@@ -590,7 +571,7 @@ private:
 
 class CEventDamage : public CEventEditableResponse
 {
-    // CWorld::TriggerExplosionSectorList passes m_pedDamageResponse directly (no inlined accessor in its DWARF)
+    // CWorld::TriggerExplosionSectorList passes m_pedDamageResponse directly
     friend class CWorld;
     // CVehicle::BladeColSectorList too
     friend class CVehicle;
@@ -628,7 +609,6 @@ public:
     virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     virtual bool CanBeInterruptedBySameEvent() const { return true; }
     bool IsSameEventForAI(CEventDamage *pEvent);
-    // The original's inlined copies test both (Events.h:691, m_bWitnessedFirstHand at column 73).
     bool HasKilledPed() const { return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand; }
     void ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage);
     void ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage);
@@ -829,7 +809,6 @@ public:
     virtual bool AffectsPed(CPed *pPed) const { return pPed->IsAlive(); }
     virtual bool IsCriminalEvent() const
     {
-        // both reads through GetInflictor(): libGTASA's Events.h:999 has IsPlayer 28 columns after the `&&` (16, 8, 28)
         if (GetInflictor()->pDriver && GetInflictor()->pDriver->IsPlayer())
             return true;
         return false;
@@ -1092,8 +1071,7 @@ public:
             m_vTargetPosAtSpotTime = pAcquaintancePed->GetPosition();
         }
     }
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
-    // after the constructor, where libGTASA's DWARF declares it (Events.h:1579)
+    // user-declared: AddAcquaintanceEvent's copy stores the vtable again before the base's
     virtual ~CEventAcquaintancePedHateBadlyLit() {}
     virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT; }
     virtual int GetEventPriority() const;
@@ -1114,8 +1092,7 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
-    // after the constructor, where libGTASA's DWARF declares it (Events.h:1614)
+    // user-declared: AddAcquaintanceEvent's copy stores the vtable again before the base's
     virtual ~CEventSeenCop() {}
     virtual bool AffectsPed(CPed *pPed) const;
     virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_COP; }
@@ -1241,7 +1218,7 @@ public:
 class CEventVehicleDied : public CEvent
 {
     CVehicle *m_pDeadVehicle;
-    mutable bool m_bLeavingVehicle;  // set by AffectsPed (const); DWARF doesn't record mutable
+    mutable bool m_bLeavingVehicle;  // set by AffectsPed (const)
 public:
     CEventVehicleDied(CVehicle *);
     virtual ~CEventVehicleDied();
@@ -1332,7 +1309,6 @@ class CEventLeaderExitedCarAsDriver : public CEventEditableResponse
 {
 public:
     CEventLeaderExitedCarAsDriver() {}
-    // the PC's destructor stores the vtable, so it's declared
     virtual ~CEventLeaderExitedCarAsDriver() {}
     virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_EXITED_CAR_AS_DRIVER; }
     virtual int GetEventPriority() const;
@@ -1347,7 +1323,6 @@ class CEventLeaderQuitEnteringCarAsDriver : public CEvent
 {
 public:
     CEventLeaderQuitEnteringCarAsDriver() {}
-    // the PC's destructor stores the vtable, so it's declared
     virtual ~CEventLeaderQuitEnteringCarAsDriver() {}
     virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_QUIT_ENTERING_CAR_AS_DRIVER; }
     virtual int GetEventPriority() const;
@@ -1362,8 +1337,6 @@ class CEventOnFire : public CEvent
 {
 public:
     CEventOnFire() {}
-    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor; after the
-    // constructor, where libGTASA's DWARF declares it (Events.h:2090)
     virtual ~CEventOnFire() {}
     virtual int GetEventType() const { return CEventTypes::EVENT_ON_FIRE; }
     virtual int GetEventPriority() const;
@@ -1857,7 +1830,7 @@ public:
     virtual bool TakesPriorityOver(const CEvent &otherEvent) const;
     int GetCommandType() const { return m_iType; }
     CPed *GetSourcePed() const { return m_pPed; }
-    // m_iType's commands: the DWARF's anonymous enum in the class (Events.h:3275), as Android's Events.h has it
+    // m_iType's commands
     enum
     {
         GROUP_COMMAND_ATTACK,
@@ -1921,12 +1894,7 @@ public:
     CEntity *GetDangerousEntity() const { return m_pDangerousEntity; }
 };
 
-// The priorities are defined out of their classes, after all of them, in the original's order: libGTASA's DWARF has
-// them at Events.h:3532-3612, as Android's Events.h does. That's why the original writes a GetEventPriority copy
-// after its class's other virtual copies (Events.obj: CEventGunShot 4ac6b0-4ac700, then 4ac710), and after every
-// class's copies in a unit whose constructors are inline (PedIntelligence.obj 5ff870-5ff910, in this order).
-// Each body here costs one more symbol number than one in its class, so the seventy move every later symbol by +6;
-// the queues' declarations taken back above pay for it.
+// the priorities are defined out of their classes, after all of them
 inline int CEventDanger::GetEventPriority() const { return 20; }
 inline int CEventEscalator::GetEventPriority() const { return 56; }
 inline int CEventVehicleOnFire::GetEventPriority() const { return 54; }

@@ -1,20 +1,12 @@
 #include <new>
-// an audio header first, as Android's file has AudioEngine.h first: the original holds every constructor that inlines
-// CAESound() to the end (the six entity constructors at 507450-5075b0, after ResumeAllSounds, then CAudioEngine()).
-// CAESound() reaches the precompiled CVector(), and it waits when its body comes ahead of CVector()'s offset in the .pch,
-// that is when the unit parses AESoundManager.h first. AudioEngine.h itself can't come ahead of Camera.h (below)
 #include "AEFrontendAudioEntity.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
-// Android's includes too, though its file has them after AudioEngine.h (AEStreamingChannel.h after AESoundManager.h):
-// only both of them, ahead of AudioEngine.h, let the destructor come out in the original's place (#3750)
 #include "AEStreamingChannel.h"
 #include "../Core/Physical.h"
-// placed by the original's layout, not Android's list (its file gets AEScriptAudioEntity.h and AECollisionAudioEntity.h
-// only through AudioEngine.h, and has AEGlobalWeaponAudioEntity.h after it): ahead of AudioEngine.h, as the original's
-// destructors come (506b20-506cd0): ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity,
-// ~CAECollisionAudioEntity, ~CAEWeaponAudioEntity and ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's
-// ~CAEPedlessSpeechAudioEntity and ~CAudioEngine. The held constructors come in the same order (507450-5075b0)
+// ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity, ~CAECollisionAudioEntity,
+// ~CAEWeaponAudioEntity and ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's ~CAEPedlessSpeechAudioEntity and
+// ~CAudioEngine. The held constructors come in the same order
 #include "AEScriptAudioEntity.h"
 #include "AECollisionAudioEntity.h"
 #include "AEGlobalWeaponAudioEntity.h"
@@ -531,7 +523,6 @@ tBeatInfo *CAudioEngine::GetBeatInfo()
     return &m_BeatInfo;
 }
 
-// PC's tests the pointer, which Android's doesn't
 bool CAudioEngine::IsBeatInfoPresent()
 {
     tBeatInfo *beatInfo;
@@ -686,15 +677,10 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 {
     int ChannelsAllocated;
 
-    // an early return when there aren't enough channels: the copy inlined into CAudioEngine::Initialise then keeps the
-    // found-a-slot block right after the loop, as the original does
+    // an early return when there aren't enough channels
     if (NumChannels > m_nAvailableChannels || NumChannels < 1)
         return -1;
 
-    // PC has 64 channels, where Android has 30
-    // Android tests and steps by the array element itself. The original reads it once (movzx to 32 bits) and tests it
-    // signed (jle) before adding the same register: an int local. On the element itself, even cast to int, cl folds
-    // the <= 0 into an unsigned 16-bit test and reads the element again for the step
     for (int Channel = 0; Channel < 64;)
     {
         ChannelsAllocated = m_ClientChannelAllocationList[Channel];
@@ -749,7 +735,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
 
     m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_RequestedSettings.BassSetting = BASS_NORMAL;
-    m_RequestedSettings.TrackFlags = 2;  // not looped (STREAM_FLAG_LOOP); bit 1 isn't tested by the streaming code
+    m_RequestedSettings.TrackFlags = 2;  // not looped (STREAM_FLAG_LOOP)
     for (i2 = 0; i2 < 5; i2++)
     {
         m_RequestedSettings.MusicTrackIndices[i2] = -1;
@@ -873,7 +859,6 @@ void CAEAudioUtility::StaticInitialise()
         m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
     }
 
-    // PC times the audio with the performance counter
     if (!QueryPerformanceFrequency(&Frequency))
         GetLastError();
     StartTimeInMilliseconds = 0;
@@ -1029,8 +1014,6 @@ void CAECollisionAudioEntity::Initialise()
     m_nLastBulletHitSoundID = -1;
 }
 
-// The handle is an int, as Android has it; AllocateChannels' early return and the cutscene manager's TrackFlags
-// stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
 {
     s_native hFile = 0;
@@ -1043,7 +1026,6 @@ Bool8 CAudioEngine::Initialise()
 
     m_nAudioStreamClientHandle = AEAudioHardware.AllocateChannels(1);
 
-    // PC stops if the radio doesn't start
     if (!AERadioTrackManager.Initialise(m_nAudioStreamClientHandle))
         return false;
 

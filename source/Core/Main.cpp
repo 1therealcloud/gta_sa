@@ -72,8 +72,7 @@
 class CWeapon_ { public: };
 class CWorldPeds { public: };
 
-// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE; the
-// original's file has none of its IIDs (no <initguid.h>)
+// d3d9.h for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE
 #ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include), until its GL renderer gives the ramp
 #include <d3d9.h>
 #else
@@ -91,23 +90,19 @@ class CWorldPeds { public: };
 #include "../Renderer/StencilShadows.h"
 #include "../Network/netgame.h" // sa-mp
 
-// Main.cpp's own values. Real names unknown: Android has the literals (PC's Idle and scope borders aren't Android's).
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
-#define SCOPE_CLEAR_HALF_WIDTH 210.0f  // real name unknown
-#define SNIPER_SCOPE_CLEAR_HALF_HEIGHT 210.0f  // real name unknown
-#define ROCKET_SCOPE_CLEAR_TOP 180.0f  // real name unknown
-#define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f  // real name unknown
+#define SCOPE_CLEAR_HALF_WIDTH 210.0f
+#define SNIPER_SCOPE_CLEAR_HALF_HEIGHT 210.0f
+#define ROCKET_SCOPE_CLEAR_TOP 180.0f
+#define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f
 // DoFade: the fade in after a load's wait, and the fade rectangle's overlap past each screen edge
-#define LOAD_FADE_IN_TIME 3.0f  // real name unknown
-#define FADE_RECT_MARGIN 5  // real name unknown
+#define LOAD_FADE_IN_TIME 3.0f
+#define FADE_RECT_MARGIN 5
 // Idle: the least time (ms) between two frames
-#define MIN_FRAME_TIME 14  // real name unknown
+#define MIN_FRAME_TIME 14
 
-// Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where
-// the original has them (b72c28-b72c88)
-// real name unknown: nothing reads it, and Android has nothing there; named from its place ahead of SkipAllMPEGs (was
-// unk_b72c78)
+// nothing reads it
 uint8 MainUnusedBss[16];
 RwBool SkipAllMPEGs;
 extern "C" bool8 g_bUsingAnimViewer;
@@ -150,7 +145,6 @@ RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
     return FALSE;
 }
 
-// Android returns ms_bTakePhoto as it is; the original normalises it (test al, al / setne al), as this form does
 bool TakeJPegPhoto(RwCamera *pCamera)
 {
     if (CWeapon::ms_bTakePhoto)
@@ -198,18 +192,9 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
     return true;
 }
 
-// ViewWindow's product is bracketed whole: without, cl loads the aspect ratio ahead of the fld and pushes it before the
-// fptan (7 bytes). With it, Android's and the DWARF's form (the tangent in ViewWindow's initialiser, inlined at 1169)
-// matches: cl folds the one-use float into CameraSize's argument past CalculateAspectRatio (fm-b5, #2808). libGTASA has
-// one column on the line (1169:51, the multiply), which a bracket shifts like any other character
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha)
 {
-    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #2808).
-    // The whole-product bracket. libGTASA's one column on 1169 is the multiply at 51; with the
-    // original's tab, Android's unbracketed text puts it at 49 and this bracket at 50, so nothing backs it. Without it
-    // (or with `(CDraw::GetFOV()) *`, which would put the multiply at 51) it's 7 bytes off at +18
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
     CDraw::CalculateAspectRatio();
@@ -218,9 +203,6 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    // RV: libGTASA declares CRGBA clearColor (DWARF line 1188, the sky-top colour mobile clears with); declared, it
-    // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call (it clears with
-    // gColourTop), so PC's source didn't have it
     RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
 
     if (!RsCameraBeginUpdate(Scene.camera))
@@ -435,8 +417,7 @@ gColourBottom.alpha = 255;
 
     CWaterLevel::RenderWater();
 
-    // the function's statics in libGTASA's DWARF: gDegreeShadowZBufferFix (1993; was gBufferFixAmount, which is
-    // RenderScene's) and smallestZUnit (1994), unused by mobile's code; PC reads them at 8cd4d8 and 8cd4d4
+    // unused statics
     static float gDegreeShadowZBufferFix = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
     {
@@ -529,7 +510,6 @@ void RenderScene()
 {
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
 
-    // statics of the function in libGTASA's DWARF (3278, 3283), not of the file; mobile's code doesn't use them
     static float gBufferFixAmount = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
 
@@ -663,8 +643,6 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-// the scaled sizes go through SCREEN_SCALE_X and SCREEN_SCALE_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
-// after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
@@ -755,9 +733,7 @@ void Render2dStuffAfterFade()
     RenderFontBuffer();
 }
 
-// libGTASA's DWARF declares MultiPlayerMapDatFiles (4739, no location), as Android's text does. With no parameters
-// its DIE's place can't tell a removed static from a local (#3549). This exe has no table of map .dat names that an
-// initialised static would leave (an uninitialised one cl drops too), so it's written as Android's unused local
+// unused
 void InitialiseGame()
 {
     char *MultiPlayerMapDatFiles[8];

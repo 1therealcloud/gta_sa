@@ -9,11 +9,11 @@ class CPed;
 class CRGBA;
 
 // the heat haze's particles (hpX, hpY and hpS: a scanned rectangle each). Real name unknown: Android has the literal
-#define NUM_HEAT_HAZE_PARTICLES 180  // real name unknown
+#define NUM_HEAT_HAZE_PARTICLES 180
 // the grain texture's width and height (Initialise fills it with random bytes). Real name unknown
-#define GRAIN_RASTER_SIZE 256  // real name unknown
+#define GRAIN_RASTER_SIZE 256
 // infrared vision: a dead ped's heat goes from red to blue over this many ms. Real name unknown
-#define INFRARED_DEATH_FADE_TIME 10000.0f  // real name unknown
+#define INFRARED_DEATH_FADE_TIME 10000.0f
 
 class CPostEffects
 {

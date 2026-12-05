@@ -1,14 +1,6 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-// No Entity.h or AnimBlendAssociation.h: this header names CEntity and CAnimBlendAssociation by pointer only. With
-// Entity.h here, TaskCollisionResponse.cpp (which parses this header first, as the original did) would parse
-// Placeable.h's GetPosition ahead of the precompiled GetTranslate it calls (the offset gap,
-// docs/symptoms/2026-11-26-1812-*), and every own function that reads a position would be held, which the
-// original's copies (HurtPedWithCar::ProcessPed at 653f90, WalkRoundCar's at 6541b0 on) show it wasn't. Android's
-// header includes Entity.h for its mobile-only Serialize() bodies: their GetType/GetIsTypePed calls (libGTASA's
-// TaskCollisionResponse.h:90, 133, 548, 708 and 803) are the only CEntity inlines from this header, and PC's CTask
-// has no Serialize
 #include "../Maths/Vector.h"
 #include "Task.h"
 #include "TaskTimer.h"
@@ -23,56 +15,55 @@ class CTask;
 class CVector;
 class CVehicle;
 
-// a car hitting a ped: the damage normal's z under which a hit from above hurts, and ms_fMinVertDamageImpulse's value,
-// which PC's text has as a number. Real names unknown: Android has the literals
-#define HIT_PED_VERT_DAMAGE_NORMAL_Z 0.8f  // real name unknown: compared negated
-#define HIT_PED_MIN_VERT_DAMAGE_IMPULSE 3.0f  // real name unknown
+// a car hitting a ped: the damage normal's z under which a hit from above hurts, and ms_fMinVertDamageImpulse's value
+#define HIT_PED_VERT_DAMAGE_NORMAL_Z 0.8f  // compared negated
+#define HIT_PED_MIN_VERT_DAMAGE_IMPULSE 3.0f
 
 // CTaskSimpleKillPedWithCar::ProcessPed's push directions (left and right as the hit sides), the car's fractions and
 // heights that pick them, the pad jolt's frequencies, the bonnet's speeds and the push back on the car (scaled by its
-// mass over a reference mass). Real names unknown: Android has the literals
-#define KILL_PED_WITH_CAR_PUSH_LEFT 1  // real name unknown
-#define KILL_PED_WITH_CAR_PUSH_RIGHT 3  // real name unknown
-#define KILL_PED_WITH_CAR_PUSH_UP 4  // real name unknown: knocked up into the air, hit in the midsection
-#define KILL_PED_WITH_CAR_PUSH_UNDER 5  // real name unknown: run over, hit in the head
-#define KILL_PED_WITH_CAR_SIDE_WIDTH_FRACTION 0.99f  // real name unknown
-#define KILL_PED_WITH_CAR_RUN_OVER_LENGTH_FRACTION 0.85f  // real name unknown
-#define KILL_PED_WITH_CAR_RUN_OVER_SPEED_FRACTION 0.9f  // real name unknown
-#define KILL_PED_WITH_CAR_KNOCK_UP_MIN_HEIGHT 0.1f  // real name unknown
-#define KILL_PED_WITH_CAR_NOSE_DOWN_Z 0.2f  // real name unknown: compared negated
-#define KILL_PED_WITH_CAR_NOSE_UP_Z 0.1f  // real name unknown
-#define KILL_PED_JOLT_MAX_FREQUENCY 250.0f  // real name unknown
-#define KILL_PED_JOLT_MIN_FREQUENCY 80.0f  // real name unknown
-#define KILL_PED_JOLT_LENGTH_FREQUENCY 40000  // real name unknown: the jolt's length times its frequency
-#define BONNET_SIDE_SPEED 0.1f  // real name unknown
-#define BONNET_UP_SPEED 0.5f  // real name unknown
-#define BONNET_TURN_FORCE 10.0f  // real name unknown
-#define PED_WITH_CAR_FORCE_MASS 1400.0f  // real name unknown
-#define KILL_PED_WITH_CAR_PUSH_BACK_FORCE 100.0f  // real name unknown: applied negated
-#define HURT_PED_WITH_CAR_PUSH_BACK_FORCE 60.0f  // real name unknown: applied negated
-#define HURT_PED_WITH_CAR_SPEED_FRACTION 0.75f  // real name unknown
+// mass over a reference mass)
+#define KILL_PED_WITH_CAR_PUSH_LEFT 1
+#define KILL_PED_WITH_CAR_PUSH_RIGHT 3
+#define KILL_PED_WITH_CAR_PUSH_UP 4  // knocked up into the air, hit in the midsection
+#define KILL_PED_WITH_CAR_PUSH_UNDER 5  // run over, hit in the head
+#define KILL_PED_WITH_CAR_SIDE_WIDTH_FRACTION 0.99f
+#define KILL_PED_WITH_CAR_RUN_OVER_LENGTH_FRACTION 0.85f
+#define KILL_PED_WITH_CAR_RUN_OVER_SPEED_FRACTION 0.9f
+#define KILL_PED_WITH_CAR_KNOCK_UP_MIN_HEIGHT 0.1f
+#define KILL_PED_WITH_CAR_NOSE_DOWN_Z 0.2f  // compared negated
+#define KILL_PED_WITH_CAR_NOSE_UP_Z 0.1f
+#define KILL_PED_JOLT_MAX_FREQUENCY 250.0f
+#define KILL_PED_JOLT_MIN_FREQUENCY 80.0f
+#define KILL_PED_JOLT_LENGTH_FREQUENCY 40000  // the jolt's length times its frequency
+#define BONNET_SIDE_SPEED 0.1f
+#define BONNET_UP_SPEED 0.5f
+#define BONNET_TURN_FORCE 10.0f
+#define PED_WITH_CAR_FORCE_MASS 1400.0f
+#define KILL_PED_WITH_CAR_PUSH_BACK_FORCE 100.0f  // applied negated
+#define HURT_PED_WITH_CAR_PUSH_BACK_FORCE 60.0f  // applied negated
+#define HURT_PED_WITH_CAR_SPEED_FRACTION 0.75f
 
 // walking round cars, objects and buildings: the time scale for a towing car, the minimum route distances by move
 // state, the heading tolerances, the wider ped radius for the routes, the bounding box's sides, and the buildings'
-// route offsets and subtask times. Real names unknown: Android has the literals
-#define WALK_ROUND_CAR_TOWING_TIME_SCALE 4.0f  // real name unknown
-#define WALK_ROUND_MIN_DIST_WALK 2.0f  // real name unknown
-#define WALK_ROUND_MIN_DIST_RUN 4.0f  // real name unknown
-#define WALK_ROUND_MIN_DIST_SPRINT 6.0f  // real name unknown
-#define WALK_ROUND_HEADING_TOLERANCE 0.1f  // real name unknown
-#define WALK_ROUND_OBJECT_HEADING_TOLERANCE 0.2f  // real name unknown
-#define WALK_ROUND_PED_RADIUS 0.7f  // real name unknown: CPedGeometryAnalyser::ms_fPedNominalRadius while routing
-#define WALK_ROUND_NUM_BOX_SIDES 4  // real name unknown
-#define WALK_ROUND_CAR_DOOR_TARGET_OFFSET 0.05f  // real name unknown
-#define WALK_ROUND_BUILDING_NORMAL_SCALE 0.35f  // real name unknown
-#define WALK_ROUND_BUILDING_HEIGHT_OFFSET 0.5f  // real name unknown
-#define WALK_ROUND_BUILDING_ROUTE_DEPTH 2.0f  // real name unknown
-#define WALK_ROUND_BUILDING_MOVE_DIR_JITTER 0.2f  // real name unknown
-#define WALK_ROUND_BUILDING_MOVE_DIR_LENGTH 0.7f  // real name unknown
-#define WALK_ROUND_BUILDING_CRAP_ROUTE_BACK_OFF 0.35f  // real name unknown
-#define WALK_ROUND_BUILDING_LOOK_ABOUT_TIME 1000  // real name unknown
-#define WALK_ROUND_BUILDING_STAND_STILL_TIME 1000  // real name unknown
-#define WALK_ROUND_OBJECT_STAND_STILL_TIME 500  // real name unknown
+// route offsets and subtask times
+#define WALK_ROUND_CAR_TOWING_TIME_SCALE 4.0f
+#define WALK_ROUND_MIN_DIST_WALK 2.0f
+#define WALK_ROUND_MIN_DIST_RUN 4.0f
+#define WALK_ROUND_MIN_DIST_SPRINT 6.0f
+#define WALK_ROUND_HEADING_TOLERANCE 0.1f
+#define WALK_ROUND_OBJECT_HEADING_TOLERANCE 0.2f
+#define WALK_ROUND_PED_RADIUS 0.7f  // CPedGeometryAnalyser::ms_fPedNominalRadius while routing
+#define WALK_ROUND_NUM_BOX_SIDES 4
+#define WALK_ROUND_CAR_DOOR_TARGET_OFFSET 0.05f
+#define WALK_ROUND_BUILDING_NORMAL_SCALE 0.35f
+#define WALK_ROUND_BUILDING_HEIGHT_OFFSET 0.5f
+#define WALK_ROUND_BUILDING_ROUTE_DEPTH 2.0f
+#define WALK_ROUND_BUILDING_MOVE_DIR_JITTER 0.2f
+#define WALK_ROUND_BUILDING_MOVE_DIR_LENGTH 0.7f
+#define WALK_ROUND_BUILDING_CRAP_ROUTE_BACK_OFF 0.35f
+#define WALK_ROUND_BUILDING_LOOK_ABOUT_TIME 1000
+#define WALK_ROUND_BUILDING_STAND_STILL_TIME 1000
+#define WALK_ROUND_OBJECT_STAND_STILL_TIME 500
 
 class CTaskSimpleHitHead : public CTaskSimple
 {
@@ -92,7 +83,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskCollisionResponse.h:47); no libGTASA unit defines it
     static CTask *CreateTask();
 private:
     void StartAnim(CPed *pPed);
@@ -100,7 +90,7 @@ private:
 
 class CTaskSimpleEvasiveStep : public CTaskSimple
 {
-    // not in the DWARF (friends never are): CTaskComplexEvasiveStep creates it through its private constructor
+    // CTaskComplexEvasiveStep creates it through its private constructor
     friend class CTaskComplexEvasiveStep;
 
     CEntity *m_pTargetEntity;
@@ -150,7 +140,7 @@ private:
 
 class CTaskSimpleEvasiveDive : public CTaskSimple
 {
-    // not in the DWARF (friends never are): CTaskComplexEvasiveDiveAndGetUp creates it through its private constructor
+    // CTaskComplexEvasiveDiveAndGetUp creates it through its private constructor
     friend class CTaskComplexEvasiveDiveAndGetUp;
 
     CVehicle *m_pTargetVehicle;
@@ -169,7 +159,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskCollisionResponse.h:186); no libGTASA unit defines it
     static CTask *CreateTask();
 private:
     CTaskSimpleEvasiveDive(CVehicle *);
@@ -200,7 +189,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 private:
-    // not in the DWARF (friends never are): the derived dive task calls the private CreateSubTask
+    // the derived dive task calls the private CreateSubTask
     friend class CTaskComplexDiveFromAttachedEntityAndGetUp;
     CTask *CreateSubTask(const int iSubTaskType) const;
     float ComputeTargetHeading() const;
@@ -245,7 +234,7 @@ private:
 
 class CTaskSimpleKillPedWithCar : public CTaskSimple
 {
-    // not in the DWARF (friends never are): CTaskComplexHitPedWithCar creates it through its private constructor
+    // CTaskComplexHitPedWithCar creates it through its private constructor
     friend class CTaskComplexHitPedWithCar;
 
 public:
@@ -276,7 +265,7 @@ private:
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple
 {
-    // not in the DWARF (friends never are): CTaskComplexHitPedWithCar creates it through its private constructor
+    // CTaskComplexHitPedWithCar creates it through its private constructor
     friend class CTaskComplexHitPedWithCar;
 
 public:
@@ -454,7 +443,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskCollisionResponse.h:765); no libGTASA unit defines it
     static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType) const;
@@ -502,7 +490,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // libGTASA's DWARF declares this (TaskCollisionResponse.h:857); no libGTASA unit defines it
     static CTask *CreateTask();
 };
 

@@ -1,9 +1,6 @@
 #include "../Core/Pad.h"
 #include "../Objects/Object.h"
 #include "../ModelInfo/PedModelInfo.h"
-// Weapon.h, PedIK.h and AEPedAudioEntity.h ahead of Ped.h: the original's layout places them, as its Ped.obj has their
-// copies (5de810-5de980) ahead of AEPedWeaponAudioEntity.h's (5de990, 5de9e0), and CAEPedAudioEntity's vtable (86c2a8)
-// ahead of CAEPedWeaponAudioEntity's (86c2ac). Ped.h keeps AEPedWeaponAudioEntity.h at its top (see there)
 #include "../Weapons/Weapon.h"
 #include "PedIK.h"
 #include "../Audio/AEPedAudioEntity.h"
@@ -23,15 +20,9 @@
 #include "../Core/Stats.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-// Events.h and TimeCycle.h ahead of TaskSecondary.h, and Floater.h ahead of TaskPlayer.h, as the original's copies of
-// this file's header inlines come: CEventSoundQuiet's (5dea00-5dead0), CTimeCycle's directional colours (5deae0-
-// 5deb00), TaskSecondary.h's (5deb10, 5deb20), then cBuoyancy::GetWaterLevel (5deb60) and CTaskSimpleSwim's (5deb70)
 #include "../Event/Events.h"
 #include "../Core/TimeCycle.h"
 #include "../Task/TaskSecondary.h"
-// PedIntelligence.h after TaskSecondary.h: the original's layout places it there, as its Ped.obj has
-// CPedIntelligence's AddTaskSecondaryFacialComplex/AddTaskSecondary copies (5deb30, 5deb50) after TaskSecondary.h's
-// (5deb10, 5deb20) and ahead of cBuoyancy::GetWaterLevel (5deb60). None of the headers above brings PedIntelligence.h in
 #include "PedIntelligence.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskTypes.h"
@@ -91,19 +82,12 @@
 #include "../Task/TaskAttack.h"
 #include "../Core/ModelIds.h"
 
-// Maths.h's DEGTORAD and RADTODEG: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935), and
-// PreRenderAfterTest's minigun spin has the time step's multiply, the multiply by 180 and the divide by PI all at one
-// column (7154:23), the right-hand side's start (was CTimer::GetTimeStep() * m_fGunSpinSpeed * Maths.h's old constant
-// RADTODEG)
-
 int32 CPed::nCloseBlockedLosWaitTime = 1500;
 int32 CPed::nFarBlockedLosWaitTime = 3000;
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 uint16 CPed::m_sGunFlashBlendOutRate = 10;
 
-// PC's own tweak values, after m_sGunFlashBlendOutRate in this file's .data (Android has the literals). The names are
-// libGTASA's DWARF globals of Ped.cpp:7069-7071, declared just ahead of CPed::PreRenderAfterTest, in the order it
-// scales the bones: the neck, the body (clavicles and spine), the upper arms
+// tweak values, in the order the bones are scaled: the neck, the body (clavicles and spine), the upper arms
 static float fBikeNeckWobble = 0.2f;
 static float fBikeBodyWobble = 0.1f;
 static float fBikeUpperArmWobble = 0.2f;
@@ -125,21 +109,14 @@ CVector aStdBonePosisions[303] = {
     CVector(0.1f, 0.0f, -0.9f),  CVector(0.0f, 0.0f, 0.2f),   CVector(0.1f, 0.0f, 0.5f),   CVector(-0.1f, 0.0f, 0.5f),
 };
 
-// The file's own .rdata (86c278-86c2a8), after the header constants: cl writes it in definition order, and the
-// original's is Android's order of these definitions (Ped.cpp:1185-1189 before CalculateNewVelocity, 1354 before
-// UpdatePosition, 1935-1939 before ProcessEntityCollision, 3393 before GetBikeRidingSkill). They're one block here,
-// from when this file kept the exe's function order (docs/symptoms/2026-11-21-0118); it's in libGTASA's DWARF order
-// since #4266. Android's TweakFloats: PC keeps them in this file's .rdata and reads them there.
-// the DWARF's tweak values, declared before CalculateNewVelocity. Which 0.9f and 0.1f spells which is unconfirmed
+// tweak values
 static const float PED_SLOPE_PITCH_RATE = 0.75f;
-// K: nothing on PC reads it (both returning rates read PED_SLOPE_RETURN_RATE, 86c280), and cl drops an unread static
-// const float, where the original has it (86c27c), so it has external linkage
+// unread: both returning rates read PED_SLOPE_RETURN_RATE
 extern const float PED_SLOPE_PITCH_RATE_SLOW;
 const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
 static const float PED_SLOPE_RETURN_RATE = 0.9f;
 static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
 static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
-// the DWARF's tweak value, declared before UpdatePosition
 static const float PED_MAXFALLINGSPEEDCHANGE = 0.01f;
 // landing faster than these (horizontally, vertically) hurts, by the speed over the threshold times the multipliers;
 // below FALL_HURT_SPEED_DIE it kills
@@ -154,7 +131,6 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
-// PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
     : m_nPedType(pedType),
       m_nMaxHealth(100.0f),
@@ -170,9 +146,6 @@ CPed::CPed(uint32 pedType)
     CharCreatedBy = RANDOM_CHAR;
     m_pMyVehicle = NULL;
     m_nAntiSpazTimer = 0;
-    // libGTASA's row 221:22 is on m_nUnconsciousTimer's `=` at the start of its own line, with the next rows 5 and 6 lines
-    // on: one store a line (r15c splice exact; Android's chain puts it at 71). The other three lines have no rows (one
-    // merged store), so their order is the one PC stores in
     m_nUnconsciousTimer = 0;
     m_nAttackTimer = 0;
     m_nLookTimer = 0;
@@ -396,7 +369,6 @@ CPed::CPed(uint32 pedType)
     m_nPedFlags.bIsDyingStuck = false;
 }
 
-// PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
 CPed::~CPed()
 {
     CWorld::Remove(this);
@@ -457,8 +429,6 @@ void CPed::Initialise()
     CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle();
 }
 
-// matches, but not accepted yet: the labels of SetHearingRange and SetSeeingRange (CPedIntelligence__setMeleeAccuracyA
-// and B) fail the name check until #55 compiles them
 void CPed::SetCharCreatedBy(const UInt8 a)
 {
     CharCreatedBy = a;
@@ -518,7 +488,6 @@ void CPed::SetPedStats(ePedStats nIndex)
 
 void CPed::SetPedDefaultDecisionMaker()
 {
-    // the DWARF records an inlined GetPedIntelligence only for the last call
     if (IsPlayer())
         m_pPedIntelligence->SetPedDecisionMakerType(CDecisionMakerTypes::PLAYER_DECISION_MAKER);
     else if (CharCreatedBy != MISSION_CHAR)
@@ -568,15 +537,6 @@ bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
     return false;
 }
 
-// PC lowers a bike's speed by 0.05 where Android sets it, and raises the vehicle's by 0.02 when it falls back on the
-// nodes; it returns true and false where Android returns bDone. bUsesCollision is declared first and set where Android
-// sets it: that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
-// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it).
-// The original calls operator-(const CVector &, const CVector &) out of line (40fe60) for the car node's
-// `GetCoors() - vecCarPosition`, which the inliner scores early=14, weighted=29 here against the 74 that keeps it out:
-// the block has to look about 3.3 times colder (ch13, from the weight formula). One more level round it (`if
-// (bUseNodes)`, `!bNearestCoors ||`, ...) only gives 47, and the `for` above leaks its loop onto it; two nested tests
-// that fold away do it (free1, 2026-11-13; FAKEMATCH #2303).
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -756,12 +716,6 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
         if (!ResultCarNode.IsEmpty())
         {
             bNearestCoors = true;
-            // FAKEMATCH (#2303): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away. Each
-            // halves the inliner's raw-IL frequency of the comparison (cfa, cfl: code-less tests change no layout,
-            // numbering or registers), so operator- (early 14) gets f 0.0283, under the 0.0323 that keeps it out of
-            // line as the original has it; without them it's inlined, 305 bytes off. No loop or test ahead of the arm
-            // works: Get/SetHeading share its frequency and need the opposite (c13, #2303 7206764862). libGTASA's
-            // rows put two folded operands here (1247; bNearestCoors first, at 1246) but can't show what they were
             if (bUseNodes && !ResultCarNode.IsEmpty() &&
                 (ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
                     (vecTestPedPos - vecCarPosition).Magnitude2D())
@@ -987,7 +941,6 @@ void CPed::SetMoveAnim()
             RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject, ABA_FLAG_ISPARTIAL);
         while (pTempAnim)
         {
-            // the DWARF's one inlined IsFlagSet has flag = const 8; SetBlendDelta is line 1736, SetFlag 1737
             if (!pTempAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) && !pTempAnim->IsFlagSet(ABA_FLAG_USER3))
             {
                 pTempAnim->SetBlendDelta(-2.0f);
@@ -1036,7 +989,6 @@ void CPed::SetMoveAnim()
         SetMoveAnimSpeed(pAnim);
 }
 
-// PC divides by 32767 where Android has 65535. Without the brackets, cl folds 0.4 and 1/32767 into one constant
 void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
 {
     if (CharCreatedBy == MISSION_CHAR)
@@ -1184,10 +1136,6 @@ bool CPed::CanWeRunAndFireWithWeapon()
     return false;
 }
 
-// PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
-// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
-// GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
-// product's x term differently. Without the brackets cl moves the degree constant after the time step
 void CPed::CalculateNewVelocity()
 {
     if (IsPedInControl())
@@ -1287,7 +1235,6 @@ void CPed::CalculateNewVelocity()
         }
         else
         {
-            // a double 0: PC compares the slope angle with a qword, where Android's text has 0.0f
             if (m_ik.GetSlopeAngle() != 0.0 || m_ik.GetSlopeRollAngle() != 0.0f)
                 fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
 
@@ -1357,7 +1304,6 @@ float CPed::WorkOutHeadingForMovingFirstPerson(float CurrentHeading)
 }
 
 
-// PC returns during a replay's playback, which Android doesn't
 void CPed::UpdatePosition()
 {
     CVector2D vecChange;
@@ -1391,7 +1337,6 @@ void CPed::UpdatePosition()
 
             vecGroundVelocity =
                 CrossProduct(m_pGroundPhysical->m_vecTurnSpeed, vecBoatOffset) + m_pGroundPhysical->m_vecMoveSpeed;
-            // the DWARF has an inlined operator+= on this line (2517), no -=
             vecGroundVelocity +=
                 m_pGroundPhysical->m_vecTurnSpeed.MagnitudeSqr() * -1.0f * vecBoatOffset * CTimer::GetTimeStep();
 
@@ -1451,7 +1396,6 @@ void CPed::UpdatePosition()
     m_vecMoveSpeed.y += vecChange.y;
 }
 
-// PC returns during a replay's playback (Mode 1), which Android doesn't have
 void CPed::CalculateNewOrientation()
 {
     if (!IsPedInControl())
@@ -1528,8 +1472,6 @@ void CPed::ProcessBuoyancy()
             (int32)((CTimeCycle::GetAmbientGreen() + CTimeCycle::GetDirectionalGreen() * COLOR_SCALE) * 127.5f);
         uint8 Blue = (int32)((CTimeCycle::GetAmbientBlue() + CTimeCycle::GetDirectionalBlue() * COLOR_SCALE) * 127.5f);
         uint8 Alpha = CGeneral::GetRandomNumberInRange(48, 96);
-        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); declared, it calls PC's out-of-line
-        // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {
@@ -1613,10 +1555,6 @@ void CPed::ProcessBuoyancy()
     }
 }
 
-// PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
-// Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through
-// GetIsStanding(): the bit field read straight gives other registers all through. bIsInWater's clear after
-// bFiringWeapon is the only place that gives the original's register for each flag word.
 void CPed::ProcessControl()
 {
     m_PedAudioEntity.Service();
@@ -1851,17 +1789,6 @@ void CPed::ProcessControl()
 }
 
 
-// PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
-// the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, and the
-// landing speed's 2D magnitude is worked out once and kept for the damage. It's kept in fHitGround: the original has
-// it in fHitGround's stack slot (with fTopOfCol and the removal loop's pointer), and only one variable for both gives
-// fHitGround the references that pack it there (docs/decompiling.md#the-stack-frame, docs/symptoms/2026-11-13-0632).
-// Android's text computes the magnitude twice, but its own notes have the `>` of that line 14 columns further right
-// than its text puts it, which is this assignment's width. The blocked-points flags are declared in Android's order
-// with each arm testing `bUseBlockedPoints && bUseUpperPoints`, vecLandSpeed is declared and then assigned (the 2D
-// magnitude's y*y-first order), and vecNormal.Normalise() comes once after the head-stuck test, as Android has it:
-// written in each arm it's the same code (cl merges the two calls) with one more reference to vecNormal, which is what
-// sorted the 20-byte vector slot ahead of the 8-byte one (docs/symptoms/2026-11-13-0710-code-cl-merges-*).
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};
@@ -2021,9 +1948,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 {
                     if (m_fHitHeadHeight < PED_NO_HIT_HEAD_HEIGHT)
                     {
-                        // the DWARF declares fOldZ here (Ped.cpp:3814, no location), unused; it matches with Android's
-                        // m_vecPosition reads below (with GetPosition() there, two float slots of the slope branch's
-                        // x * x + y * y swap, 4 bytes)
                         float fOldZ = GetMatrix().GetTranslate().z;
                         if (aLegColPoints[0].m_vecPosition.z + fTopOfCol + 1.0f > m_fHitHeadHeight)
                         {
@@ -2070,9 +1994,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
-            // libGTASA's 3865 has its `>` 14 columns right of Android's text (at 71, the `&&` and the flag at 86 and
-            // 90), the width of this assignment with the `&&` unbracketed inside the `||`, and its 3877 subtracts the
-            // value the `>` compared; the original's slot holds both values, which only one variable gives (#2603)
             if (!GetWasStanding() &&
                 ((fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar ||
                  vecLandSpeed.z < fHurtSpdVert) &&
@@ -2255,9 +2176,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     return nNoOfCollisions;
 }
 
-// libGTASA has the early return: its abstract DIE has vec, SPLASH_RADIUS and fxMults at function scope (4521-4534),
-// where r15c gives Android's braced form a block, and rows 4523:6 and 4534:14 are one tab deep. The test compares
-// with a literal (no `!`: its call is at 4516:14, the test at :6); `== false` and `!= true` give the same rows
 static void particleProduceFootSplash(CPed *ThePed, const CVector &Position, float Size, int32 ParticleCount)
 {
     if (ThePed->GetIsOnScreen() == false)
@@ -2413,10 +2331,6 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
     }
 }
 
-// PC tests pWalk before the walk cycle's blend and has no colSand (no CRGBA constructor call). The asm decides the rest:
-// the skate sounds' second test also needs fVolume > 0.2f, the loose surface sets its volume after the slow-down, the
-// default surface volume and the frequency are stored in a default arm and before their test, and the footstep volume
-// offset starts at 0.0f (the sprint case leaves it)
 void CPed::PlayFootSteps()
 {
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
@@ -2473,12 +2387,9 @@ void CPed::PlayFootSteps()
 
         if (bThisPedIsSkater)
         {
-            // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); declared, it calls PC's out-of-line
-            // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
             CVector vec;
             float leftFootDown;
-            // unused: the DWARF lists them (lines 4880 and 4881, static locals at the function's scope, LLVM 5's
-            // place for a block's statics) with no location and no value
+            // unused
             static float fWalkLeft;
             static float fWalkRight;
 
@@ -2712,8 +2623,7 @@ bool CPed::UseGroundColModel()
     return false;
 }
 
-// PC only: nothing calls it, and Android has nothing between UseGroundColModel and CanSetPedState, so no name. True for
-// a state up to PED_STATES_NO_AI that isn't one of these six
+// nothing calls it. true for a state up to PED_STATES_NO_AI that isn't one of these six
 bool CPed::IsPedStateFreeForAI()
 {
     if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK ||
@@ -2758,10 +2668,6 @@ RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
     return pObject;
 }
 
-// The switch is CanBeDeleted's own, as libGTASA's is (its rows are on Ped.cpp:6130-6148, not
-// CanBeDeletedEvenInVehicle's :6153): the original emits CanBeDeleted (5df100) in the first pass, ahead of
-// CanBeDeletedEvenInVehicle (5df150), so it can't inline that later function. Android's `default: return true;` is the
-// `return true;` after the switch here, which gives the original's code (the false cases share the `return false`)
 Bool8 CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
@@ -2965,7 +2871,6 @@ void CPed::TakeOffGoggles()
     }
 }
 
-// PC gives the weapon with GenerateOldWeaponPickup set
 void CPed::RequestDelayedWeapon()
 {
     if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
@@ -3059,7 +2964,6 @@ int32 CPed::GetWeaponSlot(eWeaponType weaponType)
     return CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
 }
 
-// PC has no removal of the unarmed model first, which Android's has
 void CPed::SetCurrentWeapon(int weaponSlot)
 {
     if (weaponSlot == -1)
@@ -3167,7 +3071,6 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
     if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
         return;
 
-    // The DWARF's first value is 55 (WEAPONTYPE_UNIDENTIFIED), not -1
     int32 nDoDrivebySlot = WEAPONTYPE_UNIDENTIFIED;
 
     // no player info test: remote players have none, and any player may do drive-bys
@@ -3180,8 +3083,7 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
         {
             nDoDrivebySlot = WEAPONSLOT_TYPE_SMG;
         }
-        // original bug: a sawn-off in the shotgun slot picks the handgun slot. PC tests the vehicle type in each
-        // test, where Android has one `if` around both
+        // original bug: a sawn-off in the shotgun slot picks the handgun slot
         else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_eWeaponType == WEAPONTYPE_SAWNOFF_SHOTGUN &&
                  m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_nAmmoTotal > 0)
             nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
@@ -3366,11 +3268,7 @@ void CPed::ShoulderBoneRotation(RpClump *pClump)
     RwMatrix *pMatrix;
     int32 nBone;
     const int32 rotationOrder = 21;
-    // halves the shoulders' x rotation while set (libGTASA halves rx unconditionally: clang folded the static, true).
-    // A static of this function: the original has it among the function statics after this file's .data, between
-    // SetGunFlashAlpha's and ProcessEntityCollision's. Its name and place are libGTASA's: the DWARF's one static of
-    // CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE before the parameters, no location),
-    // after rotationOrder (7004) and before rx/ry/rz (7006); Android :3411 has it there as an unused plain local
+    // halves the shoulders' x rotation while set
     static bool bPlayerShoulderRotation = true;
     float rx, ry, rz;
     RwMatrix *pMatrix2;
@@ -3428,15 +3326,6 @@ void CPed::PreRender()
         PreRenderAfterTest();
 }
 
-// PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
-// bleeds four frames in eight, and the rain splashes have no sniper distance (Android's bVisibleForCamera and three
-// const locals stay, unread). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
-// if/else, which is what branches on the flag.
-// The splash's pos and vel are declared outside the loop and assigned in it, where Android declares them in the arm:
-// only a local that outlives the iteration has its stores kept ahead of the next member's load (x and y stored straight
-// after they're loaded, before GetRandomNumberInRange's pushes), as its address has been out to AddParticle by the next
-// time round, and that's also why vel is assigned from a temporary (the frame's 12 extra bytes)
-// (docs/symptoms/2026-11-13-0426-a-vector-copied-*)
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
@@ -3485,12 +3374,6 @@ void CPed::PreRenderAfterTest()
 
         if (m_nPedFlags.bInVehicle)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-            // DWARF locals pTaskLeaveCar (line 7173) and pTaskDragPedFromCar (7180, in an else
-            // block), Android's `CTaskComplexLeaveCar *pTaskLeaveCar = ...; if (pTaskLeaveCar) leavingCar = true; else
-            // { CTaskComplexDragPedFromCar *pTaskDragPedFromCar = ...; if (pTaskDragPedFromCar) leavingCar = true; }`
-            // (rows 7174:9, 7181:10 one tab deeper); declared there, or pTaskLeaveCar alone, it is 2 bytes off at +233
-            // (eax/esi swap in the earlier fsub pair)
             if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                 leavingCar = true;
             else if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR))
@@ -3677,9 +3560,7 @@ void CPed::PreRenderAfterTest()
 
     RwV3d axis = {0.0f, 0.0f, 1.0f};
     float angleWobble;
-    // libGTASA's wobbleDepth (Ped.cpp:7433, after angleWobble): a static of this function, as its DIE comes ahead of
-    // `this` (#3549); clang folded it, as nothing writes it, to Android's -5.0f. PC reads it (8d21f0, among the
-    // function statics after DoFootLanded's)
+    // nothing writes it
     static float wobbleDepth = 5.0f;
 
     if (m_wobble > 0.0f)
@@ -3794,7 +3675,6 @@ void CPed::PreRenderAfterTest()
                 bDisplaySplashes = FALSE;
             else if (!IsPedHeadAbovePos(0.3f))
                 bDisplaySplashes = FALSE;
-            // ANIM_STD_IDLE_TIRED: Android's list's name (AnimManagerData.h); the DWARF has no animation id names
             else if (RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_IDLE_TIRED))
                 bDisplaySplashes = FALSE;
 
@@ -3858,7 +3738,6 @@ void CPed::PreRenderAfterTest()
         m_lightingFromCollision = m_pMyVehicle->m_lightingFromCollision;
 }
 
-// PC has no sphere-map mirror test at the start and no GetDriverViewMult
 void CPed::Render()
 {
     UInt32 alphaTestRef = 1;
@@ -4007,7 +3886,7 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
             bSkipCol = true;
             m_nPhysicalFlags.bSkipLineCol = true;
         }
-        // 342: a model index (no model ids in the DWARF)
+        // 342: a model index
         else if (pObject->GetModelIndex() == MODEL_GRENADE &&
                  pObject->GetMatrix().GetTranslate().z < GetMatrix().GetTranslate().z)
         {
@@ -4025,7 +3904,7 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
             bForceBuildingCol = true;
         }
     }
-    // 441, 564, 594: model indices (no model ids in the DWARF), tested in that order on PC
+    // 441, 564, 594: model indices
     else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
              pPhysical->GetModelIndex() == MODEL_RCCAM)
     {
@@ -4051,11 +3930,6 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
     {
         float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
 
-        // Android's text (the two GetPlayerData() arms as Android writes them), and the third without Android's
-        // parentheses round `1.5f * fStepDist`: with them cl 13 multiplies by 1.5f and divides, without them it folds
-        // the chain into one multiply by 5.0f, as the original does. VC10 gives the Steam re-release's bytes (5ffbd0)
-        // for this text, and also with the parentheses; the earlier `fStepDist * (2.0f / 0.3f)` form is 71 masked
-        // instructions off Steam's (#2504)
         if (GetPlayerData())
         {
             if (m_pGroundPhysical)
@@ -4073,8 +3947,6 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
     return nNumChecks;
 }
 
-// an if chain, where Android has a switch: cl gives a switch on these states a jump table, and the original compares
-// one value at a time, in this order
 void CPed::SetIdle()
 {
     if (m_nPedState == PED_IDLE || m_nPedState == PED_MUG || m_nPedState == PED_FLEE_ENTITY)
@@ -4131,9 +4003,6 @@ bool CPed::TurnBody()
             m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
     }
 
-    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
-    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
-    // member straight in, which has no slot
     fDesiredHeading = m_fLookHeading;
     fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
     fCurrentHeadingDegrees = m_fCurrentHeading;
@@ -4229,14 +4098,12 @@ bool CPed::IsPointerValid()
     return true;
 }
 
-// PC returns during a replay's playback (Mode 1), and lowers a BMX's driver by the jump control rather than raising them
-// by its negation
 void CPed::SetPedPositionInCar()
 {
     CVector vecLocalSeatPosition;
     CVector vecFinalPosition;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
-    bool bFoundOldAnim = false;  // unused: libGTASA's DWARF (8535, const 0)
+    bool bFoundOldAnim = false;  // unused
 
     CMatrix Matrix(m_pMyVehicle->GetMatrix());
     CMatrix Matrix2;
@@ -4278,7 +4145,7 @@ void CPed::SetPedPositionInCar()
         ((CBike *)m_pMyVehicle)->CalculateLeanMatrix();
         Matrix = ((CBike *)m_pMyVehicle)->m_LeanMatrix;
     }
-    // 532: a model index (no model ids in the DWARF); car node 1 (no names in the DWARF)
+    // 532: a model index; car node 1
     else if (m_pMyVehicle->GetModelIndex() == MODEL_COMBINE)
     {
         float fChassisZPos = 0.0f;
@@ -4362,7 +4229,6 @@ void CPed::RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData)
     ((CPed *)pData)->m_fHeadingChangeRate = ((CPed *)pData)->m_pPedStats->m_fMaxHeadingChange;
 }
 
-// PC's SetPedState also releases the cover point and the radar blip of a dying ped, which it inlines here
 void CPed::FlagToDestroyWhenNextProcessed()
 {
     m_nFlags.bRemoveFromWorld = true;
@@ -4411,7 +4277,6 @@ void CPed::SetRadioStation()
     }
 }
 
-// PC has no heist5 test, and gives the weapon with GenerateOldWeaponPickup set
 CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
                                  eWeaponType nWeaponType)
 {
@@ -4450,7 +4315,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
         {
             TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
         }
-        // 338: a model index (no model ids in the DWARF)
+        // 338: a model index
         else if (pEnt->GetModelIndex() == MODEL_POOLCUE &&
                  !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
         {
@@ -4486,7 +4351,6 @@ CEntity *CPed::AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, f
     return pEnt;
 }
 
-// PC tests PED_DIE before PED_DEAD
 void CPed::DettachPedFromEntity()
 {
     CEntity *pTempEnt = m_pAttachToEntity;
@@ -4640,10 +4504,7 @@ bool CPed::IsAlive() const
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2920; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
-// and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
-// from the DWARF as unused; its name and parameter are unknown
+// unnamed empty stub, nothing calls it
 void CPed::nullsub_367(int32)
 {
 }

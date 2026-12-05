@@ -16,100 +16,100 @@ class CColSphere;
 class CPed;
 
 // the go-to tasks' look-at: past 3 units from the target (squared) a ped turns its head to a point 2 units ahead at
-// head height, for 5 seconds. Real names unknown: Android has the literals
-#define GOTO_IK_MIN_DIST_SQR 9.0f  // real name unknown
-#define GOTO_IK_LOOK_AHEAD_DIST 2.0f  // real name unknown
-#define GOTO_IK_HEAD_HEIGHT 0.61f  // real name unknown
-#define GOTO_IK_LOOK_TIME 5000  // real name unknown
+// head height, for 5 seconds
+#define GOTO_IK_MIN_DIST_SQR 9.0f
+#define GOTO_IK_LOOK_AHEAD_DIST 2.0f
+#define GOTO_IK_HEAD_HEIGHT 0.61f
+#define GOTO_IK_LOOK_TIME 5000
 
 // CTaskSimpleGoTo's m_TargetSideFlags: which sides of the target the ped has been on, all four once it has circled it
-#define GOTO_SIDE_SMALLER_X 1  // real name unknown
-#define GOTO_SIDE_LARGER_X 2  // real name unknown
-#define GOTO_SIDE_SMALLER_Y 4  // real name unknown
-#define GOTO_SIDE_LARGER_Y 8  // real name unknown
-#define GOTO_SIDE_ALL 15  // real name unknown
-#define GOTO_TARGET_HEIGHT_TOLERANCE 2.0f  // real name unknown: the height within which the target counts as reached
+#define GOTO_SIDE_SMALLER_X 1
+#define GOTO_SIDE_LARGER_X 2
+#define GOTO_SIDE_SMALLER_Y 4
+#define GOTO_SIDE_LARGER_Y 8
+#define GOTO_SIDE_ALL 15
+#define GOTO_TARGET_HEIGHT_TOLERANCE 2.0f  // the height within which the target counts as reached
 
 // CTaskSimpleGoToPoint's ducking move speeds, CTaskComplexGoToPointAndStandStill's sprint distances and its stop
-#define GOTO_DUCK_RUN_SPEED 1.1f  // real name unknown
-#define GOTO_DUCK_WALK_SPEED 0.75f  // real name unknown
-#define GOTO_NEVER_SPRINT_DIST 100000000.0f  // real name unknown: a running ped's sprint distance, never reached
-#define GOTO_SPRINT_DIST 10.0f  // real name unknown
-#define GOTO_STOP_MIN_EXTRACTED_SPEED 0.01f  // real name unknown
-#define GOTO_STOP_MIN_DIST 0.01f  // real name unknown
-#define GOTO_STOP_EXACTLY_STAND_TIME 2000  // real name unknown
+#define GOTO_DUCK_RUN_SPEED 1.1f
+#define GOTO_DUCK_WALK_SPEED 0.75f
+#define GOTO_NEVER_SPRINT_DIST 100000000.0f  // a running ped's sprint distance, never reached
+#define GOTO_SPRINT_DIST 10.0f
+#define GOTO_STOP_MIN_EXTRACTED_SPEED 0.01f
+#define GOTO_STOP_MIN_DIST 0.01f
+#define GOTO_STOP_EXACTLY_STAND_TIME 2000
 
 // CTaskComplexGoToPointAiming's and CTaskComplexFollowNodeRouteShooting's guns: the burst, the gun control's time and a
 // one in 64 chance a frame to fire while aiming with an arm
-#define GOTO_SHOOTING_BURST_LENGTH 3  // real name unknown
-#define GOTO_AIMING_GUN_CONTROL_TIME 600000  // real name unknown
-#define GOTO_SHOOTING_FIRE_CHANCE_MASK 0x3f  // real name unknown
+#define GOTO_SHOOTING_BURST_LENGTH 3
+#define GOTO_AIMING_GUN_CONTROL_TIME 600000
+#define GOTO_SHOOTING_FIRE_CHANCE_MASK 0x3f
 
 // the point and node routes' corners: a turn sharper than 45 degrees slows the ped, by more and over a longer stretch
 // when sprinting; and the slowest a route lets it go, above a walk
-#define ROUTE_CORNER_MIN_DOT 0.707f  // real name unknown
-#define ROUTE_CORNER_SLOW_RANGE 1.707f  // real name unknown
-#define ROUTE_CORNER_SPRINT_SLOW_SCALE 3.0f  // real name unknown
-#define ROUTE_CORNER_SPRINT_SLOW_DIST 5.0f  // real name unknown
-#define ROUTE_CORNER_SPRINT_SPEEDUP_DIST 5.0f  // real name unknown
-#define ROUTE_CORNER_SLOW_SCALE 1.5f  // real name unknown
-#define ROUTE_CORNER_SLOW_DIST 4.0f  // real name unknown
-#define ROUTE_CORNER_SPEEDUP_DIST 4.0f  // real name unknown
-#define ROUTE_MIN_RATIO_ABOVE_WALK 0.75f  // real name unknown
+#define ROUTE_CORNER_MIN_DOT 0.707f
+#define ROUTE_CORNER_SLOW_RANGE 1.707f
+#define ROUTE_CORNER_SPRINT_SLOW_SCALE 3.0f
+#define ROUTE_CORNER_SPRINT_SLOW_DIST 5.0f
+#define ROUTE_CORNER_SPRINT_SPEEDUP_DIST 5.0f
+#define ROUTE_CORNER_SLOW_SCALE 1.5f
+#define ROUTE_CORNER_SLOW_DIST 4.0f
+#define ROUTE_CORNER_SPEEDUP_DIST 4.0f
+#define ROUTE_MIN_RATIO_ABOVE_WALK 0.75f
 
 // CTaskComplexFollowNodeRoute: the samples of its straight-path test, and how much farther from the target the first
 // node may be than the ped before the nodes are dropped (near the target's height, and away from it)
-#define NODE_ROUTE_PATH_CLEAR_SAMPLES 4  // real name unknown
-#define NODE_ROUTE_MAX_BACKTRACK_NEAR 3.0f  // real name unknown
-#define NODE_ROUTE_MAX_BACKTRACK_FAR 50.0f  // real name unknown
+#define NODE_ROUTE_PATH_CLEAR_SAMPLES 4
+#define NODE_ROUTE_MAX_BACKTRACK_NEAR 3.0f
+#define NODE_ROUTE_MAX_BACKTRACK_FAR 50.0f
 
 // the wander tasks: the 8 path directions and the turns at junctions (6 and 10 are a quarter turn either way, modulo
 // 8), the chat line, the pauses, and the distance used when a node isn't loaded
-#define WANDER_NUM_DIRS 8  // real name unknown
-#define WANDER_JUNCTION_MIN_LINKS 3  // real name unknown
-#define WANDER_TURN_FRAME_MULT 3  // real name unknown: the frame counter's weight in the turn's roll
-#define WANDER_TURN_ONE_WAY_PERCENT 90  // real name unknown
-#define WANDER_TURN_ONE_WAY 6  // real name unknown
-#define WANDER_TURN_OTHER_WAY_PERCENT 80  // real name unknown
-#define WANDER_TURN_OTHER_WAY 10  // real name unknown
-#define WANDER_MAX_DIR_CHANGE 3  // real name unknown
-#define WANDER_CHAT_SAY_PROBABILITY 0.1f  // real name unknown
-#define WANDER_ROUTE_END_STAND_TIME 500  // real name unknown
-#define WANDER_CAR_DRIVE_TIME 2000  // real name unknown
-#define WANDER_NO_NODE_DIST_SQR 999999.0f  // real name unknown
+#define WANDER_NUM_DIRS 8
+#define WANDER_JUNCTION_MIN_LINKS 3
+#define WANDER_TURN_FRAME_MULT 3  // the frame counter's weight in the turn's roll
+#define WANDER_TURN_ONE_WAY_PERCENT 90
+#define WANDER_TURN_ONE_WAY 6
+#define WANDER_TURN_OTHER_WAY_PERCENT 80
+#define WANDER_TURN_OTHER_WAY 10
+#define WANDER_MAX_DIR_CHANGE 3
+#define WANDER_CHAT_SAY_PROBABILITY 0.1f
+#define WANDER_ROUTE_END_STAND_TIME 500
+#define WANDER_CAR_DRIVE_TIME 2000
+#define WANDER_NO_NODE_DIST_SQR 999999.0f
 
 // CTaskComplexAvoidOtherPedWhileWandering: the detour's least time, the stand when stuck (500 to 2500 ms), the height
 // past which it gives up, and how close to the other ped's heading counts as walking the same way
-#define AVOID_PED_DONT_QUIT_TIME 2000  // real name unknown
-#define AVOID_PED_STUCK_STAND_RANDOM_TIME 2000  // real name unknown
-#define AVOID_PED_STUCK_STAND_MIN_TIME 500  // real name unknown
-#define AVOID_PED_MAX_HEIGHT_DIFF 3.0f  // real name unknown
-#define AVOID_PED_SAME_DIR_MIN_DOT 0.923f  // real name unknown
+#define AVOID_PED_DONT_QUIT_TIME 2000
+#define AVOID_PED_STUCK_STAND_RANDOM_TIME 2000
+#define AVOID_PED_STUCK_STAND_MIN_TIME 500
+#define AVOID_PED_MAX_HEIGHT_DIFF 3.0f
+#define AVOID_PED_SAME_DIR_MIN_DOT 0.923f
 
 // the standard, cop, criminal and prostitute wanders' scans
-#define WANDER_CHAT_MAX_PLAYER_CAR_SPEED 0.2f  // real name unknown: no chats while the player drives faster
-#define WANDER_GANG_NEAR_TARGET_RANGE 5.0f  // real name unknown
-#define WANDER_SEXY_CAR_MIN_VALUE 40000  // real name unknown
-#define WANDER_SEXY_CAR_MIN_HEALTH 500.0f  // real name unknown
-#define WANDER_CRIMINAL_STEAL_CAR_PROBABILITY 0.2f  // real name unknown
-#define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000  // real name unknown: a punter's car worth this always tempts
+#define WANDER_CHAT_MAX_PLAYER_CAR_SPEED 0.2f  // no chats while the player drives faster
+#define WANDER_GANG_NEAR_TARGET_RANGE 5.0f
+#define WANDER_SEXY_CAR_MIN_VALUE 40000
+#define WANDER_SEXY_CAR_MIN_HEALTH 500.0f
+#define WANDER_CRIMINAL_STEAL_CAR_PROBABILITY 0.2f
+#define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000  // a punter's car worth this always tempts
 
 // CTaskComplexGoToPointAnyMeans' wait before making the car, the door and entry-exit tasks', the slide's timeouts
-#define GOTO_ANY_MEANS_MAKE_CAR_TIME 3000  // real name unknown
-#define GOTO_DOOR_TIMEOUT 1000  // real name unknown
-#define GOTO_DOOR_TARGET1_RADIUS 0.35f  // real name unknown
-#define GOTO_DOOR_TARGET2_RADIUS 0.2f  // real name unknown
-#define SLIDE_TO_COORD_TIMEOUT 2000  // real name unknown
-#define SLIDE_TO_COORD_ANIM_TIMEOUT 500  // real name unknown
+#define GOTO_ANY_MEANS_MAKE_CAR_TIME 3000
+#define GOTO_DOOR_TIMEOUT 1000
+#define GOTO_DOOR_TARGET1_RADIUS 0.35f
+#define GOTO_DOOR_TARGET2_RADIUS 0.2f
+#define SLIDE_TO_COORD_TIMEOUT 2000
+#define SLIDE_TO_COORD_ANIM_TIMEOUT 500
 
 // CTaskComplexInvestigateDisturbance: the alert line's odds, the look (when the target is more than 45 degrees off) or
 // duck, the turn, and the seek
-#define INVESTIGATE_ALERT_GENERIC_PROBABILITY 0.2f  // real name unknown
-#define INVESTIGATE_LOOK_AT_MAX_DOT 0.707f  // real name unknown
-#define INVESTIGATE_DUCK_TIME 5000  // real name unknown
-#define INVESTIGATE_TURN_RATE 3.0f  // real name unknown
-#define INVESTIGATE_SEEK_TIME 50000  // real name unknown
-#define INVESTIGATE_SEEK_PERIOD 1000  // real name unknown
+#define INVESTIGATE_ALERT_GENERIC_PROBABILITY 0.2f
+#define INVESTIGATE_LOOK_AT_MAX_DOT 0.707f
+#define INVESTIGATE_DUCK_TIME 5000
+#define INVESTIGATE_TURN_RATE 3.0f
+#define INVESTIGATE_SEEK_TIME 50000
+#define INVESTIGATE_SEEK_PERIOD 1000
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -168,9 +168,7 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool WasTaskSuccessful() { return m_bSuccessful; }
-    // libGTASA's DWARF declares this (TaskGoTo.h:147); no libGTASA unit defines it: a payment (#3499)
     void SetMustOverShootTarget(const bool);
-    // libGTASA's DWARF declares this (TaskGoTo.h:148); no libGTASA unit defines it: a payment (#3499)
     bool GetMustOverShootTarget();
     void SetDontCompleteThisFrame() { m_bDontCompleteThisFrame = true; }
 };
@@ -250,14 +248,12 @@ public:
             m_bNewTarget = true;
         }
     }
-    // Android's TaskGoTo.h:218-219 and the DWARF; no unit defines them
     void SetMoveState(const int);
     int GetMoveState() const;
 private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
-// The destructor is the implicit one: its copy only jumps to CTaskComplexGoToPointAiming's (66dfa0)
 class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming
 {
 public:
@@ -299,8 +295,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    // inline, but its out-of-line copy is sub_46fe60. PC compares m_fTargetRadius with itself where Android has no
-    // radius test (fcomp st(0) in both copies)
     void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false)
     {
@@ -315,9 +309,7 @@ public:
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     int GetMoveState() const { return m_iMoveState; }
-    // libGTASA's DWARF declares this (TaskGoTo.h:438); no libGTASA unit defines it: a payment (#3499)
     void SetMustOverShootTarget(const bool);
-    // libGTASA's DWARF declares this (TaskGoTo.h:439); no libGTASA unit defines it: a payment (#3499)
     bool GetMustOverShootTarget();
     void SelectMoveState(CTaskSimpleGoToPoint *pGoToPoint, CPed *pPed, float fRunDistance, float fSprintDistance) const;
     void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
@@ -402,7 +394,6 @@ public:
             m_bNewTarget = true;
         }
     }
-    // Android's TaskGoTo.h:660 and the DWARF; no unit defines it
     void SetMoveState(const int);
 private:
     CTask *CreateSubTask(const int iSubTaskType);
@@ -521,7 +512,6 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual void StopTimer(const CEvent *pEvent);
-    // libGTASA's DWARF declares this (TaskGoTo.h:799); no libGTASA unit defines it: a payment (#3499)
     int GetProgress();
     int GetRouteSize();
     void SetTarget(const CPed *pPed, const CVector &vTarget, const float fTargetRadius, const float fSlowDownDistance,
@@ -602,7 +592,7 @@ private:
 
 class CColSphere;
 
-// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
+// 0x60 bytes (Clone's new)
 class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
 {
 public:
@@ -684,7 +674,7 @@ private:
     void QuitIK(CPed *pPed);
 };
 
-// 0x38 bytes (its constructor's copy in Events.cpp, 48e4f0)
+// 0x38 bytes
 class CTaskComplexWanderStandard : public CTaskComplexWander
 {
 public:
@@ -760,7 +750,7 @@ private:
     bool LookForCriminals(CPed *pPed);
 };
 
-// 0x38 bytes (its constructor's copy in Events.cpp, 48e610)
+// 0x38 bytes
 class CTaskComplexWanderCriminal : public CTaskComplexWander
 {
 public:
@@ -839,7 +829,7 @@ public:
 
 class CPedAttractor;
 
-// 0x2c bytes (its constructor, 66b640)
+// 0x2c bytes
 class CTaskComplexGoToAttractor : public CTaskComplex
 {
     CPedAttractor *m_pAttractor;
@@ -855,11 +845,11 @@ public:
     {
         return new CTaskComplexGoToAttractor(m_pAttractor, m_vAttractPos, m_fAttractHeading, m_fAttractTime, m_iSlot,
                                              m_iMoveState);
-    }  // inline in Android's
+    }
     virtual int GetTaskType() const
     {
         return CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR;
-    }  // inline in Android's
+    }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
@@ -986,13 +976,12 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 private:
-    // Android's TaskGoTo.h:1705-1706 and the DWARF; no unit defines it
     CTask *CreateSubTask(const int);
 };
 
 class CEntryExit;
 
-// nothing on PC constructs it, so only its out-of-line members are in the binary
+// nothing constructs it
 class CTaskComplexUseEntryExit : public CTaskComplex
 {
     CEntryExit *m_pEE;  // 0x0c
@@ -1016,7 +1005,7 @@ private:
     void UseEntryExit(CPed *pPed);
 };
 
-// Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
+// layout unchecked: only the constructor is called (CRunningScript::ProcessCommands2000To2099)
 class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
 {
 public:
@@ -1080,7 +1069,6 @@ private:
     CPed *m_pTargetPed;  // 0x60
     CTaskTimer m_gunTimer;  // 0x64
 public:
-    // inline in Android's, and in none of this file's code
     CTaskComplexFollowNodeRouteShooting(const int iMoveState, const CVector &vTarget, CPed *pTargetPed,
                                         const float fTargetRadius, const float fSlowDownDistance,
                                         const float fFollowNodeThresholdHeightChange,

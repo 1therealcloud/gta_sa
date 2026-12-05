@@ -1,6 +1,4 @@
 #include "../Objects/Object.h"
-// ahead of Vehicle.h, which brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
-// (c1cc5c)
 #include "VehicleAnimGroupData.h"
 #include "../Task/TaskCar.h"
 #include <new>
@@ -87,17 +85,8 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "Trailer.h"
 
-// The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header
-// constants (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50). cl writes them in definition order; that
-// order is mostly Android's order of their functions (FlyingControl, BladeColSectorList, ProcessBoatControl,
-// ApplyBoatWaterResistance, DoBoatSplashes, UpdateTrailerLink, UpdateTractorLink, GetPlaneGunsAutoAimAngle,
-// DoVehicleLights) but for VEHICLE_BILLS_EXTENSION_LIMIT (871d94), and this file keeps the exe's function order, so
-// they're one block here. Each one's notes are at its function
-// PC only: AddSingleWheelParticles' suspension ratio of a wheel off the ground, read from this constant and not
-// from the literal the function's other 1.0f come from. No name known.
-// real name unknown: this file's own 1.0f, a suspension ratio as Automobile.h's BILLS_EXTENSION_LIMIT (was unk_871d94)
 static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
-static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
+static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;
 static const float ROTOR_TURN_SPEED = 0.2f;
 static const float ROTOR_DISGUARD_MULT = 0.3f;
 static const float ROTOR_COL_ELASTICITY = 1.0f;
@@ -106,7 +95,6 @@ static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
 static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
-// the seaplane's tweaks (ProcessBoatControl), 871dbc-871dd8
 static const float SEAPLANE_UDOWN_MULT = 0.03f;
 static const float SEAPLANE_H_BUOY_LIMIT = 0.4f;
 static const float SEAPLANE_H_ANGLE_LIMIT = -0.5f;
@@ -138,15 +126,10 @@ static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
 CColModel CVehicle::m_aSpecialColModel[NUM_SPECIAL_COL_MODELS];
-// The file's .bss, defined last to first of the original's (c1cb58-c1cc5b), as the precompiled header lays out the
-// last defined first; the CVectors are Android's zero ones, which cl puts in .bss after the plain globals and in
-// definition order
 static const CVector s_TornadoGunPos(0.0f, 0.0f, 0.0f);
 static const CVector s_SeaSparrowOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
-// real name unknown: nothing in the original refers to c1cc20-c1cc2b, between ROTOR_LAST_COL_TIME and s_TornadoGunPos
-// (was the end of unk_c1cc1c)
 int32 vehicleUnreferencedWords[3];
 static uint32 ROTOR_LAST_COL_TIME;
 bool CVehicle::s_bPlaneGunsEjectShellCasings;
@@ -158,15 +141,9 @@ bool CVehicle::m_bEnableMouseSteering;
 bool CVehicle::bDisableRemoteDetonationOnContact;
 bool CVehicle::bDisableRemoteDetonation;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
-// real name unknown: nothing in the original refers to c1cb5c-c1cb5f, between gpClumpToAddTo and
-// m_aSpecialHydraulicData (was the end of unk_c1cb58)
 int32 vehicleUnreferencedWord;
 static RpClump *gpClumpToAddTo;
 
-// The file's .data (8d3498-8d3670) is in Android's line order (libGTASA's DWARF): CVehicle's tweak values, the wheels'
-// burst and spin values, the bike's, the autogyro's and the rotor's, the damage speeds, the driving animations and the
-// differential's springs, then the guns' positions (by GetPlaneGunsPosition). PC adds ROTOR_AUDIO_IMPACT_TIME_MIN/MAX
-// with the rotor's. A global whose value is 0 goes to .bss, so DIFF_DAMP_MULT_X/Z and ROT_DAMP_MULT_Y aren't here.
 float CVehicle::WHEELSPIN_TARGET_RATE = 1.0f;
 float CVehicle::WHEELSPIN_INAIR_TARGET_RATE = 10.0f;
 float CVehicle::WHEELSPIN_RISE_RATE = 0.95f;
@@ -177,7 +154,7 @@ float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
 
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
-float CAR_NOS_EXTRA_SKID_LOSS = 0.9f;  // Android's: nothing on PC reads it
+float CAR_NOS_EXTRA_SKID_LOSS = 0.9f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
@@ -193,12 +170,9 @@ float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
 float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 
 float ROTOR_SEMI_THICKNESS = 0.05f;
-// PC reads the sound delay's range from these (Android has the literals 150 and 250); the names are libGTASA's DWARF
-// globals of Vehicle.cpp:4297-4298, between ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET and ROTOR_LAST_COL_TIME
 int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
 int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
-// Android's: nothing on PC reads them
 float fSpeedMult[6] = {0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f};
 float fDamagePosSpeedShift = 0.4f;
 
@@ -224,7 +198,6 @@ AnimationId aDriveAnimIdsTruck[4] = {ANIM_STD_CAR_SIT_TRUCK, ANIM_STD_CAR_DRIVE_
 AnimationId aDriveAnimIdsKart[4] = {ANIM_STD_CAR_SIT_KART, ANIM_STD_CAR_DRIVE_LEFT_KART, ANIM_STD_CAR_DRIVE_RIGHT_KART,
                                     ANIM_STD_CAR_LOOKBEHIND_KART};
 
-// Android's: nothing on PC reads them
 float DIFF_LIMIT = 0.8f;
 float DIFF_SPRING_MULT_X = 0.05f;
 float DIFF_SPRING_MULT_Y = 0.05f;
@@ -255,11 +228,8 @@ static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
 
-// a random value from lo to hi in steps of 1/10000, lo added last (placeholder name). libGTASA's rows put all of
-// vel.z's right-hand side (Vehicle.cpp:6994, the rand, the modulo, both multiplies and the add of 0) at its first
-// column, 15, a macro's (docs/decompiling.md, macros in the columns); Android has it expanded, `(rand() % 10000) *
-// 0.0001f * 0.8f + 0.0f`. Its own brackets are the two pairs the WS_SPINNING case's stores need (below), as fx.cpp's
-// FxRandomRange's are there
+// a random value from lo to hi in steps of 1/10000, lo added last. Its own brackets are the two pairs the WS_SPINNING
+// case's stores need (below), as fx.cpp's FxRandomRange's are there
 #define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
 
 CRideAnimData::CRideAnimData()
@@ -332,7 +302,7 @@ CVehicle::CVehicle(UInt8 CreatedBy)
     m_nVehicleFlags.bCreatedAsPoliceVehicle = false;
     m_nVehicleFlags.bRestingOnPhysical = false;
     m_nVehicleFlags.bParking = false;
-    // an int, not a bool: the original sets all of eax (mov eax, 1 / xor eax, eax) before keeping its low bit
+    // an int, not a bool
     m_nVehicleFlags.bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f ? 1 : 0;
     m_nVehicleFlags.bFireGun = false;
     m_nVehicleFlags.bDriverLastFrame = false;
@@ -462,9 +432,6 @@ CVehicle::CVehicle(UInt8 CreatedBy)
     SetCollisionLighting(COL_LIGHTING_DEFAULT);
 }
 
-// libGTASA's order (its Vehicle.cpp:185, 414, 516, 529): the constructor, the destructor, Shutdown, then operator new.
-// The destructor calls functions defined later, so it waits for them and inlines them as the original does (#22), and
-// it comes out after CPool's New, Delete and IsValidPtr copies, as the original's 6e2b40 does (#3751)
 CVehicle::~CVehicle()
 {
     UInt16 passenger_loop;
@@ -665,7 +632,6 @@ void CVehicle::SetupRender()
         pAutomobile->CustomCarPlate_BeforeRenderingStart(pModelInfo);
     }
 
-    // PC keeps txd indices where Android has names, and streams the new remap in first
     if (m_newRemapTxdIndex >= 0)
     {
         if (CStreaming::HasModelLoaded(m_newRemapTxdIndex + RESOURCE_ID_TXD))
@@ -710,7 +676,6 @@ void CVehicle::ResetAfterRender()
     }
 }
 
-// Render masks GetBodyDirtLevelUInt8's value again, as Android's text does (Vehicle.h says why)
 void CVehicle::Render()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -835,9 +800,6 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
     if (m_nPhysicalFlags.bInfiniteMass)
         return nNumChecks;
 
-    // the product is worked out in the test, as libGTASA has it: the declaration's line has no code (DWARF 1118), and
-    // 1119 holds MagnitudeSqr's inlined call, both time-step multiplies (:50, :72) and the `>=` (:96); fStepDistSqr's
-    // location starts at the second product
     float fStepDistSqr;
     if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >= 0.4f * 0.4f)
     {
@@ -856,8 +818,6 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
 
         {
             CColModel &CarCol = GetColModel();
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1162).
-            // m_pMat, not GetMatrix(): with GetMatrix() cl loads two of the x products the other way round
             float fDivisor = CTimer::GetTimeStep() * CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward())) /
                              (CarCol.GetBoundBoxMax().y - CarCol.GetBoundBoxMin().y);
             fDivisor =
@@ -1033,12 +993,10 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
     return WheelPitchIncrement;
 }
 
-// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
-// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
-// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
-// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
-// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
-// 1.0f arm first; fMassRot divides by m_fMass itself.
+// fMassRot's second quotient and the traction loss's factor are in parentheses. both stop speeds start at 0.0f with no
+// else arms setting them; bDriving is set by an if/else on bBraking; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop
+// speed test takes the forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by
+// m_fMass itself
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -1218,12 +1176,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     }
 }
 
-// fMassRot's two quotients are in parentheses: without them, before ApplyMoveForce the original schedules `mov edx,
-// esp` (the argument's address) ahead of the three `fstp`s that drop CrossProduct's components, and cl puts it after
-// them (docs/symptoms/2026-11-11-1525-*). PC differs from Android in: both stop speeds start at 0.0f with no else
-// arms setting them (declared forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
-// is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or GetAccelerate check; the
-// stop speed test takes the forward one first; fMassRot divides by m_fMass itself.
+// fMassRot's two quotients are in parentheses: both stop speeds start at 0.0f with no else arms setting them;
+// -fBurstBikeTyreMod is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or
+// GetAccelerate check; the stop speed test takes the forward one first; fMassRot divides by m_fMass itself
 void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                                 int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                                 float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum,
@@ -1399,8 +1354,6 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
     }
 }
 
-// PC's keeps the tyre's piece type and returns its offset from the front left wheel's, where Android returns the
-// offset in each branch
 UInt32 CVehicle::FindTyreNearestPoint(float PointX, float PointY)
 {
     UInt32 ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
@@ -1642,7 +1595,6 @@ void CVehicle::ProcessDelayedExplosion()
             DelayedExplosion -= TimeExpired;
         }
 
-        // PC's test is `<= 0` (a ja; Android's `== 0` gives a jne)
         if (DelayedExplosion <= 0)
         {
             BlowUpCar(pDelayedExplosionInflictor, false);
@@ -1876,8 +1828,7 @@ void CVehicle::KillPedsGettingInVehicle()
             if (!pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
             {
                 CVehicle *pVehicle = NULL;
-                // the driver's task has its own arm and cast: libGTASA's unit has an unreferenced
-                // CTaskComplexEnterCarAsDriver * DIE, and its rows put the passenger arm's test one level deeper
+                // the driver's task has its own arm and cast
                 CTask *pTask =
                     pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
                 if (pTask)
@@ -1942,7 +1893,7 @@ Bool8 CVehicle::IsOnItsSide() const
     CVector vCarUp;
     CVector vCarRight;
 
-    // through m_pMat: the original has no copy of CMatrix's const GetRight, which GetMatrix() would call here (#3901)
+    // through m_pMat
     vCarRight = m_pMat->GetRight();
     if (vCarRight.z >= 0.8f || vCarRight.z <= -0.8f)
         return true;
@@ -1951,7 +1902,6 @@ Bool8 CVehicle::IsOnItsSide() const
 
 Bool8 CVehicle::CanPedOpenLocks(const CPed *pEnteringPed) const
 {
-    // LOCKED_INITIALLY before LOCKED_PLAYER_INSIDE on PC, where Android has them the other way round
     if (m_eDoorLockState == CARLOCK_LOCKED || m_eDoorLockState == CARLOCK_LOCKED_INITIALLY ||
         m_eDoorLockState == CARLOCK_LOCKED_PLAYER_INSIDE || m_eDoorLockState == CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED)
         return false;
@@ -2002,7 +1952,6 @@ bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
     return true;
 }
 
-// PC's has no damping on the bike's or the ordinary car's way out (Android slows them down by 0.9 before saying no)
 bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
 {
     if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
@@ -2272,17 +2221,10 @@ float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
     }
 }
 
-// PC's differs from Android's in many statements, read off the asm (ch11, free3, asm20, mA, f6d and earlier notes in
-// git history): the Dodo's fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed) on the copy just made, and its lift
-// is kept in fRudderForceMag; the plane tests the throttle once (`bInAir || fThrottleControl > 0.0f`), its reverse
-// thrust and fall-off are PC's, and the Harrier's thrust and lift read the matrix again through the float-first
-// operator* (40fe90); the side slip angles are `-1.0f * DotProduct(...)`; the autogyro's reverse thrust, rotor speed and
-// clamp, the helicopter's hover force (the vector first, 40fec0) and its yaw (GetCarGunLeftRight() twice) are PC's; the
-// wind tilt arms store `fForceOffset = -MIN(...)` (libGTASA's 4001/4002); the damping denominators are left-associated
-// (libGTASA's columns); and each turn force in the tail is `axis * -1.0f * damp * m_fTurnMass`. The three dot products'
-// x87 orders and the Dodo region's scheduling are matched with invented parts: a bracket (accepted as readable,
-// 2026-11-24) and a dead statement, FAKEMATCH (#2881) below (the stall section's `add esp, 4` comes with the dead
-// statement's fifth product, jnt 2026-11-19).
+// the Dodo's fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed) on the copy just made, and its lift is kept in
+// fRudderForceMag; the side slip angles are `-1.0f * DotProduct(...)`; the wind tilt arms store `fForceOffset =
+// -MIN(...)`; the damping denominators are left-associated; and each turn force in the tail is `axis * -1.0f * damp *
+// m_fTurnMass`
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {
@@ -2307,17 +2249,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     {
     case FLIGHTMODEL_DODO:
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2881).
-        // the bracket round `-1.0f * DotProduct(...)` is invented (libGTASA's 3617 has the '*' at 32
-        // and the '/' at 80, no room for one); its #615 node and two temporaries stand in for the ones the product
-        // below no longer has, keeping this scheduler region's 82-node cap and the later tv numbers where they were
         float fAngleOfAttack = (-1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight())) / vecAirSpeed.Magnitude();
 
         CVector vecRudderArm = GetMatrix().GetForward();
         float fRudderForceMag = DotProduct(vecRudderArm, vecAirSpeed);
-        // libGTASA's 3622 has the inner '*' at 49 and the outer one at 66, i.e. MagnitudeSqr() * f first and the second
-        // f after it, where Android brackets `f * (MagnitudeSqr() * f)`; with no bracket there's no #615 node between
-        // the two fmuls, so the second one issues ahead of `mov eax, [edi+8]` as in the original
         fRudderForceMag = vecAirSpeed.MagnitudeSqr() * fRudderForceMag * fRudderForceMag;
         CVector vecRudderForce = GetMatrix().GetRight();
         vecRudderForce *=
@@ -2344,8 +2279,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE) &&
             fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
             HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
-            // Capped at 90% of gravity: the original multiplies the double-converted time step by 0.9 * 0.008f folded
-            // in double (0.0072000003) and the mass.
+            // capped at 90% of gravity
             fRudderForceMag = 0.9 * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * m_fMass;
         vecRudderForce = fRudderForceMag * GetMatrix().GetUp();
         vecRudderArm = 2.0f * GetMatrix().GetUp() + vecCOM;
@@ -2449,7 +2383,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                 ((CAutomobile *)this)->m_nSuspensionHydraulics * HALFPI / CPlane::HARRIER_NOZZLE_ROTATE_LIMIT;
             vecThrust = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
         }
-        // Android's operand order: libGTASA's columns for this line (3771) are its text's, not the vector-first order
         ApplyMoveForce(fThrottleControl * (vecThrust * PHYSICAL_GRAVITY) * m_fMass * CTimer::GetTimeStep());
 
         float fSideSlipAngle = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight());
@@ -2475,8 +2408,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         ApplyTurnForce(vecRudderForce, vecTailOffset + vecCOM);
 
         vecRudderForce = GetMatrix().GetRight();
-        // two statements SimplifyCFG sinks into one: the products have no line rows in either DWARF (their merged
-        // locations are empty) and the ApplyTurnForce call is five lines after the test
         if (fRollControl == FLYING_CONTROL_FROM_PAD)
             vecRudderForce *=
                 fYawControl * pFlyingHandling->fRollMult * fForwardSpd * m_fTurnMass * CTimer::GetTimeStep();
@@ -2505,19 +2436,14 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                        GetMatrix().GetUp() + vecCOM);
 
         vecRudderForce = GetMatrix().GetUp();
-        // Android's one statement: libGTASA's columns for 3839 are its text's (a separate `*= -1.0f`, same code)
         float fAngleOfAttack = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetUp());
-        // A unary minus on the pitch term: the line table has fPitchMult's load (col 40) and its multiplies before the
-        // operator (col 77, folded into the vsub) and fPitchStabilise (col 96) after it, and the original computes
-        // stabilise minus pitch.
+        // A unary minus on the pitch term
         vecRudderForce *= (pFlyingHandling->fPitchMult * fPitchControl * fForwardSpd +
                            pFlyingHandling->fPitchStabilise * fAngleOfAttack * CMaths::Abs(fAngleOfAttack)) *
                           m_fTurnMass * CTimer::GetTimeStep();
         ApplyTurnForce(vecRudderForce, vecTailOffset + vecCOM);
 
-        // PC's angle has the other sign (times -1 after the arcsine), so the stall test and the lift's term turn round
         fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(0.01f, vecAirSpeed.Magnitude());
-        // libGTASA's 3847 is one expression with no bracket round the Min call
         fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, CMaths::Min(1.0f, fAngleOfAttack)));
         fAngleOfAttack *= -1.0f;
         if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack > PLANE_STALL_ANGLE)
@@ -2526,10 +2452,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         float fFormLift = pFlyingHandling->fFormLiftMult;
         if (nType == FLIGHTMODEL_RCPLANE)
         {
-            // PC's static is 0.5 (8d3670), scaled by the 0.008 of gravity where Android's is 0.004
             static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
-            // Android's text (no local: libGTASA's DWARF has only the static, at 3856), with PC's scaling at both uses;
-            // it matches with the dead statement at the end at nine products (pad4, 2026-11-19)
             if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY)
                 fFormLift = LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY / fForwardSpdSqr;
         }
@@ -2581,9 +2504,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
                 CAutomobile *pThisCar = (CAutomobile *)this;
-                // macros: the DWARF has no inlined CMaths::Min/Max on this line
                 fSpeedThroRotor = MIN(0.0f, MAX(-AUTOGYRO_ROTORSPIN_MULTLIMIT, fSpeedThroRotor));
-                // the arm64 line table's columns: the GOT load at 46, the product at 69 (no spaces)
                 pThisCar->m_aWheelAngularVelocity[1] -=
                     AUTOGYRO_ROTORSPIN_MULT * fSpeedThroRotor * CTimer::GetTimeStep();
                 pThisCar->m_aWheelAngularVelocity[1] *= CMaths::Pow(AUTOGYRO_ROTORSPIN_DAMP, CTimer::GetTimeStep());
@@ -2611,8 +2532,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             {
                 float fNozzleAngle =
                     ((CAutomobile *)this)->m_nSuspensionHydraulics * HALFPI / CPlane::HARRIER_NOZZLE_ROTATE_LIMIT;
-                // PC's reads the matrix's up again (`lea ecx, [edi+20h]`) where Android multiplies vecLift, through the
-                // float-first operator* (40fe90) as libGTASA's two _ZmlfRK7CVector entries on 3950 have it
                 vecLift = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() +
                           CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
             }
@@ -2633,8 +2552,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             }
 
             fThrottleMult = fThrottleControl * pFlyingHandling->fThrust + 0.45f;
-            // one product, the mass and time step last (arm64 loads m_fMass after the subtraction); the columns (the
-            // subtraction at 51, m_fMass at 93) suggest more text before it: unconfirmed
             ApplyMoveForce(CVector(0.0f, 0.0f, 1.0f) * (0.5f - m_vecMoveSpeed.z) * PHYSICAL_GRAVITY * m_fMass *
                            CTimer::GetTimeStep());
             fThrottleMult -= fSpeedThroRotor * pFlyingHandling->fThrustFallOff;
@@ -2696,8 +2613,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                     fYawControl = pPad->GetLookRight();
                     if (pPad->GetLookLeft())
                         fYawControl = -1.0f;
-                    // the DWARF's fCarGun (4045; libGTASA's rows 4045-4047 are Android's), but PC calls the getter
-                    // again for the division where Android divides fCarGun
                     float fCarGun = pPad->GetCarGunLeftRight();
                     if (CMaths::Abs(fCarGun) > 1.0f)
                         fYawControl = pPad->GetCarGunLeftRight() / PAD_STICK_RANGE;
@@ -2779,9 +2694,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     else if (nType == FLIGHTMODEL_HELI || nType == FLIGHTMODEL_AUTOGYRO)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() + 1.0f;
 
-    // The denominators are left-associated, res times the speed times the speed, as libGTASA's columns order them
-    // (4135, 4143, 4151: the `+` at 45 ahead of the products, then res * x at 76 and the second * at 97), where
-    // Android brackets the second product
     if (pFlyingHandling->vecSpeedRes.x > 0.0f)
         vecSpeedDampForce.x =
             m_vecTurnSpeedTemp.x *
@@ -2811,8 +2723,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
 
     m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeedTemp);
-    // One compound assignment, as libGTASA has it: its DWARF inlines CVector::operator*=(float) at line 4162, whose three
-    // multiplies are the only code there, and 4160/4161 have no rows (Android's text writes the three members out)
     vecSpeedDampForce *= fSpeedDampingScale;
 
     CVector TurnForce, TurnOffset;
@@ -2841,20 +2751,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     if ((fLimitSpeedVals = m_vecTurnSpeed.MagnitudeSqr()) > 0.04f)
         m_vecTurnSpeed = 0.2f * m_vecTurnSpeed / CMaths::Sqrt(fLimitSpeedVals);
 
-    // FAKEMATCH (#2881): an invented dead statement (bDebug and its m_vecMoveSpeed.x products), folded away
-    // with no code. It stands in for the early temporaries the original had and this text lacks (one more pool of 32
-    // ahead of the late split): with it vecAirSpeed's, both vecRudderArms' and vecRotorUp's y and z are numbered 33
-    // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
-    // stores with them) and the autogyro's in x, z, y. (dead, 2026-11-18) Still needed: without it 24 bytes at
-    // +163, also with Android's column-backed forms above (thrust order, -1.0f * DotProduct, fCarGun) and with
-    // Android's else-arm zeroes (which change the code). (pads3, 2026-11-19) Four products were the fewest with the
-    // Min call's invented bracket (none and one to three differ). (jnt, 2026-11-19) With the Min call unbracketed, as
-    // libGTASA's 3847 has it, five are the fewest (5 to 8 match; none and one to four differ), and the bracket goes.
-    // (pad4, 2026-11-19) With the RC plane's fLimit local gone (Android's two-use form), nine are the fewest (9 to 16
-    // match; none and one to eight are 6 bytes at +1427 or 24 at +163). (mem, 2026-11-26) With the damping scale
-    // applied by operator*= as libGTASA's line 4162 has it, eight are the fewest (8 to 12 match; one is 24 bytes at +163,
-    // three to seven 6 bytes at +1427, the autogyro's DotProduct(vecAirSpeed, vecRotorUp) order; 16 and more 18
-    // at +163)
     bool bDebug = false;
     if (bDebug)
         fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
@@ -2935,8 +2831,8 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, f
     return bHitSomething;
 }
 
-// PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
-// angular velocity is negated with *= -1.0f.
+// bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's angular velocity is negated
+// with *= -1.0f
 bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -3093,11 +2989,6 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                                               pEntity8, CWorld::m_aTempColPts[i], 1.0f);
                     }
 
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
-                    // the original inlines the operators of the player's sound position below,
-                    // which cl only does with the test in a local (or compared `== true`). The DWARF has no such
-                    // local: libGTASA's 4481 is `if((bPlayCollisionSound) && !pEntity8->GetIsTypePed())` (only the
-                    // bracket gives its columns), and that test here calls the operators (283 bytes off)
                     bool8 bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
                     if (bDoSound)
                     {
@@ -3199,7 +3090,6 @@ void CVehicle::SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, 
     matrix.UpdateRW();
 }
 
-// PC negates the angle and adds PI for a front axle, where Android takes it from PI there and negates it otherwise
 void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
                                        bool bFrontAxle)
 {
@@ -3226,14 +3116,9 @@ void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float
     matrix.UpdateRW();
 }
 
-// PC differs from Android in: the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false;
-// the rudder's sign is flipped with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward
-// speed the forward (the second argument's terms load first); m_nModelIndex is read directly. The handbrake drag's
-// factors are in the original's order (speed, limit, time step, volume, mass, -0.1).
-// One workaround, about counts and not changing what the code does: the turn resistance's brackets (the scheduler's
-// regions, #1766). C2's symbol count ahead of the Skimmer's forward speed (whose x term's order follows it mod 8) comes
-// from four unused locals the original's DWARF declares in the thrust block and Android's text dropped (dconst,
-// 2026-11-14; they used to be four `(float)fabs` for CMaths::Abs, #2189).
+// the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped
+// with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward speed the forward;
+// m_nModelIndex is read directly. the turn resistance's brackets
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -3310,10 +3195,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3487).
-            // libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 4732)
-            // and v2 the forward vector, as Android's text has it; that order puts the x term's loads the other way
-            // round under cl (25 bytes at +43e)
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
 
@@ -3336,10 +3217,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             else
                 fAquaplaneForce = 0.0f;
 
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-            // libGTASA's DWARF has no fAquaplaneLimit; Android's
-            // `fAquaplaneForce = MIN(fAquaplaneForce, ...)` turns the forward-speed DotProduct's x product round above
-            // (10 bytes at +458), with either operand order there
             float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * PHYSICAL_GRAVITY * m_fMass * CTimer::GetTimeStep();
             if (fAquaplaneForce > fAquaplaneLimit)
                 fAquaplaneForce = fAquaplaneLimit;
@@ -3391,7 +3268,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             CVector globalThrustPos = GetPosition() + vecThrustPos;
 
-            // the original takes the cosine of the negated angle too
             const float fSin = CMaths::Sin(-(m_fSteerAngle * fSpeedSteerMod));
             const float fCos = CMaths::Cos(-(m_fSteerAngle * fSpeedSteerMod));
 
@@ -3445,10 +3321,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                             vecForward.z = 0.0f;
                         ApplyMoveForce(vecForward * CTimer::GetTimeStep());
                     }
-                    // The original's DWARF (Android's libGTASA.so) declares vecWaterJet here and bSpecialCameraMode
-                    // (const 1), posWake and speedWake around the thrust jet's wake below, none with a location: they
-                    // compile to nothing, but each one with a value counts in C2's symbol numbers (declared bare, or
-                    // without one of them, the Skimmer's forward speed is 4 bytes off). Their initialisers are a guess
                     CVector vecWaterJet = vecForward;
 
                     if (m_fGasPedal > 0.0f)
@@ -3532,9 +3404,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
-            // the brackets round the product, and round the next line's, are pseudo-instructions
-            // that end the scheduler's first 80-instruction region where the original's ends
             TurnResistance.x *= 1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x));
             float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
 
@@ -3624,15 +3493,11 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     }
 }
 
-// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
-// after their declarations.
+// no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned after their declarations
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
-    // the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
-    // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
         IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
     {
@@ -3754,15 +3619,6 @@ void CVehicle::UpdateClumpAlpha()
     CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
 }
 
-// The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
-// them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
-// Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
-// against inlT 74), where the original inlines both: the product written out per component inlines them and gives the
-// original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the vectors' first use
-// and pushes edi only after the early returns. Both 2D vectors are filled before either is normalised (the original
-// copies ToCamVector's y and x ahead of the first Normalise call). PC differs from Android in: the collision vertices
-// are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
-// where it's built.
 void CVehicle::DoSunGlare()
 {
     if (m_nPhysicalFlags.bRenderScorched)
@@ -3881,18 +3737,12 @@ void CVehicle::DoSunGlare()
 
                 if (PointsNotShared == 1)
                 {
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
-                    // declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
-                    // declared there it's 242 bytes off
                     CVector CenterCoors =
                         (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
                     Length =
                         1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
                     if (Length > 0.6f)
                     {
-                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2524).
-                        // the DWARF inlines operator*(float, CVector) here (5696), Android's
-                        // CenterCoors + Length * ToSunVector, which is 1736 bytes off
                         Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
                                                                      Length * ToSunVector.z));
                         Coors += ToCamVector;
@@ -3938,8 +3788,6 @@ CPed *CVehicle::PickRandomPassenger()
     return NULL;
 }
 
-// PC multiplies by 1/400 where Android divides by -400, tests the effect before the matrix, and its 250 test is a
-// `<` turned round (`test ah, 5; jnp`), where `>=` gives `test ah, 1`
 void CVehicle::AddDamagedVehicleParticles()
 {
     if (GetVehicleType() == VEHICLE_TYPE_PLANE)
@@ -3987,7 +3835,6 @@ void CVehicle::AddDamagedVehicleParticles()
     }
 }
 
-// PC subtracts the cleaning rates where Android adds negative ones, and has the limits first in MIN and MAX
 void CVehicle::MakeDirty(CColPoint &WheelColPoint)
 {
     if (g_surfaceInfos.IsWater(WheelColPoint.GetSurfaceTypeB()) || CWeather::IsRaining())
@@ -4010,9 +3857,7 @@ void CVehicle::MakeDirty(CColPoint &WheelColPoint)
     }
 }
 
-// The first spray returns at once (Android lets it fall through to the final return): with Android's fall-through cl sets
-// ecx to g_fx before pushing `this` at both AddWheelSpray calls (the order it gives a call shared between branches),
-// where the original pushes `this` first
+// the first spray returns at once
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -4082,9 +3927,6 @@ void CVehicle::AddWaterSplashParticles()
 
         CVector p12 = p2 - p1;
         CVector p23 = p3 - p2;
-        // The count includes the 1 (cl 13 turns `1 + ftol(Rain * 2)` into the original's `1 - ftol(Rain * -2)`), where
-        // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
-        // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
         int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
         for (int32 j = 0; j < splashCount; j++)
         {
@@ -4100,8 +3942,7 @@ void CVehicle::AddWaterSplashParticles()
 
 void CVehicle::AddExhaustParticles()
 {
-    // statics of this function (Android's fDoExtraGasCar is a local): the original has them among the functions'
-    // statics, between DoBoatSplashes' and DoHeadLightEffect's (8d367c, 8d3680), not in the file's own .data
+    // statics of this function
     static float fDoExtraGasCar = 0.5f;
     static float fDoExhaustLimitCar = 2.5f;
 
@@ -4260,23 +4101,12 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
-// Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
-// - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
-//   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
-//   `fst m_blue` came a cycle later, behind `mov edx, m_lightingFromCollision`. One more pseudo-instruction ahead of
-//   the fstp fills that cycle, the call moves to the next and takes the fst with it: brackets round vel.z's whole
-//   right-hand side leave it (docs/symptoms/2026-11-13-0932-stores-after-a-call-*). Android's `+ 0.0f` is back in, as it
-//   adds nothing either way.
-// - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
-//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: VEHICLE_BILLS_EXTENSION_LIMIT above.
-// SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
-// PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
-// `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
-// plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float
-// twice); the type tests take BIKE before QUADBIKE; the particle count is MAX(1, ...).
-// The type tests are an (RV) form: libGTASA's columns put QUADBIKE first, as Android's text has it, but cl 13 emits an
-// `||` of two tests in the order they're written, and PC's code compares BIKE first at all three (QUADBIKE first is 2
-// bytes off at each: +999, +704, +4ce), so PC's text had BIKE first (fmv, #3403)
+// two things: - The three colour stores of the WS_SPINNING case were each one place late. brackets round vel.z's whole
+// right-hand side leave it. VEHICLE_BILLS_EXTENSION_LIMIT above. the distance test is `distSqr > 64.0f ||
+// !pPlayerVehicle`; the spark test is `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark
+// velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is GetForward() * GetGasPedal()
+// * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before QUADBIKE; the particle count is
+// MAX(1, ...)
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -4365,9 +4195,6 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             RwV3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
-            // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
-            // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
-            // share cycles with
             vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
             fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
             fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
@@ -4541,7 +4368,6 @@ bool CVehicle::GetSpecialColModel()
     return false;
 }
 
-// PC's has three driving skill levels (bad below 50, standard below 100, pro), where Android's has two
 void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
     if (m_nFlags.bOffscreen)
@@ -5296,7 +5122,6 @@ void CVehicle::UpdateWinch()
 
 void CVehicle::RemoveWinch()
 {
-    // the original passes this + 29 vehicles, not the winch's rope ID
     Int32 RopeIndex = CRopes::FindRope((u_native)(this + 29));
     if (RopeIndex >= 0)
         CRopes::aRopes[RopeIndex].Remove();
@@ -5309,8 +5134,6 @@ void CVehicle::ReleasePickedUpEntityWithWinch()
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
-// Android's, between ReleasePickedUpEntityWithWinch and QueryPickedUpEntityWithWinch: with the index in a local, cl
-// jumps to CRope::PickUpObject with the caller's argument left in place
 void CVehicle::PickUpEntityWithWinch(CEntity *pToBePickedUp)
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
@@ -5361,10 +5184,6 @@ bool CVehicle::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     return false;
 }
 
-// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it). The squared length and the time step's Max
-// are taken into locals ahead of the test: only then does cl keep the Max on the x87 stack and multiply
-// TOW_TRAILER_MAX_POS_DIFF into it there, as the original does (Android's single test leaves it nowhere to keep it).
-// PC's forward test is against -0.3f (Android's -0.4f)
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -5412,11 +5231,6 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     ApplyForce(vecDeltaV * fMass, vecTowHitchPos, true);
 }
 
-// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). fMass's right-hand side is in parentheses:
-// without them, building the force for ApplyForce, cl loads its y back from the temporary right after the z's fld,
-// where the original loads it after it stores the z and pops fMass (docs/symptoms/2026-11-11-1525-*).
-// NoSupportRequired inlines here and not in UpdateTrailerLink, as in the original, only with its body written as an
-// if (Android's `return x == -1000.0f` weighs 81 against inlT 74 here).
 void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     if (m_pVehicleBeingTowed == NULL)
@@ -5590,7 +5404,7 @@ float CVehicle::GetPlaneGunsAutoAimAngle()
 {
     switch (GetModelIndex())
     {
-    // the cases in the order of the angles' definitions, Hunter first (Android has it second to last)
+    // the cases in the order of the angles' definitions, Hunter first
     case MODEL_HUNTER:
         return s_HunterAutoAimAngle;
     case MODEL_SEASPAR:
@@ -5843,8 +5657,8 @@ void CVehicle::SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance)
     }
 }
 
-// PC's: the Hunter and the Tornado fire rockets on the gun's just-down state 1, the Hydra its flares on 1 and its
-// missiles on 2, and the remote detonation goes by the mouse camera (Android's goes by a keyboard, and has haptics)
+// the Hunter and the Tornado fire rockets on the gun's just-down state 1, the Hydra its flares on 1 and its missiles on
+// 2, and the remote detonation goes by the mouse camera
 CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance)
 {
     int32 playerindex = CWorld::FindPlayerSlotWithVehiclePointer(this);
@@ -6033,10 +5847,10 @@ void CVehicle::FirePlaneGuns()
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
-        bool bSimultaneousFire = true;  // unused: libGTASA's DWARF (9781, const 1)
+        bool bSimultaneousFire = true;
         int iShakeFreq;
 
-        // each case sets all three here (the original has no defaults set before the switch)
+        // each case sets all three here
         switch (GetModelIndex())
         {
         case MODEL_HUNTER:
@@ -6118,12 +5932,8 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
         eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
-        // bDualCannons doesn't start false: libGTASA's DWARF has it const 1, which r15c gives without the initialiser
-        // (the switch's store is then its one value) and not with `= false` (a 0-then-1 list)
+        // bDualCannons doesn't start false
         bool bDualCannons;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-        // libGTASA's DWARF gives this unused flag no location, which r15c gives only uninitialised
-        // (`= false` gives const 0); uninitialised, cl 13 turns the DotProduct's z product round at +86 (6d5196)
         bool bSimultaneousFire = false;
         int iShakeFreq = 160;
 
@@ -6170,8 +5980,7 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     }
 }
 
-// The original reads CPlane's 31-bit LOS time as a flag and stores `now > 1` into it, as Android has it: the read is a
-// `< 1` (cmp 1 / sbb / neg; `== 0` gives neg / sbb / inc) with the 0 set in an else
+// the read is a `< 1` with the 0 set in an else
 CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget)
 {
     CEntity *pTarget = CWeapon::PickTargetForHeatSeekingMissile(GetPosition(), GetMatrix().GetForward(), 1.2f, this,
@@ -6321,15 +6130,11 @@ void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
     }
 }
 
-// PC's siren toggles on a tap of the horn, read from the pad's horn history (field_111, the frame's slot in
-// field_116): released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn.
-// Android reads the touch interface's horn widget instead
+// released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn
 void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
     if (UsesSiren())
     {
-        // ME (#3296): libGTASA's pWidgetHorn is mobile's horn widget, whose tap-hold time switches the siren (Android's
-        // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
         if (!Pads[0].field_111[Pads[0].field_116])
         {
             if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
@@ -6401,9 +6206,6 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 
         if (dotProd > dotProdTest && lightToCamDist < 40.0f)
         {
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3027).
-            // Chained like the colours below, where Android has two statements in each arm; written
-            // as Android's, 6e0a50 is 2 bytes off and 6e1a60 4 (the RegisterCorona's colour pushes)
             if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
             {
                 colR = colG = 150;
@@ -6430,14 +6232,6 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
             lightSize *= 4.0f;
         }
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3027).
-        // Android has colR and colG as two statements in each arm. Chained, they're one range
-        // that takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd back, which matches
-        // 6e1a60. libGTASA's rows give each colour block's arms 10 lines (halogen test 10409, RegisterCorona 10420;
-        // above, 10375 and lightSize's declaration at 10386). That rules out Android's statements only with `else` on
-        // a line of its own, and no row in this function shows how the original writes `else`. DoTailLightEffect's
-        // `} else if (lightsOn)` (10803:14, two tabs in) has it on the brace's line, and with that style Android's
-        // statements fill both blocks' 10 lines exactly
         if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
         {
             colR = colG = lightIntensity * 190.0f;
@@ -6525,9 +6319,6 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
 
     for (int32 i = 0; i < 5; i++)
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2165).
-        // Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
-        // the colour out three times; the original does once. The five vertices written out with no loop match too.
         uint8 alpha = col;
         if (i == 2 || i == 3)
             alpha = 0;
@@ -6675,12 +6466,6 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightSize *= 4.0f;
         }
         dotProd = CMaths::Sqrt(dotProd);
-        // declared at 10777, zeroed here: libGTASA's colR constant-0 range starts at +0x1f2, right after the inlined
-        // Sqrt (10788), and colG/colB are const 0. An r15c splice gives that offset and libGTASA's DIE order (colR,
-        // colG, colB ahead of lightIntensity) only with this chain after the Sqrt; initialisers at 10777 start at
-        // +0x194, before the Sqrt at +0x1f8, and a chain the other way round or three statements list colB first. The
-        // arms' `colG = 0; colB = 0;` are Android's: without them the splice is two movs off at +0x236 (the fall-through
-        // zeroes swap), and Android's else would put lines between 10806 (colR = 96 ...) and the call at 10811 (aud34)
         colR = colG = colB = 0;
         if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
         {
@@ -6703,124 +6488,12 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return isLightOn && !forcedOff;
 }
 
-// empty, as Android's; nothing calls it (6d56a0)
+// nothing calls it
 void CVehicle::DoReverseLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
                                     uint32 nLightFlags, bool8 lightsOn)
 {
 }
 
-// (hb, 2026-11-17) MATCHES (DoHeadLightEffect's chained colours above, #3027). Read with a logging C2 that also prints
-// the free registers of each dropped range: dotProd's integer range still had ebx when it was dropped. It went in a
-// hand-back when the second corona's colG piece (prio 34, colG's copy of colR) took ebp, together with lightFxId2 and
-// the function-wide byte ranges. So the note below that ebx had already left its free set was wrong. Written
-// `colR = colG = lightIntensity * 190.0f;` (and 210.0f), colR and colG are one range (prio 48) that takes ebp first.
-// Nothing is handed back there, dotProd keeps ebx and the type gets ebp, and lightFxId1 is dropped and worked out again
-// at its push (74 -> 0). DoHeadLightEffect (6e0a50) still matches. `colG = colR;` gives the same code.
-// (fm3027, 2026-11-18) Android's two statements, in each of the six orders of the three colour statements: only colB
-// first (BRG or BGR) gets the original's registers in 6e1a60, which is then off only by the order of the two
-// conversions (255.0f's ahead of 190.0f's, 6 bytes; 6e0a50 3 bytes); RGB, GRB 1585 bytes and RBG, GBR 1451 (6e0a50
-// 57). No change (1585): the colour locals declared in another order or one per declaration, integer constants
-// (`lightIntensity * 190`), `(int32)` casts, `190.0f * lightIntensity`. libGTASA.so isn't on this machine either.
-// (fm8, 2026-11-18) libGTASA's rows (above) rule out Android's two statements: chaining one arm only would fill the
-// 10 lines exactly, but in the second block either arm alone leaves 6e1a60 off, and in the first 6e0a50 too. So the
-// original's arms are chained in both and hold one line more (a blank or a comment) in each block.
-// (aud18, 2026-11-18) Not so: those 10 lines rule out Android's statements only if `else` is on a line of its own.
-// DoTailLightEffect's lightsOn test (10803:14, two tabs in) is `} else if (lightsOn)`, and with that style Android's
-// statements fill each block's 10 lines exactly. The rows can't choose, so both chains are tagged again. The first
-// block written as Android's (the second as it is) leaves 6e0a50 2 bytes off and 6e1a60 4.
-// (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
-// written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
-// as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its
-// memory-operand compares doubled) and the identical 0.075f stores are hoisted above the halogen test, which puts
-// DoHeadLightEffect (6e0a50) 1 off (that store's place), so it isn't kept. The store in each arm after the colours is
-// hoisted the same way (70); ahead of them 106; an if/else in each arm 72; only the type test copied, the 449 test
-// shared through a label: 128; the corona test copied into the dotProdTest arms: 101 (x87 copies don't merge); the lightIntensity
-// block copied after the first corona's join: 98-113.
-// (s2, 2026-11-17) Still 74 (27 masked). Constant-first or flipped compares in DoHeadLightEffect, one at a time (the
-// two train tests' halves, the camera mode, the halogen flag tests): the same code; `0.0f < dotProd`, `dotProdTest <
-// dotProd` or `40.0f > lightToCamDist` change the x87 order (81-82, and 6e0a50 stops matching). The second corona's
-// block written in both arms of the first's test (for cross-jumping, as 4dfe30 matched): not merged back (572).
-// (x2, 2026-11-16) Still 74 (27 with registers and slots masked). Read again for a wrong statement: every masked
-// hunk is in the two inlined DoHeadLightEffect(1, ...) bodies and is a register or a slot; the callees (no
-// operator overloads there), the condition codes and the immediates all agree. Colour log of the first pass: dotProd's
-// integer range (prio 16) is dropped the moment colG (34) takes ebp, so ebx had already left its free set, though no
-// range in that pass is coloured ebx before then; every pick in it scores ebx at 100 times a reserved weight
-// (10700-12200), i.e. ranges with ebx as their only free register hold it. So the first link of the
-// requirement below is that dotProd's range must still have ebx when colG takes ebp, before lightFxId1's turn matters.
-// (asm27, 2026-11-16) With registers AND esp slots masked it's 24 lines, 12 in each inlined DoHeadLightEffect(1, ...),
-// and none is a statement: lightFxId1's `lea [esi + 7]` (6 for the other side) early here and at its push in the
-// original, dotProd's bits loaded before the fcomp in the original and at each push here, and the pushes scheduled
-// round those. The constants, flags, calls and arguments all agree, so x6e's exact requirement stands as the whole gap.
-// (x6e, 2026-11-16) Still 74. libGTASA's DWARF declares lightFxId1 and lightFxId2 at function scope (10357/10358,
-// outside the lexical block of the colour locals), and the standalone copy (6e0a50) works lightFxId1 out early
-// (`lea edi, [eax + ebx*2 + 4]`), so lightFxId1 declared in a block is invented and breaks 6e0a50. The location lists
-// add nothing for the inlined copies: lightFxId1 is in r0 from `adds r0, r6, #4` (lightFxId2 + 4) to the call, dotProd
-// in d8 from the dot product to the end. CORRECTION to the notes below: a DROPPED range of `this + k` is not given a
-// stack slot. Its def is done again at its use: ours drops lightFxId2 (prio -11), and its piece (prio 68, weight 4)
-// takes eax at the call, which is `lea eax, [esi + 3]`. So the original's `lea eax, [esi + 7]` is lightFxId1 dropped,
-// not lightFxId1 with no range. EXACT REQUIREMENT: lightFxId1 (prio 12, order 906/581, free ebx ebp) must lose both
-// registers before its turn, ebx to dotProd's integer range and ebp to the type's $T (`mov ebp, [esi + 594h]`). Ours has
-// the type at prio 10 (below lightFxId1), and dotProd's range already without ebx when colG (prio 34) takes ebp, so it
-// is dropped and its pieces start at each push. Probe (lightFxId1 removed, 6e0a50 75 masked off): the type falls to prio
-// 8 and loses ebp to TheCamera's global range (prio 8, order 870 > 803), and 449's piece takes ebp (84 masked).
-// Volatile bUseFR/FL/RR/RL (probe, 242) still leave `lea ebp, [esi + 7]`, so the byte ranges aren't what holds ebx.
-// (wl13b, 2026-11-16) Still 74. Dead flag blocks (DD4.3) reading plain members m_vehicleType, pHandling->hFlags,
-// matVehicle.xy/yy or TheCamera.LODDistMultiplier, singly or both orders, at the function's top or just ahead of the
-// first DoHeadLightEffect(1, ...): byte for byte the same code, so numbering isn't the lever. lightFxId1 declared in
-// the block of its one use (the first RegisterCorona) does give the original's `lea eax, [esi + 7]` at the call, but
-// then the constant 449 takes ebp (`mov ebp, 1C1h`) and the type ebx (84 masked), and DoHeadLightEffect (6e0a50)
-// stops matching alone. So the original folds lightFxId1 into its use while keeping 449 an immediate.
-// (colgap, 2026-11-15) Not a plain priority gap either. dotProd's integer ranges (ids 144/143, prio 16, free esi edi
-// ebx ebp) are unlinked right after colG (prio 34) takes ebp, but no range is coloured into ebx before that point
-// (the first ebx pick comes ~120 lines later), so ebx left their free set for a reason the colour lines don't show,
-// and a higher dotProd alone wouldn't give it ebx. To come ahead of colG for ebp it would need 35 (+19; colG wins
-// the tie on order 1085/670 > 976/651), and that is still not the original (dotProd in ebx, the type in ebp).
-// lightFxId1 (12) would have to have no range at all (the original's `lea eax, [esi+7]` at the call), which no
-// priority gives: a dropped range gets a stack slot.
-// (fresh, 2026-11-15) Still 74 masked. Colour log (#2451) of each inlined DoHeadLightEffect(1, ...): dotProd's integer
-// range (prio 16) is dropped (`dropped id=144/143`), lightFxId1 (prio 12, orders 906/581) takes ebp and the type's
-// $T (prio 10) ebx. The original has dotProd in ebx, the type in ebp and no register for lightFxId1, so its lightFxId1
-// isn't a range there at all (a coloured-then-dropped range would get a stack slot, not `lea eax, [esi+7]`). Measured
-// with DoHeadLightEffect kept matching: lightFxId1/lightFxId2 declared in the other order, `this + isRight + lightId *
-// 2`, the sums bracketed, `this + 4 + ...`: all 74; Android's forms there - `FindPlayerVehicle(-1, false) == this`
-// (76, 6e0a50 1 byte off), separate colR/colG stores (76, 2 bytes off), `lightPos.x += lightPosLcl.x * -2.0f` (74,
-// matches), the dotProd/distance test in Android's order (88, 212 bytes off).
-// (ch11, 2026-11-13) 2531 -> 1585 bytes off, 223 -> 108 aligned lines. Read off
-// the asm: the tail lights of the lights-off arm take `bForcedOff || !bUseRR` like the lights-on arm's (Android has
-// `!bUseRR` there). cl knows bForcedOff is false in that arm and drops the test, but the `!` is then worked out again at
-// each call (`mov al, [bUseRR] / test al, al / sete al` twice, where the bare `!bUseRR` is kept in ebx across the first
-// call), which leaves ebx to nLightFlags and gives the original's three byte slots; and the 16 and 32 flags clear the
-// left light before the right one (`mov [bUseFL], 0 / mov [bUseFR], 0`).
-// What's left is all inside the two inlined DoHeadLightEffect(1, ...) and has one cause. The original keeps the bits
-// of dotProd in ebx from the dotProdTest comparison on (`fld [dotProd] / mov ebx, [dotProd] / fcomp st(1)`) and pushes
-// ebx for both RegisterCorona calls, has the vehicle type in ebp, and works out lightFxId1 at its call
-// (`lea eax, [esi+7]`); so dotProd is dead after the second lightSize and that lightSize takes its slot ([esp+50h],
-// matVehicle's home). Ours keeps lightFxId1 in ebp from its declaration on, the type in ebx, and loads dotProd again at
-// each call, so its lightSize needs a slot of its own (0x1c) and `nLightFlags & 1` moves from 0x1c to 0x20. In the
-// logging compiler ours has no integer range for dotProd at all, and lightFxId1's whole range has priority 12
-// (the type's 1, the forcedOff temporary's 10). Taking the `if (m_bLightOnFR)` away from the first call (not the
-// original's code) gives `_dotProd$ prio=16 -> ebx` and lightFxId1 at both calls, with matVehicle and the type in each
-// other's registers, so the range comes from the optimiser and depends on what's around the inlined body. No change
-// from: the main `if` negated with its arms swapped, the lights-off arm ending in a return, bool8 for the six flags,
-// the two forced flags declared apart, `!bForcedOff` nested under the train test, lightFxId1 and 2 in the other
-// order or with brackets (DoHeadLightEffect itself still matching). Worse: pCar set by ?: (122 lines), bForcedOff
-// declared first, the alarm's off arm in Android's order, lightFxId1 as lightFxId2 + 4 or with no locals
-// (DoHeadLightEffect stops matching).
-// PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
-// bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if; the lights-off arm's `bForcedOff ||`; the
-// order of the 16 and 32 flags' clears.
-// (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
-// (solo60, 2026-11-14) line-diff.py has one hunk Android's text lacks: the light status test, a `col` hunk of the
-// same count (rows at 6 and 48 against ours at 9 and 45), where Android has `bLightsOn != lightsShouldBeOn`. The asm
-// has `cmp al, cl` with the status in al, which only this order gives (Android's: `cmp cl, al`, 1586 bytes), so the
-// rows don't outweigh it. The rest are spacing (the
-// lights-off arm's rows sit at its `bForcedOff || !bUseRR`, one character off), so the line table has nothing left
-// for the inlined DoHeadLightEffect(1, ...) register ranges above.
-// (arms, 2026-11-17) Still 74 (27 masked). Statements after a join written into each arm (#3004's lever), 25
-// generated sites in this function and in DoHeadLightEffect (6e0a50): none below 74/27. Among them, the first corona
-// block or only its RegisterCorona in both halogen arms 127/88 and 323/87, the second's RegisterCorona in both arms
-// 126/89 (6e0a50 stops matching in each), dotProdTest and lightSize set in an else arm 78/31 and 77/31. The corona
-// calls' copies aren't merged: their colR/colG/colB registers differ per arm.
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
     if (ms_forceVehicleLightsOff)
@@ -7136,8 +6809,6 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
             fTimeToEndOpenDoor = 0.1f;
             break;
         }
-        // The brackets round the first tests (here and below) are libGTASA's (rows 11358/11402: the first test's
-        // column one, the `&&`'s two after the bare form's)
         if ((fCurrTime > fTimeToBeginOpenDoor) && fCurrTime < fTimeToEndOpenDoor)
         {
             fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
@@ -7199,8 +6870,6 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
 
 bool CVehicle::CanPedLeanOut(CPed *pPed) const
 {
-    // the group as an animation group id here, as elsewhere on PC (`pHandling->AnimGroup + ANIM_VEH_STD`), and tests
-    // where Android has a switch
     const int AnimGroup = pHandling->AnimGroup + ANIM_VEH_STD;
     if (AnimGroup == ANIM_VEH_VAN)
         return pPed == pPassengers[0] || pPed == pDriver;

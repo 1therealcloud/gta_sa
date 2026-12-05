@@ -66,9 +66,6 @@ bool CTaskComplexFleePoint::MakeAbortable(CPed *pPed, const int iPriority, const
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
-// CreateFirstSubTask and CreateNextSubTask at libGTASA's place (TaskFlee.cpp:163, :176, ahead of CreateSubTask :222).
-// Both wait on CreateSubTask, so they come out in the later pass at this place: after the Clone copies and ??_E of
-// CTaskComplexWanderFlee and CTaskComplexFleePoint, ahead of CTaskComplexFleeEntity's ??_E, as at 65d100/65d150.
 CTask *CTaskComplexFleePoint::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -190,9 +187,6 @@ void CTaskComplexFleePoint::ComputeTargetPoint(const CPed *pPed)
     const float fCosTheta = CMaths::Cos(fTheta);
     const float fSinTheta = CMaths::Sin(fTheta);
     const float fDist = CGeneral::GetRandomNumberInRange(ms_fMinDist, ms_fMaxDist);
-    // The offset's components are stored one at a time: Android's CVector(x, y, 0.0f) temporary computes y first
-    // (cl evaluates a constructor's arguments right to left, docs/symptoms/2026-11-12-2332), where the original
-    // computes x first. cl folds the z sum's + 0.0f, so z is copied
     CVector wprime;
     wprime.x = fDist * (fCosTheta * w.x + fSinTheta * w.y);
     wprime.y = fDist * (fCosTheta * w.x - fSinTheta * w.y);
@@ -277,8 +271,6 @@ CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_FLEE_POINT);
 }
 
-// the original saves edi only once past the first two tests, which needs the early return (Android has an else if),
-// and it subtracts x, y, z in that order, which FromSubtract gives and Android's operator- doesn't
 CTask *CTaskComplexFleeEntity::ControlSubTask(CPed *pPed)
 {
     if (m_pFleeEntity == NULL)
@@ -346,7 +338,7 @@ void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed *pPed) const
 
 UINT8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed *pPed) const
 {
-    UINT8 iFleeDir;  // unused: libGTASA's DWARF declares it here, with no location
+    UINT8 iFleeDir;  // unused
     return CGeneral::GetNodeHeadingFromVector(pPed->GetPosition().x - m_vFleePos.x,
                                               pPed->GetPosition().y - m_vFleePos.y);
 }
@@ -412,19 +404,6 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_WANDER, pPed);
 }
 
-// Matched (ch20, 2026-11-13) from a 76-byte draft. The original tests m_timer.IsSet() and then calls IsOutOfTime out
-// of line (420e30), which the IsSet() && gives (Android has IsOutOfTime alone, inlined), and both differences are
-// FromSubtract (Android has `CVector vDiff = a - b` and `vDiff = a - b`): with the second as an assignment the first
-// one's squares add z, x, y where the original has z, y, x.
-// Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2237).
-// pReturnTask = m_pSubTask is in both arms of the direction test, where Android has it once after
-// the if. With one the allocator's log has the wander block's pPed at 21 and pReturnTask at 16, so pPed takes edi and
-// its load is hoisted above the task type's test; the original has pReturnTask in edi, the wander block's pPed in ebx
-// and the other branch's in edi. Registers are allocated before cross-jumping, so the second copy is one more block
-// that refers to pReturnTask (24 against 20), and cross-jumping merges the copies into the one load at 65c26c
-// (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes don't decide where the reference is: the if
-// inverted matches too, and a probe store of pReturnTask in most other blocks of the wander branch gives the same
-// picks.
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -569,10 +548,9 @@ CTask *CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-// two CreateSubTask calls, which cl merges: written once, the shared call sets ecx after the push, not before
 CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
 {
-    CTask *pTask; // unused: libGTASA's DWARF declares it here (L855) with no location
+    CTask *pTask;  // unused
     if (m_pFleeEntity == NULL)
         return NULL;
     if (!pPed->m_nPedFlags.bInVehicle)
@@ -592,8 +570,6 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
 }
 
-// the original saves edi only once past the first two tests, which needs the early return (Android has an else if),
-// and it subtracts x, y, z in that order, which FromSubtract gives and Android's operator- doesn't
 CTask *CTaskComplexSmartFleeEntity::ControlSubTask(CPed *pPed)
 {
     if (m_pFleeEntity == NULL)
@@ -614,7 +590,6 @@ CTask *CTaskComplexSmartFleeEntity::ControlSubTask(CPed *pPed)
                 m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
                 m_vFleePos = m_pFleeEntity->GetPosition();
                 pTaskComplexSmartFleePoint->SetFleePosition(m_vFleePos, m_fSafeDistance, m_bScream);
-                // the original compares with 4 (Android: >= PEDMOVE_JOG)
                 if (m_iMoveState > PEDMOVE_WALK)
                 {
                     CEventSeenPanickedPed event(pPed);
@@ -820,9 +795,6 @@ CTask *CTaskComplexFleeAnyMeans::CreateFirstSubTask(CPed *pPed)
     }
 }
 
-// the original's unwind states for the two events are 5 and 6: states 0 to 4 are the five news of a CreateSubTask
-// inlined at the first return and folded to NULL, as TASK_FINISHED gives. It stores GO_TO_POINT_SHOOTING ahead of the
-// driver's event, and tests both bool results without == true
 CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
 {
     int newTaskType = CTaskTypes::TASK_NONE;

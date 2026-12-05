@@ -12,49 +12,48 @@ class CVehicle;
 // CVehicle's m_nGettingInFlags/m_nGettingOutFlags bits, one per door, and the pairs ComputeDoorFlag sets for a bike's
 // or tandem seat's both sides (front, rear) and QuitEnteringCar clears for a car without passenger seats (left side).
 // Real names unknown: Android has the literals
-#define CAR_DOOR_FLAG_LF 1  // real name unknown
-#define CAR_DOOR_FLAG_LR 2  // real name unknown
-#define CAR_DOOR_FLAG_RF 4  // real name unknown
-#define CAR_DOOR_FLAG_RR 8  // real name unknown
-#define CAR_DOOR_FLAG_LEFT_SIDE 3  // real name unknown: LF and LR
-#define CAR_DOOR_FLAG_FRONT_SEAT 5  // real name unknown: LF and RF
-#define CAR_DOOR_FLAG_REAR_SEAT 10  // real name unknown: LR and RR
+#define CAR_DOOR_FLAG_LF 1
+#define CAR_DOOR_FLAG_LR 2
+#define CAR_DOOR_FLAG_RF 4
+#define CAR_DOOR_FLAG_RR 8
+#define CAR_DOOR_FLAG_LEFT_SIDE 3  // LF and LR
+#define CAR_DOOR_FLAG_FRONT_SEAT 5  // LF and RF
+#define CAR_DOOR_FLAG_REAR_SEAT 10  // LR and RR
 
 // IsRoomForPedToLeaveCar: a bike's exit point raise, the test sphere's radius (also the raise above that and the
 // line's extension), the vertical tests' reach up and down, and the headroom a ped needs. GetPositionToOpenCarDoor's
 // anim height for big vehicles, IsVehicleStealable's lowest health, and the push (of Pad.h's PAD_STICK_RANGE) that
 // quits IsPlayerToQuitCarEnter
-#define CAR_EXIT_BIKE_RAISE 0.2f  // real name unknown
-#define CAR_EXIT_TEST_RADIUS 0.35f  // real name unknown
-#define CAR_EXIT_TEST_HEIGHT 1000.0f  // real name unknown
-#define CAR_EXIT_MIN_HEADROOM 0.6f  // real name unknown
-#define OPEN_CAR_DOOR_BIG_VEHICLE_HEIGHT 0.95f  // real name unknown
-#define CAR_STEALABLE_MIN_HEALTH 600.0f  // real name unknown
-#define QUIT_CAR_ENTER_MIN_STICK 0.75f  // real name unknown
+#define CAR_EXIT_BIKE_RAISE 0.2f
+#define CAR_EXIT_TEST_RADIUS 0.35f
+#define CAR_EXIT_TEST_HEIGHT 1000.0f
+#define CAR_EXIT_MIN_HEADROOM 0.6f
+#define OPEN_CAR_DOOR_BIG_VEHICLE_HEIGHT 0.95f
+#define CAR_STEALABLE_MIN_HEALTH 600.0f
+#define QUIT_CAR_ENTER_MIN_STICK 0.75f
 
 // CTaskUtilityLineUpPedWithCar: the ground z before it's found, the up z below which the car is upside down, the
 // critical blend times' encoding (from 10 on, the time less 11 starts the z blend), the gravity per step, and the x
 // blend below which the ped leans to the car. IsClearToDriveAway's reach past the car's half length
-#define LINE_UP_NO_GROUND_Z (-999.99f)  // real name unknown
-#define LINE_UP_UPSIDE_DOWN_UP_Z 0.8f  // real name unknown
-#define LINE_UP_CRITICAL_TIME_Z_LIMIT 10.0f  // real name unknown
-#define LINE_UP_CRITICAL_TIME_Z_OFFSET 11.0f  // real name unknown
-#define LINE_UP_GRAVITY_STEP 0.008f  // real name unknown
-#define LINE_UP_MAX_X_BLEND_TO_LEAN 0.2f  // real name unknown
-#define CLEAR_TO_DRIVE_AWAY_DISTANCE 1.5f  // real name unknown
+#define LINE_UP_NO_GROUND_Z (-999.99f)
+#define LINE_UP_UPSIDE_DOWN_UP_Z 0.8f
+#define LINE_UP_CRITICAL_TIME_Z_LIMIT 10.0f
+#define LINE_UP_CRITICAL_TIME_Z_OFFSET 11.0f
+#define LINE_UP_GRAVITY_STEP 0.008f
+#define LINE_UP_MAX_X_BLEND_TO_LEAN 0.2f
+#define CLEAR_TO_DRIVE_AWAY_DISTANCE 1.5f
 
 // GetNearestCarPassengerDoor's and GetNearestCarDoor's distances for a door not yet found or blocked, and the
 // windscreen's tests: the car's most roll, the player's running move blend and a ped's temper
-#define NEAREST_PASSENGER_DOOR_FAR_AWAY 999.0f  // real name unknown
-#define NEAREST_DOOR_BLOCKED_DISTANCE 999.9f  // real name unknown
-#define NEAREST_DOOR_WINDSCREEN_MAX_ROLL 0.1f  // real name unknown
-#define NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND 1.5f  // real name unknown
-#define NEAREST_DOOR_WINDSCREEN_MIN_TEMPER 65  // real name unknown
+#define NEAREST_PASSENGER_DOOR_FAR_AWAY 999.0f
+#define NEAREST_DOOR_BLOCKED_DISTANCE 999.9f
+#define NEAREST_DOOR_WINDSCREEN_MAX_ROLL 0.1f
+#define NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND 1.5f
+#define NEAREST_DOOR_WINDSCREEN_MIN_TEMPER 65
 
 class CCarEnterExit
 {
 public:
-    // libGTASA's DWARF declares this (TaskCarUtils.h:16); no libGTASA unit defines it
     CCarEnterExit();
     static CVector ms_vecPedGetUpAnimOffset;
     static CVector ms_vecPedQuickDraggedOutCarAnimOffset;

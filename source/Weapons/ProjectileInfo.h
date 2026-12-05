@@ -10,31 +10,30 @@ class CObject;
 class CProjectile;
 class FxSystem_c;
 
-// Real names unknown, all of these: Android has the literals
 // gaProjectileInfo's and ms_apProjectile's projectiles at once
-#define MAX_PROJECTILES 32  // real name unknown
+#define MAX_PROJECTILES 32
 // AddProjectile's lifetimes, in milliseconds: the teargas canister's, a grenade's (a satchel charge's and a molotov's
 // too), the rocket's, the heat seeker's, the freefall bomb's and the flare's
-#define PROJECTILE_TEARGAS_LIFETIME 20000  // real name unknown
-#define PROJECTILE_GRENADE_LIFETIME 2000  // real name unknown
-#define PROJECTILE_ROCKET_LIFETIME 3000  // real name unknown
-#define PROJECTILE_ROCKET_HS_LIFETIME 10000  // real name unknown
-#define PROJECTILE_FREEFALL_BOMB_LIFETIME 2000000  // real name unknown
-#define PROJECTILE_FLARE_LIFETIME 10000  // real name unknown
+#define PROJECTILE_TEARGAS_LIFETIME 20000
+#define PROJECTILE_GRENADE_LIFETIME 2000
+#define PROJECTILE_ROCKET_LIFETIME 3000
+#define PROJECTILE_ROCKET_HS_LIFETIME 10000
+#define PROJECTILE_FREEFALL_BOMB_LIFETIME 2000000
+#define PROJECTILE_FLARE_LIFETIME 10000
 // a thrown projectile's speed: the throw force times the multiplier, plus the base
-#define PROJECTILE_THROW_SPEED_MULT 0.22f  // real name unknown
-#define PROJECTILE_THROW_SPEED_BASE 0.15f  // real name unknown
+#define PROJECTILE_THROW_SPEED_MULT 0.22f
+#define PROJECTILE_THROW_SPEED_BASE 0.15f
 // the rockets' launch speeds, their accelerations per time step, and their top speed
-#define PROJECTILE_ROCKET_SPEED 0.4f  // real name unknown
-#define PROJECTILE_ROCKET_HS_SPEED 0.2f  // real name unknown
-#define PROJECTILE_ROCKET_ACCEL 0.008f  // real name unknown
-#define PROJECTILE_ROCKET_HS_ACCEL 0.009f  // real name unknown
-#define PROJECTILE_ROCKET_MAX_SPEED 9.9f  // real name unknown
+#define PROJECTILE_ROCKET_SPEED 0.4f
+#define PROJECTILE_ROCKET_HS_SPEED 0.2f
+#define PROJECTILE_ROCKET_ACCEL 0.008f
+#define PROJECTILE_ROCKET_HS_ACCEL 0.009f
+#define PROJECTILE_ROCKET_MAX_SPEED 9.9f
 // the teargas chokes peds within its radius from when this much of its lifetime is left (2.5 s after it's thrown)
-#define PROJECTILE_TEARGAS_GAS_TIME_LEFT 17500  // real name unknown
-#define PROJECTILE_TEARGAS_RADIUS 6.0f  // real name unknown
+#define PROJECTILE_TEARGAS_GAS_TIME_LEFT 17500
+#define PROJECTILE_TEARGAS_RADIUS 6.0f
 
-// 0x24 bytes: gaProjectileInfo's stride (CProjectileInfo::Initialise)
+// 0x24 bytes: gaProjectileInfo's stride
 class CProjectileInfo
 {
 public:

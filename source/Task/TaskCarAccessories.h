@@ -8,48 +8,46 @@
 #include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
 
-// Getting to the door and in: the height gap a reached door may have, the heading dot CTaskSimpleCarAlign still fixes,
+// getting to the door and in: the height gap a reached door may have, the heading dot CTaskSimpleCarAlign still fixes,
 // the pick-up anim's time (s) the bike starts to rise, the nudge that wakes a car whose door is closed from outside,
-// and the blend a shuffle must reach before it moves the ped. Real names unknown: Android has the literals
-#define GO_TO_CAR_DOOR_MAX_HEIGHT_DIFF 3.0f  // real name unknown
-#define CAR_ALIGN_FIX_HEADING_MAX_DOT 0.1f  // real name unknown
-#define PICK_UP_BIKE_LIFT_TIME 0.4667f  // real name unknown
-#define CAR_CLOSE_DOOR_NUDGE 0.001f  // real name unknown: added to the car's move and turn speeds
-#define CAR_SHUFFLE_MIN_BLEND 0.9f  // real name unknown
+// and the blend a shuffle must reach before it moves the ped
+#define GO_TO_CAR_DOOR_MAX_HEIGHT_DIFF 3.0f
+#define CAR_ALIGN_FIX_HEADING_MAX_DOT 0.1f
+#define PICK_UP_BIKE_LIFT_TIME 0.4667f
+#define CAR_CLOSE_DOOR_NUDGE 0.001f  // added to the car's move and turn speeds
+#define CAR_SHUFFLE_MIN_BLEND 0.9f
 
 // CTaskSimpleCarJumpOut's anim times (s): how long the ped keeps the car's speed (bikes, cars) and how fast it decays,
 // when it leaves the seat, and when SetPedPosition has it land
-#define CAR_JUMP_OUT_BIKE_MOMENTUM_TIME 0.73333335f  // real name unknown
-#define CAR_JUMP_OUT_CAR_MOMENTUM_TIME 0.45f  // real name unknown
-#define CAR_JUMP_OUT_SPEED_DECAY 0.96f  // real name unknown
-#define CAR_JUMP_OUT_DETACH_TIME 0.07f  // real name unknown
-#define CAR_JUMP_OUT_BIKE_DETACH_TIME 0.35f  // real name unknown
-#define CAR_JUMP_OUT_LAND_TIME 0.07f  // real name unknown
-#define CAR_JUMP_OUT_BIKE_LAND_TIME 0.27f  // real name unknown
+#define CAR_JUMP_OUT_BIKE_MOMENTUM_TIME 0.73333335f
+#define CAR_JUMP_OUT_CAR_MOMENTUM_TIME 0.45f
+#define CAR_JUMP_OUT_SPEED_DECAY 0.96f
+#define CAR_JUMP_OUT_DETACH_TIME 0.07f
+#define CAR_JUMP_OUT_BIKE_DETACH_TIME 0.35f
+#define CAR_JUMP_OUT_LAND_TIME 0.07f
+#define CAR_JUMP_OUT_BIKE_LAND_TIME 0.27f
 
 // CTaskSimpleCarSetPedOut: the step tried to get out of collision, the share of the car's speed a ped standing on it
 // keeps and its drop, the test spheres' z offset and radius, the speed below which a bike goes on its side stand, and
 // a mission char's stand-still time (ms) once out (also CTaskSimpleCarSetPedSlowDraggedOut's)
-#define CAR_SET_PED_OUT_NUDGE 0.3f  // real name unknown
-#define CAR_SET_PED_OUT_KEEP_SPEED 0.9f  // real name unknown
-#define CAR_SET_PED_OUT_DROP_SPEED 0.1f  // real name unknown
-#define CAR_SET_PED_OUT_TEST_OFFSET_Z 0.2f  // real name unknown
-#define CAR_SET_PED_OUT_TEST_RADIUS 0.4f  // real name unknown
-#define CAR_SET_PED_OUT_SIDE_STAND_SPEED 0.1  // real name unknown
-#define CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME 999999  // real name unknown
+#define CAR_SET_PED_OUT_NUDGE 0.3f
+#define CAR_SET_PED_OUT_KEEP_SPEED 0.9f
+#define CAR_SET_PED_OUT_DROP_SPEED 0.1f
+#define CAR_SET_PED_OUT_TEST_OFFSET_Z 0.2f
+#define CAR_SET_PED_OUT_TEST_RADIUS 0.4f
+#define CAR_SET_PED_OUT_SIDE_STAND_SPEED 0.1
+#define CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME 999999
 
 // Being dragged out: the anim time (s) the ped and car unlink, and the jacker's anim time a bike rider falls at. Then
 // CTaskSimpleSetPedAsAutoDriver's cruise speed, CTaskComplexGoToBoatSteeringWheel's retarget distance, and
 // CTaskSimpleCreateCarAndGetIn's give-up time (ms) without a path node (its search has no cutoff: PF_HUGE_DIST)
-#define SLOW_BE_DRAGGED_OUT_UNLINK_TIME 1.7f  // real name unknown
-#define BIKE_JACKED_DRAG_TIME 0.3f  // real name unknown
-#define SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED 10  // real name unknown
-#define GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED 0.2f  // real name unknown
-#define CREATE_CAR_NO_NODE_GIVE_UP_TIME 2000  // real name unknown
+#define SLOW_BE_DRAGGED_OUT_UNLINK_TIME 1.7f
+#define BIKE_JACKED_DRAG_TIME 0.3f
+#define SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED 10
+#define GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED 0.2f
+#define CREATE_CAR_NO_NODE_GIVE_UP_TIME 2000
 
 class CPointRoute;
-// TaskGoTo.h isn't included, as in Android's header (which declares this one class): in the original's
-// TaskCarAccessories.obj this header's copies (6456c0-6456f0) come ahead of TaskGoTo.h's (645700, 645760)
 class CTaskSimpleGoToPoint;
 class CTaskUtilityLineUpPedWithCar;
 class CPointRoute;
@@ -99,7 +97,6 @@ public:
     int GetTargetDoor() const { return m_iTargetDoor; }
     void SetTargetDoor(int iTargetDoor) { m_iTargetDoor = iTargetDoor; }
     void SetTargetDoorPos(CVector &vecTarget) { m_vTarget = vecTarget; }
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:67); no libGTASA unit defines it
     void SetTargetSeat(int);
     const CVector &GetTargetDoorPos() const { return m_vTarget; }
     bool HasAchievedDoor() const { return m_bAchievedTargetDoor; }
@@ -317,7 +314,7 @@ class CTaskSimpleCarWaitToSlowDown : public CTaskSimple
     int m_iSlowType;  // 0x10
 public:
     CTaskSimpleCarWaitToSlowDown(CVehicle *pTargetVehicle, const int iSlowType);
-    // m_iSlowType's values (the DWARF's anonymous enum, TaskCarAccessories.h:513)
+    // m_iSlowType's values
     enum
     {
         SLOW_ENOUGH_TO_STEP_OR_JUMP,
@@ -335,7 +332,7 @@ public:
 // 0x14 bytes
 class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple
 {
-    // not in the DWARF (friends never are): ComputeTarget reads m_iTargetDoor without an inline getter
+    // ComputeTarget reads m_iTargetDoor without an inline getter
     friend class CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse;
 
     CVehicle *m_pTargetVehicle;  // 0x08
@@ -356,8 +353,7 @@ public:
     static void CheckDoorsFreeOfPeds(const CVehicle &vehicle, const int iTargetDoor, bool &bQuit, bool &bWait);
     static bool IsValidTargetDoor(const int iTargetDoor);
     CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
-    // declared only in Android; inline here, as CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone only gets the
-    // original's registers through it
+    // inline, for CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone
     int GetTargetDoor() const { return m_iTargetDoor; }
 };
 
@@ -381,9 +377,6 @@ private:
     void ComputeTarget(CVector &vTarget) const;
 };
 
-// The set-ped-in tasks ahead of CTaskSimpleCarGetOut and CTaskSimpleCarSetPedOut ahead of CTaskSimpleCarSlowDragPedOut,
-// as libGTASA's DWARF (:720, :784, :846; :945, :980, :1169) and Android's header have them. TaskCarAccessories.obj's
-// Clone copies, which wait for a later pass and come out in definition order, follow it (649d90-649fd0).
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 {
     bool m_bIsFinished;  // 0x08
@@ -398,7 +391,6 @@ public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
                                       CTaskUtilityLineUpPedWithCar *pUtility);
 private:
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:771 private); no libGTASA unit defines it
     void StartAnim(const CPed *);
 public:
     virtual ~CTaskSimpleCarSetPedInAsPassenger();
@@ -415,7 +407,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
-    // libGTASA's DWARF declares these (TaskCarAccessories.h:757, :758); no libGTASA unit defines them
     void SetDoorFlagsToClear(const uint8);
     void SetNumGettingInToClear(const uint8);
 };
@@ -432,7 +423,6 @@ class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
 public:
     CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility);
 private:
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:834 private); no libGTASA unit defines it
     void StartAnim(const CPed *);
 public:
     virtual ~CTaskSimpleCarSetPedInAsDriver();
@@ -447,7 +437,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
-    // libGTASA's DWARF declares these (TaskCarAccessories.h:814, :815); no libGTASA unit defines them
     void SetDoorFlagsToClear(const uint8);
     void SetNumGettingInToClear(const uint8);
     virtual bool ProcessPed(CPed *pPed);
@@ -496,7 +485,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     virtual bool SetPedPosition(CPed *pPed);
-    // libGTASA's DWARF declares these (TaskCarAccessories.h:917, :918); no libGTASA unit defines them
     void SetDoorFlagsToClear(const uint8);
     void SetNumGettingInToClear(const uint8);
     static void FinishAnimCarJumpOutCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -610,7 +598,6 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     virtual bool SetPedPosition(CPed *pPed);
     static void FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData);
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:1240); no libGTASA unit defines it
     static void DeleteAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *, void *);
 private:
     void ComputeAnimID(int &animGroup, int &animID) const;
@@ -652,7 +639,6 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 private:
     CTask *CreateSubTask(const int iSubTaskType);
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:1335 private); no libGTASA unit defines it
     uint32 ComputeVehicleGetOutFlag();
     void CreateTaskUtilityLineUpPedWithCar(CPed *pPed);
     void PrepareVehicleForPedExit(CPed *pPed);
@@ -826,7 +812,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
 private:
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:1715 private); no libGTASA unit defines it
     CTask *CreateSubTask(const int) const;
 public:
 };

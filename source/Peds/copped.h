@@ -17,7 +17,7 @@ enum eCopType
 };
 
 // the criminals a cop chases at once (m_aCriminalsImAfter). Real name unknown: Android has the literal
-#define NUM_COP_CRIMINALS 5  // real name unknown
+#define NUM_COP_CRIMINALS 5
 
 class CCopPed : public CPed
 {

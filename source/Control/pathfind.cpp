@@ -19,8 +19,7 @@
 #if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
 
-// CPathNode as nodes*.dat stores it (#4421; Android's Arch64Serialize.h has it, the arm64 DWARF's): PC's 28 bytes, the
-// list pointers as plain 32-bit values
+// CPathNode as nodes*.dat stores it
 struct CPathNodeSerialize
 {
     fakePtr pNext, pPrevious;
@@ -47,24 +46,15 @@ struct CPathNodeSerialize
 static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes");
 #endif
 
-// Maths.h's RADTODEG: libGTASA's rows 4284:20, 4388:10 and 5947:19 put every operation of the heading conversions in
-// FindNodePairClosestToCoors, FindNodeOrientationForCarPlacement and FindNodeCoorsForScript in one column (was written
-// out, `CMaths::ATan2(...) * 180.0f / PI`)
+// maths.h's RADTODEG
 
-// An interior's nodes and links as the script gives them, until CompleteNewInterior builds its region. Names
-// Android's, not the original's.
+// an interior's nodes and links as the script gives them, until CompleteNewInterior builds its region
 #define MAX_NUM_INTERIOR_NODES 64
 #define MAX_NUM_INTERIOR_NODE_LINKS 6
 #define MAX_NUM_INTERIOR_EXTERIOR_LINKS 8
 
 class CTempExternalNode;
 
-// The file's globals, in Android's order. The original's .bss (96ea98-977b9c) is the plain ones reversed, then
-// bDontBuildPaths to NumTempExternalNodes, gNeedExtraPaths and bInteriorBeingBuilt in this order, the way cl lays out
-// globals with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"). Android has none
-// on them; the `= 0`s stand for what the PC binary shows and neither binary can spell out. Nothing on PC reads the
-// five dwords at 96f018-96f02b, Android's DetachedInfoForTileCars to NumDetachedCarNodeGroups, or DummyResult
-// (96f014).
 CPathFind ThePaths;
 
 bool bDontBuildPaths = false;
@@ -73,7 +63,6 @@ CPathInfoForObject *DetachedInfoForTileCars = NULL;
 CPathInfoForObject *DetachedInfoForTilePeds = NULL;
 CTempExternalNode *TempExternalNodes = NULL;
 
-// Android's. cl folds CNodeAddress's inline constructor into the file's .data (8a5f44), as the original has it
 CNodeAddress EmptyNodeAddress;
 
 Int32 NumDetachedPedNodeGroups = 0;
@@ -81,7 +70,6 @@ Int32 NumDetachedCarNodeGroups = 0;
 
 Int32 NumTempExternalNodes = 0;
 
-// static in Android, but a static array written at several offsets fails the data check
 CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
 
 Int16 DummyResult;
@@ -158,10 +146,6 @@ void CPathFind::LoadPathFindData(Int32 Region)
     CTimer::Resume();
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): three `nop`s for cl's 3-byte `lea ecx, [ecx]` padding,
-// and base and index the other way round from cl's in the two byte loads of the SwitchedOffOriginal loop and in `lea
-// eax, [esi + edi + 1544h]`. Otherwise the same.
 void CPathFind::LoadPathFindData(RwStream *pStream, Int32 Region)
 {
     Int32 NodeSwitch;
@@ -178,8 +162,6 @@ void CPathFind::LoadPathFindData(RwStream *pStream, Int32 Region)
 #if !defined(GTA_PORT)
         RwStreamRead(pStream, pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
 #else
-        // the ports' (#4421): the file's nodes are PC's 28 bytes, their list pointers 32-bit; read as such and widened
-        // node by node, as Android's arm64 build does
         CPathNodeSerialize *pFileNodes =
             (CPathNodeSerialize *)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNodeSerialize), 0);
         RwStreamRead(pStream, pFileNodes, NumNodes[Region] * sizeof(CPathNodeSerialize));
@@ -287,9 +269,6 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, c
         route.Add(pathNodes[i]);
 }
 
-// Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
-// arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through
-// Android's otherwise unused CandidateLink (read once), and a plain truth test of bDontGoAgainstTraffic, not `== true`
 void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors,
                              CNodeAddress *pNodeList, Int16 *pNumNodesGiven, Int32 NumNodesRequested, float *pDistance,
                              float CutoffDistForNodeSearch, CNodeAddress *pGivenTargetNode, float MaxSearchDistance,
@@ -297,7 +276,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
 {
     Int32 NumNodesToBeCleared;
     Int32 CandidateDist, Node;
-    // CurrentRoughDist first (the DWARF lists it first): the loop's phis, and arm64's zeroing order, follow
+    // CurrentRoughDist first
     Int32 CurrentRoughDist, CurrentHashValue, C;
     Int32 Neighbours, LanesGoingOurWay;
     Int32 dbgNodesProcessed;
@@ -362,8 +341,6 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
         return;
     }
 
-    // a loop, where Android has memset (C is otherwise unused there): it compiles to the same `rep stosd`, and only with
-    // it is the AddNodeToList below inlined, as the original has it
     for (C = 0; C < PF_HASH_TABLE_SIZE; C++)
         apHashTable[C] = NULL;
 
@@ -408,13 +385,6 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
                     if (bDontGoAgainstTraffic)
                     {
                         CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
-                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-                        // libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
-                        // to IsRegionLoaded and FindLinkPointer without CandidateLink: the index's load sits on the
-                        // if's row 1863:11 (IsRegionLoaded inlined at 1863, FindLinkPointer at 1865), with no row for
-                        // an assignment where CandidateNode's has one (1850:19). The DWARF's CandidateLink (1714) has
-                        // no location, but neither has CandidateNode, which is set. Android's form is 522 bytes off at
-                        // +1d8
                         CandidateLink = pLinkAddress[iNeighbourIndex];
 
                         if (IsRegionLoaded(CandidateLink))
@@ -656,15 +626,6 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
     }
 }
 
-// libGTASA's DWARF keeps this function's locals at function scope: Region, IsolatedNodes, Node, Neighbours, Node1 and
-// Node2 (Int32, one declaration at line 2210) and bAssertAtEnd (bool, 2211). Region and Node are the loops' counters;
-// IsolatedNodes and bAssertAtEnd are the constant 0 (never changed by code clang kept), and Neighbours, Node1 and Node2
-// have no value at all. libGTASA keeps only the loops (rows at 2209, 2217, 2219 and the closing brace at 2364;
-// 2220-2363 have none), so the checks in them compiled to nothing, but not as a dead block: r15c compiles an `if (0)`
-// body there to a bare `bx lr`, loops and all. The count below gives libGTASA's two loops and all three of its DWARF
-// facts under r15c, with or without the dead drawing in it. A walk of each node's links with Neighbours as its counter
-// gives the loops too, but leaves Neighbours a constant 0, which libGTASA's lacks, so Neighbours, Node1 and Node2 were
-// used, if at all, only in code clang removed whole. Here it all compiles to a bare `ret`
 void CPathFind::CheckGrid()
 {
     Int32 Region, IsolatedNodes, Node, Neighbours, Node1, Node2;
@@ -676,16 +637,6 @@ void CPathFind::CheckGrid()
     {
         for (Node = 0; Node < NumNodesCarNodes[Region] + NumNodesPedNodes[Region]; Node++)
         {
-            // FAKEMATCH (#4216): a count that compiles to nothing, with a dead drawing in it that holds the function
-            // in cl's emission order (the bytes are the same without them), whose text is partly inferred. The
-            // original's copy (44e780) comes out in cl's second pass, between CountFloodFillGroups and
-            // GeneratePedCreationCoors, so the checks used a header inline the unit's late batch holds:
-            // CPathNode::GetCoors does (an empty body, the loops alone or the counter alone put it in the first pass,
-            // ahead of UnLoadPathFindData). Backed: the locals' names and types, and the r15c fit above. Inferred:
-            // the test for a node with no links (from IsolatedNodes' name), the drawing and its `if (0)` (DebugLine3D
-            // can't be an empty inline: Debug.h), and whatever used Neighbours, Node1, Node2 and bAssertAtEnd.
-            // Android's #697 stand-in is this count and drawing behind `if (Node < 0)`, which cl doesn't fold (its
-            // naming pass put the drawing in place of a printf)
             if (pNodes[Region][Node].NumberAdjNodes == 0)
             {
                 IsolatedNodes++;
@@ -696,12 +647,6 @@ void CPathFind::CheckGrid()
     }
 }
 
-// Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`
-// where cl has the 5-byte `66 81 3E FF FF`, and the cracked exe has a jmp to a stub there instead (one of the single
-// instructions of docs/decompiling.md's moved functions). Otherwise the same. Not dual (#3153): with Android's
-// CMaths::Max, the if/else libGTASA's line table has (Maths.h 223:9, 224:3), VC10 loads the subtraction's x and y the
-// other way round from Steam's 4557c0 (2 bytes, +c7); only a ternary Max gives Steam's, which is probably the
-// re-release's header (docs/symptoms/2026-11-14-0927).
 void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
                                       CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound)
 {
@@ -727,9 +672,6 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
         }
     }
 
-    // One test for both ways of needing the nearest node, as the original's line table has it: the call is at depth 2
-    // (2407:15) under a one-line condition at depth 1 (2405) whose ->Width operand starts 32 columns before Width
-    // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
     if (!pCurrentNode || pCurrentNode->IsEmpty() ||
         (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
             CMaths::Max(PF_WANDER_MAX_NODE_DIST, FindNodePointer(*pCurrentNode)->Width / PF_COORS_SCALE))
@@ -818,10 +760,6 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
         *pResultNode = StartNode;
     }
 
-    // The original's DWARF has IsEmpty and IsRegionLoaded inlined at one line (2518), inside the lexical block that
-    // holds pSourceNode, and its rows put that test at depth 2 (2518:7) and the for at depth 2 too (2524:3): one
-    // test with an early return, nested in the == test (2516:6). Android tests IsEmpty with the ==. Same code on both
-    // compilers
     if (*pResultNode == OriginalNode)
     {
         if (OriginalNode.IsEmpty() || !IsRegionLoaded(OriginalNode))
@@ -841,13 +779,6 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
     }
 }
 
-// PC: Tries = 0 before FindRegionForCoors, an `if (adj)` round the link loop, the random node from bit 6 up, and the
-// on-screen test without Android's doubled MaxRad. Coors is read back from operator+'s temporary after the
-// IsSphereVisible calls, which takes the three-argument one as Android's header inline (docs/symptoms/2026-11-12-1651).
-// The last two bytes were the DistNode2 x term's two GetCoors pointers, which looked like two spill slots swapped
-// ([esp+10h]/[esp+1Ch]) and were the product's operand order: the pointers are C2 temporaries, ranked by their number
-// modulo 4 (docs/decompiling.md#operand-order), and the frame only follows, as the one whose last reference comes
-// first is packed first (docs/symptoms/2026-11-13-0710-two-spill-slots-*).
 UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                           float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode,
                                           CNodeAddress *pToNode, float *pFraction, bool bIncludeSwitchedOffs,
@@ -865,24 +796,12 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     Int32 DensityWeAreLookingFor = CGeneral::GetRandomNumberInRange(0, PF_MAX_DENSITY);
 
     TestDist = MaxRad + PF_PED_CREATION_RANGE_MARGIN;
-    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #1766).
-    // The brackets give C2 one more temporary ahead of DistNode2's (tv219 and tv256 for tv223 and tv218), which is
-    // what orders its x term's two GetCoors pointers as the original has them (2 bytes at +211 without them).
-    // libGTASA's row 2665 has its one column, the multiply, at 24. Row 2664 (`+` at 20) pins the depth at one tab,
-    // where Android's spaced `TestDist * TestDist` puts it at 25: the row's text is one character tighter, and a
-    // tight `TestDist*TestDist` and a tight `=(TestDist*TestDist)` both put it at 24. (tvapply, 2026-11-15) Those
-    // are early temporaries (c0), not late ones: #2579's log starts the late ones at tv608. Android's operand order
-    // for the two Density tests, its `for (Tries = 0; ...)` and #3818's `while` don't move them
     TestDistSqr = (TestDist * TestDist);
 
     Tries = 0;
     Region = FindRegionForCoors(CentreX, CentreY);
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
-    // header's row (2671:2): `while (Tries < 300) { ... Tries++; }`. That and a step-less `for` are 2 bytes off at +214
-    // (the DistNode2 term's temporaries, which the TestDistSqr brackets above order)
+    // `while (Tries < 300) { ... Tries++; }`
     for (; Tries < PF_PED_CREATION_TRIES; Tries++)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
@@ -989,7 +908,6 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     Tries = 0;
     Region = FindRegionForCoors(CentreX, CentreY);
 
-    // a while, not Android's for: libGTASA has the step on its own line at the body's end (2859:8), the test at 2805:2
     while (Tries < PF_PED_CREATION_INTERIOR_TRIES)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
@@ -1063,7 +981,7 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
     Int32 Region, Node, Link;
-    Int32 DbgNodesInArea = 0;  // unused: libGTASA's DWARF (2950, const 0)
+    Int32 DbgNodesInArea = 0;
     float DeltaX, DeltaY, Length;
     CPathNode *pNode, *pOtherNode;
     CNodeAddress OtherNode;
@@ -1361,10 +1279,6 @@ CNodeAddress CPathFind::FindNthNodeClosestToCoors(CVector SearchCoors, UInt8 Gra
                                   bWaterNode, false);
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `66 83 FB FF` and `66 83 3E FF` for the two `cmp ...,
-// -1` where cl has `66 81 FB FF FF` and `66 81 3E FF FF`, no padding before the loop, and junk after the last `ret`.
-// Otherwise the same.
 void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *ClosestNode, CNodeAddress *OtherNode,
                                          bool bIgnoreSwitchedOff)
 {
@@ -1395,9 +1309,6 @@ void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *Clos
     }
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
-// gives 4 bytes, so the rest sits a byte early, with a stray `87` after the `ret`. Otherwise the same.
 bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
 {
     CPathNode *pNode = ThePaths.FindNodePointer(Node1);
@@ -1464,7 +1375,7 @@ Int32 CPathFind::RecordNodesInCircle(const CVector &Centre, const float Radius, 
                                      CNodeAddress *Nodes, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels,
                                      bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors)
 {
-    // ClosestNode and ClosestDist are unused: libGTASA's DWARF (4040 const 0, 4041 10000.0f)
+    // ClosestNode and ClosestDist are unused
     Int32 Region, ClosestNode = 0, Node;
     float ClosestDist = PF_NODE_SEARCH_START_DIST;
     Int32 StartNode, EndNode;
@@ -1761,11 +1672,8 @@ void CPathFind::RegisterMarker(CVector *pCoors)
 {
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 2-byte `lea ecx, [ecx]` where cl
-// gives 3 bytes, so the rest sits a byte early. Otherwise the same.
-// Follows the road from pFromNode on through pToNode for as long as it doesn't fork (parking and other special nodes
-// don't count as a way on): true if it ends.
+// otherwise the same. Follows the road from pFromNode on through pToNode for as long as it doesn't fork (parking and
+// other special nodes don't count as a way on): true if it ends
 bool CPathFind::ThisNodeWillLeadIntoADeadEnd(CPathNode *pToNode, CPathNode *pFromNode)
 {
     CPathNode *pSuccessFullCandidate;
@@ -1840,8 +1748,7 @@ void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float M
         {
             for (ClearSwitch = OldSwitch; ClearSwitch < NumNodeSwitches - 1; ClearSwitch++)
             {
-                // original bug: indexed by OldSwitch, not ClearSwitch, so it copies the same entry every time instead
-                // of closing the gap
+                // original bug
                 NodeSwitches[OldSwitch] = NodeSwitches[OldSwitch + 1];
             }
             NumNodeSwitches--;
@@ -1951,9 +1858,6 @@ void CPathFind::SwitchRoadsInAngledArea(float X1, float Y1, float Z1, float X2, 
 {
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp dl, al` is `38 C2` where cl has `3A D0`. Otherwise
-// the same.
 void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextNode1, CPathNode **ppNextNode2,
                                            bool bWhatToSwitchTo, bool bBackToOriginal)
 {
@@ -2009,9 +1913,6 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextN
     }
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): the loop padding is a 2-byte `lea ebx, [ebx]` where cl
-// gives 6 bytes, so the rest sits 4 bytes early, with junk after the `ret`. Otherwise the same.
 Int32 CPathFind::CountNeighboursToBeSwitchedOff(CPathNode *pNode)
 {
     Int32 Result = 0;
@@ -2042,9 +1943,6 @@ bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode *pNode)
     return true;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `66 83 F8 FF` for `cmp ax, -1` where cl has `66 3D FF
-// FF`, and base and index swapped in `lea eax, [edx + ecx + 19h]`. Otherwise the same.
 void CPathFind::MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ)
 {
     CNodeAddress Node = FindNodeClosestToCoors(CVector(NodeX, NodeY, NodeZ), PFGRAPH_CARS, PF_HUGE_DIST, false, false,
@@ -2056,9 +1954,6 @@ void CPathFind::MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ)
     }
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `and [esi + eax + 19h], bl` has base and index the
-// other way round from cl's `[eax + esi + 19h]`. Otherwise the same.
 void CPathFind::UnMarkAllRoadNodesAsDontWander()
 {
     for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
@@ -2086,7 +1981,6 @@ void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
 {
 }
 
-// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
 bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -2098,8 +1992,6 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            // Android returns the mask (`!= 0`, a test); `? true : false` gives the byte load, `shr al, 1` and `and al, 1`
-            // that both compilers make (#1503)
             return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
                            ANFLAG_TRAFFICLIGHT
                        ? true
@@ -2109,9 +2001,6 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
     return false;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses, `66 83 FA FF`
-// for `cmp dx, -1` where cl has `66 81 FA FF FF`, and a `jmp` left after the `ret`. Otherwise the same.
 bool CAutomobile::HasCarStoppedBecauseOfLight() const
 {
     if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
@@ -2160,7 +2049,6 @@ bool CAutomobile::HasCarStoppedBecauseOfLight() const
     return false;
 }
 
-// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
 bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -2172,7 +2060,7 @@ bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            // `? true : false` as in TestForPedTrafficLight (#1503)
+            // `? true : false` as in TestForPedTrafficLight
             return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
                            ANFLAG_CROSSESROAD
                        ? true
@@ -2247,8 +2135,6 @@ void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float M
     }
 }
 
-// The else after the Width test's return keeps that test's copy of `return pNode->GetCoors()` straight after it, with
-// the NumberAdjNodes and IsRegionLoaded tests jumping back to it, as the original has it.
 CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
 {
     if (Node.IsEmpty() || !IsRegionLoaded(Node))
@@ -2336,9 +2222,6 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
     }
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
-// gives 4 bytes, so the rest sits a byte early. Otherwise the same.
 void CPathFind::Shutdown()
 {
     for (Int32 RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
@@ -2393,7 +2276,7 @@ void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
 {
     Int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
     Int32 MaxRegionX = MIN(NUM_PATH_MAP_AREA_X - 1, FindXRegionForCoors(Coors.x + Range));
-    Int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));  // FindXRegionForCoors in Android too (same sum)
+    Int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));
     Int32 MaxRegionY = MIN(NUM_PATH_MAP_AREA_Y - 1, FindYRegionForCoors(Coors.y + Range));
 
     for (Int32 RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
@@ -2461,7 +2344,7 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
             }
         }
 
-        Int32 NumRegionsToBeLoaded = 0;  // unused: libGTASA's DWARF (6142, const 0)
+        Int32 NumRegionsToBeLoaded = 0;
 
         if (bActiveRequestForRegions)
         {
@@ -2548,15 +2431,6 @@ bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float 
     return true;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp byte ptr [esi + ebx], 0` has base and index the
-// other way round from cl's `[ebx + esi]`. Otherwise the same (a static ToBeStreamed and no RegionIndex local changed
-// nothing).
-// Not dual (hd19, 2026-11-18): the logic is the same, but Steam's 451780 has MarkRegionsForCoors inlined (its 350.0
-// clamps, a memset of each row, then this loop), where VC10 calls it from this source (0x8d bytes against 0x1ad).
-// VC10 compiles MarkRegionsForCoors itself to Steam's out-of-line 4514f0 byte for byte, which three Steam calls
-// (4546b9, 4546f2, 454791) still go to. VC10 inlines it here only with __forceinline, which cl 13 follows too (1.0
-// calls 44db60); `inline`, or the definition below this function, leaves the call under both.
 void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 {
     Int32 RegionX, RegionY;
@@ -2638,9 +2512,6 @@ CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDo
     return ReturnVal;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): the six reads and writes of ConnectsToGiven have base
-// and index the other way round from cl's (`[ecx + eax + ...]` against `[eax + ecx + ...]`). Otherwise the same.
 void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
 {
     Int32 FreeLink;
@@ -2668,9 +2539,6 @@ void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalN
     NumLinksToExteriorNodes++;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): the two ConnectsToGiven accesses have base and index
-// the other way round from cl's, and junk follows the `ret`. Otherwise the same.
 void CPathFind::RemoveInteriorLinks(Int32 Node)
 {
     Int32 TestNode, Link;
@@ -2853,10 +2721,6 @@ void CPathFind::AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddr
     AddDynamicLinkBetween2Nodes_For1Node(NodeAddress2, NodeAddress1);
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses (with the
-// 4-byte `[ebp + edx + 0]` forms that brings), `66 83 3E FF` for `cmp word ptr [esi], -1` where cl has `66 81 3E FF
-// FF`, and junk after the `ret`. Otherwise the same.
 void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
 {
     CPathNode *pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
@@ -2908,9 +2772,6 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
     pNode->IndexAdjacentNodes = ToIndex;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in two addresses, and a `jmp`
-// left after the `ret`. Otherwise the same.
 void CPathFind::RemoveInterior(UInt32 ID)
 {
     Int32 Slot;
@@ -2940,7 +2801,6 @@ void CPathFind::RemoveInterior(UInt32 ID)
 
                                 if (TestNode.GetRegion() == Slot + NUM_PATH_MAP_AREAS)
                                 {
-                                    // the original shifts the region pointers, not the region's adjacent nodes
                                     for (Int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
                                     {
                                         pAdjacentNodes[pNode->IndexAdjacentNodes + Clear] =
@@ -3008,9 +2868,6 @@ CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
     {
         if (InteriorID[Slot] == ID)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-            // libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
-            // after the loop; Android's single Node is 77 bytes off
             CNodeAddress Node;
             Node.Set(NUM_PATH_MAP_AREAS + Slot, Index);
             return Node;
@@ -3021,9 +2878,6 @@ CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
     return Node;
 }
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `movsx esi, word ptr [eax + esi + 10h]` has base and
-// index the other way round from cl's `[esi + eax + 10h]`. Otherwise the same.
 CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2)
 {
     CLinkAddress ReturnVal;

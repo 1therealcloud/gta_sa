@@ -1,6 +1,4 @@
-// Camera.h ahead of handlingMgr.h (Automobile.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and
-// 50.0f (8722f8), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854250)
-// (and .bss has MIN_HORIZONTAL_ACCEL in its place among the header constants, c2b990-c2b9a8)
+// camera.h ahead of handlingMgr.h (Automobile.h's)
 #include "../Core/Camera.h"
 #include "door.h"
 #include "Automobile.h"
@@ -19,8 +17,7 @@ float CBouncingPanel::BOUNCE_VEL_CHANGE_LIMIT = 0.1f;
 float CBouncingPanel::BOUNCE_HANGING_DAMP_MULT = 0.98f;
 float CBouncingPanel::BOUNCE_HANGING_RETURN_MULT = 0.02f;
 
-// Each is read by one function and they sit together in .rdata, with 0.97 and 0.98 there twice and a mov for some, so
-// they aren't literals: the names are ours, from their addresses
+// the names are ours, from their addresses
 static const float DOOR_SPEED_MIN_LIMIT = 0.001f;
 static const float DOOR_SPEED_MIN_LIMIT_TRAIN = 0.002f;
 static const float DOOR_DAMP_RATE = 0.97f;
@@ -93,9 +90,6 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     if (m_nDirn & DOOR_FLAG_SPRING)
     {
-        // Android's test and arms, with each product bracketed (#586): the brackets renumber C2's temporary for
-        // &m_fAngVel (tv596 -> tv597 in the commute log), so the angle's sum below loads m_fAngVel first, as the
-        // original does; the second arm's alone renumbers it too but moves the arms' own code
         if (TheCamera.m_WideScreenOn ||
             (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
             m_fAngVel = (fAngVel * DOOR_APPLY_RATE_CHASSIS_CUTSCENE) + m_fAngVel;
@@ -140,9 +134,6 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     else if (m_fAngVel < -fCapSpeed)
         m_fAngVel = -fCapSpeed;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2396).
-    // fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
-    // the original keeps the new angle on the x87 stack for the comparisons, as cl does only for a named float local
     float fAngle = m_fAngle + m_fAngVel;
     m_fAngle = fAngle;
 
@@ -225,7 +216,7 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
         break;
     }
 
-    // libGTASA's DWARF lists it before `this`: a function-local static (L254)
+    // a function-local static (L254)
     static float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
     float fLimit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
 

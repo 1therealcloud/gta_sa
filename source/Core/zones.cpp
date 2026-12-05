@@ -6,7 +6,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Peds/PopCycle.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84ed60)
+// for MIN_HORIZONTAL_ACCEL
 #include "Camera.h"
 #include <string.h>
 
@@ -352,7 +352,6 @@ void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float New
 
 void CTheZones::CheckZonesForOverlap()
 {
-    // a debug check that leaves no code (572b60 is a bare `ret`): Android's text
     UInt16 loop, loop2;
 
     for (loop = 1; loop < TotalNumberOfNavigationZones; loop++)

@@ -1,6 +1,6 @@
 #pragma once
 
-// Android's AudioTracks.h (libGTASA's DWARF declares enum AudioTracks in Audio/AudioTracks.h): the stream archives' track IDs
+// the stream archives' track ids
 
 enum AudioTracks
 {

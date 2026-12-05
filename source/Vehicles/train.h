@@ -9,8 +9,8 @@ class CPtrList;
 class CTrain;
 class CVector;
 // The train model configurations and carriage limit are retained for explicit SA-MP train creation.
-#define NUM_TRAIN_CONFIGS 16  // real name unknown
-#define MAX_TRAIN_CARRIAGES 16  // real name unknown
+#define NUM_TRAIN_CONFIGS 16
+#define MAX_TRAIN_CARRIAGES 16
 
 // 0x6ac bytes
 class CTrain : public CVehicle

@@ -6,9 +6,6 @@
 #include "../Maths/Vector.h"
 #include "../RwStuff/TxdStore.h"
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-// PC only: Shutdown unlocks the charset's palette if this is set, but nothing in this build sets it
-// real name unknown: libGTASA's DWARF has a pLockedCharsetPalette (uint32 *) in this file; matched by use in Shutdown (was unk_c3ef8c)
 static RwUInt8 *pLockedCharsetPalette;
 
 static RwUInt8 *pLockedCharsetRaster;
@@ -112,19 +109,6 @@ RpAtomic *CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic *pAtomic, uint8 alpha)
     return pAtomic;
 }
 
-// libGTASA's line table shows three macros here, each a whole statement on one row at its first column:
-// - every failure exit's clean-up is one row (775:4, 804:3, 1032:3, 1038:3) that covers the material loop and, where
-//   they're already made, the geometry's and atomic's destroys (1032 frees the geometry, 1038 the geometry and the
-//   atomic): one macro, the same at each exit, whose NULL checks fold away where the pointer is still NULL;
-// - each vertex's copy (853-856) and scale (859-862) is one row per vertex, like RwV3dAdd's (918-921).
-// The macros' bodies have no columns of their own; the scale is written in RwV3dAddMacro's style, its member reads
-// bracketed. With them cl 13 gives the original's operand order in the translation's adds, which unbracketed member
-// statements and an inline clean-up don't.
-// real names unknown: DESTROY_ROADSIGN_PARTS, COPY_VERTEX and SCALE_VERTEX
-// (Before these, a pad of 39 incremented floats stood in for the missing pool of C2 temporaries: #2671 has the history.)
-// (w8g, 2026-11-14) LineHeight's two rows (the divide, then nNumLines' conversion) are 8 columns apart in libGTASA
-// where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing, so the original converts with a
-// functional cast.
 #define DESTROY_ROADSIGN_PARTS()                                                                                       \
     do                                                                                                                 \
     {                                                                                                                  \
@@ -173,10 +157,6 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
             return NULL;
         }
 
-        // the text's colour: 1 black, 2 grey, 3 red, anything else white
-        // RV: libGTASA declares matColor as a CRGBA (DWARF line 758; Android's CRGBA matColor(255, 255, 255, 255));
-        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
-        // call, so PC's source didn't have it
         RwRGBA matColor = {255, 255, 255, 255};
         switch (nPalID)
         {
@@ -294,7 +274,6 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
                 trans.y = LineHeight * -0.5f;
                 break;
             case 2:
-                // PC multiplies by a double here
                 trans.y = LineHeight * -1.5;
                 break;
             }
@@ -439,9 +418,6 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     const CVector vecDist(camPos.x - pAtmPos->x, camPos.y - pAtmPos->y, camPos.z - pAtmPos->z);
     const float distSqr = vecDist.MagnitudeSqr();
 
-    // libGTASA has one return (its epilogue on 1184's return row) and the far test's taken edge goes straight to it,
-    // with no code of its own, while the near test is that test's `else if(` (1164:10/18, against 1160:5/13). Its
-    // three lines (1161-1163) have no rows, so what the far arm held (a comment, nothing) is left open (aud14)
     if (distSqr > ROADSIGN_DRAW_DIST_SQR)
     {
     }
@@ -462,7 +438,6 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     return pAtomic;
 }
 
-// PC gives the character's cell, which the caller scales: Android's scales it here
 static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
 {
     int32 px, py;

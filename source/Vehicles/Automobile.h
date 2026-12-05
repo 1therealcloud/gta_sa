@@ -11,36 +11,32 @@
 class CFire;
 class CPtrList;
 
-// 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
+// what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
 class CVehicleModelInfo;
 
 static const float BILLS_EXTENSION_LIMIT = 1.0f;
 
 // the rhino's suspension lines: the four wheels' and its tracks' eight road wheels (CDoor::GetExtraWheelPositions, four
-// a side), so its col model's line count and the col points and ratios kept for them. Real name unknown: Android has
-// the literal
-#define RHINO_NUM_SUSPENSION_LINES 12  // real name unknown
-// CAutomobile::BouncingPanels' size. Real name unknown: Android has the literal
-#define NUM_BOUNCING_PANELS 3  // real name unknown
-// a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
-// unknown: Android has the literal
-#define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// a side), so its col model's line count and the col points and ratios kept for them
+#define RHINO_NUM_SUSPENSION_LINES 12
+// CAutomobile::BouncingPanels' size
+#define NUM_BOUNCING_PANELS 3
+// a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it
+#define NITRO_INFINITE_BOOSTS 101
 // ProcessControl's nCarFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): extra grip and
 // drive force (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind),
-// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names
-// unknown: Android has the literals
-#define PROCCONT_EXTRA_GRIP 1  // real name unknown
-#define PROCCONT_MORE_GRIP 2  // real name unknown
-#define PROCCONT_SOFT_GROUND 8  // real name unknown
-#define PROCCONT_TAXI_BOOST 0x10  // real name unknown
+// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names unknown
+#define PROCCONT_EXTRA_GRIP 1
+#define PROCCONT_MORE_GRIP 2
+#define PROCCONT_SOFT_GROUND 8
+#define PROCCONT_TAXI_BOOST 0x10
 // UpdateWheelMatrix's nOptionFlags, the parts of a wheel's matrix it skips: the suspension's tilt, the steering, and a
-// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown: Android has the
-// literals
-#define WHEELMATRIX_NO_TILT 1  // real name unknown
-#define WHEELMATRIX_NO_STEER 2  // real name unknown
-#define WHEELMATRIX_NO_HOVER_TILT 4  // real name unknown
-#define WHEELMATRIX_NO_HOVER_SPRAY 8  // real name unknown
+// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown
+#define WHEELMATRIX_NO_TILT 1
+#define WHEELMATRIX_NO_STEER 2
+#define WHEELMATRIX_NO_HOVER_TILT 4
+#define WHEELMATRIX_NO_HOVER_SPRAY 8
 
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
 
@@ -114,7 +110,7 @@ public:
     UInt8 m_nDriveWheelsOnGround;  // 0x961
     UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x962
     float m_fGasPedalAudioRevs;  // 0x964
-    uint32 m_aWheelState[MAX_WHEELS];  // 0x968: tWheelState, not declared yet
+    uint32 m_aWheelState[MAX_WHEELS];
     FxSystem_c *m_pFxSysNitro1;  // 0x978
     FxSystem_c *m_pFxSysNitro2;  // 0x97c
     UInt8 m_HarvesterTimer;  // 0x980
@@ -123,9 +119,7 @@ protected:
     float m_heliDustRatio;  // 0x984
 public:
     CAutomobile(int, UInt8, UInt8);
-    // the virtuals are in the order of _ZTV11CAutomobile, but for GetNumContactWheels and GetHeightAboveRoad, which come
-    // ahead of the door virtuals in libGTASA's DWARF order (:180, :194, :234-354) and in the original's copies of their
-    // in-class bodies (6a62a0-6a6500); both override CVehicle's, so their slots don't move
+    // both override CVehicle's, so their slots don't move
     virtual ~CAutomobile();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();
@@ -167,7 +161,6 @@ public:
     virtual bool IsDoorReady(eDoors DoorID) const;
     virtual bool IsDoorReady(uint32 iDoorIndex) const
     {
-        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 297's `return b;`, at the switch's depth):
         // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
         bool b = false;
         switch (iDoorIndex)
@@ -241,7 +234,6 @@ public:
     virtual bool IsDoorMissing(eDoors DoorID) const;
     virtual bool IsDoorMissing(uint32 iDoorIndex) const
     {
-        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 378's `return b;`, at the switch's depth):
         // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
         bool b = false;
         switch (iDoorIndex)

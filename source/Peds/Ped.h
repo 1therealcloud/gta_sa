@@ -105,7 +105,7 @@ enum ePedState
 
 // a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
 // DWARF's eWeaponSlot has no count and Android has the literal
-#define NUM_WEAPON_SLOTS 13  // real name unknown
+#define NUM_WEAPON_SLOTS 13
 
 enum eMoveState
 {
@@ -259,7 +259,7 @@ enum
 };
 
 // m_fHitHeadHeight when nothing is above the ped's head. Real name unknown: Android has the literal
-#define PED_NO_HIT_HEAD_HEIGHT 99999.99f  // real name unknown
+#define PED_NO_HIT_HEAD_HEIGHT 99999.99f
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;

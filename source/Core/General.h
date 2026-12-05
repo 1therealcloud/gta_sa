@@ -4,9 +4,6 @@
 #include <string.h>
 #include "dma.h"
 
-// Android's calls strcasecmp, the POSIX name. Here it's the CRT's old name, which OLDNAMES gives: the original's files
-// before AnimManager.cpp, its first direct reference to _stricmp, call it so (#3752), and the files after it call
-// _stricmp itself
 #define strcasecmp stricmp
 
 inline int32 align4bytes(int32 value)
@@ -20,9 +17,6 @@ public:
     static void SetRandomSeed(uint32 seed) { srand(seed); }
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
-    // PC's test (Android's is `& 1`), as an if and else: a stored result then goes through al as the original's
-    // (setl al; mov), which Process_DW_PlaneSpotterCam and Process_DW_HeliChaseCam need, where a ternary sets the byte in
-    // memory or in cl (#2103). As a bare comparison CFireManager::Update calls an out-of-line copy (#1261)
     static bool GetRandomTrueFalse()
     {
         if (GetRandomNumber() < RAND_MAX / 2)
@@ -35,11 +29,6 @@ public:
         float num = GetRandomNumber() / 32767.0f;
         return (num * (max - min)) + min;
     }
-    // Android's form, with PC's multiply. CPostEffects::HeatHazeFXInit's hpS needs it (#40): this used to subtract
-    // num * (min - max) from min, which every caller accepted before also matches with
-    // The return's order is libGTASA's general.h:145: the conversion at :16, the multiply at :21 and (max - min) at
-    // :23/:28 put the cast first and `+ min` after it, as in the float overload. An exact r15c splice gives every
-    // column; `min + (int32)(...)` puts them 6 later, and dropping the cast makes the add a float one.
     static int32 GetRandomNumberInRange(int32 min, int32 max)
     {
         float num = GetRandomNumber16() * (1.0f / 32768.0f);
@@ -56,7 +45,6 @@ public:
     {
         return strncmp(pString1, pString2, Num);
     }
-    // Android's calls strcasecmp
     static int faststricmp(const char *pString1, const char *pString2) { return stricmp(pString1, pString2); }
     static bool SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus);
 };

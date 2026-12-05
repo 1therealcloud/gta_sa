@@ -8,7 +8,6 @@
 #include "../Core/Timer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855190-855230, #383)
 #include "../Vehicles/handlingMgr.h"
 
 // LittleTest
@@ -70,9 +69,7 @@ void CSkidmarks::Update()
 {
     for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
-        // pSkidmark is Android's (unused there). The original reads NumPoints through both names: its first test is
-        // scheduled above the Status store, as only a read through aSkidmarks[C] (the store's own name) can be, and the
-        // second is a separate memory compare, where a second read through the same name would share the first's load
+        // reads NumPoints through both pSkidmark and aSkidmarks[C]
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
         switch (aSkidmarks[C].Status)
@@ -111,18 +108,7 @@ void CSkidmarks::Update()
     }
 }
 
-// Matched (asm9, 2026-11-16). The cases are in the original's order (bloody, muddy, sandy, default; Android's reads
-// the colours crossed), the alpha is stored back into the Int16 Brightness before packing, and the members are read
-// through Android's pSkidmark.
-// The point loop is libGTASA's: one `vert` (DWARF line 506) for both vertices, each set colour, position, U, V. cl 13
-// leaves a float loop rolled when it reads as many members through pointers as it stores, before strength reduction
-// (12 and 12 here: the five position reads per vertex, Status and NumPoints, against the twelve setter stores). With
-// the condition reading the numPoints local it reads 11 and copies the loop four times; that's what the dead block
-// and then the by-index U store of FAKEMATCH #2732 (asm9, c2t #4092, aud49 #4096) worked round. The switch reads Type
-// through pSkidmark, as libGTASA's did: its 452:23 is `Type`'s column in `switch(pSkidmark->Type)` (clang gives a
-// member read its member's column, so `aSkidmarks[C].Type` would be at 26 or 27; aud62). With that form the loop's
-// NumPoints read ties the outer pointer's two best candidates, RemoveTime and NumPoints, and the pointer sits at +340
-// instead of +332 (35 bytes) (unr2, 2026-11-25).
+// the cases are bloody, muddy, sandy, default; the alpha is stored back into the Int16 Brightness before packing
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -139,10 +125,6 @@ void CSkidmarks::Render()
 
         if (pSkidmark->Status != CActiveSkidmark::EMPTY && pSkidmark->NumPoints >= 1)
         {
-            // Accepted as the original's: RV, PC's own code excludes mobile's form
-            // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-            // libGTASA's DWARF declares skidColor as a CRGBA (451, as Android's
-            // CRGBA skidColor(0, 0, 0, 255)); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (475 bytes)
             RwRGBA skidColor = {0, 0, 0, 255};
 
             switch (pSkidmark->Type)
@@ -189,8 +171,6 @@ void CSkidmarks::Render()
             {
                 int16 Brightness = 128;
 
-                // The member, not numPoints: libGTASA's columns put this test's `||` at 501:20 and its `&&` at
-                // 501:54, so the operand after `Point == ` is 20 characters long, `pSkidmark->NumPoints`
                 if (Point == 0 || (Point == pSkidmark->NumPoints && pSkidmark->Status == CActiveSkidmark::INACTIVE))
                     Brightness = 0;
 
@@ -205,11 +185,7 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * SKIDMARK_V_PER_POINT);
 
-                // The DWARF's one `vert` moves on to the second vertex: libGTASA's rows for its setters (515,
-                // 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), which Android's
-                // `&TempVertexBuffer.m_3d[Point * 2 + 1]` arguments don't fit, and 513-514 leave a row-less line for
-                // this assignment. It computes the second address before the second SetPos reads aPoints, which gives
-                // the original's latch steps (SidesX, vertex, aPoints).
+                // vert moves on to the second vertex
                 vert = &TempVertexBuffer.m_3d[Point * 2 + 1];
                 RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
@@ -252,9 +228,6 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 {
     int32 C;
 
-    // both searches are whiles with the test in their condition, not Android's fors with a break: the original's line
-    // table has each loop's exit at its keyword's column and the second's C++ on a line of its own (706:5), and its
-    // bound is a 16-character name, not 32 (columns 704:11 to :30 and 714:24 to :48)
     C = 0;
     while (C < NUM_SKIDMARKS && !(aSkidmarks[C].Status == CActiveSkidmark::ACTIVE && aSkidmarks[C].ID == ID))
         C++;
@@ -289,8 +262,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 
                     float Length = CMaths::Sqrt(SideX * SideX + SideY * SideY);
 
-                    // the 1.0f arm first: the original's divides are six lines below each if (636, 642), and the PC
-                    // code's test ah, 41h; jp is <= (libGTASA's ble would be !(Length > 0.0f), a je here)
+                    // the 1.0f arm first
                     if (Length <= 0.0f)
                     {
                         SideX = 1.0f;

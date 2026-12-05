@@ -1,13 +1,6 @@
 #include "TimeCycle.h"
-// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
-// ReturnFloat is written as a free function with an invented name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. libGTASA's DWARF
-// declares no float(float) at its place (#3751, wpi). 55f450: the original's run has it after TimeCycle.h's
-// CColourSet() (55f440) and ahead of Clock.h's GetGameClockSeconds (55f460) and GetMinutesSinceMidnight (55f470).
-// cl writes a function where its body is parsed, so right after TimeCycle.h is where a definition takes that place
-// (definition order fitted to the original's layout, untagged: maintainer's ruling 2026-11-28 12:43Z, #3750), with
-// Clock.h parsed by this unit under the maths .pch (build.py's MATHS_PCH_UNITS)
-float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
+// unnamed, nothing calls it
+float ReturnFloat(float f)
 {
     return f;
 }
@@ -21,13 +14,11 @@ float ReturnFloat(float f) // real name unknown: named from what it does; nothin
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
-// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84e710)
+// for handling.cfg's units
 #include "../Vehicles/handlingMgr.h"
 
 #include "Globals.h"
 
-// these two first: the precompiled header lays out the last defined first, and the original has them after the
-// arrays (b7c480, b7c484)
 bool32 CTimeCycle::m_bExtraColourOn;
 Int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
@@ -99,12 +90,9 @@ float CTimeCycle::m_BrightnessAddedToAmbientRed;
 float CTimeCycle::m_BrightnessAddedToAmbientGreen;
 float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 
-// Copies of the current weather types, which their own dynamic initialisers also set (sub_84e7e0, sub_84e7f0). Nothing else
-// reads them. libGTASA's DWARF names them: two Int16 statics declared together at TimeCycle.cpp:180, with no storage left
-// (Android's text has neither)
+// copies of the current weather types; nothing else reads them
 static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWeatherType;
 
-// In .data here, so not const as on Android
 static uint8 aTimeSamples[NUM_TIMECYCLE_HOURS + 1] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
 CColourSet::CColourSet(Int32 Time, Int32 Weather)
@@ -177,9 +165,6 @@ CColourSet::CColourSet(Int32 Time, Int32 Weather)
 
 }
 
-// The three helpers' named results (color, f) are the original's: its DWARF lists them in every inlined copy. They're
-// one more named symbol per copy in CalcColoursForPoint, which gives the bottom red channel's table read the original's
-// stack slot (the #2132 local isn't needed with them, dconst 2026-11-14)
 float InterpColorFloat(float val1, float mult1, float val2, float mult2)
 {
     float color = val1 * mult1 + val2 * mult2;
@@ -472,10 +457,7 @@ float CTimeCycle::GetAmbientBlue_BeforeBrightness()
     return m_CurrentColours.m_fAmbientBlue_BeforeBrightness * gfLaRiotsLightMult;
 }
 
-// cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for this function (2026-11-11-1551).
-// The underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f that Android's text
-// declares and never uses: cl folds each product away and keeps the assignment, a member copied onto itself in memory,
-// which is what the original has there (docs/symptoms/2026-11-13-0504-a-member-copied-onto-itself-is-a-product-with-a-constant-one.md)
+// the underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f
 void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;
@@ -508,8 +490,6 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     FindTimeCycleBox(Coors, &currentTCB, &BoxStrength, false, false, NULL);
 
-    // the hours first, as libGTASA's line 732 has them (the hours' convert at :26 before the first add at :55, then the
-    // minutes and seconds): r15c gives libGTASA's code only with this order, and the minutes-first one gives other code
     float TimeFloat = CMaths::Min(CClock::GetGameClockHours() + CClock::GetGameClockMinutes() / 60.0f +
                                       CClock::GetGameClockSeconds() / 3600.0f,
                                   23.999f);
@@ -545,10 +525,6 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     CColourSet NewWeatherOldTime(nSample1, CWeather::NewWeatherType);
     CColourSet NewWeatherNewTime(nSample2, CWeather::NewWeatherType);
 
-    // libGTASA's inlined Min and Max (782) have this argument order: an r15c splice of it gives their parameters'
-    // location lists, where Android's `CMaths::Min(CMaths::Max(..., 0.0f), 1.0f)` gives the same code with other ones.
-    // libGTASA's columns (z at :86, the subtract :88, the divide :97) are one more than this line's: something one
-    // character long stands before the z (a bracket round the quotient, a space); the rows can't tell which
     float SmogReduction = CMaths::Min(1.0f, CMaths::Max(0.0f, (TheCamera.GetPosition().z - 20.0f) / 200.0f));
     if (SmogReduction > 0.0f)
     {
@@ -627,8 +603,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         float Inter = currentTCB->m_percentage * BoxStrength;
         float InterOld = 1.0f - Inter;
 
-        // each group's first channel interpolates the table's value first and the others the result's: the
-        // original's vadd operand order (table + result for red, result + table for green and blue)
+        // each group's first channel interpolates the table's value first and the others the result's
         if (m_nSkyTopRed[extraSample][extraWeather] != -1)
         {
             pResult->m_nSkyTopRed =
@@ -770,8 +745,6 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
                              false);
     }
 
-    // Android's const local (TimeCycle.cpp:600). The original reads it from memory and has it in .data after
-    // GreyValuesDuringDay (8cdee0), among this function's statics, so a static here
     static Int32 TUNNEL_EXTRA_COLOUR = 9;
     if (CWeather::InTunnelness > 0.0f)
     {

@@ -6,7 +6,6 @@
 
 class CPed;
 
-// 0x9bc bytes
 class CQuadBike : public CAutomobile
 {
 public:

@@ -4,7 +4,7 @@
 #include "Vector2D.h"
 
 // an empty CRect's sides (Init): beyond any point, so the first one Add takes sets them
-#define RECT_EMPTY_EXTENT 1000000.0f  // real name unknown
+#define RECT_EMPTY_EXTENT 1000000.0f
 
 // the order is CRect::Add's (CRect__includePoint): x against 0x0 and 0x8, y against 0xc and 0x4
 class CRect

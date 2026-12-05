@@ -1,12 +1,6 @@
 #include <math.h>
 #include "Events.h"
 #include "../Network/nethooks.h"
-// right after Events.h, in the order of the original's copies: Events.h's (4abc30-4abd10), then EventHandler.h's
-// (4abd20), EventGroup.h's (4abd30), TaskAnims.h's (4abd40), TaskGoTo.h's (4abd50-4abd70), TaskAttack.h's
-// (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00). So Events.h didn't bring TaskAttack.h or PedIntelligence.h
-// in at its top (Android's includes both there, :12 and :29) or at its end, or their copies would come right before or
-// right after Events.h's; Events.obj alone doesn't rule out an Events.h that first brings in the four headers between
-// them, in this order. The units that need them include them
 #include "../EventHandler/EventHandler.h"
 #include "EventGroup.h"
 #include "../Task/TaskAnims.h"
@@ -42,13 +36,7 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
-// weather.h after TaskCollisionResponse.h: the unit parses it itself (build.SHORT_PCH_UNITS), so CWeather::IsRaining
-// comes where the original has it (an include fitted to the original's layout, #3751 fpa)
 #include "../Renderer/weather.h"
-// PedGroup.h and Pools.h after TaskCollisionResponse.h and weather.h, in the order of the original's copies:
-// TaskCollisionResponse.h's (4abf10-4abf40), CWeather::IsRaining (4abf50), then
-// CPedGroupIntelligence::GetCurrentEvent (4abf70), CPools::GetEventPool (4abf80) and TaskCarAccessories.h's (4abf90).
-// So Events.h didn't include PedGroup.h at its end, and PedGroup.h didn't bring Pools.h in
 #include "../Peds/PedGroup.h"
 #include "../Core/Pools.h"
 #include "../Task/TaskCarAccessories.h"
@@ -82,16 +70,8 @@ const float CEventBuildingCollision::ms_fStraightAheadDotProduct = 0.866f;
 
 float CPedDamageResponseCalculator::ms_fStealthKillDamage = 5555.55f;
 
-// It also emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80). bShotgun is one initialiser (an if/else or
-// `? true : false` give the same), which puts its false store before the last compare as the original does. The skip
-// branch only sets bSkipAnim, and `if (bSkipAnim) m_nAnimId = ANIM_STD_NUM; else { ... }` stores after the flag's
-// test (blk2, 2026-11-13): the block-layout log showed why. With the store beside `bSkipAnim = true`, the optimiser
-// threads the flag's test, so that path's jump to the end of the chain is the newest in the end label's list, and
-// cross-jumping (`merge tail n=1 lines 1799-1799 ... kept jmp@1817`) kept the skip copy and sent the hit-by-gun
-// `else m_nAnimId = ANIM_STD_NUM;` forward to it. With the store after the test, the skip path's copy is the one
-// deleted (`lines 1815-1815 ... kept jmp@1802`) and jumps back to the hit-by-gun branch's, as in the original.
-// The fight accessors are calls in the original (Events.cpp's copies), the hit zone and direction tests are if chains,
-// and the knock-down flag starts false.
+// bShotgun is one initialiser; the skip branch only sets bSkipAnim. the fight accessors are calls, the hit zone and
+// direction tests are if chains, and the knock-down flag starts false
 
 static TweakFloat PEDHEALTH_KNOCKDOWN = 15.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_BASIC = 10.0f;
@@ -142,9 +122,6 @@ bool CEvent::IsValid(CPed *pPed) const
     return m_bIsPersistent || m_iAccumulatedTime <= GetLifeTime();
 }
 
-// The quiet sound's position through CEventSoundQuiet::GetTargetPosAtHeardTime, where Android reads the member as a
-// friend: libGTASA's DWARF has the member private and no friend in that class, and the original has the getter's copy
-// (4abd10) among this file's (#3751)
 float CEvent::GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const
 {
     if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
@@ -265,8 +242,7 @@ void CInformFriendsEventQueue::Flush()
         ms_informFriendsEvents[i].Flush();
 }
 
-// CInformFriendsEvent::Process is inlined here: Android's shape of it (Flush written in both arms) gives the original's
-// two pointers and the -1 kept in ebx
+// CInformFriendsEvent::Process is inlined here
 void CInformFriendsEventQueue::Process()
 {
     int i;
@@ -339,12 +315,6 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
-// cl 13 gives the original's layout only with the rest of the body nested under the free-slot test (the loop keeps
-// its own `return false` copy), and the original's registers (slot in ebp, iTime in ebx) only with the outer
-// `else iTime = 0;`: its block raises iTime's priority from 17 to 21 and lowers the slot's from 19 to 17, so iTime is
-// coloured first. libGTASA's rows can't tell either: Android's text (`if (iEmptySlot == -1) return false;`, then a
-// block with no outer else) gives the same rows and columns, its `return false` has no row in either, and the zero is
-// at line 0 with one copy or two (audit2). Its line spacing (test 475, next row 479) fits Android's early return.
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iEmptySlot = -1;
@@ -455,8 +425,6 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         CPed *pPed = pMembership->GetLeader();
         if (pPed && pPed->IsPlayer())
             pPed = NULL;
-        // a while, not a for: libGTASA has the step on its own line at the body's end (602:5), the test at 599:3, and
-        // declares i at 598, outside any loop scope
         int i = 0;
         while (!pPed && i < CPedGroupMembership::LEADER)
         {
@@ -642,10 +610,6 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
             (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
                 ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
                 : false;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
-        // contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
-        // `&&`), only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`; this
-        // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -871,7 +835,7 @@ bool CEventPedCollisionWithPed::AffectsPed(CPed *pPed) const
         if (p->GetOtherPed() == m_pOtherPed)
             return false;
     }
-    {  // a block of its own in the original's DWARF
+    {
         CTaskComplexKillPedOnFoot *pTaskKill =
             (CTaskComplexKillPedOnFoot *)pPed->GetPedIntelligence()->FindTaskActiveByType(
                 CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
@@ -1400,8 +1364,8 @@ bool CEventDamage::DoInformVehicleOccupants(CPed *pPed) const
     return false;
 }
 
-// a stealth kill only alerts the group if a member can see the killer (lit) in front of them. Android returns true from
-// the loop; here bAccept is set and the loop left, and bAccept is what's returned
+// a stealth kill only alerts the group if a member can see the killer (lit) in front of them; bAccept is what's
+// returned
 bool CEventDamage::AffectsPed(CPed *pPed) const
 {
     if (m_pedDamageResponse.m_bDamageCalculated && !m_pedDamageResponse.m_bAffectsPed)
@@ -1441,8 +1405,7 @@ bool CEventDamage::AffectsPed(CPed *pPed) const
     {
         CVector vDiff;
         vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
-        // The DWARF lists fDist here (line 2433, before fLightLevel) with no location: a dead value, so the dot
-        // product below is tested directly. Its initialiser is unconfirmed.
+        // fDist is a dead value, so the dot product below is tested directly
         const float fDist = vDiff.Magnitude();
         vDiff.Normalise();
         float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
@@ -1485,7 +1448,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
             {
                 CVector vDiff;
                 vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
-                const float fDist = vDiff.Magnitude();  // unused: libGTASA's DWARF declares it here, with no location
+                const float fDist = vDiff.Magnitude();  // unused
                 vDiff.Normalise();
                 float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
                 if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) >
@@ -1567,9 +1530,7 @@ void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
         if (m_pedDamageResponse.m_bInstantKill)
             iBodyPartToRemove = PED_HEAD;
         break;
-    // Empty cases (the line table leaves 11 lines more than the labels need here): SimplifyCFG drops them and moves
-    // the last case (WEAPONTYPE_EXPLOSION) into their slot, which puts the inlined copy's switch lookup table first
-    // in ProcessDamage's literal pool. The values are a guess (any value the switch sends to its default will do).
+    // empty cases; the values are a guess (any value the switch sends to its default will do)
     case WEAPONTYPE_PISTOL:
     case WEAPONTYPE_PISTOL_SILENCED:
         break;
@@ -1711,7 +1672,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
     if (m_pInflictor && m_pInflictor->GetIsTypePed())
         pTaskFight = ((CPed *)m_pInflictor)->GetPedIntelligence()->GetTaskFighting();
     CVector vecHeadPos(0.0f, 0.0f, 0.0f);
-    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);  // the head bone (BONE_HEAD, not in the DWARF)
+    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);  // the head bone
     if (vecHeadPos.z < pPed->GetPosition().z - 0.2f && pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
         (pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL ||
          pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
@@ -1788,9 +1749,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
                     fKnockDownForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
             }
             break;
-        // Android (libGTASA's code) has the shotguns' `= 1.0f;` falling into DESERT_EAGLE's `+= 1.0f; goto Gun;`.
-        // PC stores 1.0f and 2.0f directly (4b3d00, 4b3d0a), and that form under cl adds an fld/fadd/fstp (14 bytes
-        // longer), so PC's code rules it out (RV): each case sets its own value and has its own goto
+        // each case sets its own value and has its own goto
         case WEAPONTYPE_DESERT_EAGLE:
             fKnockDownForce = 1.0f;
             goto Gun;
@@ -1959,7 +1918,7 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
         }
     }
     CVector vecHeadPos(0.0f, 0.0f, 0.0f);
-    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);  // the head bone (BONE_HEAD, not in the DWARF)
+    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);  // the head bone
     CTask *pTaskSimplest = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
     if (vecHeadPos.z < pPed->GetPosition().z && !pPed->IsPlayer() && pTaskSimplest &&
         (pTaskSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL ||
@@ -2812,10 +2771,6 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
         const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
                                         ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
                                         : false;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
-        // contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
-        // `&&`) only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`. Kept for
-        // cl's sete
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -2863,7 +2818,7 @@ bool CEventAcquaintancePed::AffectsPed(CPed *pPed) const
 bool CEventAcquaintancePedHateBadlyLit::AffectsPed(CPed *pPed) const
 {
     const bool b = CEventAcquaintancePed::AffectsPed(pPed);
-    CEvent *pCurrentEvent;  // declared at function scope in the original's DWARF
+    CEvent *pCurrentEvent;
     if (b)
     {
         pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
@@ -3100,7 +3055,7 @@ AnimationId CEventKnockOffBike::CalcForcesAndAnims(CPed *pPed)
         pPed->m_pNOCollisionVehicle = m_pVehicle;
         break;
     case WEAPONTYPE_DROWNING:
-        // the vehicle's horizontal speed, scaled down (the original's line table has the z store on a line of its own)
+        // the vehicle's horizontal speed, scaled down
         pPed->SetMoveSpeed(0.2f * m_pVehicle->m_vecMoveSpeed);
         pPed->m_vecMoveSpeed.z = 0.0f;
         nAnim = ANIM_STD_FALL;
@@ -3247,10 +3202,7 @@ bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
     if (m_pAggressorPed && m_pAggressorPed->IsPlayer())
     {
         const CEntity *pOtherEventSource = otherEvent.GetSourceEntity();
-        // The returns are PC's (RV): PC has three copies of CEvent::TakesPriorityOver (inlined at 4b083a and 4b087a,
-        // called at 4b0869), one per return here, where libGTASA has one, inlined at 5629 after Android's nested
-        // tests. The type test is libGTASA's || chain, not a switch: its row is 5615:50, the first `||` of
-        // `if(iOtherEventType==CEventTypes::EVENT_DAMAGE || ...` at depth 3 (a switch's row is at its keyword)
+        // three copies of CEvent::TakesPriorityOver, one per return
         if (pOtherEventSource == m_pAggressorPed)
             return CEvent::TakesPriorityOver(otherEvent);
         const int iOtherEventType = otherEvent.GetEventType();
@@ -3312,7 +3264,7 @@ void CEventGunAimedAt::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent())
     {
-        // the DWARF declares this unused local (5710, no location); libGTASA has the call on its line at column 26
+        // unused local
         bool bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
     }
 }
@@ -3488,7 +3440,7 @@ bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
         return false;
     if (!pPedGroup->m_followLeader)
         return false;
-    // bEveryoneInCar and bFollowerUsingCar are never updated: libGTASA's DWARF has them as constants
+    // bEveryoneInCar and bFollowerUsingCar are never updated
     const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
     bool bEveryoneInCar = true;
     int i;
@@ -3897,7 +3849,7 @@ CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector &vFirePos
       m_fStrength(fStrength),
       m_iMoveState(iMoveState)
 {
-    // Android's folds the 0.35 into each radius (1.05, 1.35, 1.85); this build adds it at run time
+    // adds the 0.35 to each radius at run time
     if (fStrength < 1.0f)
         m_fFireRadius = FIRE_WALK_RADIUS_SMALL;
     else if (fStrength < 2.0f)
@@ -3911,8 +3863,6 @@ CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire()
 {
 }
 
-// ahead of CEventFireNearby's functions, as in libGTASA's DWARF (Events.cpp:6985, its ctor :7020); this function waits
-// a pass, and its copy comes out at the original's 4b6890, ahead of CEventFireNearby's ??_G
 bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
 {
     if (!pPed->IsAlive())
@@ -4162,9 +4112,6 @@ bool CEventPlayerCommandToGroup::TakesPriorityOver(const CEvent &otherEvent) con
 
 bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    // libGTASA's const bool b (no location) on its own row (7379), tested at the function's depth (7380:5) before
-    // pMembership's declaration (7386), and the loop at that depth too: its body's test is at 7391:6, the file's `if(`
-    // at depth 2, where Android's `if (b) { for ... }` puts it at depth 3
     const bool b = CEventPlayerCommandToGroup::AffectsPedGroup(pPedGroup);
     if (!b)
         return false;

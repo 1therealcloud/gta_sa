@@ -36,11 +36,9 @@ void EscapeWaveLocals(const float *, const float *, const float *, const float *
 }
 #endif
 #include "../Core/ModelIds.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"
 
-// the water block a world coordinate is in, from -3000 in blocks of 500 (placeholder name). Its parentheses are what
-// ScanThroughBlocks needs (#1679), and every other block lookup here matches with it too
+// the water block a world coordinate is in, from -3000 in blocks of 500
 #define WATER_BLOCK_COORD(a) (((a) / WATER_BLOCK_SIZE_F) + 6.0f)
 
 extern "C"
@@ -59,14 +57,10 @@ RwRGBA CWaterLevel::m_WaterFogCol = {255, 255, 255, 5};
 RwRGBA CWaterLevel::m_WaterFogInsideCol = {255, 255, 255, 40};
 float CWaterLevel::m_fWaterFogInsideFadeSpeed = 0.04f;
 
-// The file's initialised globals are all here, as the original's .data has them in this order (8d37d0-8d3938): the
-// DWARF's line order (bSplitBigPolys 185, fWave2InvLength 1714, AlphaMain 1734, nWakeAlpha 1739, TEXTURE_SCALE_HIGHLIGHT
-// 1758, MultX 2567, nMaskAlpha 4389, aAlphaFade 4714), then PC's own
 extern "C"
 {
     bool bSplitBigPolys = true;
-    // real name unknown: nothing on PC reads it; between bSplitBigPolys and fWave2InvLength in the original's .data (was
-    // part of unk_8d37f4)
+    // nothing reads it
     float fUnusedWave2Value = 0.5f;
     float fWave2InvLength = 0.03f;
     float fWave2NormScale = 0.5f;
@@ -75,7 +69,7 @@ extern "C"
 
 static int32 AlphaMain = 160;
 
-// PC's second and third layers' alphas (90 and 255) are variables here (the DWARF's statics, lines 1735-1736)
+// second and third layers' alphas (90 and 255)
 extern "C"
 {
     int32 AlphaSecond = 90;
@@ -88,11 +82,9 @@ extern "C"
     float CurrentTextureShiftV = 0.5f;
     float CurrentTextureShiftSecondU = 0.5f;
     float CurrentTextureShiftSecondV = 0.5f;
-    // the highlight layer's texture scale (Android's 0.1f), a variable on PC (the DWARF's static, line 1758)
+    // the highlight layer's texture scale
     float TEXTURE_SCALE_HIGHLIGHT = 0.1f;
-    // real name unknown: nothing on PC reads these three values and 32 floats, between TEXTURE_SCALE_HIGHLIGHT and
-    // MultX in the original's .data, with no counterpart in Android or the DWARF (was part of unk_8d3834); cl 8-aligns
-    // an array this large, as the original's zeros before it say
+    // nothing reads these
     int32 nUnusedWaterValue1 = 1;
     float fUnusedWaterValue2 = 5.0f;
     int32 nUnusedWaterValue3 = 100;
@@ -110,23 +102,17 @@ extern "C"
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
-// PC's shading scale and offset (0.65 and 0.27 in Android's code) are variables here; their names are unknown
-// real name unknown: named from its use in CWaterLevel::CalculateWavesForCoordinate (was unk_8d3920)
+// shading scale and offset
 float fShadingOffset = 0.27f;
-// real name unknown: named from its use in CWaterLevel::CalculateWavesForCoordinate (was unk_8d3924)
 float fShadingScale = 0.65f;
 
-// PC's: the highlight's random range (0.01f), the water's scroll speed (Android's 0.04f), the texture address mode
-// (rwTEXTUREADDRESSWRAP) and the detailed sea bed's distance (600.0f) are variables
+// the highlight's random range, the water's scroll speed, the texture address mode and the detailed sea bed's
+// distance
 extern "C"
 {
-    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3928)
     float fHighLightRandomRange = 0.01f;
-    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d392c)
     float fTextureScrollSpeed = 0.04f;
-    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3930)
     int32 nWaterTextureAddress = 1;
-    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3934)
     float fDetailedSeaBedDist = 600.0f;
 }
 
@@ -138,38 +124,30 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 #include "../Core/Pad.h"
 
 
-// The file's .bss, defined last to first of the original's (c1f950-c228f3), as the precompiled header lays out the
-// last defined first. The extern "C" names are PC's own.
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
 static bool gbPlayerIsInsideWaterFog;
 static Int32 gWaterFogIndex;
-// real name unknown: nothing in the original refers to c228e0-c228e3, between bViewPolys and gWaterFogIndex
+// nothing refers to it
 int32 waterLevelUnreferencedWord;
-// PC's debug flag that colours each quad by its index. libGTASA's DWARF has a file-static bool bViewPolys
-// (WaterLevel.cpp:1752, no storage there, as nothing on Android reads it); the name rests on position and type only:
-// it is the one bool the DWARF declares between TEXTURE_ADDWAKEU/V (c228d4/d8) and gWaterFogIndex (c228e4) not
-// placed elsewhere (was bColourQuadsByIndex, unk_c228dc)
+// debug flag: colours each quad by its index
 static bool bViewPolys;
 extern "C"
 {
-    // the wake texture's shifts (Android adds 0.0f there); nothing in this file writes them, names unknown
+    // the wake texture's shifts; nothing writes them
     float TEXTURE_ADDWAKEV;
     float TEXTURE_ADDWAKEU;
 }
-// real name unknown: nothing in the original refers to c228c0-c228d3, between gpWaterWakeTex and TEXTURE_ADDWAKEU
-// (was the end of texWaterwake)
+// nothing refers to these
 int32 waterLevelUnreferencedWords[5];
-// PC keeps each texture's raster too (names unknown; Android reads them from the textures)
+// each texture's raster
 extern "C"
 {
     RwTexture *gpWaterWakeTex;
     RwRaster *texWaterwakeRaster;
     RwTexture *gpSeaBedTex;
-    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpSeaBedTex's raster (was unk_c228b0)
     RwRaster *gpSeaBedRaster;
     RwTexture *gpWaterTex;
-    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpWaterTex's raster (was unk_c228a8)
     RwRaster *gpWaterRaster;
 }
 UInt32 CWaterLevel::m_nWaterTimeOffset;
@@ -219,7 +197,7 @@ extern "C"
     CVector VecForWaterNormalCalculation;
 }
 
-// unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
+// retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
     s_native FileID;
@@ -335,8 +313,6 @@ void CWaterLevel::FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVe
     {
         if (pVertex->m_X == pLineVertex1->m_X)
         {
-            // MIN: libGTASA's row 686 has one column (written out, the two member loads add theirs). The other seven
-            // lines' rows can't tell the two apart (their loads are shared), so they stay as they were
             Int32 MinY = MIN(pLineVertex1->m_Y, pLineVertex2->m_Y);
             Int32 MaxY = pLineVertex1->m_Y > pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
 
@@ -449,9 +425,6 @@ void CWaterLevel::AddToQuadsAndTrianglesList(Int32 BlockX, Int32 BlockY, Int32 E
     }
 }
 
-// The `bInInterior == bWaterInInterior` operand order is a (U) form: r15c compiles it and Android's
-// `bWaterInInterior == bInInterior` to the same object (code, rows and DWARF byte for byte, the paths masked), so
-// libGTASA can't tell them apart, and cl 13 needs ours (Android's order is 4 bytes off from +6a) (fmv, #3403)
 void CWaterLevel::MarkQuadsAndPolysToBeRendered(Int32 BlockX, Int32 BlockY, bool bInInterior)
 {
     UInt16 Value = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
@@ -544,17 +517,6 @@ void CWaterLevel::Shutdown()
 }
 
 
-// (tails2, 2026-11-14) MATCH: each arm of the three branches sets all three indices (ThirdIndex last in each arm, not
-// once after the inner if/else). Read with the jump-list hook (#2539): with a shared `ThirdIndex = Vtx3` after the first
-// branch's inner if, its then-arm jumps to that (empty) join first and is only threaded to the stores later, so the
-// jump optimiser's first pass sinks the LAST branch's `ThirdIndex = Vtx1` copies into one (`merge sunk` at its then-arm)
-// before the first branch's then-arm gets its turn. With the assignment in each arm the first branch's then-arm jumps
-// straight to the stores, its `sunk` runs first (instruction order) and takes the one instruction it shares with the
-// last branch's else arm, `SecondIndex = Vtx2` (mov edx, edi), sinking it to the end of that arm: the original's
-// First, Third, Second order there. The last branch's then-arm `sunk` then merges nothing (`-> 0`), so that arm keeps
-// its own `mov eax, esi`, as the original's does (cl adds no store the source lacks, so both arms of the last branch set
-// ThirdIndex). The second branch sets it in each arm too (it compiles the same
-// either way: the join was copied into the then-arm). Android sets ThirdIndex first in each branch (129 bytes here).
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -1005,12 +967,6 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2503).
-                    // libGTASA's columns (1521: `*` at 91, the `-` of `1.0f - AlongX` at 99) put
-                    // `(1.0f - AlongX)` in place, after the difference, and the DWARF has no such local. The original
-                    // computes it first and multiplies it in deep on the x87 stack (`fmul st(2)`, after the AlongY
-                    // term), which only a named float local gives here (PR #2084's rule; in place it's 76 bytes off,
-                    // with Android's early returns and a tail in each arm 90); the waves below reuse the same register
                     float OneMinusAlongX = 1.0f - AlongX;
                     *pWaterZ =
                         m_aVertices[pTriangle->Index2].m_P.m_Z +
@@ -1069,9 +1025,6 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
             {
                 if (MinCoors.z < 0.0f && MaxCoors.z > 0.0f)
                 {
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
-                    // fabsf is contradicted: libGTASA's DWARF has CMaths::Abs inlined here (1583),
-                    // which moves cl's frame slots (from +127)
                     *pPenetrationPoint =
                         StartCoors + fabsf(StartCoors.z) / (MaxCoors.z - MinCoors.z) * (EndCoors - StartCoors);
                     if (BlockX == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->x) &&
@@ -1152,9 +1105,6 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane)
 
     CVector vecResult;
 
-    // Android's `CMatrix(camMatrix, false) * In` as an implicit conversion (matrix.h's default argument): cl pushes its
-    // temporary with `lea`, as the original does, where `CMatrix(camMatrix, false)`, `CMatrix(camMatrix)` and
-    // `(CMatrix)camMatrix` all pass the constructor's eax
     vecResult = camMatrix * In;
 
     if (vecResult.z > nearClip - Radius && (vecResult.z < farClip || !ClipFarPlane))
@@ -1304,7 +1254,7 @@ void CWaterLevel::RenderDetailedSeaBedSegment(Int32 BlockX, Int32 BlockY, float 
     }
 }
 
-// PC's texture shifts and water colour
+// texture shifts and water colour
 
 
 void CWaterLevel::RenderWater()
@@ -1330,8 +1280,7 @@ void CWaterLevel::RenderWater()
     {
         Int32 BlockX = m_BlocksToBeRenderedOutsideWorldX[Block];
         Int32 BlockY = m_BlocksToBeRenderedOutsideWorldY[Block];
-        // unused, as libGTASA's TweakDist, Mode, Sh1 and R: their DWARF DIEs are the subprogram's own and come
-        // before Arg's, which has a location, so they are statics (TweakDist's line 2142 is inside this loop)
+        // unused
         static float TweakDist;
         bool bDetailed = (TheCamera.GetPosition() -
                           CVector((BlockX + 0.5f) * WATER_BLOCK_SIZE_F - WORLD_HALF_SIZE,
@@ -1566,19 +1515,6 @@ inline float FindWaveMultiplierFromDistToCam(float DistToCam)
     return Result;
 }
 
-// (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
-// the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
-// stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
-// dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
-// pResultShading anywhere (a reference or a pointer local) or reading *pResultShading, even into a dead local, marks
-// it as more than stored through, and the caller keeps Shading in memory as the original does (fmy: a live read back
-// into the result changes this function's code; a dead read into Android's unused Shad1/Shad2 works too, but is dead
-// code; the reference is what's used, hdr).
-// pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
-// on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
-// DotProduct's sum, #1988), but any body here moved the caller's frame.
-// (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
-// multiply reads too.
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)
@@ -1594,9 +1530,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     Mult *= CWeather::Wavyness;
 
-    // The cosines are the table read a quarter turn on, written out: the original has no copy of an inline doing it
-    // (#3901), and CMaths::CosTabel's bracketed product is 7 bytes off here (#3322). The bracket round the read keeps
-    // it a factor of its own, as an inlined call's result is, so the products are taken onto it
+    // the cosines are the table read a quarter turn on
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
                  X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
     *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
@@ -1620,12 +1554,8 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     pNormal->Normalise();
 
-    // the shading through a reference, so that the caller sees pResultShading as more than stored through (see above).
-    // libGTASA's DWARF has Shad1 and Shad2 here (2614/2615), ahead of the parameters with no location, so unused
-    // function-local statics; PC's bytes need neither
     float &Shading = *pResultShading;
 
-    // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
     Shading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
@@ -1660,7 +1590,7 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWav
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
 }
 
-// PC draws the second layer too, and counts the vertices from 1
+// draws the second layer too, and counts the vertices from 1
 void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                 Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -1703,8 +1633,6 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
     float StartBigWaves, StartSmallWaves;
     int32 DeltaCoorsXDirX, DeltaCoorsYDirY;
     float DeltaCoorsXDirZ, DeltaCoorsYDirZ;
-    // Declared in the order they're assigned (the DWARF has them on one line, in no particular order: its listing
-    // follows the first dbg.values); the order sets the merge block's phis, and the deltas' schedule after it.
     float DeltaBigWavesXDir, DeltaBigWavesYDir, DeltaSmallWavesXDir, DeltaSmallWavesYDir;
 
     if (X1 == X3)
@@ -1848,7 +1776,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
     }
 }
 
-// PC draws the second layer too, and tests bSplitBigPolys first
+// draws the second layer too, and tests bSplitBigPolys first
 void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                           Int32 Y3, CRenPar P3)
 {
@@ -1933,9 +1861,7 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
     TempBufferIndicesStored += 3;
 }
 
-// PC draws the second layer too, counts the polys as triangles and splits at a whole number of polys; the visibility
-// test's locals are at function level, as libGTASA's DWARF has them (3315-3318). SplitWaterRectangleAlongYLine's
-// body is in place, calling CRenPar::Interpolate out of line, which cl gives with that function defined after this one
+// draws the second layer too, counts the polys as triangles and splits at a whole number of polys
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
@@ -1987,13 +1913,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
 }
 
 
-// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
-// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
-// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
-// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
-// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
-// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
-// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
@@ -2059,9 +1978,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
         break;
     }
 
-    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
-    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
-    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
+    // dead code
     if (0)
     {
         extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
@@ -2132,9 +2049,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
                 break;
             }
 
-            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
-            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
-            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
+            // nothing writes it
             static bool bSkipThis;
 
             if (!bSkipThis)
@@ -2276,9 +2191,6 @@ void CWaterLevel::SetCameraRange()
 }
 
 
-// Defined before RenderWaterRectangle and SplitWaterTriangleAlongXLine, with SplitWaterRectangleAlongYLine after them
-// all, as Android orders them: otherwise cl compiles SplitWaterRectangleAlongYLine before RenderWaterRectangle, which
-// then can't inline it
 void CWaterLevel::RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                       Int32 Y3, CRenPar P3)
 {
@@ -2391,8 +2303,6 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
 }
 
-// Android's, but the first case's last vertex is X3 (equal to X1 there): X3 staying live gives X2 - X1 a slot of its
-// own, as in the original
 void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -2423,12 +2333,6 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     }
 }
 
-// Android's, but read off the original where its text differs: the outer test is `Y1 < Y3` (the original's `cmp esi,
-// edi; jge` with esi Y1 and edi Y3; cl keeps a comparison's operands in source order, and `Y3 > Y1` gives `cmp edi,
-// esi; jle` with the same registers), and the X1 == X3 arms' last vertex is X3, Y3, P3 as in the other two arms (the
-// original pushes X3's parameter slot as the seventh argument and X1's as the first; cl doesn't put one name for
-// another after an equality test, so Android's X1 there reads X1's slot for both). libGTASA can't tell either apart:
-// clang's GVN may put X1 for X3 after `cmp r8, r2; bne`, and may order the compare its own way.
 void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -2498,10 +2402,7 @@ void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 
                          P4);
 }
 
-// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
-// with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
-// compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
-// Interpolates inlined (706) is over the limit and it stays a call, as SplitWaterRectangleAlongXLine does
+// nothing calls this
 void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                 CRenPar P2, CRenPar P3, CRenPar P4)
 {
@@ -2513,8 +2414,6 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          P4);
 }
 
-// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared DistanceToWater
-// first (Android's chain stores HeightOfNearestWater first), NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
 void CWaterLevel::FindNearestWaterAndItsFlow()
 {
     float TestX = TheCamera.GetPosition().x;
@@ -2527,11 +2426,6 @@ void CWaterLevel::FindNearestWaterAndItsFlow()
     if (TestX <= -WORLD_HALF_SIZE || TestX >= WORLD_HALF_SIZE || TestY <= -WORLD_HALF_SIZE ||
         TestY >= WORLD_HALF_SIZE)
     {
-        // A (U) form (was FAKEMATCH #3818, a `HeightOfNearestWater = DistanceToWater = 0.0f` chain): libGTASA's rows
-        // show one store a line, DistanceToWater's first (4293:29, the two merged into one strd), and no row for
-        // HeightOfNearestWater's. r15c compiles this and `HeightOfNearestWater = 0.0f;` to the same object (code, rows
-        // and DWARF byte for byte), as the load is forwarded from the store and the stores merged; under cl 13 the
-        // second 0.0f is 4 bytes off in the quad loop's x87 order (+2e1), and this matches (fmv)
         TheCamera.DistanceToWater = 0.0f;
         TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater;
 
@@ -2635,15 +2529,11 @@ void CWaterLevel::RenderTransparentWater()
         return;
     }
 
-    // unused: libGTASA's DWARF (4401, const 0)
+    // unused
     bool bIgnorePosX = false, bIgnoreNegX = false, bIgnorePosY = false, bIgnoreNegY = false;
 }
 
 
-// The order of the copies at the loop's end (vec2dDirA first) keeps vec2dDirA's floats off the x87 stack (dl2); the
-// width argument RenderWakeSegment ignores is the DWARF's never-set fTimeWidthMult, which shares fWaveZ's slot
-// (idalayout). bRenderSegment is reset at the top of the loop body: set between vec2dDirB.y's store and the length
-// sum (Android's place), it keeps the store and the reload apart, and cl writes `fstp; fld` where the original has `fst`.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -2682,7 +2572,7 @@ void CWaterLevel::RenderBoatWakes()
             fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
-            float fade = 1.0f;  // unused: libGTASA's DWARF fade (4619, constant 1.0) ahead of camToBoat
+            float fade = 1.0f;  // unused
             CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
             camToBoat.z = 0.0f;
             float distToBoat = camToBoat.Magnitude();
@@ -2755,20 +2645,6 @@ void CWaterLevel::RenderBoatWakes()
     RenderAndEmptyRenderBuffer();
 }
 
-// RenderBoatWakes (6ed9a0) only matches with this body in the file, since cl then knows it never reads fWidthA, so the
-// caller's unset fTimeWidthMult needs no stores (#2173). It's defined after RenderBoatWakes and ahead of
-// RenderAndEmptyRenderBuffer and ChangeWaterConfiguration, as libGTASA has them (4562, 4723, 4984, 5019). It waits on
-// that one, defined after it, and RenderBoatWakes waits on it, so both come out where the original has them (6ea260,
-// 6ed9a0; #3750).
-// (frame, 2026-11-15) Matched. Each local position is two statements, `fLocalX = (...) / 32.0f; fLocalX -=
-// CMaths::Floor(fLocalX);`, kept on one line as libGTASA has one line per coordinate (4916/4917): the original stores
-// the quotient and the fraction in ONE slot (`fst [s]; call floor; fsubr [s]; fstp [s]`), which is one variable updated.
-// Android's one expression lets cl carry fLocalX's subtraction into fArg1's sum past fLocalY's floor call, which kept
-// the quotient and the floor in temporaries of their own (a $T for each X floor). The original's frame list
-// (frame-model.py): fLocalX 20 references and fLocalY 12 come first, then 1 - fCurrentWakeFractionA, fMinU and
-// TimeAngle (5 each), fTexUA..fTexVD (4), nCurrentSlice (3), vecSegA..D (8 bytes, 8 each); packed lowest first as
-// fLocalX+fTexUA | fLocalY+(1 - fraction A)+fMinU | TimeAngle | fTexVA | ... | fTexVD+nCurrentSlice | vecSegA..D.
-// The wake heights are Android's text, without the brackets the first two had.
 void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                     float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ)
 {
@@ -2877,7 +2753,6 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
     }
 }
 
-// defined after RenderWakeSegment, as libGTASA has it (4984): see there
 void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
     if (TempBufferVerticesStored)
@@ -3014,12 +2889,6 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
         return;
     }
 
-    // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
-    // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
-    // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
-    // cl 13 is 6 bytes off from +9c
     Int32 case3 = 0;
     Int32 case1 = 0;
     Int32 case2 = 0;
@@ -3043,7 +2912,6 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     gWaterFogIndex++;
 }
 
-// unlike Android's, PC's inner loop has no n > 0 test around the buffer flush
 void CWaterLevel::RenderWaterFog()
 {
     if (!m_bWaterFog || !m_bWaterFogScript)
@@ -3200,8 +3068,7 @@ void CWaterLevel::HandleBeachToysStuff()
 {
     CVector PlayerPos = FindPlayerPed()->GetPosition();
 
-    // unused: libGTASA's DWARF lists it (6022) with prevBeachBallCreatedPos ahead of PlayerPos, which is declared
-    // earlier, so both are statics (a static's DIE comes before the plain locals')
+    // unused
     static bool bIsFirstBall;
     static CVector prevBeachBallCreatedPos = PlayerPos;
 }
@@ -3256,7 +3123,7 @@ CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
         case 5:
             beachToy = BEACHTOY_LOUNGE_WOOD_DN;
             break;
-        case 2:  // the original's jump table has an entry for each case, so 2, 4 and 6 are listed
+        case 2:
         case 4:
         case 6:
             beachToy = BEACHTOY_LOUNGE_TOWEL_UP;

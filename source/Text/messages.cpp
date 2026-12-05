@@ -6,16 +6,11 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (853360, #383)
 #include "../Core/Camera.h"
 
 #include "../Core/controllerconfig.h"
 
-// hud.cpp's big message rows' state (NUM_BIG_MESSAGE_ROWS), declared here as Android's messages.cpp:11 does (C++
-// linkage, as hud.cpp defines it)
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
-// Android's (messages.cpp:13-14; libGTASA, messages.cpp:22 and :31): .data 8d3000-8d3038, which nothing in this
-// build reads
 UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
 UInt32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080ff, 0xffff80ff, 0xffffff80, 0xff808080};
 
@@ -855,9 +850,6 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
     }
 }
 
-// PC's own form of Android's: the else arm shifts the briefs with CopyIndex copied from Index (the original's
-// `mov edx, edi`), which leaves Index free of the rep movsd and keeps it in edi. The loop tests the flag at its top
-// (libGTASA's row 1190 at each pass), so it is a while on a flag set first, not a do-while; same bytes
 void CMessages::ClearThisPrint(char *pText)
 {
     Int16 CopyIndex, Index;
@@ -936,10 +928,6 @@ void CMessages::ClearThisPrint(char *pText)
     }
 }
 
-// PC's own form of Android's: the else arm shifts the row with CopyIndex copied from Index (the original's
-// `mov edx, edi`), which leaves Index free of the rep movsd and keeps RowIndex in edx. The loop tests the flag at its
-// top (libGTASA's row 1280 at each pass) and the DWARF's flags are const 1, as a while on a flag set first gives; same
-// bytes as the do-while
 void CMessages::ClearThisBigPrint(char *pText)
 {
     Int16 CopyIndex, Index, RowIndex;

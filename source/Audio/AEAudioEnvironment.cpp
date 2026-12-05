@@ -8,7 +8,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/weather.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c1b0-84c250, #383)
 #include "../Vehicles/handlingMgr.h"
 
 typedef struct
@@ -59,11 +58,6 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
     }
 }
 
-// The original's DWARF (libGTASA.so) has the translation's operator- and the three DotProducts called from lines 136-142,
-// inside the switch's block and ahead of the default case's pPlayer (147): each case does the rest itself, and r15c clang
-// merged the default's copy into the first case's (a scratch file with both copies keeps only the first case's call
-// lines). pPlayer's lexical block starts at the first case's code, so it's the switch's own block (no braces round the
-// default). The player test's lines (148, CamToPlayer at 154, the clamp at 157) leave room for the fallback arm first.
 void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition, CVector *pOriginalPosition)
 {
     CMatrix CameraMatrix;
@@ -121,7 +115,6 @@ void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition
     GetPositionRelativeToCamera(pRelativePosition, &pPlaceableObject->GetPosition());
 }
 
-// The table's values are from the original's data (generated from its bytes)
 static float gAudioFreeSpacePathLoss[1280] = {
     0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,
     0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,    0.0f,

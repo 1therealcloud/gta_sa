@@ -11,17 +11,17 @@ class CVehicle;
 
 // m_fSupportExtension for a trailer that needs no supports (the baggage trailers): NoSupportRequired. Real name
 // unknown: Android has the literal
-#define TRAILER_NO_SUPPORTS (-1000.0f)  // real name unknown
+#define TRAILER_NO_SUPPORTS (-1000.0f)
 // a trailer's two supports and its col lines: the four wheels' (MAX_WHEELS), then the left support's and the right's.
 // Real names unknown: Android has the literals
-#define NUM_TRAILER_SUPPORTS 2  // real name unknown
-#define TRAILER_SUPPORT_LINE_LEFT 4  // real name unknown
-#define TRAILER_SUPPORT_LINE_RIGHT 5  // real name unknown
-#define NUM_TRAILER_LINES 6  // real name unknown
+#define NUM_TRAILER_SUPPORTS 2
+#define TRAILER_SUPPORT_LINE_LEFT 4
+#define TRAILER_SUPPORT_LINE_RIGHT 5
+#define NUM_TRAILER_LINES 6
 // ScanForTowLink's search for a vehicle to hitch to: its radius around the tow hitch and the most entities it takes.
 // Real names unknown: Android has the literals
-#define TRAILER_TOW_SCAN_RANGE 10.0f  // real name unknown
-#define TRAILER_TOW_SCAN_MAX_ENTITIES 16  // real name unknown
+#define TRAILER_TOW_SCAN_RANGE 10.0f
+#define TRAILER_TOW_SCAN_MAX_ENTITIES 16
 
 // 0x9f4 bytes
 class CTrailer : public CAutomobile

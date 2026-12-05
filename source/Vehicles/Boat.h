@@ -12,26 +12,25 @@ class CEntity;
 class CPed;
 class FxSystem_c;
 
-// fLockedHeading while the boat's heading isn't locked. Real name unknown: Android has the literal
-#define BOAT_NO_LOCKED_HEADING (-9999.99f)  // real name unknown
+// fLockedHeading while the boat's heading isn't locked
+#define BOAT_NO_LOCKED_HEADING (-9999.99f)
 // a boat's wake: its points (the player's boat keeps all of them, a mission boat's up to point
-// BOAT_MISSION_LAST_WAKE_POINT, any other's up to BOAT_LAST_WAKE_POINT), the boats whose wakes a frame draws, and
-// the quadrants IsVertexAffectedByWake skips vertices by. Real names unknown: Android has the literals
-#define NUM_BOAT_WAKE_POINTS 32  // real name unknown
-#define BOAT_MISSION_LAST_WAKE_POINT 20  // real name unknown
-#define BOAT_LAST_WAKE_POINT 15  // real name unknown
-#define MAX_WAKE_GENERATING_BOATS 4  // real name unknown
-#define NUM_WAKE_QUADRANTS 4  // real name unknown
-// a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so;
-// a boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
-// BOAT_BLOW_UP_TIME ms. Real names unknown: Android has the literals
-#define BOAT_DAMAGE_IMPULSE_MIN 25.0f  // real name unknown
-#define BOAT_CRASH_SPEECH_IMPULSE 60.0f  // real name unknown
-#define BOAT_DAMAGE_SMOKE_HEALTH 460.0f  // real name unknown
-#define BOAT_DAMAGE_FX_RANGE 200.0f  // real name unknown
-#define BOAT_BLOW_UP_TIME 5000.0f  // real name unknown
+// BOAT_MISSION_LAST_WAKE_POINT, any other's up to BOAT_LAST_WAKE_POINT), the boats whose wakes a frame draws, and the
+// quadrants IsVertexAffectedByWake skips vertices by. Real names unknown
+#define NUM_BOAT_WAKE_POINTS 32
+#define BOAT_MISSION_LAST_WAKE_POINT 20
+#define BOAT_LAST_WAKE_POINT 15
+#define MAX_WAKE_GENERATING_BOATS 4
+#define NUM_WAKE_QUADRANTS 4
+// a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so; a
+// boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
+// BOAT_BLOW_UP_TIME ms. Real names unknown
+#define BOAT_DAMAGE_IMPULSE_MIN 25.0f
+#define BOAT_CRASH_SPEECH_IMPULSE 60.0f
+#define BOAT_DAMAGE_SMOKE_HEALTH 460.0f
+#define BOAT_DAMAGE_FX_RANGE 200.0f
+#define BOAT_BLOW_UP_TIME 5000.0f
 
-// 0x7e8 bytes
 class CBoat : public CVehicle
 {
 public:
@@ -86,8 +85,7 @@ public:
     void SetupModelNodes();
     void DisplayHandlingData();
     void ModifyHandlingValue(const bool &bPlus);
-    // not declared: libGTASA's NextHandlingField and PrevHandlingField (its Boat.h:140, :147), which PC has nothing of
-    // (#2746, mvt)
+    // not declared
     void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);

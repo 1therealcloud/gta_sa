@@ -83,9 +83,9 @@ public:
 
 // timecyc.dat's tables: a colour set for each of the day's time samples (aTimeSamples: midnight, 5, 6, 7, midday, 19,
 // 20 and 22) and each weather type, eWeatherType's up to WEATHER_LAST (the extra colour sets', a time sample each,
-// included). Real names unknown: Android has the literals
-#define NUM_TIMECYCLE_HOURS 8  // real name unknown
-#define NUM_TIMECYCLE_WEATHERS 23  // real name unknown
+// included)
+#define NUM_TIMECYCLE_HOURS 8
+#define NUM_TIMECYCLE_WEATHERS 23
 
 class CTimeCycle
 {
@@ -222,17 +222,11 @@ public:
     static uint16 GetSunCoronaRed() { return m_CurrentColours.m_nSunCoronaRed; }
     static uint16 GetSunCoronaGreen() { return m_CurrentColours.m_nSunCoronaGreen; }
     static uint16 GetSunCoronaBlue() { return m_CurrentColours.m_nSunCoronaBlue; }
-    // PC divides here, where Android returns m_fSunSize: the out-of-line copy before CCoronas' functions (6fa9f0)
-    // multiplies by 0.1, and DoSunAndMoon's sizes are m_fSunSize times 2.7335 and 6
     static float GetSunSize() { return m_CurrentColours.m_fSunSize / 10.0f; }
     static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
     static float GetLightsOnGroundBrightness() { return m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f; }
-    // Green before Red. cl calls the three of a flat sum in the reverse of their declaration order, whatever order the
-    // sum has (the commute log ranks them by it), and CPhysical::GetLightingFromCol calls Blue, Red, then Green. With
-    // libGTASA's flat R + G + B (its columns), only this order gives that, so PC's header had it; Android's DWARF
-    // declares them Red, Green, Blue (TimeCycle.h 313-315), a later revision's header
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
@@ -240,8 +234,6 @@ public:
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
     static float GetFarClip() { return m_CurrentColours.m_fFarClip; }
     static float GetFogStart() { return m_CurrentColours.m_fFogStart; }
-    // after the getters, where libGTASA's DWARF declares them (TimeCycle.h:382-384, GetFarClip :344): Main.obj's copies
-    // come after GetFarClip's and GetFogStart's in the original (53d550-53d570)
     static void SetFogRed(uint16 Fog) { m_CurrentColours.m_nSkyBottomRed = Fog; }
     static void SetFogGreen(uint16 Fog) { m_CurrentColours.m_nSkyBottomGreen = Fog; }
     static void SetFogBlue(uint16 Fog) { m_CurrentColours.m_nSkyBottomBlue = Fog; }

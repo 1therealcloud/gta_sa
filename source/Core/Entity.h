@@ -1,7 +1,4 @@
-// Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV7CEntity.
-// The members are in libGTASA's DWARF declaration order (Entity.h:179-351), which is the order of the original's
-// out-of-line copies of the inline bodies: Physical.cpp's run has TreatAsPlayerForCollisions, SetCollisionProcessed,
-// SetHasContacted ... SetWasPostponed, SetHasHitWall, GetHasHitWall at 541f70-542060.
+// partial: declarations are added as units need them
 #pragma once
 
 #include <rwcore.h>
@@ -9,17 +6,11 @@
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
-// Ahead of the class, though Android's Entity.h includes them after it: in every unit that keeps copies of both, the
-// original's copies of these headers' inlines come ahead of CEntity's, so it parsed them first (Building.obj
-// GetNumRefs, GetModelInfo 403d90/403da0 ahead of SetTypeBuilding 403db0; Renderer.obj GetAlpha 553100 ahead of
-// GetNumLodChildren 553110; FileLoader.obj 536ee0-536f00 ahead of 536f10; Ped.obj SetBoundBoxMinZ/MaxZ 5de730/5de740
-// ahead of SetTypePed 5de750; Entity.obj and IplStore.obj too). ColModel.h first: Entity.obj has
-// CBoundingBox::GetBoundOffset (532850) ahead of the Camera.h copies BaseModelInfo.h brings in (532860-532890)
 #include "../Collision/ColModel.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 
-// Android's: constants the original could tune
+// constants the original could tune
 typedef const float TweakFloat;
 
 class C2dEffect;
@@ -58,15 +49,15 @@ enum
     STATUS_SIMPLE_TRAILER,
     STATUS_GHOST,
 };
-#define AREA_CODE_ALL 13  // Android's (Entity.h): visible in every area
-#define LOD_CHILD_CANNOT_RENDER -128  // Android's (Entity.h): numLodChildrenRendered
+#define AREA_CODE_ALL 13  // visible in every area
+#define LOD_CHILD_CANNOT_RENDER -128  // numLodChildrenRendered
 
-// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool)
 class CEntity : public CPlaceable
 {
 public:
     RwObject *m_pRwObject;  // 0x18
-    // 32 bits here: Android's has a 32-bit bdummy after them, and RandomSeed follows at 0x20
+    // 32 bits here; RandomSeed follows at 0x20
     struct CFlags
     {
         uint32 bUsesCollision : 1;
@@ -138,7 +129,7 @@ public:
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
-    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
+    // a range: compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void SetType(int32 nType) { m_info.nType = nType; }
     int32 GetType() const { return m_info.nType; }
@@ -148,7 +139,6 @@ public:
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
-    // Android declares it with no body; PC's out-of-line copy is Ped.cpp's (5de760)
     bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
@@ -165,7 +155,6 @@ public:
     void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
     bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
-    // libGTASA's DWARF declares this (Entity.h:227); no libGTASA unit defines it
     bool GetIsBackfaceCulled() const;
     void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
@@ -173,7 +162,7 @@ public:
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
-    // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
+    // CIplStore reads m_iplIndex directly
     friend class CIplStore;
     friend class CStreaming;  // DeleteLeastUsedEntityRwObject walks m_pLod directly
     uint8 GetIplIndex() { return m_iplIndex; }
@@ -204,7 +193,7 @@ public:
     }
     CVector GetBoundCentre() const;
     void GetBoundCentre(CVector &centre) const;
-    float GetBoundRadius() const;  // defined after the class, as the DWARF has it (:512)
+    float GetBoundRadius() const;  // defined after the class
     virtual CRect GetBoundRect() const;
     CColModel &GetColModel();
     bool GetIsTouching(CEntity *pEntity) const;
@@ -212,13 +201,10 @@ public:
     bool GetIsOnScreen();
     bool GetIsBoundingBoxOnScreen();
     bool IsEntityOccluded();
-    // ahead of IsInCurrentArea, where libGTASA's DWARF declares it after SetLod (:197): streaming.cpp's copies run
-    // GetRwObject 406fe0, GetLod 406ff0, IsInCurrentArea 407000
     CEntity *GetLod() { return m_pLod; }
     bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == AREA_CODE_ALL ? true : false; }
     bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }
     bool IsVisible();
-    // libGTASA's DWARF declares this (Entity.h:276); no libGTASA unit defines it
     bool IsVisibleComplex();
     virtual void ProcessControl() {}
     virtual void ProcessCollision() {}
@@ -278,26 +264,19 @@ public:
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
 
-// After the class: the DWARF declares it at Entity.h:258 and defines it at :512, past the class's last member (:351)
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
-// Clears a reference registered with RegisterReference. libGTASA's line table puts the test and the call on one row
-// at the statement's column (gamelogic.cpp, World.cpp), as a macro does.
-// real name unknown: Android's name for it
+// clears a reference registered with RegisterReference
 #define CLEAR_REFERENCE(p) \
     if (p) \
     { \
         (p)->CleanUpOldReference((CEntity **)&(p)); \
     }
 
-// Registers / cleans up a reference through a macro: libGTASA's line table puts the call, and the object's load with
-// it, at the statement's column (carai.cpp:1841:2, Events.cpp:148:3), where an ordinary pointer-member call sits at
-// the method name's column (Collision.cpp:7179:10; the Events destructors' CleanUpOldReference calls). The rows don't
-// show the arguments, so these take the call's own two operands and add no cast.
-// real name unknown: named from what they wrap (was a written-out call)
+// registers / cleans up a reference
 #define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
 #define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)
 

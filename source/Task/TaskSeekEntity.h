@@ -37,17 +37,17 @@ enum
 
 // the seeks TaskSeekEntity.cpp's tasks start (iMaxSeekTime and iPeriod, ms), and their stand stills, pauses and drives
 // (ms). Real names unknown: Android has the literals
-#define SEEK_ENTITY_MAX_SEEK_TIME 50000  // real name unknown
-#define SEEK_ENTITY_PERIOD 1000  // real name unknown
-#define SEEK_ENTITY_AIMING_STAND_STILL_TIME 2000  // real name unknown
-#define FOLLOW_LEADER_STAND_STILL_TIME 500  // real name unknown
-#define FOLLOW_LEADER_PAUSE_TIME 2000  // real name unknown
-#define FOLLOW_LEADER_CAR_DRIVE_TIME 2000  // real name unknown
-#define FOLLOW_LEADER_STAND_STILL_TIME_ANY_MEANS 2000  // real name unknown
-#define FOLLOW_FOOTSTEPS_STAND_STILL_TIME 10000  // real name unknown
+#define SEEK_ENTITY_MAX_SEEK_TIME 50000
+#define SEEK_ENTITY_PERIOD 1000
+#define SEEK_ENTITY_AIMING_STAND_STILL_TIME 2000
+#define FOLLOW_LEADER_STAND_STILL_TIME 500
+#define FOLLOW_LEADER_PAUSE_TIME 2000
+#define FOLLOW_LEADER_CAR_DRIVE_TIME 2000
+#define FOLLOW_LEADER_STAND_STILL_TIME_ANY_MEANS 2000
+#define FOLLOW_FOOTSTEPS_STAND_STILL_TIME 10000
 // CTaskComplexFollowPedFootsteps: a footstep in this direction (a dot product) or nearer continues the route. Real name
 // unknown: Android has the literal
-#define FOLLOW_FOOTSTEPS_SAME_DIR_DOT 0.95f  // real name unknown
+#define FOLLOW_FOOTSTEPS_SAME_DIR_DOT 0.95f
 
 class CEntitySeekPosCalculator
 {

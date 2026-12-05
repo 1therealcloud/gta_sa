@@ -11,34 +11,32 @@
 
 class CEntity;
 
-// The special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3D
-// markers and direction arrows (the script's), the 3D markers, the checkpoints and CLightFxs's lights. Real names
-// unknown: Android has the literals (CBrightLights' and CShinyTexts' sizes are the DWARF's, in their classes)
-#define MAX_NUM_BULLET_TRACES 16  // real name unknown
-#define MAX_NUM_MOTIONBLUR_STREAKS 4  // real name unknown
-#define MOTIONBLUR_STREAK_POINTS 3  // real name unknown
-#define MAX_NUM_USER_3DMARKERS 5  // real name unknown
-#define MAX_NUM_DIRECTION_ARROWS 5  // real name unknown
-#define MAX_NUM_3DMARKERS 32  // real name unknown
-#define MAX_NUM_CHECKPOINTS 32  // real name unknown
-#define MAX_NUM_LIGHTFXS 32  // real name unknown
-// The m_nType of a free 3D marker and of a free checkpoint. Real names unknown: Android has the literal
-#define MARKER3D_FREE 257  // real name unknown
-#define CHECKPOINT_FREE 257  // real name unknown
-// C3dMarker::m_roofHeight when there's no roof over the marker. Real name unknown: Android has the literal
-#define MARKER3D_NO_ROOF_HEIGHT 65535.0f  // real name unknown
-// The usual pulse fraction of a new 3D marker or checkpoint. Real name unknown
-#define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f  // real name unknown
+// the special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3d
+// markers and direction arrows (the script's), the 3d markers, the checkpoints and CLightFxs's lights
+#define MAX_NUM_BULLET_TRACES 16
+#define MAX_NUM_MOTIONBLUR_STREAKS 4
+#define MOTIONBLUR_STREAK_POINTS 3
+#define MAX_NUM_USER_3DMARKERS 5
+#define MAX_NUM_DIRECTION_ARROWS 5
+#define MAX_NUM_3DMARKERS 32
+#define MAX_NUM_CHECKPOINTS 32
+#define MAX_NUM_LIGHTFXS 32
+// the m_nType of a free 3d marker and of a free checkpoint
+#define MARKER3D_FREE 257
+#define CHECKPOINT_FREE 257
+// C3dMarker::m_roofHeight when there's no roof over the marker
+#define MARKER3D_NO_ROOF_HEIGHT 65535.0f
+// the usual pulse fraction of a new 3d marker or checkpoint
+#define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f
 // C3dMarkers::Render: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
-// shrinks from the far to the near camera range, and a marker fades within this of its size. Real names unknown
-#define MARKER3D_RENDER_RANGE 150.0f  // real name unknown
-#define MARKER3D_SHRINK_FAR_RANGE 25.0f  // real name unknown
-#define MARKER3D_SHRINK_NEAR_RANGE 5.0f  // real name unknown
-#define MARKER3D_FADE_RANGE 12.0f  // real name unknown
-// CBrightLights: a light is registered within the far distance of the camera, and drawn fully bright within the near.
-// Real names unknown
-#define BRIGHTLIGHT_FULL_DIST 45.0f  // real name unknown
-#define BRIGHTLIGHT_MAX_DIST 60.0f  // real name unknown
+// shrinks from the far to the near camera range, and a marker fades within this of its size
+#define MARKER3D_RENDER_RANGE 150.0f
+#define MARKER3D_SHRINK_FAR_RANGE 25.0f
+#define MARKER3D_SHRINK_NEAR_RANGE 5.0f
+#define MARKER3D_FADE_RANGE 12.0f
+// CBrightLights: a light is registered within the far distance of the camera, and drawn fully bright within the near
+#define BRIGHTLIGHT_FULL_DIST 45.0f
+#define BRIGHTLIGHT_MAX_DIST 60.0f
 
 struct CBulletTrace
 {
@@ -100,9 +98,7 @@ public:
     UInt8 Red;
     UInt8 Green;
     UInt8 Blue;
-    // Android's and the DWARF's per-entry Render() is left out: PC has only CBrightLights::Render (no matched row,
-    // label or symbol for CBrightLight's), and the declaration was a count payment
-    // Type's values: the DWARF's anonymous enum
+    // Type's values
     enum
     {
         NONE,
@@ -161,7 +157,6 @@ public:
     UInt8 Red;
     UInt8 Green;
     UInt8 Blue;
-    // Android's and the DWARF's per-entry Render() is left out: PC has only CShinyTexts::Render
     enum
     {
         NONE,
@@ -187,16 +182,13 @@ public:
                             UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
 };
 
-// Android's specialfx.h:165-168 (the DWARF's :176-179). Android's are CRGBAs, but PC's are destructor-less aggregates:
-// each unit that reads one has its own copy in .rdata, with no initialiser (RV: libGTASA's CRGBA is mobile's form).
-// PC's tube has an alpha of 32 where Android's has 100 (script9.cpp's checkpoints). Nothing on PC reads the arrow
+// nothing reads the arrow
 static const RwRGBA COLMISSIONMARKER = {255, 0, 0, 255};
 static const RwRGBA COLMISSIONARROW = {255, 255, 0, 255};
 static const RwRGBA COLMISSIONTUBE = {255, 0, 0, 32};
 static const RwRGBA COLMISSIONTORUS = {255, 0, 0, 255};
 
-// C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots): the DWARF's anonymous enum (specialfx.h:183).
-// A free marker has type 257
+// C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots); a free marker has type 257
 enum
 {
     MARKER3D_ARROW,
@@ -235,9 +227,6 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    // no constructor or destructor of its own: libGTASA's arm64 DWARF marks both DW_AT_artificial, so they're implicit,
-    // and cl writes them where m_aMarkerArray's definition first needs them, after CShinyText's, as the original has
-    // them (720f60, 720f70)
     bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
                     uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
@@ -291,11 +280,8 @@ public:
     static RpClump *m_pRpClumpArray[MARKER3D_NUM];
     static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
     static int32 NumActiveMarkers;
-    // Android's is a CRGBA (specialfx.h:266), but PC holds it as static data, the first of specialfx.cpp's .data, which
-    // CRGBA's out-of-line constructor can't give (RV: libGTASA's CRGBA is mobile's form)
     static RwRGBA m_colDiamond;
-    // libGTASA's arm64 DWARF declares this (specialfx.h:318), and no PC function reads it. With CMirrors::reflBuffer it
-    // puts back the 4 .pch symbols C3dMarker's two in-class bodies took, which count-fragile functions need
+    // unread
     static CRGBA m_colDiamondMat;
     static float m_angleDiamond;
     static void Init();
@@ -313,7 +299,7 @@ public:
                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
 };
 
-// CCheckpoint::m_nType's values: the DWARF's anonymous enum. A free checkpoint has type 257
+// CCheckpoint::m_nType's values; a free checkpoint has type 257
 enum
 {
     CHECKPOINT_TUBE,
@@ -364,8 +350,6 @@ public:
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
 
-// Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:405-423), where its home is: no libGTASA unit defines
-// its functions, and PC has none. specialfx.cpp defines CLightFxs's data
 class CLightFx
 {
 public:
@@ -387,17 +371,14 @@ public:
     void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8,
                   UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
                   UInt8);
-    // Android's Render() is left out (PC has none of CLightFx's functions); DrawQuad stays for now
 };
 
-// Android's specialfx.h:359-371 and the DWARF's :426-438, its home, with the data members only: PC has none of its
-// functions (Init, Render, Update, Shutdown, RegisterOne), but its .bss keeps all three (specialfx.cpp)
+// data members only
 class CLightFxs
 {
 public:
     static CLightFx m_aLightFxArray[MAX_NUM_LIGHTFXS];
-    // nothing on PC reads these two, but the original's .bss has a dword for each, at c7c6d0 (after StreakIndexList)
-    // and c7c708 (after IgnoreRenderLimit); which is which isn't known, as both are zero and unread
+    // unread
     static int32 NumActiveLightFxs;
     static RwRaster *backBufferRas;
 };
@@ -425,7 +406,7 @@ public:
 class CMirrors
 {
 public:
-    // TypeOfMirror's values: the DWARF's anonymous enum
+    // TypeOfMirror's values
     enum
     {
         MIRTYPE_NONE,
@@ -436,7 +417,7 @@ public:
 
     static RwRaster *pBuffer;
     static RwRaster *pZBuffer;
-    static RwRaster *reflBuffer[2];  // libGTASA's arm64 DWARF declares this (specialfx.h:509); see m_colDiamondMat
+    static RwRaster *reflBuffer[2];
     static float MirrorV;
     static CVector MirrorNormal;
     static Int32 TypeOfMirror;
@@ -448,7 +429,7 @@ public:
     static void BeforeConstructRenderList();
     static void BeforeMainRender();
     static void CreateBuffer();
-    static void RenderMirrorBuffer();  // PC's takes no withZ
+    static void RenderMirrorBuffer();
     static void BuildCameraMatrixForScreens(CMatrix *pCamMatrix);
     static void BuildCamMatrix(CMatrix *pCamMatrix, CVector Source, CVector Dest);
 };

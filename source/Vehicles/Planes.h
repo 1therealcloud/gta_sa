@@ -10,16 +10,15 @@ class CVector;
 class FxSystem_c;
 
 // a new plane's lowest flight height, desired height and least height above the terrain (its extended removal range is
-// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown: Android has the literals
-#define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f  // real name unknown
-#define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f  // real name unknown
-#define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f  // real name unknown
-// the Hydra's (Android's harrier's) jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real
-// names unknown: Android has the literals
-#define HARRIER_NUM_NOZZLES 4  // real name unknown
-#define PLANE_FIRE_MIN_TIME 2000  // real name unknown
-#define PLANE_FIRE_MAX_TIME 4000  // real name unknown
-// 0xa04 bytes: what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
+// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown
+#define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f
+#define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f
+#define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f
+// the Hydra's jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real names unknown
+#define HARRIER_NUM_NOZZLES 4
+#define PLANE_FIRE_MIN_TIME 2000
+#define PLANE_FIRE_MAX_TIME 4000
+// what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
 class CPlane : public CAutomobile
 {
 public:

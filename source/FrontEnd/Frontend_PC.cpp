@@ -1,10 +1,6 @@
 #include "Frontend.h"
 #include "Menus.h"
-// the settings file's version (6), a const with no name. Defined before Camera.h, as the original's .rdata has it right
-// before Camera.h's MAX_HORIZ_MOUSE_ACCEL, which comes before handlingMgr.h's constants (AudioEngine.h brings that): any
-// other order leaves padding after the last of them before ControllerActionsAvailableOnFoot, and the data check of
-// 84ee60 or 84eea0 (#383) fails
-// real name unknown: named from its use: the first thing CMenuManager::SaveSettings writes (was unk_865588)
+// the settings file's version, the first thing CMenuManager::SaveSettings writes
 const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/Camera.h"
 #include "../Audio/AudioEngine.h"
@@ -118,8 +114,6 @@ void CMenuManager::CentreMousePointer()
         ClientToScreen((HWND)PSGLOBAL(m_field0), &Point);
         SetCursorPos(Point.x, Point.y);
 
-        // the original's own second POINT: it converts the halves from slots of their own (written straight into
-        // lastMousePos is 35 bytes off, through Point 8). The DWARF can't say: Android's build has no body here
         POINT HalfScreen;
         HalfScreen.x = RsGlobal.screenWidth / 2;
         HalfScreen.y = RsGlobal.screenHeight / 2;
@@ -128,7 +122,7 @@ void CMenuManager::CentreMousePointer()
     }
 }
 
-// PC only: MainWndProc calls it on FrontEndMenuManager while it waits for the CD, until Esc quits the game
+// MainWndProc calls it on FrontEndMenuManager while it waits for the cd, until Esc quits the game
 void CMenuManager::DisplayNoCDScreen()
 {
     DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 0);
@@ -660,7 +654,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
     for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
     {
         x_pos = StretchX(240.0f);
-        UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (944, const 1500)
+        UInt32 TimeForFlash = 1500;  // unused
         int8 OptionOrderToDisplay;
 
         for (OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
@@ -701,8 +695,6 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
         CurrentYPos += NewLineSize;
     }
 
-    // the DWARF's ErrText (line 992, function level, no location): mobile compiles this PC-only block out, so its
-    // locals aren't in the DWARF
     char *ErrText;
 
     if (m_field1ae8)
@@ -711,10 +703,6 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
         if (ErrText)
         {
-            // a named colour, as the asm shows: the original copies it from its stack slot after the constructor,
-            // where the two SetColor(CRGBA(...)) temporaries above read theirs through the constructor's eax (with
-            // SetColor(CRGBA(200, 50, 50, 255)) it's 58 bytes off). Nothing contradicts it: mobile compiles this
-            // PC-only block out, so its DWARF can't list the block's locals (#2387)
             CRGBA ComboColour(200, 50, 50, 255);
 
             CFont::SetColor(ComboColour);
@@ -725,8 +713,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
 void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 {
-    // unused: libGTASA's DWARF declares the three counts (const 0) and EnterSettingPart (const 1: set, never cleared or
-    // read, so no initialiser). Where it's set is Android's reading; the DWARF shows only its value
+    // unused
     int NumOfKeyBoardSettingsAlreadyFound = 0;
     int NumOfMouseSettingsAlreadyFound = 0;
     int NumOfJoySettingsAlreadyFound = 0;
@@ -797,8 +784,6 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 
         ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)Action, ArrayToEnter);
 
-        // the deletes and the sets are two chains of tests, which cl threads into one: the registers the loads take
-        // show the order it generated them in
         if (WhereInputHasCameFrom == KEYBOARD)
         {
             ControlsManager.DeleteMatchingActionInitiators((e_ControllerAction)Action, *pControlEdit, KEYBOARD);
@@ -840,7 +825,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 void CMenuManager::DisplayHelperText(char *passedHelper)
 {
     char *pHelperString;
-    static bool ColourSwitch = false; // unused: libGTASA's DWARF lists it with the statics (line 1727)
+    static bool ColourSwitch = false;  // unused
     static UInt32 LastFlash = 0;
     int fade_value = 255;
 
@@ -979,7 +964,6 @@ bool8 CMenuManager::CheckRedefineControlInput()
             if (MouseButtonJustClicked)
                 ControllerTypeJustUsed = MOUSE;
 
-            // the bracket is libGTASA's: its row 2277 has a column for it
             if ((*pControlEdit) != rsNULL)
                 ControllerTypeJustUsed = KEYBOARD;
 
@@ -989,7 +973,7 @@ bool8 CMenuManager::CheckRedefineControlInput()
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
 
-                    int ArraytoClear = 0; // libGTASA's DWARF (const 0, in this block): its use isn't in the code
+                    int ArraytoClear = 0;  // unused
 
                     CanBeDefined = false;
                     m_DeleteAllNextDefine = true;
@@ -1065,7 +1049,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     {
         x_pos = StretchX(270.0f);
         char *NoOptionSetText;
-        UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (1073, const 1500)
+        UInt32 TimeForFlash = 1500;  // unused
         int OptionOrderToDisplay = FIRST;
         int NumOfOptionsFoundWithOrder = 0;
 
@@ -1444,9 +1428,8 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     }
 }
 
-// PC's: the keyboard is read through CPad's key states rather than Android's LIB_KeyboardIsDown, the analogue stick
-// moves the selection too, max_list_items comes from a switch on RedefiningControls, and Return only counts
-// when m_field30 is negative (no CMenuSystem menu)
+// the keyboard is read through CPad's key states, the analogue stick moves the selection too, max_list_items comes
+// from a switch on RedefiningControls, and Return only counts when m_field30 is negative (no CMenuSystem menu)
 void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBackOneMenu)
 {
     if (m_EditingControlOptions)
@@ -1730,7 +1713,6 @@ void CMenuManager::DrawControllerSetupScreen()
                 MouseInBounds = NO_SELECTION;
         }
 
-        // the same colour either way, as in the original
         if (ypos != ListSelection)
             CFont::SetColor(CRGBA(74, 90, 107, 255));
         else
@@ -1988,9 +1970,7 @@ void CMenuManager::UserInput()
             GoBackOneMenu = false;
     }
 
-    // the original calls GetPad(0) twice for the walk input, as calling the static GetPad through a pad does.
-    // Android calls LIB_KeyboardIsDown for the arrow keys here. Both arrows are read through GetPad(0), as
-    // ControllerConfig.cpp reads the keys: the original has no copy of an inline CPad::GetLeftArrow (#3901, #811)
+    // both arrows are read through GetPad(0)
     if (CPad::GetPad(0)->NewKeyState.kLEFT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
         CPad::GetPad(0)->DPadLeftDown())
     {
@@ -2054,7 +2034,7 @@ void CMenuManager::UserInput()
         LeftRight = -1;
     }
 
-    // PC only: a click for the options that change with left and right on the settings screens
+    // a click for the options that change with left and right on the settings screens
     if (LeftRight)
     {
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY ||

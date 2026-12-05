@@ -1,6 +1,4 @@
 #include "World.h"
-// copped.h right after World.h: the original's World.obj starts with ~CPtrListDoubleLink (5630f0), then
-// CEntity::GetWasPostponed and CTaskComplexDestroyCar::GetTargetVehicle (563100/563110)
 #include "../Peds/copped.h"
 #include <stdio.h>
 #include "Debug.h"
@@ -75,18 +73,12 @@ CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 CColPoint CWorld::m_aTempColPts[MAX_COLLISION_POINTS];
 
-// Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
-// requires (was FAKEMATCH #3382, which had it defined ahead of World.h). Android defines it here with no
-// initialiser; World.h's inlines touch the CWorld statics first, and the original has this after every one of them,
-// ms_nCurrentScanCode included, as a global set to 0 comes after the plain ones
 int FilledColPointIndex = 0;
 
 
 
 float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
-// Android's, with its values: cl folds CVector's inline constructor into .data (8cdef4), after SPRAY_ALPHA_CHANGE, as
-// the original has them
 CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
 CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
@@ -260,23 +252,9 @@ void CWorld::Remove(CEntity *pEntity)
 }
 
 
-// The diagonal walk's DiCo is hoisted above the `if (vecEnd.x > vecStart.x)` from both arms, and the original stores
-// that test's status word between the numerator and the denominator (fsub [esi+4]; fnstsw ax; fld [edi]; test ah, 41h;
-// fsub [esi]; fdivp). The denominator's load has to wait for the numerator's result for that: a second bracket
-// pseudo-instruction after the numerator's `fsub` does it (was FAKEMATCH #1766), as does the numerator in a local
-// initialised with brackets (`float dy = (vecEnd.y - vecStart.y);`) or a `(float)` cast of the bracketed numerator.
-// One pair, both in locals, the whole quotient bracketed, a cast of the denominator and DiCo declared and then
-// assigned all leave the load ahead of the fnstsw (9 bytes), and the two arms have to be written alike (135 bytes
-// with only one changed).
-// The column loop's test is written `NextYTile > CurrentYTile`, as the first column's is, where Android has
-// `CurrentYTile < NextYTile`: cl then keeps the descending loop's entry test (cmp ebp, eax; jl), as the original does,
-// where the other spelling drops it, and LoopXTile and LoopYTile get the original's slots and registers
-// (docs/symptoms/2026-11-13-0437-an-if-written-the-other-way-round-keeps-the-else-loops-entry-test.md).
-// GetSector's first call stays a call to its out-of-line copy (407260) on both sides
-//
-// Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
+// walks the sectors under the line until one blocks it. a line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
-// tested. ProcessLineOfSight walks the same way.
+// tested. ProcessLineOfSight walks the same way
 bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                    bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                    bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
@@ -349,9 +327,6 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     {
         if (vecEnd.x > vecStart.x)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
-            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
-            // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = SECTOR_FROM_COORD(vecStart.x);
@@ -443,9 +418,6 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         }
         else
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
-            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
-            // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = SECTOR_FROM_COORD(vecStart.x);
@@ -540,22 +512,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     return true;
 }
 
-// The same walk as GetIsLineOfSightClear's, and written the same way but for two `if`s. What the bytes decide here:
-// - The row's `if` is `nStartX < nEndX`, as Android has it: neither loop under it has an entry test (cmp ebp,
-//   [esp+74h]; jge, and both arms go straight into their loop).
-// - Both column loops' `NextYTile > CurrentYTile` and both last columns' `LastYTile > CurrentYTile` are that way
-//   round, as the first columns' are in Android too, where Android has `CurrentYTile < NextYTile` and `CurrentYTile <
-//   LastYTile`: each keeps the descending loop's entry test (docs/symptoms/2026-11-13-0437-*), and any of the six
-//   written the other way leaves over a hundred instructions different. GetIsLineOfSightClear's last columns are
-//   `CurrentYTile < LastYTile`, so the two functions differ there.
-// - LoopYTile is declared in each `for`, as Android has it. One LoopYTile per arm has 24 references and takes
-//   refEntityPtr's dead slot ahead of fRatio (21); declared per loop none has more than fRatio, which then takes that
-//   slot, with the tile loops in vecStart's (docs/symptoms/2026-11-13-1445-a-variable-declared-once-*).
-// - The numerator's second pair of brackets, as in GetIsLineOfSightClear (was FAKEMATCH #1766): without it the
-//   denominator's load comes ahead of the fnstsw (2 instructions).
-//
-// The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
-// nearest one, and colPoint and refEntityPtr are that hit's.
+// the nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
+// nearest one, and colPoint and refEntityPtr are that hit's
 bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
                                 CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                 bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
@@ -633,9 +591,6 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
     {
         if (vecEnd.x > vecStart.x)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
-            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
-            // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = SECTOR_FROM_COORD(vecStart.x);
@@ -723,9 +678,6 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
         }
         else
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
-            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
-            // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = SECTOR_FROM_COORD(vecStart.x);
@@ -884,7 +836,7 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
     return false;
 }
 
-// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list.
+// ProcessLineOfSightSector calls it for each list
 bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
                                           float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                           bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
@@ -1036,11 +988,6 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
     return false;
 }
 
-// Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
-// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked).
-// The original's scan-code test is `nop` and the 8-byte `cmp word ptr [ms_nCurrentScanCode], -1` (66 83 3D ... FF),
-// where cl emits the 9-byte `66 81 3D ... FF FF` that every other copy has: rewritten bytes, which nothing in the source
-// gives (docs/decompiling.md, `some-of-the-original-isnt-what-cl-emits`)
 bool CWorld::ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                  bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                  bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly)
@@ -1233,10 +1180,8 @@ void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, f
     }
 }
 
-// Android's, with what PC's asm shows: the barrier and ATM models, (r - d) / r * 2 for LocalStrength, the damage as
-// LocalStrength * DamagePercentage * 1100, the vehicle's matrix read without allocating one, the vehicle's push as
-// Min(1, mass / std) * LocalStrength * impulse, and a ped's fall as time step * mass * 0.008. Android's unused
-// vecPhysicalPosition stays: without it cl keeps vecDistance.x in memory instead of on the FPU stack
+// LocalStrength is (r - d) / r * 2, the damage LocalStrength * DamagePercentage * 1100, the vehicle's push
+// Min(1, mass / std) * LocalStrength * impulse, and a ped's fall time step * mass * 0.008
 void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPosition, float fEffectRadius,
                                         float fImpulseMagnitude, CEntity *pExplodingEntity, CEntity *pExplosionOwner,
                                         bool BlowUpQuick, float DamagePercentage)
@@ -1496,9 +1441,6 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
     }
 }
 
-// CastShadow, ProcessAttachedEntities and GetIsLineOfSightSectorListClear come before CameraToIgnoreThisObject, as in
-// libGTASA's World.cpp (lines 1825, 2389, 2566, 5697): cl holds GetIsLineOfSightSectorListClear back until
-// CameraToIgnoreThisObject is compiled, so the three come out after the file's others, at the original's addresses
 void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
 {
     int32 nLeft = MAX((int32)CMaths::Floor(xmin / 50.0f + 60.0f), 0);
@@ -2054,12 +1996,6 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
         {
             pEntity11->SetScanCode(GetCurrentScanCode());
 
-            // Diff declared at function level, after Distance, as libGTASA's DWARF has it (World.cpp:2658), and
-            // assigned on the row's line (2673) as Android does. The 2D arm is the sum written out, not
-            // Magnitude2DSqr: the original has CVector::Magnitude2DSqr's copy (61c0f0) among TaskAttack.cpp's, a later
-            // object, so this one didn't use it (#3751; libGTASA's DWARF has MagnitudeSqr inlined here and no
-            // Magnitude2DSqr, though clang folds its 2D sum into operator-'s rows, so that alone wouldn't tell). With
-            // the inline, Diff had to be built in place for the 3D arm's squares (was FAKEMATCH #2933, #949)
             Diff = Coors - pEntity11->GetPosition();
 
             if (Dist2D)
@@ -2172,8 +2108,6 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
 
             if (pEntity11->GetModelIndex() == ModelIndx)
             {
-                // Diff at function level as the DWARF has it (2787), and the 2D sum written out, as above (was
-                // FAKEMATCH #2933)
                 Diff = Coors - pEntity11->GetPosition();
 
                 if (Dist2D)
@@ -2248,15 +2182,12 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &
 
             Diff = Coors - pEntity11->GetBoundCentre();
 
-            // RV (#3296): libGTASA has no Magnitude2D here: a predicated store of 0.0 at 2909 and one Magnitude (2915),
-            // i.e. `if (Dist2D) Diff.z = 0.0f;` before Magnitude, which gives other bytes (mth, 2026-11-21)
             if (Dist2D)
                 Distance = Diff.Magnitude2D();
             else
                 Distance = Diff.Magnitude();
 
-            // unused: the DWARF has Temp with no location in this block, and its line holds an inlined GetBoundRadius
-            // record with no row of its own (the read is shared with the next line's)
+            // unused
             float Temp = pEntity11->GetBoundRadius();
             if (Distance < Range + pEntity11->GetBoundRadius())
             {
@@ -2457,7 +2388,7 @@ void CWorld::FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const 
     }
 }
 
-// Diff is libGTASA's DWARF local (3183, no location), unused here as in Android's text
+// Diff is unused
 void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin,
                                                            const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                                            CEntity **ppResults, bool EntitiesAreVehicles,
@@ -2588,13 +2519,8 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
 
             if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
-                // built in place, as in FindObjectsInRangeSectorList; the DWARF has Diff at function
-                // level (3313), and assigned here from there it's 65 bytes off (14 masked instructions)
                 CVector Diff = Coors - pEntity->GetPosition();
 
-                // RV (#3296): libGTASA has no Magnitude2D here: a predicated store of 0.0 at 3329 and one Magnitude
-                // (3335), i.e. `if (Dist2D) Diff.z = 0.0f;` before Magnitude, which gives other bytes (mth, 2026-11-21)
                 if (Dist2D)
                     Distance = Diff.Magnitude2D();
                 else
@@ -2812,7 +2738,7 @@ void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float R
             if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius &&
                 ABS(pPed->GetPosition().y - CenterY) < Radius)
             {
-                CVector teargasPos;  // unused: libGTASA's DWARF declares it here, with no location
+                CVector teargasPos;  // unused
                 int32 dir = pPed->GetLocalDirection(CVector2D(pPed->GetPosition() - CVector(CenterX, CenterY, CenterZ)));
                 CWeapon::GenerateDamageEvent(pPed, pCulprit, WEAPONTYPE_TEARGAS, 1, PED_SPHERE_CHEST, dir);
             }
@@ -2857,8 +2783,6 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
     }
 }
 
-// The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's
-// order of the stores building Teleport's argument
 void CWorld::RemoveFallenPeds()
 {
     CPedPool &pool = CPools::GetPedPool();
@@ -3030,8 +2954,7 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
 
     if (pEntity->GetModelIndex() == MI_BUOY)
     {
-        // What picked the level isn't in this build: the ground test's results go unused and the level ends up a
-        // constant (the initial values, assignments and block are the DWARF's: its location lists, cCol's scope)
+        // what picked the level isn't in this build: the ground test's results go unused and the level ends up a constant
         bool bOnGround = false;
         float fWaterLevel = 0.0f;
         float fGroundLevel = -100.0f;
@@ -3055,7 +2978,7 @@ void CWorld::UseDetonator(CEntity *pUser)
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
     Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0;  // unused: libGTASA's DWARF (4348, const 0)
+    Int16 Count = 0;  // unused
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -3066,7 +2989,7 @@ void CWorld::UseDetonator(CEntity *pUser)
             {
                 pVeh->BombOnBoard = CARBOMB_NONE;
                 pVeh->DelayedExplosion = 500;
-                // the owner where Android has pUser: the same entity, and the original reads it back from the car
+                // the owner: the same entity as the user
                 pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
                 if (pVeh->pDelayedExplosionInflictor)
                     REGISTER_REFERENCE(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
@@ -3136,9 +3059,6 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
     return pColEnt;
 }
 
-// One `if` for both returns of pEntity: the frame log (#2170) shows OurMat's references include a ~CMatrix call per
-// return, counted before cross-jumping merges them. With two `return pEntity` blocks OurMat has 7 references in 72 bytes
-// and the sorted frame (204 bytes) puts it below OurColData; with one it has 6, and the slots come out the original's.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {
@@ -3211,8 +3131,6 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
     return NULL;
 }
 
-// The differences of z are in parentheses in all three tests: without them cl keeps each `fcomp` beside its `fnstsw`
-// where the original puts other work between them
 bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
                                                               CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                                               CStoredCollPoly *pStoredPoly)
@@ -3291,7 +3209,7 @@ void CWorld::PrintCarChanges()
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
     Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0;  // unused: libGTASA's DWARF (4627, const 0)
+    Int16 Count = 0;  // unused
     UInt32 MINow;
     while (i--)
     {
@@ -3356,9 +3274,7 @@ void CWorld::RemoveStaticObjects()
     }
 }
 
-// Empty in Android; here it walks every sector's lists
-// (shape, 2026-11-15) The original calls 563950 at both calls: its source cost the inliner more than Android's two
-// loops do (those are inlined here, `go=1 early=43 weighted=53 inlT=74`), as 563950's late-folded reader does.
+// walks every sector's lists
 void CWorld::TestForBuildingsOnTopOfEachOther()
 {
     for (int32 y = 0; y < NUM_SECTORS_Y; y++)
@@ -3372,14 +3288,7 @@ void CWorld::TestForBuildingsOnTopOfEachOther()
     }
 }
 
-// The comparison is compiled out: only the walk over the pairs is left
-// A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2631),
-// accepted on class K's footing (#3296, 2026-11-20); bDebug and the printf are guesses: the original stores each
-// position (both into one 12-byte slot) and, once per outer entity in the inner loop's preheader, its model index
-// (zero-extended, into `list`'s slot), and never reads them. libGTASA has no rows for World.cpp 4740-4749, between
-// posn2 and GetNextPtr, so code that clang compiled out was there, but its text is unknown. bDebug's reader stands in
-// for it: cl only folds the flag after dead-store elimination, and the live code feeding it uses each value twice, so
-// the copies are left as stores (docs/symptoms/2026-11-15-1112-*).
+// the comparison is compiled out: only the walk over the pairs is left
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -3458,7 +3367,6 @@ void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
 
 void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
 {
-    // a switch: libGTASA's compare is at the keyword's column (4810:2) and the ped test one level deeper (4813:8)
     switch (pEntityToRemove->GetType())
     {
     case ENTITY_TYPE_PED:
@@ -3828,7 +3736,7 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
                                                float BiggerMinX, float BiggerMinY, float BiggerMaxX, float BiggerMaxY)
 {
     CPtrNode *pNode = list.GetHeadPtr();
-    CEntity *pEntity;  // set, never read: libGTASA's DWARF (5417)
+    CEntity *pEntity;  // set, never read
     CPed *pPed;
 
     while (pNode)
@@ -3905,9 +3813,6 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
 {
     CObject *ObTest;
 
-    // libGTASA's DWARF and rows (World.cpp:5697-5734) put flagCollide, bPedMode and the switch in the door test's
-    // else block, and the final return after it: both epilogues are on line 0, where a return inside the else
-    // (Android's) puts them on the closing brace. This is that form; the return inside the else is 39 bytes off
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
     {
         return false;

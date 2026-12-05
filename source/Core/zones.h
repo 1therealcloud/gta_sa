@@ -79,9 +79,9 @@ public:
 };
 
 // CTheZones' navigation, zone-info, and map-zone tables (info.zon's).
-#define MAX_NAVIGATION_ZONES 380  // real name unknown
-#define MAX_ZONE_INFOS 380  // real name unknown
-#define MAX_MAP_ZONES 39  // real name unknown
+#define MAX_NAVIGATION_ZONES 380
+#define MAX_ZONE_INFOS 380
+#define MAX_MAP_ZONES 39
 
 class CTheZones
 {

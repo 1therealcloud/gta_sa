@@ -19,7 +19,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Peds/Ped.h"
-// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84f6a0)
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"

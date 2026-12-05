@@ -35,12 +35,11 @@ enum
 #define RESOURCE_ID_LISTS 26312
 #define NUM_RESOURCE_IDS 26316
 
-// the streaming channels (CdStream's first two) and the models one channel's read can hold. Real names unknown:
-// Android has the literals
-#define NUM_STREAMING_CHANNELS 2  // real name unknown
-#define NUM_STREAMING_CHANNEL_MODELS 16  // real name unknown
+// the streaming channels (CdStream's first two) and the models one channel's read can hold
+#define NUM_STREAMING_CHANNELS 2
+#define NUM_STREAMING_CHANNEL_MODELS 16
 
-// CStreamingInfo::m_status: the DWARF's anonymous enum of Streaming.h
+// CStreamingInfo::m_status
 enum
 {
     STRINFO_NOTLOADED,
@@ -96,8 +95,6 @@ struct CStreamingFile
 
 class CStreaming
 {
-    // ms_files is private in libGTASA's DWARF, which has no friend records: CStreamingInfo::GetCdPosn and
-    // GetCdPosnAndSize read it directly, and Android's Streaming.h makes CStreamingInfo a friend
     friend class CStreamingInfo;
 public:
     enum Status
@@ -135,12 +132,9 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static bool IsObjectInCdImage(int32 index);
     static int32 GetNumberModelsRequested() { return ms_numModelsRequested; }
-    // Android's and libGTASA's GetMemoryUsed declaration (Streaming.h:273) is left out: no file defines it and PC has
-    // no copy (it pays for CLightFxs in specialfx.h, its home, cs2)
     static void ClearFlagForAll(uint32 flag);
     static char *GetStreamingBuffer() { return ms_pStreamingBuffer[0]; }
-    // PC's returns the size in bytes, the shift that Android's ClothesBuilder.cpp writes after the call: its copy
-    // (5a4120, in ClothesBuilder.cpp's run) is mov eax, [ms_streamingBufferSize] / shl eax, 0Ch
+    // returns the size in bytes
     static int32 GetStreamingBufferSize() { return ms_streamingBufferSize << 12; }
     static bool IsVeryBusy();
     static void DeleteFarAwayRwObjects(const CVector &posn);
@@ -206,13 +200,9 @@ public:
     static void RemoveCarModel(Int32 modelId);
     static void SetLoadVehiclesInLoadScene(bool bLoad);
     static void LoadInitialWeapons();
-    // The txd pair. libGTASA's Streaming.h has eight lines with no declaration between LoadInitialWeapons (:363) and
-    // RequestCollisionModels (:372), just where the groups' resource-id order (COL, IPL, DAT, IFP, SCM below) puts
-    // the txds' group, which mobile, streaming no txds, has no use for. PC has both copies (407100, 40c180), each
-    // ahead of its IFP sibling's (407120, 40c1a0). RequestTxd's body is streaming.cpp's: cl inlines a precompiled body
-    // into RequestModel, which calls the copy, and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258)
-    static void RequestTxd(int32 index, int32 flags); // real name unknown: named as the groups below (was 407100)
-    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); } // real name unknown: as RequestTxd
+    // the txd pair
+    static void RequestTxd(int32 index, int32 flags);  // named as the groups below
+    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); }  // as RequestTxd
     static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
     static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }
     static uint32 GetCollisionFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_COL); }
@@ -220,12 +210,6 @@ public:
     static void RemoveIpl(int32 index) { RemoveModel(index + RESOURCE_ID_IPL); }
     static uint32 GetIplFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_IPL); }
     static void RequestPathRegion(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_DAT, flags); }
-    // FAKEMATCH (#4382): the `0 ?` arm is an invented reference that only holds the wrapper in cl's emission order (the
-    // bytes are the same without it, and it adds no symbol). The original's pathfind.obj writes this copy a round late
-    // (44e4c0, after CVector2D::Normalise), and CPathFind::Shutdown, which inlines it, in that round (450950). cl holds a
-    // precompiled wrapper only by its own IL, and libGTASA's and Android's body is the plain RemoveModel call.
-    // RemoveScript is a later body whose copy streaming.obj keeps (40c1c0), and pathfind is the wrapper's only user. It
-    // replaces #4216's dead block in Shutdown
     static void RemovePathRegion(int32 index) { 0 ? RemoveScript(index) : RemoveModel(index + RESOURCE_ID_DAT); }
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
     static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
@@ -268,11 +252,10 @@ public:
     static bool DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 memory);
     static bool DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 memory);
     static bool AreAnimsUsedByRequestedModels(int32 index);
-    // real name unknown: named from what it does, after AreAnimsUsedByRequestedModels (was sub_409a90)
     static bool IsTxdUsedByRequestedModels(int32 txd);
-    // real name unknown: named from what it does: removes unreferenced txds until memory is free (was sub_40D270)
+    // removes unreferenced txds until memory is free
     static bool RemoveUnusedTxds(int32 memory);
-    // real name unknown: named from what it does: removes loaded txds from the least used until memory is free (was sub_40d2f0)
+    // removes loaded txds from the least used until memory is free
     static bool RemoveLeastUsedTxds(int32 memory);
     static void RemoveModelsNotVisibleFromCullzone();
     static void RemoveModelsNotVisibleFromCullzoneInSectorList(CPtrList &list);

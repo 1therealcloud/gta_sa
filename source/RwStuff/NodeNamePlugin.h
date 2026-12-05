@@ -1,4 +1,4 @@
-// NodeNamePlugin.cpp's frame node name plugin. Android declares these where it calls them; this is their home.
+// NodeNamePlugin.cpp's frame node name plugin
 #pragma once
 
 #include <rwcore.h>

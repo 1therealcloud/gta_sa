@@ -1,5 +1,4 @@
 #include "ProjectileInfo.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first (c89190)
 #include "../Core/Camera.h"
 #include "explosion.h"
 #include "../Audio/AudioEngine.h"
@@ -242,7 +241,6 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         break;
     }
 
-    // libGTASA's DWARF has i and physical in one block (449-554) that no test row opens
     {
         // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[MAX_PROJECTILES]
         int32 i = 0;
@@ -404,7 +402,7 @@ void CProjectileInfo::RemoveDetonatorProjectiles()
 
 void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *pProj)
 {
-    // an if chain, where Android has a switch: the original tests the types one by one
+    // an if chain: the types are tested one by one
     if (pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE)
         CExplosion::AddExplosion(NULL, pProjInfo->m_pEntProjectileOwner, EXP_TYPE_GRENADE, pProj->GetPosition(), 0,
                                  true, -1.0f, false);
@@ -447,31 +445,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     delete pProj;
 }
 
-// Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
-// type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
-// type of its own with flare decoys). Matched with three invented parts (the first two accepted as readable on
-// 2026-11-24, the third FAKEMATCH #2820):
-// - the active test is Android's `pProjInfo->m_bProjectileActive`, which gives the loop top's i * 9 scaled by 4 in
-//   both addresses, but pProjInfo only gets its home slot at [esp+30h] (stored before the je, reloaded in the heat
-//   seeker's part) when the water test's FX removal also goes through pProjInfo, not Android's gaProjectileInfo[i];
-// - vecTestPos is only line 819's inlined GetPosition, without the DWARF's `+ m_vecMoveSpeed` (column 56), and the
-//   teargas arm's fx, fy and fz are declared without their constant 0 locations: with the sum, or any of the three
-//   values, moveVec's Magnitude sums z, y, x where the original sums x, z, y, a count lever. A plain copy of either
-//   operand matches; only the sum's arithmetic and the float values count (2026-11-17: Android's full form matches
-//   with 7 to 15 or 24 dead `int` probes ahead of it, the tagged form with 0, 19 or 28 to 31; const, chained, `+=` and
-//   one-line spellings are all 7 off);
-// - the teargas arm's body is in an `if (1)`, a C1 constant test (cfa's class L, gone before layout): one more 50/50
-//   halving of the call's inliner frequency (f 0.3125 -> 0.156, weight 56 -> 76 against 74), so
-//   CGeneral::GetRandomNumberInRange(0, 100) stays out of line as in the original (tg738, inl2). Rows leave no level
-//   for it: the body's 847:10, 849:11, 850:8 are one tab below the type test (839:8), as the rocket's are (v2820).
-//   Closest readable form: no level, 2659 bytes off; the `continue` top is neutral, and no readable code-less form
-//   halves the whole loop body either (c13). Other stand-ins: `bool b = true; if (b)` (class V, moves the layout),
-//   2479, and r4c's smaller `if (true && ...)` on the random test (it renumbers scopes, renaming statics A/D). See
-//   https://github.com/Almamu/gtasa-pc-matching/issues/2820#issuecomment-7206765099
-// The rest is backed: the active test wraps the loop body, where Android has `if (!...) continue;` (libGTASA's 778:7
-// and 778:18 put the member 11 columns after the condition's start, no `!`, and the rows after it are a tab deeper
-// than Android's text), the super missiles' `Accel = A;` ahead of D's Pow call copies the static through edx as the
-// original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
+// updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
+// type's own movement and collision tests (the heat seeker is a projectile type of its own with flare decoys)
 void CProjectileInfo::Update()
 {
     for (int32 i = 0; i < MAX_PROJECTILES; i++)
@@ -482,10 +457,6 @@ void CProjectileInfo::Update()
         if (pProjInfo->m_bProjectileActive)
         {
             if (pProj->m_nPhysicalFlags.bIsInWater)
-                // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2820). Android
-                // reads gaProjectileInfo[i]; libGTASA works the element's address out again for this line (780:57) as it
-                // does for pProjInfo-> reads (785:19), so its rows can't tell the two spellings of one address apart,
-                // and Android's spelling leaves pProjInfo in ebx with no home slot (196 masked lines off)
                 pProjInfo->RemoveFXSystem(false);
 
             if (pProjInfo->m_pEntProjectileOwner)
@@ -501,15 +472,11 @@ void CProjectileInfo::Update()
                 pProj->m_fElasticity = 0.03f;
 
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2820).
-                // the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed (line 819's column 56), and
-                // fx, fy, fz = 0
                 CVector vecTestPos = pProj->GetPosition();
 
                 if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
                 {
-                    if (1) // FAKEMATCH (#2820): a constant test that halves the call's inliner frequency once more, so
-                           // GetRandomNumberInRange is called as in the original (the function's notes above)
+                    if (1)
                     {
                         float fx, fy, fz;
 
@@ -580,8 +547,7 @@ void CProjectileInfo::Update()
                 }
                 else
                 {
-                    // an if chain, where Android has a switch: the original tests rocket, flare, molotov and bomb, heat
-                    // seeker, satchel
+                    // tests rocket, flare, molotov and bomb, heat seeker, satchel
                     if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET)
                     {
                         pProj->m_vecMoveSpeed +=
@@ -735,8 +701,7 @@ void CProjectileInfo::Update()
                                 Accel *= 1.2f;
                             if (bSuperMissiles)
                             {
-                                // statics in .data (unk_8d6108 and unk_8d6104, last declared first), Android's unused A
-                                // and D
+                                // statics (unused A and D)
                                 static float A = 0.15f;
                                 static float D = 0.95f;
                                 Accel = A;
@@ -807,7 +772,7 @@ bool CProjectileInfo::IsProjectileInRange(float MinX, float MaxX, float MinY, fl
 
         if (pProjInfo->m_bProjectileActive)
         {
-            // the types one by one, from the last, where Android tests a range: the original compares 19, 20, 18, 17, 16
+            // the types one by one, from the last: 19, 20, 18, 17, 16
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS ||
                 pProjInfo->m_eProjectileType == WEAPONTYPE_MOLOTOV || pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS ||
                 pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE)

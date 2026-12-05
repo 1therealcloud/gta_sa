@@ -8,13 +8,10 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../skeleton/skeleton.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855010-8550b0, #383)
 #include "../Vehicles/handlingMgr.h"
 
 typedef CVector COccVector;
 
-// real name unknown: nothing in the original refers to c785f0-c785f3, between aOccluders and the header constants, so
-// it's defined first, as the precompiled header lays out the last defined first (was the end of unk_c73fb1)
 int32 occlusionUnreferencedWord;
 COccluder COcclusion::aOccluders[NUM_OCCLUDERS];
 Int32 COcclusion::NumOccludersOnMap;
@@ -27,7 +24,6 @@ Int16 COcclusion::NearbyList = -1;
 Int16 COcclusion::ListWalkThroughFA = -1;
 Int16 COcclusion::PreviousListWalkThroughFA = -1;
 
-// Android's; nothing in the original refers to it (c73cb8)
 bool gFaceFacingCamera[8];
 COccVector gOccluderCoors[8];
 COccVector gCenterOnScreen;
@@ -103,9 +99,6 @@ bool DoesInfiniteLineTouchScreen(float BaseX, float BaseY, float DeltaX, float D
     return false;
 }
 
-// Android's occlusion.cpp:99 (libGTASA's DWARF :176, external); nothing reads it, here or on Android. It's the first of
-// the original's .bss here (c73c68, 56 bytes), as the precompiled header lays out the last defined first; the 4 bytes
-// ahead of it (c73c64) are the alignment of this file's 8-aligned .bss after mblur.cpp's
 RwIm2DVertex vertexbufferT[2];
 
 void COcclusion::Init()
@@ -332,12 +325,6 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
     return true;
 }
 
-// Each of the twelve face tests is an if nested in an if (a ternary, `(a ^ b) ? ProcessLineSegment(...) : false`,
-// compiles the same): written `(a ^ b) && ProcessLineSegment(...)`, cl kept bFaceFacingCamera[4] in al across the
-// second group's last two tests, where the original loads [4] and [5] into bl (13 masked instructions). libGTASA has
-// Android's `a != b && ProcessLineSegment(...)` on one line each (columns [7 30 56]), but `!=` is cl's cmp, not the
-// original's xor, so the PC text differs from the mobile one there anyway. GetRotX's call without the draft's extra
-// brackets round it, with the tests nested, puts the EH state store after the second product's lea, as the original.
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -530,22 +517,6 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
     return true;
 }
 
-// Matched (ch20, 2026-11-13) from a draft 1055 bytes off, all of them registers and the frame's size: the original
-// keeps the occluder in ebp and the col model in edi and spills the model info (a frame of 0xac), where the draft had
-// the occluder in edi, the col model in ebx and the model info in ebp (0xa8). Two things:
-// - Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2244): the first corner's test is three arms setting
-//   bVisible, where Android has one `||` and one store. In the allocator's log one store puts bVisible at 48, behind
-//   the occluder's address (tv998, 50), and three at 64: registers are allocated before cross-jumping merges the three
-//   `mov bl, 1` into the original's one (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide three
-//   (1+2 and 2+1 leave the 1055 bytes) but not where: three arms in the fifth corner's test instead, or four in the
-//   second's or the third's, match too.
-// - The second, third, fourth and sixth corners test bVisible in the same `||` as the three calls: the original's
-//   `test bl, bl / jne` goes to the `mov bl, 1` there (71fd41, 71fe03), where Android's `if (!bVisible) { if (...) }`
-//   jumps past it (2 bytes). The fourth and sixth give the same bytes either way, and libGTASA's columns decide them
-//   (fm4, 2026-11-19): their vTest lines are at the depth of the corner's block (1056:12/26, 1086:14/28, the `=` and
-//   the `*`), not one deeper inside an `if (!bVisible) {`, and the next line's row is CalcScreenCoors at 23 (1057) and
-//   25 (1087), which is `if (bVisible || !CalcScreenCoors(` at that depth, as the second and third corners' 1034:23
-//   and 1046:23 are.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;
@@ -666,8 +637,6 @@ bool COcclusion::IsPositionOccluded(CVector Pos, float Radius)
     if (!NumActiveOccluders)
         return false;
 
-    // The original copies Pos to a temporary for the call, after the NumActiveOccluders test (it passes the
-    // locals of IsEntityOccluded and ProcessLineSegment directly).
     if (!CalcScreenCoors(CVector(Pos), &OnScreenCoors, &ScaleX, &ScaleY))
         return false;
 

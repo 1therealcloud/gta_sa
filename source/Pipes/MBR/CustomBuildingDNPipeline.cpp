@@ -9,27 +9,18 @@
 #include <string.h>
 
 #include <d3d9.h>
-// the original's file works out Camera.h's constants at startup (8507c0, #383). Camera.h comes in after d3dx9.h: cl 13
-// writes a unit's data in reverse definition order, so MAX_HORIZ_MOUSE_ACCEL (86bb3c) is ahead of the GUIDs only when
-// it's defined after them (LINK 7 lays the object's .rdata out in that order)
 #include "../../Core/Camera.h"
 
-// name ours, not the original's (unconfirmed): the geometry's day and night colour tables
+// the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \
     ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
-// the geometry's night colour table. libGTASA's rows put all of GetExtraVertColourPtr's and
-// pluginExtraVertColourStreamWriteCB's read of it (the slot's address and the load) at one column, after an 8-character
-// cast: a macro (#2777), as are pluginExtraVertColourDestructorCB's load (its row's whole read at the macro's column) and
-// its NULL store (the address at the lvalue's first column, the store at the `=`). real name unknown: named from what it
-// reads
+// the geometry's night colour table
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
-// the geometry's day colour table: pluginExtraVertColourDestructorCB's load and NULL store, as the night table's (#2777).
-// real name unknown: named from what it reads (was DNGEOMEXTENSION(pGeom)->m_pDayColTable)
+// the geometry's day colour table
 #define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
-// defined last to first of the original's .bss (c02c14-c02c27), as the precompiled header lays out the last defined first
 RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
@@ -63,9 +54,8 @@ RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic *pAtomic)
     return FALSE;
 }
 
-// 0x5D5FE0: PC's D3D9 instancing of a building's vertices, with the prelit colours coming from the night table. Android's
-// is OpenGL's, so it keeps the asm's name. Nothing refers to it: CreateCustomObjPipe keeps the all-in-one node's own
-// instance callback
+// D3D9 instancing of a building's vertices, with the prelit colours coming from the night table. Nothing refers to it:
+// CreateCustomObjPipe keeps the all-in-one node's own instance callback
 RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
     RpAtomic *atomic = (RpAtomic *)object;
@@ -165,8 +155,6 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         if (!RwD3D9CreateVertexDeclaration(declaration, &resEntryHeader->vertexDeclaration))
             return FALSE;
 
-        // the SDK's own instance code (nodeD3D9WorldSectorAllInOne.c) works out vbSize ahead of `managed` the same way,
-        // and the local keeps &vertexStream->offset in a register for the loop below (#800)
         RwUInt32 vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
         vertexStream->managed = TRUE;
 
@@ -288,8 +276,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     return TRUE;
 }
 
-// 0x5D63E0: the all-in-one node's reinstance callback. Not in Android's source, so its name is invented
-// real name unknown: named from what it is: the all-in-one node's reinstance callback (was sub_5d63e0)
+// the all-in-one node's reinstance callback
 static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
 {
     if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader *)(resEntry + 1), TRUE))
@@ -298,9 +285,8 @@ static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9A
     return TRUE;
 }
 
-// 0x5D6410: lights a building from the game's own ambient and directional lights, the way the D3D9 lighting callbacks do.
-// Not in Android's source, so its name is invented. Nothing refers to it
-// real name unknown: named from what it does: lights a building from the game's lights; nothing refers to it (was sub_5D6410)
+// lights a building from the game's own ambient and directional lights, the way the D3D9 lighting callbacks do.
+// Nothing refers to it
 void SetupBuildingLighting(RpAtomic *pAtomic)
 {
     if (RpGeometryGetFlags(RpAtomicGetGeometry(pAtomic)) & rpGEOMETRYLIGHT)
@@ -321,7 +307,7 @@ void SetupBuildingLighting(RpAtomic *pAtomic)
     }
 }
 
-// PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
+// D3D9 render callback
 void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -330,8 +316,6 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     RwBool noLighting;
     RwUInt32 lighting = FALSE;
 
-    // The SDK's own render callbacks start with this copy (nodeD3D9AtomicAllInOne.c), and the original's frame shows it:
-    // it frees object's argument slot, which the original reuses (#800, as CustomBuildingPipeline.cpp's #687)
     RpAtomic *atomic = (RpAtomic *)object;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
@@ -367,7 +351,6 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     {
         RpMaterial *material = instancedData->material;
         CustomEnvMapPipeMaterialData *pEnvMatData = ENVMAPPIPEDATAPTR(material);
-        // Android's pass mask and bool (#800): the bool's test of bit 0 is cl's byte load and `and bl, 1`
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
         const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
 
@@ -376,10 +359,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
         if (envMap)
         {
-            // 0xC02C28: a texture transform for the environment map's stage, which nothing else reads. A function
-            // static, as the car pipeline's matrix is in its CustomPipeRenderCB: the original has it after the file's
-            // .bss, past the header constant at c02c24, where a file-scope zero global can't go
-            // real name unknown: named from its use in CCustomBuildingDNPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c28)
+            // a texture transform for the environment map's stage, which nothing else reads
             static RwReal envMatrixDN[4][4];
 
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
@@ -390,9 +370,6 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
             RwD3D9SetTexture(pEnvMatData->pEnvTexture, 1);
 
-            // a literal (through the #define): the exe's one 254.0f is __real@437e0000 (86be90), which
-            // CustomCarEnvMapPipeline.cpp's and CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of
-            // this file (was the invented SHININESS_SCALE)
             int32 shininess = pEnvMatData->GetfShininess() * ENVMAP_SHININESS_SCALE;
             if (shininess > 255)
                 shininess = 255;
@@ -474,17 +451,13 @@ RxPipeline *CCustomBuildingDNPipeline::CreateCustomObjPipe()
     return NULL;
 }
 
-// 0x5D6830: not in Android's source, so its name is invented
 void UpdateDNWorkingIndex(uint32 index)
 {
     CCustomBuildingDNPipeline::m_bCameraChange = (CCustomBuildingDNPipeline::m_bCameraChange + 1) & 0xF;
     CCustomBuildingDNPipeline::m_AtmDNWorkingIndex = index;
 }
 
-// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
-// 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
-// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
-// loads day[3].red after the first fild, and moves one store past one fmul
+// blends the night and day tables into the geometry's prelit colours
 void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
@@ -520,10 +493,6 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object
 
     if (ms_extraVertColourPluginOffset > 0)
     {
-        // memset, where Android stores NULL three times (#800): its expansion makes its own zero ahead of the address
-        // (`xor edx, edx` before `add ecx, eax` in the scheduler's input), which none of the store forms do. Android's
-        // three stores share the comparison's zero (`cmp ecx, edx`), and a loop of three, unrolled, has a zero of its
-        // own but makes the address first
         memset((uint8 *)pGeom + ms_extraVertColourPluginOffset, 0, sizeof(CDNGeomExtension));
     }
 
@@ -551,8 +520,7 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void *object,
     return object;
 }
 
-// PC's writes the table's first four bytes and then treats them as the pointer to write from, where Android's writes from
-// the table itself
+// writes the table's first four bytes and then treats them as the pointer to write from
 RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream *pStream, RwInt32 len,
                                                                         const void *pData, RwInt32 offset, RwInt32 size)
 {
@@ -623,14 +591,13 @@ uint8 *CCustomBuildingDNPipeline::GetExtraVertColourPtr(RpGeometry *pGeom)
     return (uint8 *)DNGEOMNIGHTCOLTABLE(pGeom);
 }
 
-// Android's returns the night table: PC's returns the address of what follows the tables. Nothing refers to it
+// returns the address of what follows the tables. Nothing refers to it
 RwRGBA *GetExtraColorPtr(RpGeometry *pGeom)
 {
     return (RwRGBA *)&DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue;
 }
 
-// the material's MatFX environment map texture (its second pass's). cl gives the out-of-line copy (0x5D6EB0) its argument
-// in eax
+// the material's MatFX environment map texture (its second pass's)
 static RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
 {
     if (!pMaterial)
@@ -649,8 +616,7 @@ void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture
     if (!pData)
         return;
 
-    // PC's is shaped like Android's CCustomCarEnvMapPipeline::SetFxEnvTexture (the texture read back from pData) and sets
-    // the addressing before the filter mode
+    // sets the addressing before the filter mode
     if (fxTexture)
         pData->pEnvTexture = fxTexture;
     else
@@ -790,15 +756,12 @@ RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
     return pAtomic;
 }
 
-// 0x5D7200: not in Android's source, so it keeps the asm's name. Takes a share of the atomics each frame, chosen by their
-// address, or them all at once when the balance moved further
+// takes a share of the atomics each frame, chosen by their address, or them all at once when the balance moved further
 void nvc(RpAtomic *pAtomic, RwBool bForce)
 {
     if (pAtomic == NULL || CCustomBuildingDNPipeline::ObjPipeline != pAtomic->pipeline)
         return;
 
-    // a named single-use float is a paren node (#615 in the scheduler's log), which puts the fsub a cycle later and
-    // bForce's load ahead of it, as the original has them (#800)
     float fCurrent = DNGEOMEXTENSION(RpAtomicGetGeometry(pAtomic))->m_fCurrentDNValue;
     float fDifference = fabs(fCurrent - CCustomBuildingDNPipeline::m_fDNBalanceParam);
 
@@ -810,16 +773,14 @@ void nvc(RpAtomic *pAtomic, RwBool bForce)
     }
 }
 
-// 0x5D72A0: not in Android's source, so its name is invented
-// real name unknown: named after nvc, which it calls for each atomic (was sub_5d72a0)
+// calls nvc for each atomic
 static RpAtomic *nvcCB(RpAtomic *pAtomic, void *pData)
 {
     nvc(pAtomic, *(RwBool *)pData);
     return pAtomic;
 }
 
-// 0x5D72C0: not in Android's source, so its name is invented
-// real name unknown: named after nvc: the clump's version (was sub_5d72c0)
+// nvc: the clump's version
 void nvcClump(RpClump *pClump, RwBool bForce)
 {
     RpClumpForAllAtomics(pClump, nvcCB, &bForce);

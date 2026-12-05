@@ -1,10 +1,8 @@
-// PC only: the D3D9 texture and index buffer pools. libGTASA has a TexturePool.cpp in RwStuff with no code, right
-// after RwCam.cpp, and the original has this code (72fe10-730e50, its own inline copies first) after RwCam.cpp's
-// CameraSize and CameraDestroy.
+// the D3D9 texture and index buffer pools
 #include <d3d9.h>
 #include <rwcore.h>
 #include "TexturePool.h"
-// rwcore.h only declares it if d3d9.h came first, which the precompiled header doesn't do
+// rwcore.h only declares it if d3d9.h came first
 extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;
 
 /* PC only: pools of the Direct3D textures and index buffers the game lets go of, which gtaD3D9CreateTexture and
@@ -88,12 +86,9 @@ D3DTexturePool gTexturePools[17];
 D3DIndexBufferPool gIndexBufferPools[16];
 D3DIndexBufferPool gLargeIndexBufferPool;
 RwUInt8 gbD3DPoolsEnabled = TRUE;
-// real name unknown: nothing reads it; named from its place after gbD3DPoolsEnabled, whose value it has (was unk_8d6085)
+// nothing reads it
 RwUInt8 gbD3DPoolsFlag2 = TRUE;
 
-// Each pool's members in declaration order after the classes, the small ones inline: the original's copies of Init,
-// Clear, Destroy, Pop and Add sit among Find, Resize and GetMemoryUsed (72fe80-7300a0, 730190-7303b0), after both
-// classes' in-class copies (72fe10-72fe70) (#3751)
 inline void D3DTexturePool::Init(D3DFORMAT format, RwInt32 size, RwInt32 levels, RwInt32 capacity)
 {
     m_format = format;
@@ -417,11 +412,8 @@ extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 l
 }
 
 /* Releases up to count textures from the pools, a pool at a time */
-// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_7305e0)
 void D3DPoolsReleaseTextures(RwInt32 count)
 {
-    // only this function reads it, and the original has it after the file's dynamically initialised pools (c87fe0), where
-    // a function's static goes (docs/decompiling.md, "The order of a file's .bss")
     static RwInt32 gTexturePoolToEmpty;
     RwInt32 numEmpty = 0;
 
@@ -441,12 +433,6 @@ void D3DPoolsReleaseTextures(RwInt32 count)
     }
 }
 
-// The count is read from the global three times, the pointer before the counter. cl loads the global
-// once, straight into the register of the local initialised from it last, so the counter gets ebx and total edi as in
-// the original. Read once into i (`if (i != 0) { pPool = &gTexturePools[i]; ...`), or with the counter first, the
-// registers swap (11 bytes); the for and while loops tried (gc8, n4b, gp3e, fm1, fm9) copy the count through eax.
-// (fmb, 2026-11-20) Was FAKEMATCH #2035, now a note: PC-only code with no row or DWARF anywhere, this text is plain C,
-// and every other plain form measured differs, so it's taken as PC's own source.
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;
@@ -496,11 +482,8 @@ extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT forma
 }
 
 /* Releases up to count index buffers from the pools, the large one first */
-// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730740)
 void D3DPoolsReleaseIndexBuffers(RwInt32 count)
 {
-    // only this function reads it, and the original has it after the file's dynamically initialised pools (c87fe4), where
-    // a function's static goes (docs/decompiling.md, "The order of a file's .bss")
     static RwInt32 gIndexBufferPoolToEmpty;
     RwInt32 numEmpty = 0;
 
@@ -542,7 +525,6 @@ RwInt32 GetIndexBufferPoolsMemoryUsed()
     return gLargeIndexBufferPool.GetMemoryUsed() + total;
 }
 
-// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730830)
 void D3DPoolsInitialise()
 {
     gNumTexturePools = 1;
@@ -553,7 +535,6 @@ void D3DPoolsInitialise()
     gLargeIndexBufferPool.Init(D3DFMT_INDEX16, 0, 16);
 }
 
-// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730900)
 void D3DPoolsShutdown()
 {
     RwInt32 i;
@@ -567,7 +548,6 @@ void D3DPoolsShutdown()
     gbD3DPoolsEnabled = FALSE;
 }
 
-// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730a00)
 void D3DPoolsClear()
 {
     RwInt32 i;
@@ -580,7 +560,6 @@ void D3DPoolsClear()
     gLargeIndexBufferPool.Clear();
 }
 
-// real name unknown: named from what it does, beside D3DPoolsClear and D3DPoolsShutdown (was dummy_730AC0)
 void D3DPoolsSetEnabled(RwInt32 enabled)
 {
     gbD3DPoolsEnabled = enabled;
@@ -608,7 +587,6 @@ void IntStack::Push(RwInt32 value)
 }
 
 /* Gives a texture back to the pools, or releases it */
-// real name unknown: named from what it does (PC only, the Direct3D resource pools), after gtaD3D9CreateTexture (was sub_730b70)
 extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
 {
     RwInt32 levels = 1;
@@ -668,7 +646,6 @@ extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
 }
 
 /* Gives an index buffer back to the pools, or releases it */
-// real name unknown: named from what it does (PC only, the Direct3D resource pools), after gtaD3D9IndexBufferCreate (was sub_730d30)
 extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
 {
     if (gbD3DPoolsEnabled)
@@ -700,7 +677,7 @@ extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
 }
 
 /* Nothing calls it */
-RwInt32 D3DPoolsReturn5000() // real name unknown: named from what it does; nothing calls it (was sub_730E40)
+RwInt32 D3DPoolsReturn5000()  // nothing calls it
 {
     return 5000;
 }

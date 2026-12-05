@@ -8,11 +8,9 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/weather.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8557a0-855840, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// the other way round from the original's .bss (c886e4-c8870c): the precompiled header lays out the last defined first
 int32 NumExtraDirLightsInWorld;
 RpLight *pExtraDirectionals[6];
 RpLight *pDirect;

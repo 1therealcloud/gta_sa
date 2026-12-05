@@ -2,7 +2,6 @@
 #include "Lines.h"
 #include "Sprite.h"
 #include "../Maths/Maths.h"
-// the original's file works out Camera.h's constants at startup (8546f0, #383)
 #include "../Core/Camera.h"
 
 // LittleTest
@@ -32,12 +31,6 @@ void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, floa
 
 static RwImVertexIndex LIndices[21] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
 
-// The start's y and z products are bracketed: the loop body is longer than one of cl's 80-instruction scheduling
-// regions, and each bracketed float product is a pseudo-instruction in it, which moves where the region breaks and
-// so how the last vertex's y store is scheduled against the pointer step (logging compiler, `sched region`). Brackets
-// on any two of the start's coordinates (and some start/end pairs) match; one, three or six don't.
-// PC differs from Android in two places that do match: Length * 0.4f rather than / 2.5f (the constant is 0.4f), and
-// UInt8 interpolated colours (each is packed a byte at a time)
 void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ,
                                     UInt32 Colour1, UInt32 Colour2)
 {
@@ -47,12 +40,6 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
     Int16 Segment, NumSegments;
     Int32 StartRed, StartGreen, StartBlue, StartAlpha;
     Int32 EndRed, EndGreen, EndBlue, EndAlpha;
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares the eight interpolated colours Int32 (lines 64/65), but mobile's
-    // RwIm3DVertexSetRGBA truncates through an RwRGBA temporary (its tempRGBA blocks at 110/113). The original keeps
-    // only the low byte of each ftol (`mov bh, al`, `mov bl, al`, `movzx`), and with PC's SDK macro, which shifts its
-    // arguments unmasked, Int32 locals pack 32-bit values: 253 bytes off from the first ftol
     UInt8 StartRedI, StartGreenI, StartBlueI, StartAlphaI;
     UInt8 EndRedI, EndGreenI, EndBlueI, EndAlphaI;
 

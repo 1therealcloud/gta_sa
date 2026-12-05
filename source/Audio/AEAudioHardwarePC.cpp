@@ -12,11 +12,9 @@
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
 #include "../win/osw.h"
-// IsForeground (Android's has IsForegroundApp in its place)
+// IsForeground
 #include "AEUserRadioTrackManager.h"
 
-// the EAX 4.0 SDK's eax.h (deps/eax40): EAXDirectSoundCreate8, EAX.DLL's, and the property sets InitialiseEAX sets,
-// which AEAudioChannel.cpp defines
 #include <eax/eax.h>
 
 #include "AESmoothFadeThread.h"
@@ -56,12 +54,6 @@ CAEAudioHardware::CAEAudioHardware()
     m_nReverbDepth = -10000;
 }
 
-// The scheduler (logging compiler) issues the immediate stores to BufferDesc and WaveFormat at one priority, so they
-// come out in source order, and the GUID's third dword, the one store of the copy whose register isn't reused, ties
-// with them: the original stores it after dwSize, so the GUID is copied right after dwSize. Any order with that and
-// nChannels before wFormatTag matches (56 of 264 tried).
-// PC only, not in Android: makes a 3D buffer and sets EAX's properties through it, which leaves m_nDA8 1 if they
-// were set and 2 if not
 void CAEAudioHardware::InitialiseEAX()
 {
     IDirectSoundBuffer *pDirectSoundBuffer;
@@ -589,8 +581,6 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
     {
         LastBeatIndex = gBeatInfo.BeatNumber;
         if (LastBeatIndex >= 0)
-            // RV (#3296): libGTASA inlines CMaths::Max here (1364, Android's float `CMaths::Max(0.0f, PlayTimeMs -
-            // 50)`), but PC clamps the int: CMaths::Max gives other bytes (4d8fa0 differs) (mth, 2026-11-21)
             PlayTimeMs = MAX(0, PlayTimeMs - 50);
 
         gBeatInfo.bBeatInfoPresent = true;
@@ -749,8 +739,8 @@ void CAEAudioHardware::ResumeAllSounds()
         RescaleChannelVolumes();
 }
 
-// DirectSound's in place of Android's OpenAL: as many channels as the card has free 3D buffers, if it has 24, up to 64,
-// with 7 kept for smooth fades, or else 48 in software. The user tracks are scanned first if the menu asks for it
+// as many channels as the card has free 3D buffers, if it has 24, up to 64, with 7 kept for smooth fades, or else 48 in
+// software. The user tracks are scanned first if the menu asks for it
 Bool8 CAEAudioHardware::Initialise()
 {
     int ScanResult;
@@ -787,10 +777,6 @@ Bool8 CAEAudioHardware::Initialise()
 
     if (field_DAC.dwFreeHw3DAllBuffers >= 24)
     {
-        // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-        // libGTASA's DWARF declares actualNumHardwareChannels an int (line 310; weak, as mobile's is
-        // OpenAL's constant 32); an int is 1 byte off (the 64 clamp's jump)
         UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;
         if (actualNumHardwareChannels >= 64)
             actualNumHardwareChannels = 64;
@@ -843,7 +829,7 @@ Bool8 CAEAudioHardware::Initialise()
     return true;
 }
 
-// Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
+// the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
 Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
 {
     IDirectSoundBuffer *pPrimaryBuffer = NULL;

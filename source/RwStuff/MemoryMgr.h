@@ -21,8 +21,7 @@ class CMemoryMgr
 public:
     static void Init();
     static void Shutdown();
-    // This build's Malloc, Calloc, Realloc and MallocAlign take one more argument than Android's, which callers mostly pass
-    // as 0 and none of them reads. Its name and type are unknown.
+    // its name and type are unknown
     static void *Malloc(size_t size, uint32);
     static void *Calloc(size_t numObj, size_t sizeObj, uint32);
     static void *Realloc(void *pMem, size_t size, uint32);
@@ -38,21 +37,17 @@ public:
     static void *MoveMemory(void *pMem, void **pMemAlign, int32 align);
     static void SetRestrictMemoryMove(bool bRestrict);
     static void InitMemoryTracking(int32 numIds);
-    // libGTASA's DWARF declares this (MemoryMgr.h:82); no libGTASA unit defines it
     static int32 GetMemoryUsed();
     static int32 GetMemoryUsed(int32 id);
-    // libGTASA's DWARF declares this (MemoryMgr.h:84); no libGTASA unit defines it
     static int32 GetBlocksUsed();
     static int32 GetBlocksUsed(int32 id);
     static void PushMemId(int32 id);
     static void PopMemId();
-    // libGTASA's DWARF declares these (MemoryMgr.h:95, :96); no libGTASA unit defines them
     static void InitAllocationCapture(uint32);
     static uint32 CaptureAllocation();
     static void PrintFrequencies();
     static uint32 GetLargestFreeBlock();
     static uint32 GetSizeOfHoles();
-    // libGTASA's DWARF declares these (MemoryMgr.h:104, :105, :106, :108); no libGTASA unit defines them
     static void CaptureFreeOfMemoryWithoutId(int32);
     static int32 GetCaptureId();
     static void ReleaseFreeCapture();

@@ -8,8 +8,6 @@
 #include "../Renderer/Shadows.h"
 #include "../Core/Accident.h"
 #include "TaskAnims.h"
-// TaskGoTo.h right after TaskAnims.h: the original's copies run TaskAnims.h's (62f120), then TaskGoTo.h's
-// GetAttractPos (62f130), ahead of PedIntelligence.h's (62f140-62f170) and TaskCar.h's (62f1a0-62f270)
 #include "TaskGoTo.h"
 #include "../Peds/PedIntelligence.h"
 #include "TaskAttack.h"
@@ -59,23 +57,16 @@
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
 
-// Android's, the first of the file's own .rdata after the header constants (86db24)
 const int CTaskSimpleStandStill::ms_iStandStillTime = 20000;
 
 const int CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration = 20000;
 
 const float CTaskSimpleWaitForBus::ms_fBoardBusThresholdSpeed = 0.005f;
 
-// libGTASA's rows put all of CreateFirstSubTask's test (TaskBasic.cpp:6368) at one column, the condition's start, where a
-// written-out `&&` has a row at the `&&` for its second compare: a macro (placeholder name). Android writes it as a `&`,
-// which cl compiles to both compares and an and; PC's bytes are the `&&`'s branches
+// real name unknown
 #define UNK_MACRO_6354D0(progress, task) ((progress) != -1 && (task) != NULL)
 
-// Android's, right before ms_taskSequence (its TaskBasic.cpp:2237): the file's one plain zero global, so it opens the
-// file's .bss (c17898), ahead of the header constants
 bool CTaskSequences::ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
-// ahead of ms_entries, as the original has it first (c178f0); its constructor makes it a dynamically initialised
-// one, which come in the order they were first met
 CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
 
@@ -83,7 +74,7 @@ const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
 
 int CTaskSequences::ms_iActiveSequence = -1;
 
-// Android's: nothing on PC reads it, but the original's .rdata has it (86db34)
+// unread
 const int CTaskComplexUsePairedAttractor::ms_iUseAttractorAloneTime = 10000;
 
 const int CTaskComplexOnFire::ms_iMaxFleeTime = 100000;
@@ -605,7 +596,7 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
 {
     switch (m_eMeansOfDeath)
     {
-    // PC's block order puts drowning first
+    // drowning first
     case WEAPONTYPE_DROWNING:
         pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_DROWN, 0, 1.0f, false, false, false);
         break;
@@ -636,8 +627,6 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_DIE_IN_CAR:
     case CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR:
         pPed->m_nPedFlags.bKilledByStealth = true;
-        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
-        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
@@ -1782,7 +1771,6 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
 
 bool CTaskComplexSunbathe::CanSunbathe()
 {
-    // one expression: the original returns it in eax with a single `xor eax, eax`, as IsExtraSunny's copy does
     return CClock::GetGameClockHours() >= SUNBATHE_START_HOUR && CClock::GetGameClockHours() < SUNBATHE_END_HOUR &&
            (IsSunny(CWeather::NewWeatherType) || IsExtraSunny(CWeather::NewWeatherType));
 }
@@ -1832,9 +1820,6 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
             if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
                 eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-                // contradicted: libGTASA's DWARF has CVector::FromSubtract inlined here (3059), no
-                // operator-; `vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);` is 4 bytes off (+a4)
                 CVector vDiff = pPed->GetPosition() - vAttractPos;
                 vDiff.z = 0.0f;
                 float f2 = vDiff.MagnitudeSqr();
@@ -2083,8 +2068,7 @@ CTask *CTaskComplexWaitForBus::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimpleWaitForBus();
 }
 
-// It emits CPlayerPed::CollectBusFare's out-of-line copy (62ebe0). The bus fare's test is `(pPlayerPed &&
-// IsPassenger) || IsDriver`: the original calls IsDriver when there is no player ped.
+// the bus fare's test is `(pPlayerPed && IsPassenger) || IsDriver`
 CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -2105,8 +2089,6 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         CPlayerPed *pPlayerPed = FindPlayerPed();
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
-        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
-        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     }
@@ -2216,11 +2198,6 @@ CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
 {
-    // libGTASA has one return (its epilogue on 3704's return row) and the local pNextSubTask (3652), with Android's
-    // `= NULL` initialiser. The two `else pNextSubTask = NULL;` arms have no row: an r15c splice gives libGTASA's code
-    // and location lists with them and without them, so libGTASA can't tell; cl needs them (class U, as the #3296
-    // ruling on #3418's arms). The repeat count's test with its NULL arm first is what cl needs too, where Android
-    // has `!=` with the Clone first (the splice is the same either way, so the evidence can't choose)
     CTask *pNextSubTask = NULL;
     iProgress++;
     if (m_iRepeatMode == REPEAT_NOT)
@@ -2470,7 +2447,7 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed *pPed)
     const CTask *pTaskSecondaryGroup = pGroupIntelligence->GetTaskSecondary(pPed);
     const int iSecondarySlot = pGroupIntelligence->GetTaskSecondarySlot(pPed);
 
-    // PC has no `iSecondarySlot >= 0` test here
+    // no `iSecondarySlot >= 0` test here
     CTask *pTaskSecondaryPerformed;
     pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
 
@@ -2725,9 +2702,6 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
     }
     case CTaskTypes::TASK_FINISHED:
         GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
-        // Android only breaks; the store keeps the NULL in eax from before the switch (the DWARF's
-        // pPartnerTaskWaitForAttractorPartner locals, restored above, don't take it away)
         pSubTask = NULL;
         break;
     }
@@ -2892,10 +2866,6 @@ CTask *CTaskComplexOnFire::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-// libGTASA's braced form: its DWARF puts pInflictor, fDamage and damageResponseCalculator in a block (4773-4781, block
-// from 4775), and the body's rows are one tab deeper (4775:7/:13, 4782:28, the block's `}` at 4783:2), as an r15c
-// splice of this form into Android's file gives them. The test is a bit-field (4771:5, one column): `!` and `== false`
-// give the same rows, so the spelling is undetermined
 void CTaskComplexOnFire::ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse)
 {
     if (!pPed->m_nPhysicalFlags.bNotDamagedByFlames)
@@ -3208,11 +3178,6 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
         if (!CreateIKChain(pPed))
             return true;
         int32 currTime = CTimer::GetTimeInMilliseconds();
-        // An if/else, not Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;` (243 bytes off): the
-        // test's row (5207) is the line after currTime's declaration (5206), with no line for a store between them,
-        // where r15c gives Android's text rows on two lines (m_time's load on the store's). The test's two columns (:6,
-        // :10) are a constant first, as `if(-1==m_time)` gives them; `m_time == -1` gives one. `m_endTime = -1;` in the
-        // first arm gives the same bytes under both compilers (T)
         if (-1 == m_time)
             m_endTime = m_time;
         else
@@ -3409,7 +3374,7 @@ CTask *CTaskSimpleIKPointArm::Clone() const
 bool8 CTaskSimpleIKPointArm::CreateIKChain(CPed *pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
-    RwV3d dir;  // unused: libGTASA's DWARF declares it here, with no location
+    RwV3d dir;  // unused
     int32 slotId;
     if (m_armId == 0)
         slotId = 1;
@@ -3590,7 +3555,6 @@ C2dEffect *CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScript
                 identity.SetScale(1.0f);
                 if (GetPedAttractorManager()->HasEmptySlot(pEffect, NULL))
                 {
-                    // the original stores fMin2 first, and zeroes i after pClosest and fMin2
                     fMin2 = f2;
                     pClosest = pEffect;
                 }
@@ -3627,12 +3591,6 @@ void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 
 bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    // libGTASA's form, which Android's text doesn't quite have (fmt, 2026-11-23; was FAKEMATCH #3818): rt at function
-    // scope (5947), `rt = ...MakeAbortable(...)` (5950:20) and the immediate block's own `return rt;`, as the pause
-    // test is a plain `if` at depth 1 (5961:5, the keyword's column, where an `else if` puts it five on). The pause
-    // block returns true itself: rt's DIE is DW_AT_const_value 0, which an r15c compile of this text gives too, where
-    // Android's `rt = true;` gives a location list with a const 1 range. The flags are cleared in libGTASA's order
-    // (bUsingMobilePhone on 5953, bDontAcceptIKLookAts on 5954), the other way round from Android's text
     bool rt = false;
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
@@ -3691,13 +3649,10 @@ CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
                                               "PhoneOut", false);
         break;
     case CTaskTypes::TASK_SIMPLE_PHONE_OUT:
-        // the original returns straight from here, and keeps pNextSubTask in edi for the other cases
         if (!m_bQuit && m_bIsAborting)
             return new CTaskSimplePause(1000);
         pPed->m_nPedFlags.bUsingMobilePhone = false;
         pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
-        // pNextSubTask is NULL already, but the original zeroes edi again after the two flags, which cl does only for
-        // an assignment (without one it keeps the register it zeroed at the top)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
@@ -3851,8 +3806,6 @@ CTaskComplexInWater::~CTaskComplexInWater()
 CTask *CTaskComplexInWater::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
-    // An if, as libGTASA's row 6248 shows: the subtask's load and the compare together at the condition's start (:5,
-    // `if(`) and the GetTaskType call at :17, pTaskSwim two lines down; a switch puts the compare at the keyword
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
     {
         CTaskSimpleSwim *pTaskSwim = (CTaskSimpleSwim *)m_pSubTask;
@@ -3977,9 +3930,6 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
 
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 {
-    // PC's shape, not Android's (m_pTargetPed round the rest, the area codes with !=): cl lays blocks out in source
-    // order, and the original's `return true` follows the first test; the area test's return true is cross-jumped
-    // into that first copy, which cl keeps only when the rest is in an else (without it, it keeps the later copy)
     if (!m_pTargetPed)
         return true;
     else
@@ -4167,7 +4117,7 @@ CTask *CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
-    // PC stores m_pTaskBeingPerformed in each branch, NULL first
+    // m_pTaskBeingPerformed is stored in each branch, NULL first
     if (!pTask)
     {
         m_pTaskBeingPerformed = NULL;

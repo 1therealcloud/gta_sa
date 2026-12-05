@@ -11,8 +11,7 @@ class CPed;
 class CVehicle;
 class CVector;
 
-// The DWARF's anonymous enum (population.h:44), as Android's population.h has it: the world zone a ped group's
-// models are read for (CPopulation::GetNumPedsInGroup, GetPedGroupPed)
+// the world zone a ped group's models are read for (CPopulation::GetNumPedsInGroup, GetPedGroupPed)
 enum
 {
     POP_WORLD_ZONE_DEFAULT,
@@ -21,7 +20,7 @@ enum
     POP_WORLD_ZONES,
 };
 
-// The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
+// a ped model's race (CPopulation::FindPedRaceFromName)
 enum
 {
     RACE_UNKNOWN,
@@ -33,33 +32,32 @@ enum
 
 // CPopulation's ped and car groups: the type groups' (one for each world zone, but where m_TranslationArray shares
 // one), the gangs' and the special ones after them, and the most models one group holds; a group's empty slots hold
-// POP_GROUP_EMPTY_SLOT. Real names unknown: Android has the literals
-#define NUM_PED_GROUPS 57  // real name unknown
-#define NUM_POP_PED_GROUPS 33  // real name unknown: m_TranslationArray's rows, the ped groups before the world zones
-#define MAX_PEDS_IN_PED_GROUP 21  // real name unknown
-#define NUM_CAR_GROUPS 34  // real name unknown
-#define MAX_CARS_IN_CAR_GROUP 23  // real name unknown
-#define POP_GROUP_EMPTY_SLOT 2000  // real name unknown
-// the most models a CLoadedCarGroup holds. Real name unknown: Android has the literal
-#define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown
-// the most random peds, as Initialise sets it. Real name unknown: Android has the literal
-#define POP_DEFAULT_MAX_PEDS 25  // real name unknown
-// gangs are kept this much further out than other peds. Real name unknown: Android has the literal
-#define POP_GANG_EXTRA_DIST 30.0f  // real name unknown
+// POP_GROUP_EMPTY_SLOT
+#define NUM_PED_GROUPS 57
+#define NUM_POP_PED_GROUPS 33  // m_TranslationArray's rows, the ped groups before the world zones
+#define MAX_PEDS_IN_PED_GROUP 21
+#define NUM_CAR_GROUPS 34
+#define MAX_CARS_IN_CAR_GROUP 23
+#define POP_GROUP_EMPTY_SLOT 2000
+// the most models a CLoadedCarGroup holds
+#define MAX_LOADED_CAR_GROUP_MEMBERS 23
+// the most random peds, as Initialise sets it
+#define POP_DEFAULT_MAX_PEDS 25
+// gangs are kept this much further out than other peds
+#define POP_GANG_EXTRA_DIST 30.0f
 // ManagePed: the distances past which a random ped goes (always, unless it's culled extra far away, and when off
-// screen), and how long a ped seen on screen keeps the larger range. Real names unknown: Android has the literals
-#define POP_PED_REMOVAL_FAR_DIST 65.0f  // real name unknown
-#define POP_PED_REMOVAL_DIST 54.5f  // real name unknown
-#define POP_PED_REMOVAL_OFFSCREEN_DIST 25.0f  // real name unknown
-#define POP_COP_ONSCREEN_KEEP_TIME 10000  // real name unknown
-#define POP_PED_ONSCREEN_KEEP_TIME 4000  // real name unknown
-// how long a dead ped lies before it fades: normally, in a frenzy and in a gang war. Real names unknown: Android has
-// the literals
-#define POP_DEAD_PED_FADE_TIME 30000  // real name unknown
+// screen), and how long a ped seen on screen keeps the larger range
+#define POP_PED_REMOVAL_FAR_DIST 65.0f
+#define POP_PED_REMOVAL_DIST 54.5f
+#define POP_PED_REMOVAL_OFFSCREEN_DIST 25.0f
+#define POP_COP_ONSCREEN_KEEP_TIME 10000
+#define POP_PED_ONSCREEN_KEEP_TIME 4000
+// how long a dead ped lies before it fades: normally, in a frenzy and in a gang war
+#define POP_DEAD_PED_FADE_TIME 30000
 // ManageAllPopulation's batches of the object and dummy pools (one a frame), and the free ped slots below which
-// RemovePedsIfThePoolGetsFull removes one. Real names unknown: Android has the literals
-#define POP_NUM_MANAGE_BATCHES 32  // real name unknown
-#define POP_MIN_FREE_PED_SLOTS 8  // real name unknown
+// RemovePedsIfThePoolGetsFull removes one
+#define POP_NUM_MANAGE_BATCHES 32
+#define POP_MIN_FREE_PED_SLOTS 8
 
 class CLoadedCarGroup
 {
@@ -142,7 +140,7 @@ public:
     static CLoadedCarGroup m_AppropriateLoadedCars;
     static CLoadedCarGroup m_InAppropriateLoadedCars;
     static CLoadedCarGroup m_LoadedBoats;
-    // Android's four, declared as its population.h has them; nothing defines or reads them yet
+    // nothing defines or reads them yet
     static CVector RegenerationPoint_a;
     static CVector RegenerationPoint_b;
     static CVector RegenerationFront;
@@ -154,20 +152,11 @@ public:
     static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain);
     static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle *pVeh);
     static void MoveCarsAndPedsOutOfAbandonedZones();
-    // declared only, as the DWARF has them (population.h:122-124); libGTASA defines none of the three
+    // declared only
     static void FindCollisionZoneForCoors(CVector *, Int32 *, eLevelName *);
     static bool IsPointInSafeZone(CVector *);
     static void FindClosestZoneForCoors(CVector *, Int32 *, eLevelName, eLevelName);
-    // The group accessors where libGTASA's DWARF declares them, last in the class (population.h:247-259), in its order.
-    // The DWARF defines all of them after the class in that order (:278-353), as Android's text does. That order is the
-    // original's copy order in streaming.cpp's run (GetPedGroupPed 406e80, GetPedGroupPedIsEmpty 406eb0, GetCarGroupCar
-    // 406ee0, GetCarGroupCarIsEmpty 406f00, GetNumPedsInGroup 406f20, GetNumCarsInGroup 406f40, IsCarInCarGroup
-    // 406f50). Here the first eleven bodies are in the class and the last two come after it (fitted, #4475): each body
-    // out of the class is 2 more symbols for every later key of the header's readers, and this split keeps main's count.
-    // The declaration place matters: with this block where the class's other members are, it doesn't match. The first
-    // body that reads m_PedGroups comes before the first that reads
-    // m_CarGroups, for Population.cpp's .bss to be the original's (the inlines here touch them before its definitions
-    // do, docs/decompiling.md, "The order of a file's .bss")
+    // the group accessors
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
     {
         Int32 Result = m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup];

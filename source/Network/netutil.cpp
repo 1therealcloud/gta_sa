@@ -1,6 +1,7 @@
 #include "netutil.h"
 #include "netpedstate.h"
 
+#include "../Clothes/clothes.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Peds/Ped.h"
@@ -168,6 +169,7 @@ void NetSetPedModel(CPed *pPed, int iSkin)
     if (pPed->m_nModelIndex == iSkin)
         return;
     AssocGroupId animGrp = pPed->m_motionAnimGroup;
+    CClothes::bRebuildDisabled = true;
     pPed->DeleteRwObject();
     pPed->m_nModelIndex = -1;
     pPed->SetModelIndex(iSkin);

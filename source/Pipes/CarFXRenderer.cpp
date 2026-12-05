@@ -4,31 +4,12 @@
 // ahead of it was shorter than those copies' offset in the precompiled header
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "MBR/CustomCarEnvMapPipeline.h"
+#include "../Clothes/ClothesBuilder.h"
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TxdStore.h"
 
 RwTexture *CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
-
-// was CClothesBuilder::CopyTexture, kept for the dirt textures
-static RwTexture *CopyTexture(RwTexture *pSrc)
-{
-    RwRaster *pSrcRaster = RwTextureGetRaster(pSrc);
-    uint32 format = pSrcRaster->cFormat & ~((rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP) >> 8);
-
-    RwRaster *pDestRaster = RwRasterCreate(RwRasterGetWidth(pSrcRaster), RwRasterGetHeight(pSrcRaster),
-                                           pSrcRaster->depth, (format << 8) | rwRASTERTYPETEXTURE);
-
-    uint8 *pSrcPixels = RwRasterLock(pSrcRaster, 0, rwRASTERLOCKREAD);
-    uint8 *pDestPixels = RwRasterLock(pDestRaster, 0, rwRASTERLOCKWRITE);
-    memcpy(pDestPixels, pSrcPixels, RwRasterGetHeight(pSrcRaster) * RwRasterGetStride(pSrcRaster));
-    RwRasterUnlock(pSrcRaster);
-    RwRasterUnlock(pDestRaster);
-
-    RwTexture *pDestTexture = RwTextureCreate(pDestRaster);
-    RwTextureSetFilterMode(pDestTexture, rwFILTERLINEAR);
-    return pDestTexture;
-}
 
 RwBool CCarFXRenderer::Initialise()
 {
@@ -125,7 +106,7 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
 
     for (int32 i = 0; i < NUM_DIRT_TEXTURES; i++)
     {
-        ms_aDirtTextures[i] = CopyTexture(pDirtTex);
+        ms_aDirtTextures[i] = CClothesBuilder::CopyTexture(pDirtTex);
         RwTextureSetName(ms_aDirtTextures[i], "vehiclegrunge256");
 
         RwRaster *pDirtRaster = RwTextureGetRaster(ms_aDirtTextures[i]);

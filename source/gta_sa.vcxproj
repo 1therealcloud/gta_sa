@@ -184,6 +184,7 @@
     <ClCompile Include="Buildings\Building.cpp" />
     <ClCompile Include="Buildings\IplStore.cpp" />
     <ClCompile Include="Clothes\clothes.cpp" />
+    <ClCompile Include="Clothes\ClothesBuilder.cpp" />
     <ClCompile Include="Clothes\OctTree.cpp" />
     <ClCompile Include="Collision\ColAccel.cpp" />
     <ClCompile Include="Collision\ColBox.cpp" />
@@ -592,6 +593,7 @@
     <ClInclude Include="Buildings\Building.h" />
     <ClInclude Include="Buildings\IplStore.h" />
     <ClInclude Include="Clothes\clothes.h" />
+    <ClInclude Include="Clothes\ClothesBuilder.h" />
     <ClInclude Include="Clothes\OctTree.h" />
     <ClInclude Include="Collision\ColAccel.h" />
     <ClInclude Include="Collision\ColBox.h" />

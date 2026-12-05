@@ -300,6 +300,9 @@
     <ClCompile Include="Clothes\clothes.cpp">
       <Filter>Clothes</Filter>
     </ClCompile>
+    <ClCompile Include="Clothes\ClothesBuilder.cpp">
+      <Filter>Clothes</Filter>
+    </ClCompile>
     <ClCompile Include="Clothes\OctTree.cpp">
       <Filter>Clothes</Filter>
     </ClCompile>
@@ -1494,6 +1497,9 @@
       <Filter>Buildings</Filter>
     </ClInclude>
     <ClInclude Include="Clothes\clothes.h">
+      <Filter>Clothes</Filter>
+    </ClInclude>
+    <ClInclude Include="Clothes\ClothesBuilder.h">
       <Filter>Clothes</Filter>
     </ClInclude>
     <ClInclude Include="Clothes\OctTree.h">

@@ -100,13 +100,18 @@ class CClothes
     static uint32 ms_numRuleTags;
     static int32 ms_clothesImageId;
 public:
+    static bool bRebuildDisabled;
     static void RebuildPlayer(CPlayerPed *pPlayer);
+    static void RebuildCutscenePlayer(CPlayerPed *pPlayer, int32 modelId);
+    static void ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, const CPedClothesDesc *pOldClothesDesc,
+                                  bool bCutsceneVersion);
     static void Test();
     static void RenderTest();
     static void RebuildPlayerIfNeeded(CPlayerPed *pPlayer);
     static void Init();
     static AssocGroupId GetDefaultPlayerMotionGroup();
     static AssocGroupId GetPlayerMotionGroupToLoad();
+    static void RequestMotionGroupAnims();
     static ePlayerClothesModels GetTextureDependency(int32 tex);
     static ePlayerClothesTextures GetDependentTexture(int32 model);
     static void LoadClothesFile();

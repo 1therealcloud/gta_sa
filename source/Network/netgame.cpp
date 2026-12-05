@@ -23,6 +23,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/player.h"
+#include "../Core/Stats.h"
 #include "../Scripts/ScriptState.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Radar.h"
@@ -307,6 +308,7 @@ void CNetGame::ProcessGameStuff()
         m_pObjectPool->Process();
 
     NetCheckpointsProcess();
+    NetProcessRemovedBuildings();
     UpdatePlayerScoresAndPings();
 }
 
@@ -470,7 +472,7 @@ void CNetGame::Packet_ConnectionLost(Packet *p)
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((WORD)i))
             m_pPlayerPool->Delete((WORD)i, 0);
-    // todo: stop the audio stream once one exists
+    NetAudioStreamStop();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
@@ -753,6 +755,7 @@ void CNetGame::ShutdownForGameModeRestart()
         if (pRemote)
         {
             pRemote->SetTeam(255);
+            pRemote->SetPlayerColor(0);
             pRemote->SetState(PLAYER_STATE_NONE);
             pRemote->ResetAllSyncAttributes();
         }
@@ -796,7 +799,10 @@ void CNetGame::ShutdownForGameModeRestart()
     PHYSICAL_GRAVITY = m_Settings.fGravity;
     CWeather::ForceWeatherNow(m_Settings.byteWeather);
     ApplyHeldWorldTime();
-    // todo: local weapon skills reset, building removals restore (neither is ported yet)
+    // sa-mp's ResetLocalSkills: every weapon skill back to hitman
+    for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
+        CStats::SetStatValue((uint16)i, 999.0f);
+    NetRestoreRemovedBuildings();
 
     if (pChatWindow)
         pChatWindow->AddInfoMessage("The server is restarting..");

@@ -49,3 +49,11 @@ inline DWORD NetRGBAtoARGB(DWORD rgba)
 }
 
 DWORD NetGetTickCount();
+
+// stops the server audio stream; stub until the audio stream code lands
+void NetAudioStreamStop();
+
+// RemoveBuildingForPlayer: hidden until the next gmx or disconnect
+void NetRemoveBuilding(int iModel, const CVector &vecPos, float fRadius);
+void NetProcessRemovedBuildings();
+void NetRestoreRemovedBuildings();

@@ -497,7 +497,7 @@ static void ScrRemoveBuilding(RPCParameters *rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(fRadius);
-    // todo: needs an engine hook hiding buildings/dummies in range
+    NetRemoveBuilding(iModel, vecPos, fRadius);
 }
 
 static void ScrPlayCrimeReport(RPCParameters *rpcParams)
@@ -991,7 +991,8 @@ static void ScrSetVehicleTires(RPCParameters *rpcParams)
     BYTE byteTires;
     bsData.Read(wVehicleID);
     bsData.Read(byteTires);
-    // todo: tire state alone; UpdateDamage needs the full set
+    if (CNetVehiclePool *pVehiclePool = pNetGame->GetVehiclePool())
+        pVehiclePool->SetTires(wVehicleID, byteTires);
 }
 
 static void ScrSetVehiclePos(RPCParameters *rpcParams)

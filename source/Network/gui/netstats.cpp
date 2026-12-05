@@ -14,16 +14,31 @@ CSvrNetStats *pSvrNetStats;
 
 static char s_netStatsDisplay[16384];
 
+// samp: title then one DrawText per newline terminated line, no backdrop
 static void DrawStatsBox(const char *title, const char *body)
 {
-    SIZE size = pDefaultFont->MeasureText(body);
+    static char line[16384];
+    FontSize probe = pDefaultFont->GetTextScreenSize("Y", 0);
     int right = GuiScreenWidth() - 150;
-    int lh = pDefaultFont->m_nFontHeight;
-    GuiDrawRect(5, 5, (float)(right - 5 > size.cx + 20 ? size.cx + 20 : right - 5), (float)(size.cy + lh + 20), 0x96000000);
-    RECT rtitle = {10, 10, right, 10 + lh};
-    pDefaultFont->RenderText(title, rtitle, 0xff8888ee, TRUE);
-    RECT rbody = {10, 15 + lh, right, 15 + lh + size.cy};
-    pDefaultFont->RenderText(body, rbody, 0xffffffff, TRUE);
+    RECT rtitle = {10, 10, right, 10 + probe.cy};
+    pDefaultFont->DrawText(title, rtitle, 0xff8888ee, TRUE);
+    int top = 10 + probe.cy, bottom = 10 + probe.cy * 2;
+    int used = 0;
+    for (const char *text = body; *text && used < (int)sizeof(line) - 1; ++text)
+    {
+        line[used] = *text;
+        if (*text == '\n')
+        {
+            line[used] = 0;
+            RECT rline = {10, top, right, bottom};
+            pDefaultFont->DrawText(line, rline, 0xffffffff, TRUE);
+            top += probe.cy;
+            bottom += probe.cy;
+            used = 0;
+        }
+        else
+            ++used;
+    }
 }
 
 CNetStats::CNetStats() : m_bVisible(FALSE)

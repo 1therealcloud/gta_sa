@@ -11,7 +11,8 @@ static const char s_weaponFontFace[] = "GTAWEAPON3";
 
 CDeathWindow::CDeathWindow()
     : m_bEnabled(TRUE), m_nLongestNickWidth(0), m_nWeaponWidth(0), m_nWeaponHeight(0), m_pFont(nullptr),
-      m_pWeaponFont(nullptr), m_pWeaponBackgroundFont(nullptr)
+      m_pWeaponFont(nullptr), m_pWeaponBackgroundFont(nullptr), m_bAuxiliaryFontsInitialized(FALSE),
+      m_pAuxiliaryFont(nullptr), m_pAuxiliaryBackgroundFont(nullptr)
 {
     memset(m_entries, 0, sizeof(m_entries));
     ResetFonts();
@@ -22,6 +23,17 @@ CDeathWindow::~CDeathWindow()
     delete m_pFont;
     delete m_pWeaponFont;
     delete m_pWeaponBackgroundFont;
+    delete m_pAuxiliaryFont;
+    delete m_pAuxiliaryBackgroundFont;
+}
+
+void CDeathWindow::CreateAuxiliaryFonts()
+{
+    m_pAuxiliaryFont = new CGuiFont;
+    m_pAuxiliaryFont->Create(20, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_pAuxiliaryBackgroundFont = new CGuiFont;
+    m_pAuxiliaryBackgroundFont->Create(22, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_bAuxiliaryFontsInitialized = TRUE;
 }
 
 void CDeathWindow::ResetFonts()
@@ -31,13 +43,15 @@ void CDeathWindow::ResetFonts()
     delete m_pWeaponBackgroundFont;
     int height = FontGetDeathWindowHeight();
     m_pFont = new CGuiFont;
-    m_pFont->Create(FontGetFace(), height, FontGetWeight());
+    m_pFont->Create(height, 0, FontGetWeight(), DEFAULT_CHARSET, DEFAULT_QUALITY, FontGetFace());
+    RECT longest = {0, 0, 0, 0};
+    m_pFont->DrawTextA(false, "LONGESTNICKNICK_NICKNICK", -1, &longest, DT_CALCRECT, 0xff000000);
+    m_nLongestNickWidth = longest.right - longest.left;
     m_pWeaponFont = new CGuiFont;
-    m_pWeaponFont->Create(s_weaponFontFace, height + 8, 400);
+    m_pWeaponFont->Create(height + 8, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, s_weaponFontFace);
     m_pWeaponBackgroundFont = new CGuiFont;
-    m_pWeaponBackgroundFont->Create(s_weaponFontFace, height + 12, 400);
-    m_nLongestNickWidth = m_pFont->MeasureText("LONGESTNICKNICK_NICKNICK", -1, false).cx;
-    SIZE size = m_pWeaponBackgroundFont->MeasureText("G", -1, false);
+    m_pWeaponBackgroundFont->Create(height + 12, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, s_weaponFontFace);
+    SIZE size = GetWeaponSpriteRectSize();
     m_nWeaponWidth = size.cx;
     m_nWeaponHeight = size.cy;
 }
@@ -54,62 +68,91 @@ void CDeathWindow::AddMessage(const char *killer, const char *victim, DWORD kill
     entry->weapon = weapon;
     entry->killerColor = killerColor;
     entry->victimColor = victimColor;
+    // samp copies unbounded, names are capped here
     strncpy_s(entry->killer, killer ? killer : "", _TRUNCATE);
     strncpy_s(entry->victim, victim ? victim : "", _TRUNCATE);
 }
 
-void CDeathWindow::DrawText(const char *text, int x, int y, DWORD color)
+void CDeathWindow::DrawText(const char *text, RECT rect, DWORD color, int format)
 {
-    m_pFont->DrawText(text, (float)x, (float)y - 1, 0xff000000, false);
-    m_pFont->DrawText(text, (float)x, (float)y + 1, 0xff000000, false);
-    m_pFont->DrawText(text, (float)x - 1, (float)y, 0xff000000, false);
-    m_pFont->DrawText(text, (float)x + 1, (float)y, 0xff000000, false);
-    m_pFont->DrawText(text, (float)x, (float)y, color, false);
+    format |= DT_NOCLIP;
+    rect.top--;
+    m_pFont->DrawTextA(true, text, -1, &rect, format, 0xff000000);
+    rect.top += 2;
+    m_pFont->DrawTextA(true, text, -1, &rect, format, 0xff000000);
+    rect.top--;
+    rect.left--;
+    m_pFont->DrawTextA(true, text, -1, &rect, format, 0xff000000);
+    rect.left += 2;
+    m_pFont->DrawTextA(true, text, -1, &rect, format, 0xff000000);
+    rect.left--;
+    m_pFont->DrawTextA(true, text, -1, &rect, format, color);
 }
 
-void CDeathWindow::DrawWeaponSprite(const char *glyph, int x, int y, DWORD color)
+void CDeathWindow::DrawWeaponSprite(const char *glyph, RECT rect, DWORD color)
 {
-    y -= 5;
-    m_pWeaponBackgroundFont->DrawText("G", (float)x, (float)y, 0xff000000, false);
-    // the icon is centred inside the background glyph
-    SIZE size = m_pWeaponFont->MeasureText(glyph, -1, false);
-    float gx = x + (m_nWeaponWidth - size.cx) / 2.0f, gy = y + (m_nWeaponHeight - size.cy) / 2.0f;
-    m_pWeaponFont->DrawText(glyph, (float)(int)gx, (float)(int)gy, color, false);
+    rect.top -= 5;
+    m_pWeaponBackgroundFont->DrawTextA(true, "G", -1, &rect, DT_NOCLIP, 0xff000000);
+    m_pWeaponBackgroundFont->DrawTextA(true, "G", -1, &rect, DT_NOCLIP | DT_CALCRECT, 0xff000000);
+    m_pWeaponFont->DrawTextA(true, glyph, -1, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, color);
+}
+
+SIZE CDeathWindow::GetWeaponSpriteRectSize()
+{
+    RECT rect = {0, 0, 100, 100};
+    if (m_pWeaponBackgroundFont)
+        m_pWeaponBackgroundFont->DrawTextA(false, "G", -1, &rect, DT_CALCRECT | DT_VCENTER, 0xff000000);
+    SIZE size = {rect.right - rect.left, rect.bottom - rect.top};
+    return size;
 }
 
 void CDeathWindow::Draw()
 {
-    if (!m_bEnabled || !m_pFont)
+    int y = (int)(GuiScreenHeight() * 0.3);
+    int x = (int)(GuiScreenWidth() * 0.75);
+    int totalWidth = m_nWeaponWidth + m_nLongestNickWidth * 2;
+    if (x + totalWidth > GuiScreenWidth())
+        x = GuiScreenWidth() - totalWidth;
+    int base = x, right = x + 60, bottom = y + 30;
+    if (!m_pFont || !m_pWeaponFont || !m_bEnabled)
         return;
-    int y = (int)(GuiScreenHeight() * 0.3f);
-    int x = (int)(GuiScreenWidth() * 0.75f);
-    int total = m_nWeaponWidth + m_nLongestNickWidth * 2;
-    if (x + total > GuiScreenWidth())
-        x = GuiScreenWidth() - total;
-
+    RECT measured = {0, 0, 0, 0};
     for (int i = 0; i < MAX_DISP_DEATH_MESSAGES; i++)
     {
         DeathWindowEntry *entry = &m_entries[i];
         if (entry->killer[0] && entry->victim[0])
         {
-            int w = m_pFont->MeasureText(entry->killer, -1, false).cx;
-            DrawText(entry->killer, x + m_nLongestNickWidth - w, y, entry->killerColor);
-            int ix = x + m_nLongestNickWidth + 3;
-            DrawWeaponSprite(GetWeaponSpriteId(entry->weapon), ix, y, 0xffffffff);
-            DrawText(entry->victim, ix + m_nWeaponWidth, y, entry->victimColor);
+            m_pFont->DrawTextA(false, entry->killer, -1, &measured, DT_CALCRECT, 0xffffffff);
+            RECT rect = {x + m_nLongestNickWidth - (measured.right - measured.left), y, right, bottom};
+            DrawText(entry->killer, rect, entry->killerColor, 0);
+            x += m_nLongestNickWidth + 3;
+            right = x + 35;
+            RECT icon = {x, y, right, bottom};
+            DrawWeaponSprite(GetWeaponSpriteId(entry->weapon), icon, 0xffffffff);
+            right += m_nWeaponWidth;
+            x += m_nWeaponWidth;
+            RECT victim = {x, y, right, bottom};
+            DrawText(entry->victim, victim, entry->victimColor, 0);
+            x = base;
         }
         else if (!entry->killer[0] && entry->victim[0])
         {
-            int w = m_pFont->MeasureText(entry->victim, -1, false).cx;
-            DrawText(entry->victim, x + m_nLongestNickWidth - w, y, entry->victimColor);
+            m_pFont->DrawTextA(false, entry->victim, -1, &measured, DT_CALCRECT, 0xff000000);
+            RECT rect = {x + m_nLongestNickWidth - (measured.right - measured.left), y, right, bottom};
+            DrawText(entry->victim, rect, entry->victimColor, 0);
+            int left = x + m_nLongestNickWidth + 3;
+            right = left + 35;
             DWORD color = 0xffffffff;
             if (entry->weapon == 200)
                 color = 0xff1111aa;
             else if (entry->weapon == 201)
                 color = 0xffaa1111;
-            DrawWeaponSprite(GetWeaponSpriteId(entry->weapon), x + m_nLongestNickWidth + 3, y, color);
+            RECT icon = {left, y, right, bottom};
+            DrawWeaponSprite(GetWeaponSpriteId(entry->weapon), icon, color);
         }
         y += m_nWeaponHeight + 5;
+        bottom += m_nWeaponHeight + 5;
+        right = x + 60;
     }
 }
 

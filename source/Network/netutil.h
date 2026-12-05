@@ -37,6 +37,14 @@ void NetSetPedHeading(CPed *pPed, float fDegrees);
 void NetTeleportPed(CPed *pPed, const CVector &vecPos);
 void NetSetPedModel(CPed *pPed, int iSkin);
 void NetRemovePedFromVehicle(CPed *pPed);
+// sa-mp's CPed::ExitVehicle (animated leave task)
+void NetPedExitVehicle(CPed *pPed);
+
+// sa-mp's weapon helpers: model table, SetArmedWeapon(weapon, 0) and GiveWeapon
+int NetGetWeaponModel(int iWeapon);
+void NetSetArmedWeapon(CPed *pPed, int iWeapon);
+bool NetGivePedWeapon(CPed *pPed, int iWeapon, int iAmmo);
+bool NetIsValidUpgradeModel(int iModel);
 
 // matrix <-> quaternion with sa-mp's conventions (w, x, y, z)
 void NetQuatFromMatrix(const CMatrix &mat, NetQuaternion *q);

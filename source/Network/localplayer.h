@@ -11,16 +11,23 @@ class CEntity;
 // wire layout of SetSpawnInfo / RequestClass replies (0.3.7, no custom model)
 struct PLAYER_SPAWN_INFO
 {
-    BYTE byteTeam;
-    int iSkin;
-    BYTE unk;
+    uint8_t byteTeam;
+    int32_t iSkin;
+    uint8_t unk;
     CVector vecPos;
     float fRotation;
-    int iSpawnWeapons[3];
-    int iSpawnWeaponsAmmo[3];
+    int32_t iSpawnWeapons[3];
+    int32_t iSpawnWeaponsAmmo[3];
 };
-static_assert(sizeof(PLAYER_SPAWN_INFO) == 46, "PLAYER_SPAWN_INFO");
 #pragma pack(pop)
+NET_WIRE_SIZE(PLAYER_SPAWN_INFO, 46);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, byteTeam, 0);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSkin, 1);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, unk, 5);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, vecPos, 6);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, fRotation, 18);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSpawnWeapons, 22);
+NET_WIRE_OFFSET(PLAYER_SPAWN_INFO, iSpawnWeaponsAmmo, 34);
 
 class CLocalPlayer
 {
@@ -69,11 +76,11 @@ public:
     void HandleClassSelection();
     void HandleClassSelectionOutcome(bool bOutcome);
     void ProcessClassSelection();
-    // class selection actions, shared by the keyboard and the spawn screen buttons
+    // samp's PrevClass and NextClass, the keys and the spawn screen's buttons
     void SelectPrevClass();
     void SelectNextClass();
-    void RequestSpawnFromSelection();
     void HandleSpawnScreenButton(int iButton);
+    void CloseClassSelection();
     void ReturnToClassSelection() { m_bWantsAnotherClass = true; }
     bool IsInRCMode() { return m_bInRCMode; }
 
@@ -106,6 +113,8 @@ public:
     CEntity *GetSurfingEntity() { return m_pSurfingEntity; }
     // stops surfing; with pEntity only when surfing that one (it is going away)
     void ClearSurfing(CEntity *pEntity = nullptr);
+    // sa-mp's !g_localSkipInitialState: scm events are dropped until this
+    bool HasSpawnedOnce() { return !m_bFirstSpawn; }
 
     // engine notifications (see nethooks.h)
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);
@@ -120,6 +129,8 @@ public:
     bool m_bHasSpawnInfo;
     bool m_bClearedToSpawn;
     bool m_bWaitingForSpawnRequestReply;
+    // samp: the spawn screen is up, set by the first ProcessClassSelection
+    bool m_bClassSelectionActive;
     bool m_bWantsAnotherClass;
     int m_iSelectedClass;
     DWORD m_dwLastSpawnSelectionTick;
@@ -156,9 +167,8 @@ private:
     DWORD m_dwLastStatsUpdateTick;
     DWORD m_dwLastWeaponsUpdateTick;
     DWORD m_dwLastHeadUpdate;
-    DWORD m_dwLastUpdateOnFootData;
-    DWORD m_dwLastUpdateInCarData;
-    DWORD m_dwLastUpdatePassengerData;
+    // one tick for every HasDataChanged, as sa-mp
+    DWORD m_dwLastChangedDataTick;
     DWORD m_dwLastUnoccupiedSyncTick;
     int m_iLastStatsMoney;
     int m_iLastStatsAmmo;
@@ -179,7 +189,8 @@ private:
     BYTE m_byteLastTireDamage;
 
     // added by the port
-    bool HasDataChanged(const void *pNew, void *pOld, int iSize, DWORD *pLastTick);
+    bool HasDataChanged(const void *pNew, void *pOld, int iSize);
+    BYTE GetDeathInfo(WORD *pKiller);
     void ProcessPassengerEntry();
     void ProcessVehicleWorldBounds(CVehicle *pVehicle);
     void ProcessOnFootWorldBounds();

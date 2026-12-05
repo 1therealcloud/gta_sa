@@ -2,10 +2,8 @@
 
 #include <windows.h>
 
-class CGuiDialog;
-class CGuiControl;
-class CGuiStatic;
-class CGuiListBox;
+class CDXUTDialog;
+class CDXUTListBoxDL;
 
 // RPC_ClickPlayer and the periodic RPC_UpdateScoresPingsIPs request, set by the netcode
 typedef void (*ScoreBoardClickProc)(WORD playerId, BYTE source);
@@ -13,43 +11,41 @@ typedef void (*ScoreBoardUpdateProc)();
 
 struct ScoreboardRow
 {
-    WORD id;
-    char name[25];
+    DWORD color;
+    char name[29];
+    DWORD id;
     int score;
     DWORD ping;
-    DWORD color;
 };
 
+// samp's CScoreboard: a list box on the shared scoreboard dialog, header text drawn on top
 class CScoreBoard
 {
 public:
     BOOL m_bToggle;
-    float m_fX, m_fY, m_fWidth, m_fHeight, m_fHeaderHeight;
     int m_nPlayerCount;
+    float m_fX, m_fY, m_fScale, m_fWidth, m_fHeight, m_fHeaderHeight;
+    float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
+    CDXUTDialog *m_pDialog;
+    CDXUTListBoxDL *m_pList;
     int m_nSortMode;  // 0 id, 1 name, 2 score
-    DWORD m_dwLastUpdateTick;
-    CGuiDialog *m_pDialog;
-    CGuiStatic *m_pHostName;
-    CGuiStatic *m_pPlayerCount;
-    CGuiListBox *m_pList;
     ScoreBoardClickProc m_pClickProc;
     ScoreBoardUpdateProc m_pUpdateProc;
 
     CScoreBoard();
     ~CScoreBoard();
 
+    void ResetDialogControls(CDXUTDialog *dialog);
     void Show(BOOL show);
-    void Enable() { Show(TRUE); }
+    void Enable();
     void Close(bool restoreCursor);
     void Recalc();
     void GetRect(RECT *rect);
     void UpdateList();
     void SendNotification();
+    // the scoreboard's part of samp's wndproc while it is up, true when consumed
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Draw();
-
-private:
-    static void OnEvent(UINT event, int id, CGuiControl *control, void *context);
 };
 
 // the reconstruction's class name

@@ -6,6 +6,7 @@
 #include "netutil.h"
 
 #include "../Core/World.h"
+#include "../Core/Pools.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
@@ -19,6 +20,7 @@ struct NetPedAttachment
 {
     NET_ATTACHED_OBJECT info;
     NetObject *pNet;  // the object, with the material colours for objectmaterial.cpp
+    int32 iPedRef;  // sa-mp keeps accessories on the ped, they die with it
 };
 
 static NetPedAttachment *s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
@@ -93,9 +95,11 @@ void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT
     if (!NetLoadModel(iModel))
         return;
 
-    // as sa-mp's object constructor with draw distance 200, which goes on the model
+    // as sa-mp's object constructor with draw distance 200, which goes on an object model
     CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
-    pModel->SetLodDistance(200.0f);
+    uint8 modelType = pModel->GetModelType();
+    if (modelType == MI_TYPE_ATOMIC || modelType == MI_TYPE_TIME || modelType == MI_TYPE_LOD)
+        pModel->SetLodDistance(200.0f);
     CObject *pObject = CObject::Create(iModel, false);
     if (!pObject)
         return;
@@ -109,6 +113,7 @@ void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT
     NetPedAttachment *pAttach = new NetPedAttachment;
     pAttach->info = *pInfo;
     pAttach->info.iModel = iModel;
+    pAttach->iPedRef = CPools::GetPedRef(pPed);
     pAttach->pNet = new NetObject;
     memset(pAttach->pNet, 0, sizeof(NetObject));
     pAttach->pNet->pObject = pObject;
@@ -186,6 +191,13 @@ void NetProcessAttachedObjects()
             continue;
         }
         CPed *pPed = GetPlayerPed(wPlayerID);
+        // as sa-mp's CPed::Destroy, a removed or respawned ped deletes the objects it carried
+        for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
+        {
+            NetPedAttachment *pAttach = s_pAttachments[p][i];
+            if (pAttach && (!pPed || CPools::GetPedRef(pPed) != pAttach->iPedRef))
+                NetPlayerRemoveAttachedObject(wPlayerID, i);
+        }
         RpHAnimHierarchy *pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
         {
@@ -199,7 +211,7 @@ void NetProcessAttachedObjects()
                 continue;
             if (!pHierarchy)
             {
-                // sa-mp parks them at the origin while the ped doesn't exist
+                // sa-mp parks them at the origin while the ped has no model
                 CObject *pObject = pAttach->pNet->pObject;
                 CWorld::Remove(pObject);
                 pObject->SetPosition(CVector(0.0f, 0.0f, 0.0f));

@@ -33,7 +33,8 @@ void CLabelPool::New(WORD wLabelID, const char *szText, DWORD dwColor, CVector v
     size_t len = szText ? strlen(szText) : 0;
     pLabel->text = new char[len + 1];
     memcpy(pLabel->text, szText ? szText : "", len + 1);
-    pLabel->color = dwColor;
+    // the server sends rgba, the label draws argb
+    pLabel->color = (dwColor << 24) | (dwColor >> 8);
     pLabel->pos = vecPos;
     pLabel->drawDistance = fDrawDistance;
     pLabel->useLineOfSight = bUseLOS;
@@ -87,7 +88,10 @@ void CLabelPool::Draw()
 
         if ((vecPos - vecCam).Magnitude() > pText->drawDistance)
             continue;
-        pLabel->Draw(&vecPos, pText->text, pText->color, true, pText->useLineOfSight);
+        #pragma todo("sa-mp label draw: player labels at bone 8 + 0.05 * camera distance up, vehicle offset through the matrix, distances from the local ped (camera when spectating), text through ChatPrepareMessage")
+        // sa-mp only shadows fully opaque labels
+        bool bShadow = (pText->color & 0xff000000) == 0xff000000;
+        pLabel->Draw(&vecPos, pText->text, pText->color, bShadow, pText->useLineOfSight);
     }
     pLabel->End();
 }

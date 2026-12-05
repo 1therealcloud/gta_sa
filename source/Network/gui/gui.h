@@ -4,6 +4,7 @@
 
 #include <windows.h>
 
+#include "guibase.h"
 #include "fontrender.h"
 #include "chatwindow.h"
 #include "cmdwindow.h"
@@ -22,6 +23,17 @@
 #include "downloadwindow.h"
 #include "helpdialog.h"
 
+class CDXUTDialog;
+class CDXUTDialogResourceManager;
+
+// samp's shared dxut dialogs, made in GuiInitialise like ClientInitializeGui
+extern CDXUTDialogResourceManager *g_pDialogResources;
+extern CDXUTDialog *g_pGameUiDialog;      // chat input box and chat scroll bar
+extern CDXUTDialog *g_pSpawnDialog;       // class selection buttons
+extern CDXUTDialog *g_pScoreboardDialog;
+extern CDXUTDialog *g_pServerDialog;      // ShowPlayerDialog
+extern CDXUTDialog *g_pDownloadDialog;
+
 // engine hooks
 void GuiPreRender();  // before the main camera update, render-to-texture work
 void GuiRender();     // end of Render2dStuff, draws every gui element
@@ -34,4 +46,3 @@ void GuiRecreateFonts();
 bool GuiIsMenuVisible();
 // true while a gui element owns the keyboard
 bool GuiIsInputActive();
-const char *GuiGetVersionString();

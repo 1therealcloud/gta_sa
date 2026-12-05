@@ -2,6 +2,7 @@
 #include "cmdprocs.h"
 #include "fontrender.h"
 #include "guibase.h"
+#include "deathwindow.h"
 #include "netapi.h"
 #include "../../Core/Camera.h"
 #include "../../Core/World.h"
@@ -81,16 +82,29 @@ void CPlayerTags::DrawLabel(const CVector *position, const char *text, DWORD col
     float x, y;
     if (!ProjectTag(position, distance, &x, &y))
         return;
-    SIZE size = pDefaultFont->MeasureSmallerText(text);
-    RECT rect = {(LONG)x - size.cx / 2, (LONG)y + 17 - size.cy, (LONG)x + size.cx / 2 + 1, (LONG)y};
-    pDefaultFont->RenderSmallerText(text, rect, color, TRUE);
-    if (drawStatus && status == 2)
+    int ix = (int)x, iy = (int)y;
+    FontSize size = pDefaultFont->GetLittleTextScreenSize(text, 0);
+    RECT rect = {ix - size.cx / 2, iy + 17 - size.cy, ix + size.cx / 2, iy};
+    pDefaultFont->DrawLittleText(text, rect, DT_NOCLIP, color, TRUE);
+    if (!drawStatus || !pDeathWindow)
+        return;
+    // paused badge from the SAMPAUX3 glyphs the death window owns
+    if (!pDeathWindow->m_bAuxiliaryFontsInitialized)
+        pDeathWindow->CreateAuxiliaryFonts();
+    CGuiFont *front = pDeathWindow->m_pAuxiliaryFont, *back = pDeathWindow->m_pAuxiliaryBackgroundFont;
+    if (!front || !back)
+        return;
+    RECT bounds = {0, 0, 0, 0};
+    back->DrawTextA(false, "C", 1, &bounds, DT_CALCRECT | DT_NOCLIP | DT_VCENTER | DT_CENTER, 0);
+    int left = ix - 22 - (bounds.right - bounds.left) / 2;
+    int top = iy + 17 + (bounds.bottom - bounds.top) / 2;
+    RECT badge = {left, top, left + 1, top + 2};
+    if (status == 2)
     {
-        // paused badge left of the name, samp drew it with the SAMPAUX3 glyphs
-        float bx = x - 22.0f - size.cx / 2.0f - 10.0f, by = y + 17.0f - size.cy;
-        GuiDrawRect(bx, by, 10.0f, (float)size.cy, 0xff000000);
-        GuiDrawRect(bx + 2.0f, by + 2.0f, 2.0f, size.cy - 4.0f, 0xffe3e1e3);
-        GuiDrawRect(bx + 6.0f, by + 2.0f, 2.0f, size.cy - 4.0f, 0xffe3e1e3);
+        back->DrawTextA(true, "C", 1, &badge, DT_NOCLIP | DT_VCENTER | DT_CENTER, 0xff000000);
+        badge.top -= 2;
+        badge.left -= 1;
+        front->DrawTextA(true, "E", 1, &badge, DT_NOCLIP | DT_VCENTER | DT_CENTER, 0xffe3e1e3);
     }
 }
 

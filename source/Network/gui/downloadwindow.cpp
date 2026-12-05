@@ -1,24 +1,126 @@
 #include "downloadwindow.h"
+#include "dxutgui.h"
 #include "fontrender.h"
-#include "guidialog.h"
+#include "gui.h"
 
 #include <stdio.h>
+#include <string.h>
 
 CDownloadWindow *pDownloadWindow;
 
-CDownloadWindow::CDownloadWindow() : m_bVisible(FALSE), m_dwMode(0)
+static const char s_title[] = "Updating models..";
+
+CDownloadWindow::CDownloadWindow()
 {
-    m_pDialog = new CGuiDialog;
-    m_pDialog->EnableCaption(true);
-    m_pDialog->SetCaptionFont(GUI_FONT_SMALL);
-    m_pDialog->SetCaptionText("Downloading server files");
-    m_pDialog->EnableMouseInput(false);
-    m_pDialog->SetVisible(false);
+    m_nX = m_nY = 0;
+    m_nWidth = 640;
+    m_nHeight = 300;
+    m_nListHeight = 0;
+    m_pDialog = nullptr;
+    m_pList = nullptr;
+    m_bVisible = FALSE;
+    m_nColumnCount = 3;
+    memset(m_szColumnTitles, 0, sizeof(m_szColumnTitles));
+    strcpy_s(m_szColumnTitles[0], "Type");
+    strcpy_s(m_szColumnTitles[1], "ID");
+    strcpy_s(m_szColumnTitles[2], "Progress");
+    m_nColumnWidths[0] = 180;
+    m_nColumnWidths[1] = 220;
+    m_nColumnWidths[2] = 0;
+    m_dwCompleted = 0;
+    m_dwMode = 0xffffffff;
+    m_dwRateTick = GetTickCount();
+    m_dwRateBytes = 0;
+    m_fRate = 0.0f;
 }
 
 CDownloadWindow::~CDownloadWindow()
 {
-    delete m_pDialog;
+}
+
+void CDownloadWindow::ResetDialogControls(CDXUTDialog *dialog)
+{
+    m_pDialog = dialog;
+    if (!dialog)
+        return;
+    m_pList = new CDXUTListBoxDL(dialog);
+    dialog->AddControl(m_pList);
+    m_pList->SetLocation(2, 2);
+    m_pList->SetSize(m_nWidth - 4, m_nHeight - 35);
+    m_pList->OnInit();
+    m_pList->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    m_pList->SetEnabled(false);
+    m_pList->SetVisible(false);
+    m_pList->columnCount = 2;
+    m_pList->columnWidths[0] = m_nColumnWidths[0];
+    m_pList->columnWidths[1] = m_nColumnWidths[1];
+}
+
+void CDownloadWindow::ResetFonts()
+{
+    if (!m_pDialog)
+        return;
+    m_pDialog->SetSize(m_nWidth, m_nHeight);
+    m_nX = GuiScreenWidth() / 2 - m_nWidth / 2;
+    m_nY = GuiScreenHeight() / 2 - m_nHeight / 2;
+    m_pDialog->SetLocation(m_nX, m_nY);
+    m_nListHeight = m_nHeight - m_pDialog->GetCaptionHeight();
+    FontSize measured = pDefaultFont->GetLittleTextScreenSize("Y", 0);
+    m_pList->SetLocation(2, measured.cy + 2);
+    m_pList->SetSize(m_nWidth - 4, m_nListHeight - measured.cy - 4);
+}
+
+void CDownloadWindow::GetRect(RECT *out)
+{
+    out->left = m_nX;
+    out->right = m_nX + m_nWidth;
+    out->top = m_nY;
+    out->bottom = m_nY + m_nHeight;
+}
+
+void CDownloadWindow::Show(DWORD mode)
+{
+    if (!m_pDialog)
+        return;
+    m_dwMode = mode;
+    FontSize measured = pDefaultFont->GetTextScreenSize("Y", 0);
+    m_pDialog->SetCaptionText(s_title);
+    m_pDialog->EnableCaption(true);
+    m_pDialog->SetCaptionHeight(measured.cy + 4);
+    m_pDialog->EnableKeyboardInput(false);
+    m_pDialog->EnableMouseInput(false);
+    m_pDialog->SetVisible(true);
+    m_pList->SetVisible(true);
+    m_pList->SetEnabled(true);
+    ResetFonts();
+    m_bVisible = TRUE;
+}
+
+void CDownloadWindow::Hide()
+{
+    if (m_pDialog)
+        m_pDialog->SetVisible(false);
+    m_bVisible = FALSE;
+    ClearRecords();
+    m_dwCompleted = 0;
+    m_dwMode = 0xffffffff;
+}
+
+void CDownloadWindow::Draw()
+{
+    if (!m_bVisible)
+        return;
+    if (m_pDialog)
+        m_pDialog->OnRender(10.0f);
+    RECT rect;
+    GetRect(&rect);
+    rect.top += m_pDialog->GetCaptionHeight() + 3;
+    rect.left += 16;
+    for (int i = 0; i < m_nColumnCount; i++)
+    {
+        pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, TRUE);
+        rect.left += m_nColumnWidths[i];
+    }
 }
 
 int CDownloadWindow::FindRecord(DWORD id)
@@ -29,81 +131,81 @@ int CDownloadWindow::FindRecord(DWORD id)
     return -1;
 }
 
+void CDownloadWindow::ClearRecords()
+{
+    m_records.clear();
+    if (m_pList)
+        m_pList->RemoveAllItems();
+}
+
 void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error,
                                    const char *detail)
 {
-    int index = FindRecord(id);
-    if (index < 0)
-    {
-        m_records.push_back(DownloadRecord());
-        index = (int)m_records.size() - 1;
-    }
-    DownloadRecord &r = m_records[index];
-    r.type = type;
-    r.id = id;
-    r.status = status;
-    r.downloaded = downloaded;
-    r.total = total;
-    r.error = error;
-    r.detail = detail ? detail : "";
-}
-
-void CDownloadWindow::Show(DWORD mode)
-{
-    m_dwMode = mode;
-    m_bVisible = TRUE;
-    m_pDialog->SetVisible(true);
-}
-
-void CDownloadWindow::Hide()
-{
-    m_bVisible = FALSE;
-    m_pDialog->SetVisible(false);
-}
-
-void CDownloadWindow::GetRect(RECT *out)
-{
-    int w = 500, h = 300;
-    out->left = GuiScreenWidth() / 2 - w / 2;
-    out->top = GuiScreenHeight() / 2 - h / 2;
-    out->right = out->left + w;
-    out->bottom = out->top + h;
-}
-
-void CDownloadWindow::Draw()
-{
-    if (!m_bVisible)
+    if (!m_pList)
         return;
-    RECT r;
-    GetRect(&r);
-    int lh = pDefaultFont->m_pSmallFont->GetHeight();
-    m_pDialog->SetLocation(r.left, r.top);
-    m_pDialog->SetSize(r.right - r.left, r.bottom - r.top);
-    m_pDialog->SetCaptionHeight(lh + 8);
-
-    // one progress bar per visible record, newest at the bottom
-    int rows = (m_pDialog->ClientHeight() - 8) / (lh + 6);
-    while (m_pDialog->GetControlCount() < rows)
+    char text[68];
+    DWORD delta;
+    int index = FindRecord(id);
+    if (index == -1)
     {
-        int i = m_pDialog->GetControlCount();
-        m_pDialog->AddProgressBar(i, 10, 6 + i * (lh + 6), r.right - r.left - 20, lh + 2);
+        DownloadRecord record;
+        record.type = type;
+        record.id = id;
+        record.status = status;
+        record.downloaded = downloaded;
+        record.total = total;
+        delta = downloaded;
+        snprintf(text, 64, type == 1 ? "Model" : "Texture");
+        m_pList->AddItem(text, (void *)(INT_PTR)-1, -1);
+        record.row = (DWORD)m_records.size();
+        m_records.push_back(record);
+        snprintf(text, 64, "0x%X", id);
+        m_pList->SetSubItemText(record.row, 0, text);
+        m_pList->SelectItem(record.row);
+        m_pList->GetItem(record.row)->flag = true;
+        index = (int)record.row;
     }
-    int first = (int)m_records.size() > rows ? (int)m_records.size() - rows : 0;
-    for (int i = 0; i < m_pDialog->GetControlCount(); i++)
+    else
     {
-        CGuiProgressBar *bar = (CGuiProgressBar *)m_pDialog->GetControlAt(i);
-        int index = first + i;
-        bar->SetVisible(i < rows && index < (int)m_records.size());
-        if (!bar->GetVisible())
-            continue;
-        const DownloadRecord &rec = m_records[index];
-        bar->SetValue(rec.total ? (float)rec.downloaded / rec.total : (rec.status == 2 ? 1.0f : 0.0f));
-        bar->m_dwFillColor = rec.status == 3 ? 0xff802020 : 0xff284050;
-        char text[256];
-        sprintf_s(text, "%s %u/%u KB", rec.detail.c_str(), rec.downloaded >> 10, rec.total >> 10);
-        bar->SetText(text);
-        bar->SetLocation(10, 6 + i * (lh + 6));
-        bar->SetSize(r.right - r.left - 20, lh + 2);
+        DownloadRecord &record = m_records[index];
+        record.status = status;
+        delta = downloaded - record.downloaded;
+        record.downloaded = downloaded;
     }
-    m_pDialog->OnRender();
+    DownloadRecord &record = m_records[index];
+    float percentage = 0.0f;
+    if (downloaded > 0 && record.total > 0)
+        percentage = (float)downloaded * 100.0f / (float)record.total;
+    m_dwRateBytes += delta;
+    if ((LONG)(GetTickCount() - m_dwRateTick) > 1000)
+    {
+        m_dwRateTick = GetTickCount();
+        m_fRate = m_dwRateBytes > 0 ? m_dwRateBytes * 0.0009765625f : 0.0f;
+        m_dwRateBytes = 0;
+    }
+    text[0] = 0;
+    if (status == 0)
+        snprintf(text, 64, "0%%");
+    else if (status == 1)
+        snprintf(text, 64, "%.0f%%", (double)percentage);
+    else if (status == 3)
+    {
+        if (detail)
+            snprintf(text, 64, "{CC8888}(%d) %.16s..", error, detail);
+        else
+            snprintf(text, 64, "{CC8888}Error(%d) %d/%d", error, record.downloaded, record.total);
+    }
+    else if (status == 4)
+    {
+        m_dwCompleted++;
+        snprintf(text, 64, "{77AA77}%.0f%%", (double)percentage);
+    }
+    // samp sets stale stack text for other statuses, they get an empty cell here
+    m_pList->SetSubItemText(record.row, 1, text);
+    if ((LONG)m_dwMode > 0)
+    {
+        char title[68];
+        snprintf(title, 64, "Updating models.. [%d/%d] (%.2f KB/s)", m_dwCompleted, m_dwMode, (double)m_fRate);
+        m_pDialog->SetCaptionText(title);
+    }
 }

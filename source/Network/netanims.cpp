@@ -1959,11 +1959,23 @@ void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, fl
 {
     if (!pPed || !pPed->GetRwObject() || !szLibrary || !szName)
         return;
+    if (!_stricmp(szLibrary, "SEX"))
+        return;
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLibrary);
     if (iBlock < 0)
         return;
-    CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
-    CStreaming::LoadAllRequestedModels(false);
+    // sa-mp only requests the block and waits up to 15ms for the streaming thread, a forced load could retry forever
+    CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(iBlock);
+    if (!pBlock->m_loaded)
+    {
+        CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
+        for (int i = 0; !pBlock->m_loaded; i++)
+        {
+            if (i == 14)
+                return;
+            Sleep(1);
+        }
+    }
 
     // same flags as COMMAND_TASK_PLAY_ANIM
     Int32 flags = ABA_FLAG_ISPARTIAL;

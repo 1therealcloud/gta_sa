@@ -39,11 +39,13 @@ struct NetObject
     bool bNoCameraCol;
     // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
     CObjectInfo ObjectInfo;
-    // MoveObject
+    // MoveObject, as sa-mp's CObject motion state
     bool bIsMoving;
+    bool bRotationEnabled;
     CVector vecTarget;
-    CVector vecTargetRot;
-    CVector vecStartRot;
+    CVector vecTargetRot;  // last euler rotation set (sa-mp's eulerRotation), degrees
+    NetQuaternion quatStart;
+    NetQuaternion quatTarget;
     float fMoveSpeed;
     DWORD dwMoveStartTick;
     float fMoveDistance;
@@ -85,12 +87,11 @@ public:
 
 private:
     void UpdateLastObjectId();
-    void ProcessMovement(WORD wObjectID, NetObject *pNetObject);
+    void ProcessMovement(NetObject *pNetObject, float fElapsed);
     void ProcessAttachment(NetObject *pNetObject);
 
     NetObject m_Objects[MAX_OBJECTS];
     bool m_bObjectSlotState[MAX_OBJECTS];
-    CVector m_vecMoveStart[MAX_OBJECTS];
     int m_iLastObjectId;
     DWORD m_dwLastProcessTick;
 };

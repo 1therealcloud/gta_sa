@@ -72,7 +72,7 @@
       <SubSystem>Windows</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;bass.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(SolutionDir)third-party\binaries\bass.dll" "$(OutDir)"</Command>
@@ -100,7 +100,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;bass.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;dsound.lib;dinput8.lib;dxguid.lib;strmiids.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(SolutionDir)third-party\binaries\bass.dll" "$(OutDir)"</Command>
@@ -475,12 +475,12 @@
     <ClCompile Include="Network\gui\cmdwindow.cpp" />
     <ClCompile Include="Network\gui\deathwindow.cpp" />
     <ClCompile Include="Network\gui\dialog.cpp" />
+    <ClCompile Include="Network\gui\dxutgui.cpp" />
+    <ClCompile Include="Network\gui\dxutime.cpp" />
     <ClCompile Include="Network\gui\downloadwindow.cpp" />
     <ClCompile Include="Network\gui\fontrender.cpp" />
     <ClCompile Include="Network\gui\gui.cpp" />
     <ClCompile Include="Network\gui\guibase.cpp" />
-    <ClCompile Include="Network\gui\guicontrols.cpp" />
-    <ClCompile Include="Network\gui\guidialog.cpp" />
     <ClCompile Include="Network\gui\helpdialog.cpp" />
     <ClCompile Include="Network\gui\label.cpp" />
     <ClCompile Include="Network\gui\netstats.cpp" />
@@ -888,12 +888,11 @@
     <ClInclude Include="Network\gui\cmdwindow.h" />
     <ClInclude Include="Network\gui\deathwindow.h" />
     <ClInclude Include="Network\gui\dialog.h" />
+    <ClInclude Include="Network\gui\dxutgui.h" />
     <ClInclude Include="Network\gui\downloadwindow.h" />
     <ClInclude Include="Network\gui\fontrender.h" />
     <ClInclude Include="Network\gui\gui.h" />
     <ClInclude Include="Network\gui\guibase.h" />
-    <ClInclude Include="Network\gui\guicontrols.h" />
-    <ClInclude Include="Network\gui\guidialog.h" />
     <ClInclude Include="Network\gui\helpdialog.h" />
     <ClInclude Include="Network\gui\label.h" />
     <ClInclude Include="Network\gui\netapi.h" />

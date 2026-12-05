@@ -1,7 +1,8 @@
 #include "cmdwindow.h"
 #include "chatwindow.h"
+#include "clientconfig.h"
+#include "dxutgui.h"
 #include "fontrender.h"
-#include "guidialog.h"
 #include "gui.h"
 
 #include <string.h>
@@ -11,55 +12,70 @@ CCmdWindow *pCmdWindow;
 CCmdWindow::CCmdWindow()
 {
     m_bEnabled = FALSE;
+    m_pGameUi = nullptr;
+    m_pEditbox = nullptr;
     m_nCommandCount = 0;
+    m_nTotalRecall = 0;
+    m_nCurrentRecall = -1;
     m_pDefaultCommand = nullptr;
     m_pSendCommand = nullptr;
+    memset(m_szRecallBuffer, 0, sizeof(m_szRecallBuffer));
     memset(m_szInput, 0, sizeof(m_szInput));
-
-    // samp's chat input: a bare dxut dialog holding one edit box
-    m_pDialog = new CGuiDialog;
-    m_pDialog->m_dwBackColor = 0;
-    m_pDialog->SetFont(GUI_FONT_DIALOG);
-    m_pDialog->SetCallback(OnEvent, this);
-    m_pDialog->SetVisible(false);
-    m_pEditbox = m_pDialog->AddEditBox(0, "", 0, 0, 0, 0);
-    m_pEditbox->SetMaxLength(MAX_CMD_INPUT);
-    m_pEditbox->SetHistorySize(MAX_RECALLS);
-    // samp's edit box colours
-    m_pEditbox->SetTextColor(0xffffffff);
-    m_pEditbox->m_dwBackColor = 0xf0050505;
-    m_pEditbox->m_dwCaretColor = 0xff969696;
-    m_pEditbox->m_dwSelBackColor = 0xffb92228;
-    m_pEditbox->m_dwSelTextColor = 0xff0a0a0f;
+    memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
 }
 
 CCmdWindow::~CCmdWindow()
 {
-    delete m_pDialog;
 }
 
-void CCmdWindow::OnEvent(UINT event, int id, CGuiControl *control, void *context)
+void CCmdWindow::ResetDialogControls(CDXUTDialog *dialog)
 {
-    if (event == GUI_EVENT_EDITBOX_STRING)
-        ((CCmdWindow *)context)->ProcessInput();
+    m_pGameUi = dialog;
+    if (!dialog)
+        return;
+    dialog->AddIMEEditBox(1, "", 10, 175, 570, 40, true, &m_pEditbox);
+    if (g_pConfig && g_pConfig->GetIntValue("ime"))
+    {
+        InputEnableIme(true);
+        InputResetIme();
+    }
+    m_pEditbox->m_Elements[0]->TextureColor.Init(0xf0050505, 0xc8808080, 0);
+    m_pEditbox->SetTextColor(0xffffffff);
+    m_pEditbox->SetCaretColor(0xff969696);
+    m_pEditbox->SetSelectedBackColor(0xffb92228);
+    m_pEditbox->SetSelectedTextColor(0xff0a0a0f);
+    m_pEditbox->SetEnabled(false);
+    m_pEditbox->SetVisible(false);
+}
+
+void CCmdWindow::GetRect(RECT *rect)
+{
+    memset(rect, 0, sizeof(*rect));
+    if (m_pGameUi)
+    {
+        rect->right = m_pGameUi->GetWidth();
+        rect->bottom = m_pGameUi->GetHeight();
+    }
 }
 
 void CCmdWindow::Open()
 {
     if (m_bEnabled)
         return;
-    int width = (int)(GuiScreenWidth() * 0.6f);
-    if (width > 800)
-        width = 800;
-    // samp: 14 - (int)(dialog font height * -1.5f)
-    int height = 14 + (int)(FontGetDialogHeight() * 1.5f);
-    int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 120;
-    m_pDialog->SetLocation(40, bottom);
-    m_pDialog->SetSize(width, height);
-    m_pEditbox->SetSize(width, height);
-    m_pEditbox->ResetHistoryPosition();
-    m_pDialog->SetVisible(true);
-    m_pDialog->RequestFocus(m_pEditbox);
+    if (m_pEditbox)
+    {
+        int width = (int)(GuiScreenWidth() * 0.6f);
+        if (width > 800)
+            width = 800;
+        int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 0;
+        m_pEditbox->SetEnabled(true);
+        m_pEditbox->SetVisible(true);
+        m_pEditbox->SetLocation(40, bottom);
+        m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
+        m_pGameUi->RequestFocus(m_pEditbox);
+        m_pEditbox->OnFocusIn();
+        m_pGameUi->SetSize(width + 100, bottom + 50);
+    }
     m_bEnabled = TRUE;
 }
 
@@ -67,15 +83,46 @@ void CCmdWindow::Close()
 {
     if (!m_bEnabled)
         return;
-    m_pDialog->ClearFocus();
-    m_pDialog->SetVisible(false);
+    if (m_pEditbox)
+    {
+        m_pEditbox->OnFocusOut();
+        m_pEditbox->SetEnabled(false);
+        m_pEditbox->SetVisible(false);
+    }
+    GuiSetCursorMode(0, TRUE);
     m_bEnabled = FALSE;
 }
 
-void CCmdWindow::Draw()
+void CCmdWindow::AddRecall(const char *text)
 {
-    if (m_bEnabled)
-        m_pDialog->OnRender();
+    for (int i = MAX_RECALLS - 2; i >= 0; --i)
+        strncpy_s(m_szRecallBuffer[i + 1], m_szRecallBuffer[i], _TRUNCATE);
+    strncpy_s(m_szRecallBuffer[0], text, _TRUNCATE);
+    if (m_nTotalRecall < MAX_RECALLS)
+        ++m_nTotalRecall;
+}
+
+void CCmdWindow::RecallUp()
+{
+    if (m_nCurrentRecall >= m_nTotalRecall - 1)
+        return;
+    if (m_nCurrentRecall == -1)
+        strncpy_s(m_szCurrentBuffer, m_pEditbox->GetText(), _TRUNCATE);
+    ++m_nCurrentRecall;
+    m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+}
+
+void CCmdWindow::RecallDown()
+{
+    --m_nCurrentRecall;
+    if (m_nCurrentRecall >= 0)
+    {
+        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+        return;
+    }
+    if (m_nCurrentRecall == -1)
+        m_pEditbox->SetText(m_szCurrentBuffer, false);
+    m_nCurrentRecall = -1;
 }
 
 void CCmdWindow::EnableCursor()
@@ -94,46 +141,25 @@ CMDPROC CCmdWindow::GetCommandHandler(const char *name)
 
 void CCmdWindow::AddCommand(const char *name, CMDPROC command)
 {
-    if (m_nCommandCount < MAX_CMDS && strlen(name) <= MAX_CMD_STRLEN)
+    if (m_nCommandCount < MAX_CMDS && strlen(name) < MAX_CMD_STRLEN)
     {
         m_pCommandProc[m_nCommandCount] = command;
-        strcpy_s(m_szCommandName[m_nCommandCount], name);
+        strncpy_s(m_szCommandName[m_nCommandCount], name, _TRUNCATE);
         ++m_nCommandCount;
     }
 }
 
+bool CCmdWindow::IsImeActive()
+{
+    return m_pEditbox && ChatImeActive();
+}
+
+// samp's game ui dialog MsgProc while open (the ime part runs first in the wndproc), true when it used the message
 BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bEnabled)
+    if (!m_bEnabled || !m_pGameUi)
         return FALSE;
-    switch (message)
-    {
-    case WM_CHAR:
-        m_pDialog->MsgProc(message, wparam, lparam);
-        return TRUE;
-    case WM_KEYDOWN:
-        switch (wparam)
-        {
-        case VK_ESCAPE:
-            Close();
-            return TRUE;
-        case VK_PRIOR:
-            if (pChatWindow)
-                pChatWindow->m_pScrollbar->Scroll(-(int)pChatWindow->m_nPageSize);
-            return TRUE;
-        case VK_NEXT:
-            if (pChatWindow)
-                pChatWindow->m_pScrollbar->Scroll(pChatWindow->m_nPageSize);
-            return TRUE;
-        }
-        // enter comes back through OnEvent
-        m_pDialog->MsgProc(message, wparam, lparam);
-        return TRUE;
-    case WM_KEYUP:
-        // the escape release would otherwise open the pause menu
-        return wparam == VK_ESCAPE || wparam == VK_RETURN;
-    }
-    return FALSE;
+    return m_pGameUi->MsgProc(DXUTGetHWND(), message, wparam, lparam);
 }
 
 void CCmdWindow::Send(const char *text)
@@ -144,10 +170,13 @@ void CCmdWindow::Send(const char *text)
 
 void CCmdWindow::ProcessInput()
 {
+    if (!m_pEditbox)
+        return;
     strncpy_s(m_szInput, m_pEditbox->GetText(), _TRUNCATE);
     if (m_szInput[0])
     {
-        m_pEditbox->AddHistory(m_szInput);
+        AddRecall(m_szInput);
+        m_nCurrentRecall = -1;
         if (m_szInput[0] != '/')
         {
             if (m_pDefaultCommand)
@@ -158,9 +187,11 @@ void CCmdWindow::ProcessInput()
             char full[MAX_CMD_INPUT + 1];
             strcpy_s(full, m_szInput);
             char *name = m_szInput + 1;
-            char *space = strchr(name, ' ');
+            char *space = name;
+            while (*space && *space != ' ')
+                ++space;
             char *params = (char *)"";
-            if (space)
+            if (*space)
             {
                 *space = 0;
                 params = space + 1;
@@ -174,9 +205,12 @@ void CCmdWindow::ProcessInput()
                 pChatWindow->AddDebugMessage("I don't know that command.");
         }
         m_szInput[0] = 0;
-        m_pEditbox->SetText("");
+        m_pEditbox->SetText("", false);
     }
-    if (pChatWindow)
-        pChatWindow->ScrollToBottom();
-    Close();
+    if (m_bEnabled)
+    {
+        if (pChatWindow)
+            pChatWindow->ScrollToBottom();
+        Close();
+    }
 }

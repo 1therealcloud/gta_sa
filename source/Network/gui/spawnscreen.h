@@ -2,9 +2,7 @@
 
 #include <windows.h>
 
-class CGuiDialog;
-class CGuiControl;
-class CGuiButton;
+class CDXUTDialog;
 
 enum
 {
@@ -16,26 +14,26 @@ enum
 // class selection input, handled by the local player's class selection in the netcode
 typedef void (*SpawnScreenButtonProc)(int button);
 
+// samp's spawn dialog (gui.cpp's second dialog): 310x40, << >> Spawn
 class CSpawnScreen
 {
 public:
-    char *m_szSpawnText;
     BOOL m_bEnabled;
-    CGuiDialog *m_pDialog;
-    CGuiButton *m_pButtons[3];
+    CDXUTDialog *m_pDialog;
     SpawnScreenButtonProc m_pButtonProc;
 
     CSpawnScreen();
     ~CSpawnScreen();
 
-    void SetText(const char *text);
+    void ResetDialogControls(CDXUTDialog *dialog);
     void Show(BOOL show);
+    BOOL IsVisible() { return m_bEnabled; }
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
-    void Draw();
+    // the dialog is drawn by the gui, kept for callers
+    void Draw() {}
     void SetButtonHandler(SpawnScreenButtonProc proc) { m_pButtonProc = proc; }
-
-private:
-    static void OnEvent(UINT event, int id, CGuiControl *control, void *context);
+    // samp's ClientGuiSpawnEvent
+    void OnButton(int id);
 };
 
 extern CSpawnScreen *pSpawnScreen;

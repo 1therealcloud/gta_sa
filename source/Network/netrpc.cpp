@@ -15,6 +15,8 @@
 #include "netpedstate.h"
 
 #include "../Core/Clock.h"
+#include "../Core/Game.h"
+#include "../Core/World.h"
 #include "../Core/Stats.h"
 #include "../Control/entryexits.h"
 #include "../FrontEnd/Hud.h"
@@ -32,14 +34,20 @@
 #include <RakClientInterface.h>
 #include <StringCompressor.h>
 
+#include <assert.h>
 #include <string.h>
 
 // SrvNetStats history, read by the gui's net stats page
 BYTE g_SrvNetStats[0x128];
+static_assert(sizeof(g_SrvNetStats) == 0x128, "SrvNetStats is read raw");
 
+// as sa-mp's CGame::SetWorldWeather: a running clock only gets the forced type and blends to it
 static void SetWorldWeather(BYTE byteWeather)
 {
-    CWeather::ForceWeatherNow(byteWeather);
+    if (CHud::m_ClockState)
+        CWeather::ForceWeather(byteWeather);
+    else
+        CWeather::ForceWeatherNow(byteWeather);
 }
 
 static void ScrInitGame(RPCParameters *p)
@@ -97,7 +105,11 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(s->bVehicleFriendlyFire);
 
     s->bStuntBonus = bStunt;
-    s->bHoldTime = bLanMode;
+    // sa-mp's InitializeGameLogic resets the world bounds
+    s->fWorldBoundaries[0] = 20000.0f;
+    s->fWorldBoundaries[1] = -20000.0f;
+    s->fWorldBoundaries[2] = 20000.0f;
+    s->fWorldBoundaries[3] = -20000.0f;
     pNetGame->m_bZoneNames = s->bZoneNames;
     pNetGame->m_bInstagib = s->bInstagib;
     pNetGame->m_bNameTagLOS = s->bNameTagLOS;
@@ -193,6 +205,8 @@ static void ScrWorldVehicleAdd(RPCParameters *p)
     {
         NEW_VEHICLE car = nv;
         car.iVehicleType = nv.iVehicleType == 537 ? 569 : 570;
+        // sa-mp gives the carriages only the 40 byte record, the tuning colours stay on the engine
+        car.cColor1 = car.cColor2 = -1;
         for (int i = 0; i < 3; i++)
         {
             car.VehicleId++;
@@ -248,7 +262,15 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
     }
 }
 
-// sa-mp's ProcessIncomingEvent
+// sa-mp's IsPassenger: not the driver, or in a train carriage
+static bool PedIsPassenger(CPed *pPed)
+{
+    CVehicle *pVehicle = pPed->m_pMyVehicle;
+    return pVehicle && pPed->m_nPedFlags.bInVehicle &&
+           (pVehicle->pDriver != pPed || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
+}
+
+// sa-mp's GameProcessIncomingEvent
 static void ScmEvent(RPCParameters *p)
 {
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
@@ -261,28 +283,80 @@ static void ScmEvent(RPCParameters *p)
     bs.Read(dwParam2);
 
     CNetVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-    if (!pVehiclePool)
+    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    // sa-mp drops events until the local player's first spawn
+    if (!pVehiclePool || !pPlayerPool || !pPlayerPool->GetLocalPlayer()->HasSpawnedOnce())
         return;
     CVehicle *pVehicle = pVehiclePool->GetAt((WORD)dwVehicle);
-    if (!pVehicle)
-        return;
     switch (dwEvent)
     {
-    case 1: // paintjob
-        pVehicle->SetRemap((int)dwParam1);
+    case 1: // paintjob, cars only
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && (BYTE)dwParam1 <= 3)
+            pVehicle->SetRemap((BYTE)dwParam1);
         break;
     case 2: // component
-        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && NetLoadModel((int)dwParam1))
-            pVehicle->AddVehicleUpgrade((int)dwParam1);
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && NetLoadModel((WORD)dwParam1))
+            pVehicle->AddVehicleUpgrade((WORD)dwParam1);
         break;
-    case 3: // colours
-        pVehicle->m_colour1 = (BYTE)dwParam1;
-        pVehicle->m_colour2 = (BYTE)dwParam2;
+    case 3: // colours, kept so the vehicle pool reapplies them
+        if (pVehicle)
+        {
+            pVehicle->m_colour1 = (BYTE)dwParam1;
+            pVehicle->m_colour2 = (BYTE)dwParam2;
+            if (NetVehicle *nv = pVehiclePool->GetNetVehicle((WORD)dwVehicle))
+            {
+                nv->byteColor1 = (BYTE)dwParam1;
+                nv->byteColor2 = (BYTE)dwParam2;
+                nv->bColorChanged = true;
+            }
+        }
         break;
-    case 4: // interior link for passengers
-        pVehiclePool->LinkToInterior((WORD)dwVehicle, (int)dwParam1);
+    case 4: // the driver entered (param 1) or left a mod shop, moves us along when we're their passenger
+    {
+        if (wPlayerID > MAX_PLAYERS)
+            break;
+        CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID);
+        CPlayerPed *pLocalPed = NetGetLocalPed();
+        if (!pVehicle || !pRemote || !pLocalPed || !pRemote->GetPlayerPed())
+            break;
+        CPed *pRemotePed = pRemote->GetPlayerPed();
+        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle || PedIsPassenger(pRemotePed) ||
+            !PedIsPassenger(pLocalPed) || pRemotePed->m_pMyVehicle != pLocalPed->m_pMyVehicle)
+            break;
+        BYTE byteInterior = dwParam1 ? (BYTE)dwParam2 : 0;
+        if (CVehicle *pRemoteVehicle = pRemote->GetVehicle())
+            pRemoteVehicle->SetAreaCode(byteInterior);
+        // as COMMAND_SET_AREA_VISIBLE + COMMAND_LINK_CHAR_TO_INTERIOR, then COMMAND_SET_PLAYER_CONTROL
+        CGame::currArea = byteInterior;
+        CStreaming::RemoveBuildingsNotInArea(byteInterior);
+        pLocalPed->SetAreaCode(byteInterior);
+        CWorld::Players[0].MakePlayerSafe(dwParam1 != 0, 10.0f);
         break;
     }
+    }
+}
+
+#pragma todo("rpc 96 ScmEvent is never sent: sa-mp's scm reports our paintjob/mod/respray/mod shop events (HIGH, RELIABLE_SEQUENCED; id, param 1, param 2, event as dwords)")
+
+// ClientCheck hashes these gta_sa objects raw (server offset + length), so their x86 layout is part of the wire
+NET_GAME_SIZE(CBaseModelInfo, 0x20);
+NET_GAME_SIZE(CColModel, 0x30);
+static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
+static_assert(offsetof(CColModel, m_pColData) == 0x2c, "CColModel::m_pColData gta_sa offset");
+static_assert(offsetof(CPhysical, m_nPhysicalFlags) == 0x40, "CPhysical::m_nPhysicalFlags gta_sa offset");
+static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");
+
+// bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
+// bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2
+static bool PhysicalFlagsLayoutIsOriginal()
+{
+    CPhysical::CPhysicalFlags flags;
+    memset(&flags, 0, sizeof(flags));
+    flags.bExtraHeavy = 1;
+    flags.bCarriedByRope = 1;
+    uint32_t value;
+    memcpy(&value, &flags, sizeof(value));
+    return value == 0x80000001u;
 }
 
 static BYTE ClientCheckChecksum(const void *pData, WORD wLength)
@@ -337,17 +411,18 @@ static void ClientCheck(RPCParameters *p)
         break;
     case 2: // physical flags of the ped or the driven vehicle
     {
+        assert(PhysicalFlagsLayoutIsOriginal());
         CPlayerPed *pPed = NetGetLocalPed();
         if (pPed)
         {
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
             {
-                dwArg = *(DWORD *)((BYTE *)pPed->m_pMyVehicle + 0x40);
+                memcpy(&dwArg, &pPed->m_pMyVehicle->m_nPhysicalFlags, sizeof(dwArg));
                 byteResult = 2;
             }
             else
             {
-                dwArg = *(DWORD *)((BYTE *)pPed + 0x40);
+                memcpy(&dwArg, &pPed->m_nPhysicalFlags, sizeof(dwArg));
                 byteResult = 1;
             }
         }
@@ -449,7 +524,7 @@ static void EnterVehicle(RPCParameters *p)
     bs.Read(wVehicleID);
     bs.Read(bytePassenger);
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
-    #pragma todo("sa-mp compares against its vehicle marker distance global")
+    // sa-mp's g_vehicleMarkerDistance
     if (pRemote && pRemote->GetDistanceFromLocalPlayer() < 200.0f)
         pRemote->EnterVehicle(wVehicleID, bytePassenger != 0);
 }
@@ -661,8 +736,13 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
     CPed *pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
         pPed = NetGetLocalPed();
-    else if (CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID))
-        pPed = pRemote->GetPlayerPed();
+    else if (pPlayerPool->GetSlotState(wPlayerID))
+    {
+        // sa-mp skips remotes that aren't spawned
+        CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID);
+        if (pRemote && pRemote->IsActive())
+            pPed = pRemote->GetPlayerPed();
+    }
     if (pPed)
         NetPedSetWeaponSkill(pPed, iSkill, wValue);
 }
@@ -751,9 +831,8 @@ static void ScrShowDialog(RPCParameters *p)
     bs.Read(byteLength);
     bs.Read(szButton2, byteLength);
     StringCompressor::Instance()->DecodeString(szInfo, 4096, &bs, 0);
-    if (sDialogID < 0)
-        pDialog->Hide();
-    else if (strlen(szCaption) && strlen(szInfo))
+    // id < 0 hides inside Show, so like sa-mp it needs a caption and text too
+    if (strlen(szCaption) && strlen(szInfo))
         pDialog->Show(sDialogID, byteStyle, szCaption, szInfo, szButton1, szButton2, TRUE);
 }
 

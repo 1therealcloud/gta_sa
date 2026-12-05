@@ -25,11 +25,16 @@ public:
     CGuiFont *m_pFont;
     CGuiFont *m_pWeaponFont;
     CGuiFont *m_pWeaponBackgroundFont;
+    // SAMPAUX3 glyphs for the paused badge over player tags, made on first use
+    BOOL m_bAuxiliaryFontsInitialized;
+    CGuiFont *m_pAuxiliaryFont;
+    CGuiFont *m_pAuxiliaryBackgroundFont;
 
     CDeathWindow();
     ~CDeathWindow();
 
     void ResetFonts();
+    void CreateAuxiliaryFonts();
     void PushBack();
     void AddMessage(const char *killer, const char *victim, DWORD killerColor, DWORD victimColor, BYTE weapon);
     void AddEntry(const char *killer, const char *victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
@@ -42,8 +47,9 @@ public:
     static const char *GetWeaponSpriteId(BYTE weapon);
 
 private:
-    void DrawText(const char *text, int x, int y, DWORD color);
-    void DrawWeaponSprite(const char *glyph, int x, int y, DWORD color);
+    void DrawText(const char *text, RECT rect, DWORD color, int format);
+    void DrawWeaponSprite(const char *glyph, RECT rect, DWORD color);
+    SIZE GetWeaponSpriteRectSize();
 };
 
 extern CDeathWindow *pDeathWindow;

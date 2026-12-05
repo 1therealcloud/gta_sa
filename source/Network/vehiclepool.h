@@ -9,26 +9,43 @@ class CEntity;
 // wire layout of WorldVehicleAdd (0.3.7): 40 byte record and 23 bytes of tuning
 struct NEW_VEHICLE
 {
-    WORD VehicleId;
-    int iVehicleType;
+    uint16_t VehicleId;
+    int32_t iVehicleType;
     CVector vecPos;
     float fRotation;
-    char aColor1;
-    char aColor2;
+    int8_t aColor1;  // signed on every target, -1 is random
+    int8_t aColor2;
     float fHealth;
-    BYTE byteInterior;
-    DWORD dwDoorDamageStatus;
-    DWORD dwPanelDamageStatus;
-    BYTE byteLightDamageStatus;
-    BYTE byteTireDamageStatus;
-    BYTE byteAddSiren;
-    BYTE byteModSlots[14];
-    BYTE bytePaintjob;
-    int cColor1;
-    int cColor2;
+    uint8_t byteInterior;
+    uint32_t dwDoorDamageStatus;
+    uint32_t dwPanelDamageStatus;
+    uint8_t byteLightDamageStatus;
+    uint8_t byteTireDamageStatus;
+    uint8_t byteAddSiren;
+    uint8_t byteModSlots[14];
+    uint8_t bytePaintjob;
+    int32_t cColor1;
+    int32_t cColor2;
 };
-static_assert(sizeof(NEW_VEHICLE) == 63, "NEW_VEHICLE");
 #pragma pack(pop)
+NET_WIRE_SIZE(NEW_VEHICLE, 63);
+NET_WIRE_OFFSET(NEW_VEHICLE, VehicleId, 0);
+NET_WIRE_OFFSET(NEW_VEHICLE, iVehicleType, 2);
+NET_WIRE_OFFSET(NEW_VEHICLE, vecPos, 6);
+NET_WIRE_OFFSET(NEW_VEHICLE, fRotation, 18);
+NET_WIRE_OFFSET(NEW_VEHICLE, aColor1, 22);
+NET_WIRE_OFFSET(NEW_VEHICLE, aColor2, 23);
+NET_WIRE_OFFSET(NEW_VEHICLE, fHealth, 24);
+NET_WIRE_OFFSET(NEW_VEHICLE, byteInterior, 28);
+NET_WIRE_OFFSET(NEW_VEHICLE, dwDoorDamageStatus, 29);
+NET_WIRE_OFFSET(NEW_VEHICLE, dwPanelDamageStatus, 33);
+NET_WIRE_OFFSET(NEW_VEHICLE, byteLightDamageStatus, 37);
+NET_WIRE_OFFSET(NEW_VEHICLE, byteTireDamageStatus, 38);
+NET_WIRE_OFFSET(NEW_VEHICLE, byteAddSiren, 39);
+NET_WIRE_OFFSET(NEW_VEHICLE, byteModSlots, 40);  // the 40 byte record ends here, the 23 tuning bytes follow
+NET_WIRE_OFFSET(NEW_VEHICLE, bytePaintjob, 54);
+NET_WIRE_OFFSET(NEW_VEHICLE, cColor1, 55);
+NET_WIRE_OFFSET(NEW_VEHICLE, cColor2, 59);
 
 // sa-mp side state for one networked vehicle (what sa-mp's CVehicle wrapper held)
 struct NetVehicle

@@ -13,16 +13,23 @@ class CMatrix;
 // wire layout of one attached object (0.3.7, 52 bytes)
 struct NET_ATTACHED_OBJECT
 {
-    int iModel;
-    int iBone;  // 1..18
+    int32_t iModel;
+    int32_t iBone;  // 1..18
     CVector vecOffset;
     CVector vecRot;  // degrees
     CVector vecScale;
-    DWORD dwMaterialColor1;  // argb, 0 is none
-    DWORD dwMaterialColor2;
+    uint32_t dwMaterialColor1;  // argb, 0 is none
+    uint32_t dwMaterialColor2;
 };
 #pragma pack(pop)
-static_assert(sizeof(NET_ATTACHED_OBJECT) == 52, "NET_ATTACHED_OBJECT");
+NET_WIRE_SIZE(NET_ATTACHED_OBJECT, 52);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, iModel, 0);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, iBone, 4);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecOffset, 8);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecRot, 20);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecScale, 32);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor1, 44);
+NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor2, 48);
 
 void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo);
 void NetPlayerRemoveAttachedObject(WORD wPlayerID, int iIndex);

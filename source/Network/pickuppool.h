@@ -6,14 +6,19 @@
 // wire layout of CreatePickup (0.3.7)
 struct PICKUP
 {
-    int iModel;
-    int iType;
+    int32_t iModel;
+    int32_t iType;
     float fX;
     float fY;
     float fZ;
 };
-static_assert(sizeof(PICKUP) == 20, "PICKUP");
 #pragma pack(pop)
+NET_WIRE_SIZE(PICKUP, 20);
+NET_WIRE_OFFSET(PICKUP, iModel, 0);
+NET_WIRE_OFFSET(PICKUP, iType, 4);
+NET_WIRE_OFFSET(PICKUP, fX, 8);
+NET_WIRE_OFFSET(PICKUP, fY, 12);
+NET_WIRE_OFFSET(PICKUP, fZ, 16);
 
 struct DROPPED_WEAPON
 {

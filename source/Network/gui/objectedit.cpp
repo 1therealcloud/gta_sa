@@ -143,15 +143,23 @@ CObjectSelection::CObjectSelection() : m_bEnabled(FALSE), m_wObjectId(INVALID_OB
 
 void CObjectSelection::Enable(BOOL enable)
 {
-    if (m_bEnabled && !enable)
+    if (m_bEnabled)
     {
-        GuiSetCursorMode(0, TRUE);
-        ReopenCmdWindow();
+        if (!enable)
+        {
+            GuiSetCursorMode(0, TRUE);
+            ReopenCmdWindow();
+        }
+        m_bEnabled = enable;
+        return;
     }
-    else if (!m_bEnabled && enable)
+    if (enable)
+    {
+        // the game gets its input straight back, Process takes the mouse again unless sprint is held
         GuiSetCursorMode(0, TRUE);
+        GuiForceInputEnabling();
+    }
     m_bEnabled = enable;
-    m_wObjectId = INVALID_OBJECT_ID;
 }
 
 WORD CObjectSelection::DefineObject()
@@ -196,20 +204,18 @@ void CObjectSelection::SendNotification()
     pNetGame->GetRakClient()->RPC(&RPC_EnterEditObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
+// escape (WM_CHAR) is the window procedure's
 BOOL CObjectSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bEnabled)
-        return FALSE;
-    if (message == WM_KEYDOWN && wparam == VK_ESCAPE)
+    if (m_bEnabled && message == WM_LBUTTONUP)
     {
-        Enable(FALSE);
+        SendNotification();
         return TRUE;
     }
-    if (message == WM_KEYUP && wparam == VK_ESCAPE)
-        return TRUE;
     return FALSE;
 }
 
+// samp's Draw: mode 3 keeps the keyboard, holding sprint gives the mouse back to the camera
 void CObjectSelection::Process()
 {
     if (!m_bEnabled)
@@ -217,7 +223,10 @@ void CObjectSelection::Process()
     if (CameraKeyHeld())
         GuiSetCursorMode(0, TRUE);
     else
-        GuiSetCursorMode(2, FALSE);
+    {
+        GuiShowCursor(true);
+        GuiSetCursorMode(3, FALSE);
+    }
     m_wObjectId = INVALID_OBJECT_ID;
     if (!GuiGetCursorMode())
         return;
@@ -228,9 +237,6 @@ void CObjectSelection::Process()
         return;
     m_wObjectId = id;
     DrawLabels();
-    // samp sends on WM_LBUTTONUP
-    if (g_guiMouse.leftReleased)
-        SendNotification();
 }
 
 // CObjectEdit
@@ -238,13 +244,15 @@ void CObjectSelection::Process()
 CObjectEdit::CObjectEdit()
     : m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE),
       m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0), m_bPlayerObject(FALSE), m_dwLastTick(GetTickCount()),
-      m_bShowScale(FALSE), m_bDragging(FALSE), m_fAnchorX(0.0f), m_fAnchorY(0.0f), m_nHovered(OBJECT_EDIT_CTRL_NONE),
-      m_pSmallFont(nullptr), m_pLargeFont(nullptr)
+      m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr),
+      m_pLargeFont(nullptr)
 {
     memset(m_rcButtons, 0, sizeof(m_rcButtons));
     memset(m_fRotation, 0, sizeof(m_fRotation));
     memset(m_bReverse, 0, sizeof(m_bReverse));
     memset(m_bVertical, 0, sizeof(m_bVertical));
+    memset(&m_ptDragAnchor, 0, sizeof(m_ptDragAnchor));
+    memset(&m_ptDragStart, 0, sizeof(m_ptDragStart));
 }
 
 CObjectEdit::~CObjectEdit()
@@ -258,12 +266,13 @@ void CObjectEdit::CreateFonts()
     if (m_pSmallFont)
         return;
     m_pSmallFont = new CGuiFont;
-    m_pSmallFont->Create("SAMPAUX3", 22, 400);
+    m_pSmallFont->Create(22, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
     m_pLargeFont = new CGuiFont;
-    m_pLargeFont->Create("SAMPAUX3", 28, 400);
-    SIZE size = m_pLargeFont->MeasureText("C", 1, false);
-    m_nButtonW = size.cx;
-    m_nButtonH = size.cy;
+    m_pLargeFont->Create(28, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    RECT measured = {0, 0, 0, 0};
+    m_pLargeFont->DrawTextA(false, "C", -1, &measured, DT_CALCRECT | DT_NOCLIP | DT_VCENTER | DT_CENTER, 0xff000000);
+    m_nButtonW = measured.right - measured.left;
+    m_nButtonH = measured.bottom - measured.top;
 }
 
 void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
@@ -276,6 +285,7 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     m_bShowScale = FALSE;
     m_bDragging = FALSE;
     GuiSetCursorMode(0, TRUE);
+    GuiForceInputEnabling();
     CNetObjectPool *pool = GetObjectPool();
     NetObject *net = pool ? pool->GetNetObject(id) : nullptr;
     if (net && net->pObject)
@@ -296,6 +306,7 @@ void CObjectEdit::EnterEditAttachedObject(int index)
     m_bShowScale = TRUE;
     m_bDragging = FALSE;
     GuiSetCursorMode(0, TRUE);
+    GuiForceInputEnabling();
 }
 
 void CObjectEdit::Disable(BOOL send)
@@ -378,10 +389,10 @@ void CObjectEdit::DrawButton(int control, float x, float y)
     }
     else
         return;
-    SIZE backSize = m_pLargeFont->MeasureText("C", 1, false);
-    m_pLargeFont->DrawText("C", (float)(int)(x - backSize.cx / 2), (float)(int)(y - backSize.cy / 2), background, false, 1);
-    SIZE glyphSize = m_pSmallFont->MeasureText(glyph, 1, false);
-    m_pSmallFont->DrawText(glyph, (float)(int)(x - glyphSize.cx / 2), (float)(int)(y - glyphSize.cy / 2), foreground, false, 1);
+    // glyphs centred on the point like samp's DT_CENTER | DT_VCENTER on an empty rect
+    RECT point = {(LONG)x, (LONG)y, (LONG)x, (LONG)y};
+    m_pLargeFont->DrawTextA(true, "C", 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, background);
+    m_pSmallFont->DrawTextA(true, glyph, 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, foreground);
     RECT &rect = m_rcButtons[slot];
     rect.left = (LONG)x - m_nButtonW / 2;
     rect.right = rect.left + m_nButtonW;
@@ -435,7 +446,8 @@ void CObjectEdit::TryChangeProcessType()
     m_nHovered = OBJECT_EDIT_CTRL_NONE;
     if (!m_bControlsVisible || !GuiGetCursorMode())
         return;
-    POINT point = {(LONG)g_guiMouse.x, (LONG)g_guiMouse.y};
+    POINT point;
+    GuiGetCursorPos(&point);
     static const int controls[7] = {0, 1, 2, OBJECT_EDIT_CTRL_MOVE, OBJECT_EDIT_CTRL_ROTATE, OBJECT_EDIT_CTRL_SCALE,
                                     OBJECT_EDIT_CTRL_SAVE};
     for (int i = 0; i < 7; i++)
@@ -448,26 +460,36 @@ void CObjectEdit::TryChangeProcessType()
     }
 }
 
-// cursor is pinned to the anchor while dragging, the offset from it is this frame's movement
+// samp puts the cursor on the client centre's numbers taken as screen coordinates, the anchor with it
+void CObjectEdit::ResetMousePos()
+{
+    RECT rect;
+    GetClientRect(GuiGetWindow(), &rect);
+    m_ptDragAnchor.x = (rect.right - rect.left) / 2;
+    m_ptDragAnchor.y = (rect.bottom - rect.top) / 2;
+    SetCursorPos(m_ptDragAnchor.x, m_ptDragAnchor.y);
+}
+
+// WM_MOUSEMOVE while dragging: the offset from the anchor is the step, then the cursor goes back
 void CObjectEdit::ProcessMouseMove()
 {
     int axis = m_nHovered;
     if (axis < 0 || axis > 2)
         return;
+    POINT point;
+    GetCursorPos(&point);
     BOOL vertical = m_bVertical[axis];
     // rotation drags across the line, move and scale along it
     BOOL useY = m_nMode == 1 ? !vertical : vertical;
-    float delta;
+    int delta;
     if (useY)
-        delta = m_bReverse[axis] ? m_fAnchorY - g_guiMouse.y : g_guiMouse.y - m_fAnchorY;
+        delta = m_bReverse[axis] ? m_ptDragAnchor.y - point.y : point.y - m_ptDragAnchor.y;
     else
-        delta = m_bReverse[axis] ? m_fAnchorX - g_guiMouse.x : g_guiMouse.x - m_fAnchorX;
-    int pixels = (int)delta;
-    if (pixels)
+        delta = m_bReverse[axis] ? m_ptDragAnchor.x - point.x : point.x - m_ptDragAnchor.x;
+    if (delta)
     {
-        ApplyChanges(axis, pixels * 0.01f);
-        g_guiMouse.x = m_fAnchorX;
-        g_guiMouse.y = m_fAnchorY;
+        ApplyChanges(axis, delta * 0.01f);
+        ResetMousePos();
     }
 }
 
@@ -560,38 +582,86 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
+// a press on an axis button starts a drag, the release ends it or works the mode and save buttons;
+// escape (WM_CHAR) is the window procedure's
 BOOL CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEditing)
         return FALSE;
-    if (message == WM_KEYDOWN && wparam == VK_ESCAPE)
+    HWND window = GuiGetWindow();
+    if (message == WM_LBUTTONDOWN)
     {
-        Disable(FALSE);
+        if (!m_bDragging && m_nHovered >= 0 && m_nHovered <= 2)
+        {
+            m_bDragging = TRUE;
+            GetCursorPos(&m_ptDragAnchor);
+            GetCursorPos(&m_ptDragStart);
+            ScreenToClient(window, &m_ptDragStart);
+            SetCapture(window);
+            // samp hides the windows cursor here, the game keeps it hidden
+            ClipCursor(NULL);
+            return TRUE;
+        }
+    }
+    else if (message == WM_LBUTTONUP)
+    {
+        if (m_bDragging)
+        {
+            m_bDragging = FALSE;
+            ReleaseCapture();
+            // back onto the dragged axis button's corner, else where the drag started
+            if (m_nHovered >= 0 && m_nHovered <= 2)
+                GuiSetMousePos(m_rcButtons[m_nHovered].left, m_rcButtons[m_nHovered].top);
+            else
+            {
+                POINT point = m_ptDragStart;
+                ClientToScreen(window, &point);
+                SetCursorPos(point.x, point.y);
+            }
+            TryChangeProcessType();
+            return TRUE;
+        }
+        switch (m_nHovered)
+        {
+        case OBJECT_EDIT_CTRL_MOVE:
+            SetEditMode(0);
+            return TRUE;
+        case OBJECT_EDIT_CTRL_ROTATE:
+            SetEditMode(1);
+            return TRUE;
+        case OBJECT_EDIT_CTRL_SCALE:
+            SetEditMode(2);
+            return TRUE;
+        case OBJECT_EDIT_CTRL_SAVE:
+            Disable(TRUE);
+            return TRUE;
+        }
+    }
+    else if (message == WM_MOUSEMOVE && m_bDragging)
+    {
+        ProcessMouseMove();
         return TRUE;
     }
-    if (message == WM_KEYUP && wparam == VK_ESCAPE)
-        return TRUE;
     return FALSE;
 }
 
-// samp's Render plus its mouse messages, the gui cursor is polled
+// samp's Render: the cursor hides while dragging, holding sprint gives the mouse back to the camera
 void CObjectEdit::Process()
 {
     m_bControlsVisible = FALSE;
-    if (!m_bEditing || !pNetGame)
+    if (!m_bEditing)
         return;
     if (m_bDragging)
-    {
-        GuiSetCursorMode(2, FALSE);
-        g_guiMouse.visible = false;
-    }
+        GuiShowCursor(false);
     else if (CameraKeyHeld())
         GuiSetCursorMode(0, TRUE);
     else
-        GuiSetCursorMode(2, FALSE);
-
-    if (m_bDragging)
-        ProcessMouseMove();
+    {
+        GuiShowCursor(true);
+        GuiSetCursorMode(3, TRUE);
+    }
+    if (!pNetGame)
+        return;
 
     if (m_nTarget == OBJECT_EDIT_OBJECT)
     {
@@ -621,41 +691,4 @@ void CObjectEdit::Process()
     }
     if (!m_bDragging)
         TryChangeProcessType();
-
-    if (m_bDragging)
-    {
-        if (!g_guiMouse.left)
-        {
-            // release: drop the cursor back on the dragged axis button
-            m_bDragging = FALSE;
-            if (m_nHovered >= 0 && m_nHovered <= 2)
-            {
-                const RECT &rect = m_rcButtons[m_nHovered];
-                g_guiMouse.x = (rect.left + rect.right) / 2.0f;
-                g_guiMouse.y = (rect.top + rect.bottom) / 2.0f;
-            }
-            g_guiMouse.visible = true;
-            TryChangeProcessType();
-        }
-        return;
-    }
-    if (g_guiMouse.leftPressed && m_nHovered >= 0 && m_nHovered <= 2)
-    {
-        m_bDragging = TRUE;
-        m_fAnchorX = g_guiMouse.x;
-        m_fAnchorY = g_guiMouse.y;
-        g_guiMouse.visible = false;
-        return;
-    }
-    if (g_guiMouse.leftReleased)
-    {
-        if (m_nHovered == OBJECT_EDIT_CTRL_MOVE)
-            SetEditMode(0);
-        else if (m_nHovered == OBJECT_EDIT_CTRL_ROTATE)
-            SetEditMode(1);
-        else if (m_nHovered == OBJECT_EDIT_CTRL_SCALE)
-            SetEditMode(2);
-        else if (m_nHovered == OBJECT_EDIT_CTRL_SAVE)
-            Disable(TRUE);
-    }
 }

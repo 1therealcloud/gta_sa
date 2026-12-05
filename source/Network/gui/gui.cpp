@@ -3,6 +3,9 @@
 #include "cmdprocs.h"
 #include "clientconfig.h"
 #include "netapi.h"
+#include "../netpedstate.h"
+#include "../../FrontEnd/Hud.h"
+#include "../../Scripts/ScriptState.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../Renderer/font.h"
 
@@ -262,6 +265,13 @@ static void GuiEndRender()
 }
 
 // samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
+// sa-mp's CGame::EnableHUD
+static void GuiEnableHud(bool bShow)
+{
+    CScriptState::bDisplayHud = bShow;
+    CHud::bScriptDontDisplayRadar = !bShow;
+}
+
 void GuiRender()
 {
     GuiInitialise();
@@ -282,7 +292,6 @@ void GuiRender()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
-    #pragma todo("sa-mp's present sets the hud every frame: off for the scoreboard, F5, F10 and drunk > 5000, else on with the chat mode")
     if (pNetGame)
     {
         // samp draws the textdraws after Render2dStuff, the tags and labels ahead of the scoreboard
@@ -299,6 +308,7 @@ void GuiRender()
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn
         if (pScoreBoard->m_bToggle)
         {
+            GuiEnableHud(false);
             pScoreBoard->Draw();
             GuiEndRender();
             return;
@@ -306,6 +316,7 @@ void GuiRender()
         pNetStats->m_bVisible = GetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
         if (pNetStats->m_bVisible)
         {
+            GuiEnableHud(false);
             pNetStats->Draw();
             GuiEndRender();
             return;
@@ -313,6 +324,7 @@ void GuiRender()
         pSvrNetStats->m_bVisible = GetAsyncKeyState(VK_F10) != 0;
         if (pSvrNetStats->m_bVisible)
         {
+            GuiEnableHud(false);
             pSvrNetStats->Draw();
             GuiEndRender();
             return;
@@ -326,6 +338,9 @@ void GuiRender()
             labels->Draw();
     }
 
+    GuiEnableHud(pChatWindow->GetMode() != 0);
+    if (NetGetDrunkLevel() > 5000)
+        GuiEnableHud(false);
     pChatWindow->Draw();
     pCmdWindow->EnableCursor();
     pDeathWindow->Draw();

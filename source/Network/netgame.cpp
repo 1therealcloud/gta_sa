@@ -1170,7 +1170,9 @@ static void NetProcessMapClick()
     if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c ||
         !(GetAsyncKeyState(VK_RBUTTON) & 1))
         return;
-    #pragma todo("sa-mp also needs the byte at 0xba8298 (menu manager + 0x1b50, unreconstructed) to be clear")
+    // menu manager + 0x1b50, unreconstructed
+    if (*(volatile BYTE *)0xba8298)
+        return;
     // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
     int iFound = -1;
     for (int i = 1; i < NUM_RADAR_TRACES; i++)

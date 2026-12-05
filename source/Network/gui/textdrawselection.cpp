@@ -3,6 +3,8 @@
 #include "guibase.h"
 #include "netapi.h"
 #include "textdraw.h"
+#include "../../FrontEnd/Hud.h"
+#include "../../Scripts/ScriptState.h"
 
 CTextDrawSelection *pTextDrawSelection;
 
@@ -92,6 +94,7 @@ void CTextDrawSelection::Process()
     if (!m_bEnabled)
         return;
     GuiSetCursorMode(2, FALSE);
-    #pragma todo("sa-mp hides the hud while selecting textdraws (EnableHUD(FALSE) in CTextDrawSelection::Process)")
+    CScriptState::bDisplayHud = false;
+    CHud::bScriptDontDisplayRadar = true;
     UpdateHovered();
 }

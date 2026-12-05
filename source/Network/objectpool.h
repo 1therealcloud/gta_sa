@@ -25,6 +25,9 @@ struct NetObjectMaterial
     DWORD dwFontColor;
     DWORD dwBackgroundColor;
     BYTE byteAlignment;
+    // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
+    RwTexture *pTexture;
+    int iTxdSlot;
 };
 
 // sa-mp side state for one networked object (what sa-mp's CObject wrapper held)

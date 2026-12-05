@@ -117,6 +117,7 @@
     <ClCompile Include="Network\netgame.cpp" />
     <ClCompile Include="Network\netrpc.cpp" />
     <ClCompile Include="Network\netutil.cpp" />
+    <ClCompile Include="Network\objectmaterial.cpp" />
     <ClCompile Include="Network\audiostream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
     <ClCompile Include="Network\pickuppool.cpp" />
@@ -497,6 +498,7 @@
     <ClInclude Include="Network\nethooks.h" />
     <ClInclude Include="Network\netrpc.h" />
     <ClInclude Include="Network\netutil.h" />
+    <ClInclude Include="Network\objectmaterial.h" />
     <ClInclude Include="Network\audiostream.h" />
     <ClInclude Include="Network\objectpool.h" />
     <ClInclude Include="Network\pickuppool.h" />

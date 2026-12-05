@@ -17,6 +17,7 @@
 #include "menupool.h"
 #include "actorpool.h"
 #include "audiostream.h"
+#include "objectmaterial.h"
 
 #include <RakNetStatistics.h>
 
@@ -1053,6 +1054,7 @@ void NetGameShutdown()
     delete pNetGame;
     pNetGame = nullptr;
     bNetStartupDone = false;
+    NetObjectMaterialsShutdown();
     GuiShutdown();
 }
 

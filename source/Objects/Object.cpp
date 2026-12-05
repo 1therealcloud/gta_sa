@@ -1,6 +1,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "Object.h"
+#include "../Network/nethooks.h"
 #include "BreakObject.h"
 #include "DummyObject.h"
 #include "ObjectData.h"
@@ -671,7 +672,10 @@ void CObject::Render()
         pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
     }
 
+    bool bNetMaterials = NetHook_ObjectRenderBegin(this);  // sa-mp: object materials
     CEntity::Render();
+    if (bNetMaterials)
+        NetHook_ObjectRenderEnd(this);
 }
 
 void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,

@@ -74,6 +74,9 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
     return true;
 }
 
+// sa-mp: bullets live out to +-20000, not the world size
+#define BULLET_WORLD_HALF_SIZE 20000.0f
+
 void CBulletInfo::Update()
 {
     bool bHit;
@@ -102,8 +105,8 @@ void CBulletInfo::Update()
         vecStartCoord = pBullet->m_vecPosition;
         vecEndCoord = pBullet->m_vecPosition + pBullet->m_vecVelocity * (CTimer::GetTimeStep() * 0.5f);
 
-        if (vecEndCoord.x <= -WORLD_HALF_SIZE || vecEndCoord.x >= WORLD_HALF_SIZE ||
-            vecEndCoord.y <= -WORLD_HALF_SIZE || vecEndCoord.y >= WORLD_HALF_SIZE)
+        if (vecEndCoord.x <= -BULLET_WORLD_HALF_SIZE || vecEndCoord.x >= BULLET_WORLD_HALF_SIZE ||
+            vecEndCoord.y <= -BULLET_WORLD_HALF_SIZE || vecEndCoord.y >= BULLET_WORLD_HALF_SIZE)
         {
             pBullet->m_bBulletActive = false;
             continue;

@@ -527,6 +527,7 @@ public:
     bool8 CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
     void DrawQuitGameScreen();
     bool IsField5cSet() { return m_field5c ? true : false; }
+    bool IsOnMapScreen();
 };
 
 extern CMenuManager FrontEndMenuManager;

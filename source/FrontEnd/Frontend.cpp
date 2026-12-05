@@ -630,6 +630,11 @@ void CMenuManager::DrawBackground()
 
 // Android's, with PC's sizes and options: PC draws the stats, brief and radio screens from here, its save slots are
 // OptionLoop - 1 with no cloud slots, and it has the brightness slider, the resolution and the PC's controls
+bool CMenuManager::IsOnMapScreen()
+{
+    return CurrentScreen == SCR_MAP;
+}
+
 void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 {
     float Y;

@@ -1169,7 +1169,10 @@ static void NetProcessMapClick()
     if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c ||
         !(GetAsyncKeyState(VK_RBUTTON) & 1))
         return;
-    #pragma todo("sa-mp also skips while the menu manager byte at +0x1b50 (0xba8298) is set, find that field")
+    // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
+    // (and pc's screen 0x26, which this menu has not got)
+    if (!FrontEndMenuManager.IsOnMapScreen())
+        return;
     // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
     int iFound = -1;
     for (int i = 1; i < NUM_RADAR_TRACES; i++)

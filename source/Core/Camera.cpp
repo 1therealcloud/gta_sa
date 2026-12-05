@@ -96,6 +96,7 @@
 // gbBigWhiteDebugLightSwitchedOn, which Android's Camera.cpp declares in the file (its 4250): +3 on gHandShaker and +2
 // on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
 #include "Globals.h"
+#include "../Network/nethooks.h" // sa-mp
 // the movie tool's table, the first of this file's .data (8cc318): 28 symbols ahead of every key of this file's own
 // (gHandShaker, gHCM, persistantLampPostPosBirdy, ProcessArrestCamOne's literal), which removing 11 declarations (22
 // symbols) PC has nothing of from mblur.h, PostEffects.h, TaskPlayer.h, Boat.h and train.h pays down to +6 (TheText,
@@ -4147,6 +4148,8 @@ void CCamera::Enable1rstPersonWeaponsCamera()
 
 void CCamera::Fade(float FadeOutTime, Int16 OutOrIn)
 {
+    if (NetHook_CameraFadeDisabled()) // sa-mp
+        return;
     m_bFading = true;
     m_iFadingDirection = OutOrIn;
     m_fTimeToFadeOut = FadeOutTime;

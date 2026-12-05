@@ -1306,6 +1306,13 @@ void CLocalPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO *pSpawn)
     m_bHasSpawnInfo = true;
 }
 
+static bool s_bCameraFadeDisabled;
+
+bool NetHook_CameraFadeDisabled()
+{
+    return s_bCameraFadeDisabled;
+}
+
 bool CLocalPlayer::Spawn()
 {
     if (!m_bHasSpawnInfo)
@@ -1346,6 +1353,7 @@ bool CLocalPlayer::Spawn()
             NetGivePedWeapon(pPed, m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i]);
     }
     // sa-mp disables random trains here (opcode 06d7), this build has no random train generation
+    s_bCameraFadeDisabled = true;
 
     CVector vecPos = m_SpawnInfo.vecPos;
     vecPos.z += 0.5f;

@@ -159,25 +159,6 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
     // todo: npc immunities (CPed::SetImmunities equivalent)
 }
 
-static void ApplyVehicleTuning(CVehicle *pVehicle, BYTE *pTuning)
-{
-    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        for (int i = 0; i < 14; i++)
-            if (pTuning[i])
-                pVehicle->AddVehicleUpgrade(pTuning[i] + 999);
-        if (pTuning[14])
-            pVehicle->SetRemap(pTuning[14] - 1);
-    }
-    int iColor1 = *(int *)(pTuning + 15);
-    int iColor2 = *(int *)(pTuning + 19);
-    if (iColor1 != -1 || iColor2 != -1)
-    {
-        pVehicle->m_colour1 = (BYTE)iColor1;
-        pVehicle->m_colour2 = (BYTE)iColor2;
-    }
-}
-
 static void ScrWorldVehicleAdd(RPCParameters *p)
 {
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
@@ -207,7 +188,6 @@ static void ScrWorldVehicleAdd(RPCParameters *p)
             pVehiclePool->New(&car);
         }
     }
-    ApplyVehicleTuning(pVehicle, nv.byteModSlots);
 }
 
 static void ScrWorldVehicleRemove(RPCParameters *p)

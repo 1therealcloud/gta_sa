@@ -187,7 +187,21 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
 
     ApplyDamage(pVehicle, pNew->dwPanelDamageStatus, pNew->dwDoorDamageStatus, pNew->byteLightDamageStatus,
                 pNew->byteTireDamageStatus);
-    // todo: mod slots and paintjob (byteModSlots, bytePaintjob) need the tuning component path
+    // mods, paintjob and tuning colours ride on the create, so queued vehicles get them too
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        for (int i = 0; i < 14; i++)
+            if (pNew->byteModSlots[i] && NetLoadModel(pNew->byteModSlots[i] + 999))
+                pVehicle->AddVehicleUpgrade(pNew->byteModSlots[i] + 999);
+        if (pNew->bytePaintjob)
+            pVehicle->SetRemap(pNew->bytePaintjob - 1);
+    }
+    if (pNew->cColor1 != -1)
+        pVehicle->m_colour1 = (uint8)pNew->cColor1;
+    if (pNew->cColor2 != -1)
+        pVehicle->m_colour2 = (uint8)pNew->cColor2;
+    nv->byteColor1 = pVehicle->m_colour1;
+    nv->byteColor2 = pVehicle->m_colour2;
 
     m_bVehicleSlotState[id] = true;
     m_bIsActive[id] = true;

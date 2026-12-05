@@ -42,6 +42,7 @@
 #include "../Effects/fx.h"
 #include "General.h"
 #include "ModelIds.h"
+#include "../Network/nethooks.h" // sa-mp
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 
@@ -1774,6 +1775,9 @@ static const float FORKLIFT_DETACH_OBJECT_IMPULSE = 0.1f;
 
 int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
+    if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+        return 0;
+
     int32 nNoOfCollisions =
         CCollision::ProcessColModels(GetMatrix(), CModelInfo::GetColModel(m_nModelIndex), pEntity->GetMatrix(),
                                      pEntity->GetColModel(), aColPoints, NULL, NULL, false);

@@ -12,6 +12,9 @@ class CVector;
 // returns true when state was swapped and NetHook_PlayerPedProcessControlEnd must be called (remoteplayer.cpp)
 bool NetHook_PlayerPedProcessControlBegin(CPlayerPed *pPed);
 void NetHook_PlayerPedProcessControlEnd(CPlayerPed *pPed);
+// Core/World.cpp CWorld::Process: same swap around a remote-driven vehicle's ProcessControl (remoteplayer.cpp)
+bool NetHook_VehicleProcessControlBegin(CVehicle *pVehicle);
+void NetHook_VehicleProcessControlEnd(CVehicle *pVehicle);
 
 // local player asks to enter a vehicle as driver; false cancels it (locked, etc.) (localplayer.cpp)
 bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger);

@@ -1962,14 +1962,15 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
         nProcContFlags += 2;
         m_nBikeFlags.bGettingPickedUp = false;
 
-        if (FindPlayerPed()->GetPedState() != PED_EXIT_CAR &&
-            FindPlayerPed()->GetPedState() != PED_DRAGGED_FROM_CAR)
+        // sa-mp: the driver's state, not the local player's; remote drivers read pad 1 (swapped in by the netcode)
+        if (pDriver == NULL || (pDriver->GetPedState() != PED_EXIT_CAR &&
+            pDriver->GetPedState() != PED_DRAGGED_FROM_CAR))
         {
             if (pDriver)
             {
                 if (CWorld::Players[0].pPed == pDriver)
                     ProcessControlInputs(0);
-                else if (CWorld::Players[1].pPed == pDriver)
+                else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
                     ProcessControlInputs(1);
             }
 

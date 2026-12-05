@@ -53,6 +53,7 @@
 #include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
+#include "../Network/nethooks.h" // sa-mp
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
@@ -1555,6 +1556,15 @@ void CWorld::ProcessForAnimViewer()
     }
 }
 
+// sa-mp: a remote-driven vehicle processes with its driver's synced pad
+static void ProcessEntityControl(CEntity *pEntity)
+{
+    bool bNet = pEntity->GetIsTypeVehicle() && NetHook_VehicleProcessControlBegin((CVehicle *)pEntity);
+    pEntity->ProcessControl();
+    if (bNet)
+        NetHook_VehicleProcessControlEnd((CVehicle *)pEntity);
+}
+
 void CWorld::Process()
 {
     CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
@@ -1615,7 +1625,7 @@ void CWorld::Process()
         }
         else
         {
-            pEntity->ProcessControl();
+            ProcessEntityControl(pEntity);
 
             if (pEntity->GetIsStatic())
                 ((CPhysical *)pEntity)->RemoveFromMovingList();
@@ -1639,7 +1649,7 @@ void CWorld::Process()
             }
             else
             {
-                pEntity->ProcessControl();
+                ProcessEntityControl(pEntity);
 
                 if (pEntity->GetIsStatic())
                     ((CPhysical *)pEntity)->RemoveFromMovingList();

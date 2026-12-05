@@ -9,6 +9,7 @@
 #include "../Core/Pad.h"
 #include "../Core/Camera.h"
 #include "../Core/Stats.h"
+#include "../Core/Timer.h"
 #include "../Renderer/Draw.h"
 #include "../FrontEnd/Radar.h"
 #include "../Peds/PlayerPed.h"
@@ -38,6 +39,9 @@ static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
 
 // previous pressed state per game slot, sa-mp keeps it in its CPlayerPed wrapper
 static CControllerState s_LastKeys[NET_MAX_GAME_SLOTS];
+// keys are applied for the ped and its vehicle in one frame, only advance once a frame
+static CControllerState s_PrevKeys[NET_MAX_GAME_SLOTS];
+static UInt32 s_KeysFrame[NET_MAX_GAME_SLOTS];
 
 CRemotePlayer::CRemotePlayer()
 {
@@ -423,6 +427,8 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector *vecPos, float fRota
     if (dwColor)
         SetPlayerColor(dwColor);
     memset(&s_LastKeys[iSlot], 0, sizeof(CControllerState));
+    memset(&s_PrevKeys[iSlot], 0, sizeof(CControllerState));
+    s_KeysFrame[iSlot] = ~0u;
     // todo: fighting style when != 4, ped arrow blip when markers mode is on
     (void)byteFightingStyle;
     ResetAllSyncAttributes();
@@ -543,7 +549,7 @@ static void BuildControllerState(CControllerState &out, const CControllerState &
     (void)last;
 }
 
-void CRemotePlayer::ApplyControlState()
+void CRemotePlayer::ApplyControlState(bool bSwapFocus)
 {
     if (m_bControlStateApplied || !m_pPlayerPed || m_iGameSlot < 0)
         return;
@@ -564,15 +570,22 @@ void CRemotePlayer::ApplyControlState()
         lr = m_ofSync.lrAnalog, ud = m_ofSync.udAnalog, keys = m_ofSync.wKeys;
 
     CControllerState &last = s_LastKeys[m_iGameSlot];
-    CControllerState now;
-    BuildControllerState(now, last, lr, ud, keys, PedIsInVehicle(m_pPlayerPed), m_bJetpack);
+    CControllerState &prev = s_PrevKeys[m_iGameSlot];
+    if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter)
+    {
+        CControllerState now;
+        BuildControllerState(now, last, lr, ud, keys, PedIsInVehicle(m_pPlayerPed), m_bJetpack);
+        prev = last;
+        last = now;
+        s_KeysFrame[m_iGameSlot] = CTimer::m_FrameCounter;
+    }
     // remote peds are PEDTYPE_PLAYER2 and read pad 1, engine code also reads pad 0 for the focused player
-    pad0->NewState = pad1->NewState = now;
-    pad0->OldState = pad1->OldState = last;
-    last = now;
+    pad0->NewState = pad1->NewState = last;
+    pad0->OldState = pad1->OldState = prev;
 
     m_SavedPlayerInFocus = CWorld::PlayerInFocus;
-    CWorld::PlayerInFocus = (uint8)m_iGameSlot;
+    if (bSwapFocus)
+        CWorld::PlayerInFocus = (uint8)m_iGameSlot;
 
     // aim: sa-mp swaps TheCamera.Cams[0]
     CCam &cam = TheCamera.Cams[0];
@@ -648,6 +661,31 @@ void NetHook_PlayerPedProcessControlEnd(CPlayerPed *pPed)
     if (!pNetGame || !pPed)
         return;
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(NetFindGameSlot(pPed));
+    if (pRemote)
+        pRemote->RestoreControlState();
+}
+
+// sa-mp hooks.cpp remote vehicle hook: the vehicle reads its remote driver's synced pad (bike ai, drive-by,
+// player engine audio); focus stays local so the remote car isn't treated as the local player's
+bool NetHook_VehicleProcessControlBegin(CVehicle *pVehicle)
+{
+    if (!pNetGame || !pVehicle || !pVehicle->pDriver)
+        return false;
+    int iSlot = NetFindGameSlot(pVehicle->pDriver);
+    if (iSlot < NET_FIRST_REMOTE_SLOT)
+        return false;
+    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(iSlot);
+    if (!pRemote || pRemote->IsControlStateApplied())
+        return false;
+    pRemote->ApplyControlState(false);
+    return true;
+}
+
+void NetHook_VehicleProcessControlEnd(CVehicle *pVehicle)
+{
+    if (!pNetGame || !pVehicle || !pVehicle->pDriver)
+        return;
+    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(NetFindGameSlot(pVehicle->pDriver));
     if (pRemote)
         pRemote->RestoreControlState();
 }

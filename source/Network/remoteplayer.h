@@ -71,7 +71,8 @@ public:
     float GetDistanceFromRemotePlayer(CRemotePlayer *pFromPlayer);
 
     // called around CPlayerPed::ProcessControl of this ped to swap in our synced pad/aim state
-    void ApplyControlState();
+    void ApplyControlState(bool bSwapFocus = true);
+    bool IsControlStateApplied() const { return m_bControlStateApplied; }
     void RestoreControlState();
 
     ONFOOT_SYNC_DATA m_ofSync;

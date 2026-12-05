@@ -6137,7 +6137,7 @@ void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
 // released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn
 void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
-    if (UsesSiren())
+    if (UsesSiren() || NetHook_VehicleHasSiren(this))
     {
         if (!Pads[0].field_111[Pads[0].field_116])
         {

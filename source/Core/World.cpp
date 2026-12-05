@@ -3937,7 +3937,7 @@ Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
 {
     Int32 C;
 
-    for (C = 0; C < 2; C++)
+    for (C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         if (Players[C].pPed == pPlayersPed)
             return C;

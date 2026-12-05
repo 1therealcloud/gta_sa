@@ -1086,6 +1086,8 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 void CEntryExit::WarpGangWithPlayer(CPed *pPed)
 {
     CPlayerPedData *pPlayerData = pPed->GetPlayerData();
+    if (pPlayerData->m_PlayerGroup < 0)
+        return;
     CPedGroup *pGroup = &CPedGroups::ms_groups[pPlayerData->m_PlayerGroup];
     CPedGroupMembership *pGroupMembership = pGroup->GetGroupMembership();
 

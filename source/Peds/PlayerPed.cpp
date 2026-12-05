@@ -112,11 +112,17 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex)
     // the player idle anims are never loaded
     playerIdlesAnimBlock = -1;
 
-    GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
-    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
-    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
-    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
-    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
+    // sa-mp: only the local player gets a group, the pool has 8 slots
+    GetPlayerData()->m_PlayerGroup = -1;
+    if (nPlayerInfoIndex == 0)
+        GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
+    if (GetPlayerData()->m_PlayerGroup >= 0)
+    {
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
+    }
     GetPlayerData()->m_GroupStuffDisabled = false;
     GetPlayerData()->m_GroupAlwaysFollow = false;
     GetPlayerData()->m_GroupNeverFollow = false;
@@ -152,7 +158,8 @@ CPlayerPed::~CPlayerPed()
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
-    CPedGroups::RemoveGroup(GetPlayerData()->m_PlayerGroup);
+    if (GetPlayerData()->m_PlayerGroup >= 0)
+        CPedGroups::RemoveGroup(GetPlayerData()->m_PlayerGroup);
 }
 
 void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
@@ -479,8 +486,9 @@ void CPlayerPed::ProcessControl()
     {
         // samp: no sniper/rocket dry-fire clicks
 
+        Int32 nSlot = CWorld::FindPlayerSlotWithPedPointer(this);
         if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE &&
-            CWorld::Players[CWorld::FindPlayerSlotWithPedPointer(this)].pRemoteVehicle == NULL)
+            (nSlot < 0 || CWorld::Players[nSlot].pRemoteVehicle == NULL))
             ProcessWeaponSwitch(pPad);
 
         ProcessAnimGroups();
@@ -590,7 +598,7 @@ void CPlayerPed::ProcessControl()
     else
         GetPlayerData()->m_waterCoverPerc = 0;
 
-    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle() == NULL &&
+    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle() == NULL && GetPlayerData()->m_PlayerGroup >= 0 &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
     {
         Int32 NumMembers =
@@ -1806,7 +1814,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear()
 CPlayerInfo *CPlayerPed::GetPlayerInfoForThisPlayerPed()
 {
     Int32 Loop;  // at function scope in libGTASA's DWARF
-    for (Loop = 0; Loop < 2; Loop++)
+    for (Loop = 0; Loop < WORLD_MAX_PLAYERS; Loop++)
     {
         if (CWorld::Players[Loop].pPed == this)
             return &CWorld::Players[Loop];
@@ -1886,7 +1894,7 @@ CPed *CPlayerPed::FindPedToAttack()
     while (i--)
     {
         CPed *pPed = pool.GetSlot(i);
-        if (pPed && !pPed->IsPlayer() && pPed->IsAlive() &&
+        if (pPed && !pPed->IsPlayer() && pPed->IsAlive() && GetPlayerData()->m_PlayerGroup >= 0 &&
             !CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pPed) &&
             pPed->GetPedType() != PEDTYPE_GANG2)
         {
@@ -1915,6 +1923,8 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
 {
     // ME (#3296): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
     // (Android's text), which PC's group controls, driven by the press time alone, don't have (spl, rvn, 2026-11-21)
+    if (GetPlayerData()->m_PlayerGroup < 0)
+        return;
     if (FindPlayerVehicle() == NULL)
     {
         if (pPad->GetGroupControlForward())
@@ -1982,6 +1992,8 @@ void CPlayerPed::ForceGroupToNeverFollow(bool bOn)
 
 void CPlayerPed::DisbandPlayerGroup()
 {
+    if (GetPlayerData()->m_PlayerGroup < 0)
+        return;
     Int32 NumMembers =
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
 
@@ -2003,6 +2015,8 @@ void CPlayerPed::PlayerHasJustAttackedSomeone()
 
 void CPlayerPed::PlayerWantsToAttack()
 {
+    if (GetPlayerData()->m_PlayerGroup < 0)
+        return;
     if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() >= 1)
     {
         if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
@@ -2045,7 +2059,7 @@ void CPlayerPed::PlayerWantsToAttack()
 void CPlayerPed::MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage)
 {
     CPed *pCulprit = (CPed *)eventDamage.GetInflictor();
-    if (pCulprit &&
+    if (pCulprit && GetPlayerData()->m_PlayerGroup >= 0 &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() >= 1 &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
     {
@@ -2058,6 +2072,8 @@ void CPlayerPed::MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventD
 
 void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty)
 {
+    if (GetPlayerData()->m_PlayerGroup < 0)
+        return;
     if (GetPlayerData()->m_GroupAlwaysFollow && !bFollow)
         return;
     if (GetPlayerData()->m_GroupNeverFollow && bFollow)

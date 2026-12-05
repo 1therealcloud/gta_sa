@@ -5571,7 +5571,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed *pPed, const int iPriority, cons
         }
         if (pPed->GetPlayerData())
             pPed->GetPlayerData()->m_bFreeAiming = true;
-        if (pPed->IsPlayer())
+        if (pPed->IsPlayer() && ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed())
             ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = true;
         if (m_pAnim)
         {
@@ -6009,10 +6009,12 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
         m_bInRangeToShoot = false;
         m_bInWeaponRange = true;
     }
-    TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
+    // sa-mp: a remote player's cam mode comes from its aim sync
+    if (pPed == CWorld::Players[0].pPed)
+        TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
     if (pPed->GetPlayerData())
         pPed->GetPlayerData()->m_bFreeAiming = true;
-    if (pPed->IsPlayer())
+    if (pPed->IsPlayer() && ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed())
         ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = false;
 }
 

@@ -475,6 +475,8 @@ static void ScrSetPlayerWidescreen(RPCParameters *rpcParams)
     SCRIPT_BS;
     BYTE byteOn;
     bsData.Read(byteOn);
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("Widescreen = %i", (int)byteOn);
     // as COMMAND_SWITCH_WIDESCREEN
     if (byteOn)
         TheCamera.SetWideScreenOn();
@@ -922,6 +924,7 @@ static void ScrSetCustomModelVirtualWorld(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwWorld;
     bsData.Read(dwWorld);
+    #pragma todo("custom model virtual world (CCustomModels)")
 }
 
 // ---- actors ----

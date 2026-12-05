@@ -109,16 +109,16 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     CPhysical();
-    virtual ~CPhysical();  // vtable 0
+    virtual ~CPhysical();
     void RemoveAndAdd();
-    virtual void Add();  // vtable 2
-    virtual void Remove();  // vtable 3
-    virtual CRect GetBoundRect() const;  // vtable 9
-    virtual void ProcessControl();  // vtable 10
-    virtual void ProcessCollision();  // vtable 11
-    virtual void ProcessShift();  // vtable 12
-    virtual bool TestCollision(bool bApplySpeed);  // vtable 13
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    virtual void Add();
+    virtual void Remove();
+    virtual CRect GetBoundRect() const;
+    virtual void ProcessControl();
+    virtual void ProcessCollision();
+    virtual void ProcessShift();
+    virtual bool TestCollision(bool bApplySpeed);
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
     void AddToMovingList();
     void RemoveFromMovingList();
     CMatrix &GetMatrix() { return *m_pMat; }

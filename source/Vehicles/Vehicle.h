@@ -380,73 +380,73 @@ public:
     // the virtuals are in the order of _ZTV8CVehicle, but for two runs in libGTASA's DWARF order, the order of the
     // original's copies of their in-class bodies: the door overloads (:517-527; cl gathers each overload set at its first
     // declaration's slot, the later declaration first) and FlagToDestroyWhenNextProcessed (:645, CEntity's slot)
-    virtual ~CVehicle();  // vtable 0
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void DeleteRwObject();  // vtable 8
+    virtual ~CVehicle();
+    virtual void SetModelIndex(uint32 index);
+    virtual void DeleteRwObject();
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                                 bool &bSkipCol, bool &bForceBuildingCol,
-                                                bool &bForceSoftCol);  // vtable 15
+                                                bool &bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
-    virtual bool SetupLighting();  // vtable 19
-    virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void ProcessControlCollisionCheck(bool bDoMovement) {}  // vtable 23
-    virtual void ProcessControlInputs(uint8 CtrlNum) {}  // vtable 24
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}  // vtable 25
-    virtual bool IsComponentPresent(int32 component) const { return false; }  // vtable 26
+                                                  bool &bDoPreCheckAtHalfSpeed);
+    virtual void PreRender();
+    virtual void Render();
+    virtual bool SetupLighting();
+    virtual void RemoveLighting(bool reset);
+    virtual void ProcessControlCollisionCheck(bool bDoMovement) {}
+    virtual void ProcessControlInputs(uint8 CtrlNum) {}
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}
+    virtual bool IsComponentPresent(int32 component) const { return false; }
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample) {
-    }  // vtable 27
+    }
     virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
-                                 float fCurrTime);  // vtable 28
-    virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;  // vtable 30
-    virtual bool IsDoorReady(eDoors DoorID) const { return false; }  // vtable 32
-    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
-    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
-    virtual bool IsDoorMissing(eDoors DoorID) const { return false; }  // vtable 38
-    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }  // vtable 29
-    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }  // vtable 31
-    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
-    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
-    virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }  // vtable 37
-    virtual bool IsOpenTopCar() const { return false; }  // vtable 39
-    virtual void RemoveRefsToVehicle(CEntity *pEntity) {}  // vtable 40
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene) {}  // vtable 41
+                                 float fCurrTime);
+    virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;
+    virtual bool IsDoorReady(eDoors DoorID) const { return false; }
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }
+    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }
+    virtual bool IsDoorMissing(eDoors DoorID) const { return false; }
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }
+    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }
+    virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }
+    virtual bool IsOpenTopCar() const { return false; }
+    virtual void RemoveRefsToVehicle(CEntity *pEntity) {}
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene) {}
     virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound)
     {
-    }  // vtable 42
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }  // vtable 44
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset) { return false; }  // vtable 45
-    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
-    virtual CRideAnimData *GetRideAnimData() { return NULL; }  // vtable 47
-    virtual void SetupSuspensionLines() {}  // vtable 48
-    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset) { return CVector(0.0f, 0.0f, 0.0f); }  // vtable 49
-    virtual void Fix() {}  // vtable 50
-    virtual void SetupDamageAfterLoad() {}  // vtable 51
-    virtual void DoBurstAndSoftGroundRatios() {}  // vtable 52
+    }
+    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset) { return false; }
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);
+    virtual CRideAnimData *GetRideAnimData() { return NULL; }
+    virtual void SetupSuspensionLines() {}
+    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset) { return CVector(0.0f, 0.0f, 0.0f); }
+    virtual void Fix() {}
+    virtual void SetupDamageAfterLoad() {}
+    virtual void DoBurstAndSoftGroundRatios() {}
     // libGTASA's text (Vehicle.h:565, whose line table has `return`, `*`, m_nModelIndex and `z` at columns 45, 58, 84
     // and 116). It inlines CModelInfo::GetColModel(int), which waits on GetModelInfo (defined after CModelInfo's
     // class), so Vehicle.obj's copy waits too and comes at the end of the vtable group (6d63f0, after VehicleDamage)
-    virtual float GetHeightAboveRoad() const  // vtable 53
+    virtual float GetHeightAboveRoad() const
     {
         return -1.0f * CModelInfo::GetColModel(m_nModelIndex).GetBoundBoxMin().z;
     }
-    virtual void PlayCarHorn() {}  // vtable 54
-    virtual int GetNumContactWheels() { return 4; }  // vtable 55
+    virtual void PlayCarHorn() {}
+    virtual int GetNumContactWheels() { return 4; }
     virtual void VehicleDamage(float fWeaponHitImpulse, uint16 nWeaponHitPieceType, CEntity *pDamageEntity,
                                CVector *pVecDamagePos, CVector *pVecDamageNormal, eWeaponType weaponType)
     {
-    }  // vtable 56
-    virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;  // vtable 57
-    virtual bool CanPedJumpOutCar(CPed *pPed) const;  // vtable 58
-    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }  // vtable 61
-    virtual bool BreakTowLink() { return false; }  // vtable 62
-    virtual float FindWheelWidth(bool bRear);  // vtable 63
+    }
+    virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;
+    virtual bool CanPedJumpOutCar(CPed *pPed) const;
+    virtual void FlagToDestroyWhenNextProcessed() {}
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }
+    virtual bool BreakTowLink() { return false; }
+    virtual float FindWheelWidth(bool bRear);
     // libGTASA's DWARF declares this (Vehicle.h:779); no libGTASA unit defines it
     static CEntity *GetTappedGasTankVehicle();
     void SetupRender();

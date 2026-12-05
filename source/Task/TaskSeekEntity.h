@@ -54,7 +54,7 @@ class CEntitySeekPosCalculator
 public:
     CEntitySeekPosCalculator() {}
     ~CEntitySeekPosCalculator() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const {}  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const {}
     static int GetSeekType() { return eCEntitySeekPosCalculator; }
 };
 
@@ -66,7 +66,7 @@ public:
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const
     {
         vSeekPos = entity.GetPosition();
-    }  // vtable 0
+    }
     static int GetSeekType() { return eCEntitySeekPosCalculatorStandard; }
 };
 
@@ -87,7 +87,7 @@ public:
     {
     }
     ~CEntitySeekPosCalculatorRadiusAngleOffset() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorRadiusAngleOffset; }
 };
 
@@ -105,7 +105,7 @@ public:
     }
     ~CEntitySeekPosCalculatorXYOffset() {}
     void SetOffset(CVector offset) { m_vOffset = offset; }
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorXYOffset; }
 };
 
@@ -114,7 +114,7 @@ class CEntitySeekPosCalculatorEntitySurface : public CEntitySeekPosCalculator
 public:
     CEntitySeekPosCalculatorEntitySurface() {}
     ~CEntitySeekPosCalculatorEntitySurface() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorEntitySurface; }
 };
 
@@ -130,7 +130,7 @@ public:
     // defines and PC has no copy of: left out, which pays 2 of what the members below cost EventHandler.cpp's
     // count-fragile 4c2610 (#3750)
     ~CEntitySeekPosCalculatorVehicleId() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorVehicleId; }
 };
 
@@ -143,7 +143,7 @@ public:
     {
     }
     ~CEntitySeekPosCalculatorDriving() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorDriving; }
 };
 
@@ -160,7 +160,7 @@ public:
     {
     }
     ~CEntitySeekPosCalculatorFixedPos() {}
-    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
+    virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;
     static int GetSeekType() { return eCEntitySeekPosCalculatorFixedPos; }
 };
 
@@ -715,15 +715,15 @@ protected:
 public:
     CTaskComplexFollowLeaderInFormation(CPedGroup *, CPed *, const int, const int, const float);
     CTaskComplexFollowLeaderInFormation(CPedGroup *, CPed *, const CVector &, const float);
-    virtual ~CTaskComplexFollowLeaderInFormation();  // vtable 0
+    virtual ~CTaskComplexFollowLeaderInFormation();
     virtual CTask *Clone() const
     {
         return new CTaskComplexFollowLeaderInFormation(m_pPedGroup, m_pLeader, m_vOffset, m_fMaxDistanceToLeader);
-    }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION; }  // vtable 5
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
     const CPed *GetLeader() const { return m_pLeader; }
 protected:
     CTask *CreateSubTask(const int iSubTaskType, const CPed *pPed);
@@ -845,15 +845,15 @@ class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex
     bool m_bUseAnyMeans;
 public:
     CTaskComplexFollowLeaderAnyMeans(CPedGroup *, CPed *, const CVector &);
-    virtual ~CTaskComplexFollowLeaderAnyMeans();  // vtable 0
+    virtual ~CTaskComplexFollowLeaderAnyMeans();
     virtual CTask *Clone() const
     {
         return new CTaskComplexFollowLeaderAnyMeans(m_pPedGroup, m_pLeader, m_vOffset);
-    }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_ANY_MEANS; }  // vtable 5
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_ANY_MEANS; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 private:
     CTask *CreateSubTask(const int iSubTaskType, const CPed *pPed) const;
 };
@@ -865,15 +865,15 @@ class CTaskComplexSeekEntityAiming : public CTaskComplex
     float m_fAimRadius;
 public:
     CTaskComplexSeekEntityAiming(CEntity *pTargetEntity, const float fSeekRadius, const float fAimRadius);
-    virtual ~CTaskComplexSeekEntityAiming();  // vtable 0
+    virtual ~CTaskComplexSeekEntityAiming();
     virtual CTask *Clone() const
     {
         return new CTaskComplexSeekEntityAiming(m_pTargetEntity, m_fSeekRadius, m_fAimRadius);
-    }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SEEK_ENTITY_AIMING; }  // vtable 5
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SEEK_ENTITY_AIMING; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CTaskComplexFollowPedFootsteps : public CTaskComplex
@@ -895,13 +895,13 @@ private:
     uint16 m_bLastLosClear : 1;
 public:
     CTaskComplexFollowPedFootsteps(CPed *pTargetPed);
-    virtual ~CTaskComplexFollowPedFootsteps();  // vtable 0
-    virtual CTask *Clone() const { return new CTaskComplexFollowPedFootsteps(m_pTargetPed); }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_PED_FOOTSTEPS; }  // vtable 5
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *CreateSubTask(const int iTaskType, const CPed *pPed);  // vtable 13
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    virtual ~CTaskComplexFollowPedFootsteps();
+    virtual CTask *Clone() const { return new CTaskComplexFollowPedFootsteps(m_pTargetPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_PED_FOOTSTEPS; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateSubTask(const int iTaskType, const CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
     CPed *GetTargetPed() const { return m_pTargetPed; }
 };

@@ -47,7 +47,7 @@ public:
     CEntity **GetEntitiesInRange() { return m_entities; }
     CTickCounter *GetTimer() { return &m_timer; }
 protected:
-    virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
+    virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);
     CEntity *GetClosestEntity() const { return m_pClosestEntity; }
 public:
     void Clear();

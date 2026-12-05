@@ -124,10 +124,10 @@ protected:
     CEntity::CEntityInfo m_info;  // 0x36
 public:
     CEntity();
-    virtual ~CEntity();  // vtable 0
-    virtual void Add();  // vtable 2
-    virtual void Add(const CRect &unclippedRect);  // vtable 1
-    virtual void Remove();  // vtable 3
+    virtual ~CEntity();
+    virtual void Add();
+    virtual void Add(const CRect &unclippedRect);
+    virtual void Remove();
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
     void SetTypeVehicle() { m_info.nType = ENTITY_TYPE_VEHICLE; }
     void SetTypePed() { m_info.nType = ENTITY_TYPE_PED; }
@@ -150,7 +150,7 @@ public:
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
     // Android declares it with no body; PC's out-of-line copy is Ped.cpp's (5de760)
     bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
-    virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
+    virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
     bool GetHasContacted() const { return m_nFlags.bHasContacted; }
@@ -177,14 +177,14 @@ public:
     friend class CIplStore;
     friend class CStreaming;  // DeleteLeastUsedEntityRwObject walks m_pLod directly
     uint8 GetIplIndex() { return m_iplIndex; }
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
+    virtual void SetModelIndex(uint32 index);
+    virtual void SetModelIndexNoCreate(uint32 index);
     uint32 GetModelIndex() const { return m_nModelIndex; }
     RwObject *GetRwObject() const { return m_pRwObject; }
-    virtual void CreateRwObject();  // vtable 7
+    virtual void CreateRwObject();
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
-    virtual void DeleteRwObject();  // vtable 8
+    virtual void DeleteRwObject();
     RwMatrix *GetRwMatrix()
     {
         if (m_pRwObject)
@@ -205,7 +205,7 @@ public:
     CVector GetBoundCentre() const;
     void GetBoundCentre(CVector &centre) const;
     float GetBoundRadius() const;  // defined after the class, as the DWARF has it (:512)
-    virtual CRect GetBoundRect() const;  // vtable 9
+    virtual CRect GetBoundRect() const;
     CColModel &GetColModel();
     bool GetIsTouching(CEntity *pEntity) const;
     bool GetIsTouching(const CVector &centre, float radius) const;
@@ -220,33 +220,33 @@ public:
     bool IsVisible();
     // libGTASA's DWARF declares this (Entity.h:276); no libGTASA unit defines it
     bool IsVisibleComplex();
-    virtual void ProcessControl() {}  // vtable 10
-    virtual void ProcessCollision() {}  // vtable 11
-    virtual void ProcessShift() {}  // vtable 12
-    virtual bool TestCollision(bool bApplySpeed) { return false; }  // vtable 13
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation) {}  // vtable 14
+    virtual void ProcessControl() {}
+    virtual void ProcessCollision() {}
+    virtual void ProcessShift() {}
+    virtual bool TestCollision(bool bApplySpeed) { return false; }
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation) {}
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                                 bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
     {
-    }  // vtable 15
+    }
     virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
     {
         return 1;
-    }  // vtable 16
+    }
     void UpdateRwFrame();
     void UpdateRpHAnim();
     bool HasPreRenderEffects();
     bool DoesNotCollideWithFlyers();
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual void PreRender();
+    virtual void Render();
     void UpdateAnim();
     void BuildWindSockMatrix();
     bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void ProcessLightsForEntity();
     void RemoveEscalatorsForEntity();
-    virtual bool SetupLighting();  // vtable 19
-    virtual void RemoveLighting(bool reset);  // vtable 20
+    virtual bool SetupLighting();
+    virtual void RemoveLighting(bool reset);
     void SetupBigBuilding();
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
@@ -256,7 +256,7 @@ public:
     void ModifyMatrixForBannerInWind();
     void ModifyMatrixForCrane();
     void PreRenderForGlassWindow();
-    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
+    virtual void FlagToDestroyWhenNextProcessed() {}
     void SetRwObjectAlpha(int32 nAlpha);
     void CreateEffects();
     void DestroyEffects();

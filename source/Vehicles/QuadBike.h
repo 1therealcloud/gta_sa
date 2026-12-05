@@ -18,16 +18,16 @@ public:
     float m_fSteerAngleTan;  // 0x9b4
     UInt8 bWheelieForCamera : 1;  // 0x9b8
     CQuadBike(int, UInt8);
-    virtual ~CQuadBike();  // vtable 0
-    virtual void SetupSuspensionLines();  // vtable 48
-    virtual void ResetSuspension();  // vtable 67
-    virtual void ProcessControl();  // vtable 10
-    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void ProcessSuspension();  // vtable 70
-    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
-    virtual CRideAnimData *GetRideAnimData() { return &RideAnimData; }  // vtable 47
-    virtual void PreRender();  // vtable 17
-    virtual void Fix();  // vtable 50
-    virtual void SetupDamageAfterLoad();  // vtable 51
+    virtual ~CQuadBike();
+    virtual void SetupSuspensionLines();
+    virtual void ResetSuspension();
+    virtual void ProcessControl();
+    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessSuspension();
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);
+    virtual CRideAnimData *GetRideAnimData() { return &RideAnimData; }
+    virtual void PreRender();
+    virtual void Fix();
+    virtual void SetupDamageAfterLoad();
 };

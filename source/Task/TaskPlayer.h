@@ -58,11 +58,11 @@ public:
     static float SPRINT_HOLDSUB;
     static float SPRINT_RELEASESUB;
     CTaskSimplePlayerOnFoot();
-    virtual ~CTaskSimplePlayerOnFoot();  // vtable 0
-    virtual CTask *Clone() const { return new CTaskSimplePlayerOnFoot(); }  // vtable 1
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
-    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual ~CTaskSimplePlayerOnFoot();
+    virtual CTask *Clone() const { return new CTaskSimplePlayerOnFoot(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
     void ProcessPlayerWeapon(CPlayerPed *pPlayerPed);
     // libGTASA's DWARF declares this (TaskPlayer.h:64); no libGTASA unit defines it: a payment (#2103)
     static CTask *CreateTask();
@@ -186,11 +186,11 @@ private:
     bool8 m_playedDiveSplash;  // 0x60
 public:
     CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed);
-    virtual ~CTaskSimpleSwim();  // vtable 0
-    virtual CTask *Clone() const { return new CTaskSimpleSwim(&m_vecTargetPos, m_pTargetPed); }  // vtable 1
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SWIM; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
-    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual ~CTaskSimpleSwim();
+    virtual CTask *Clone() const { return new CTaskSimpleSwim(&m_vecTargetPos, m_pTargetPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SWIM; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
     // not declared: a GetStopTimer, which PC has nothing of (#2746, mvt)
     void SetStopTimer(float fTime) { m_fStopTimer = fTime; }
     float AddToStopTimer(float fTime) { return m_fStopTimer += fTime; }

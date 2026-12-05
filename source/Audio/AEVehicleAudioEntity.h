@@ -208,7 +208,7 @@ public:
     }
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
     void AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEntity);
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
     static void StaticInitialise();
     static void StaticService();
     static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();

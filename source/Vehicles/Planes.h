@@ -62,22 +62,22 @@ public:
     static float PLANE_ROC_PROP_SPEED;
 
     CPlane(int, UInt8);
-    virtual ~CPlane();  // vtable 0
-    virtual void ProcessControl();  // vtable 10
-    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
-    virtual void ProcessFlyingCarStuff();  // vtable 68
-    virtual void PreRender();  // vtable 17
-    virtual void Render();  // vtable 18
+    virtual ~CPlane();
+    virtual void ProcessControl();
+    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessFlyingCarStuff();
+    virtual void PreRender();
+    virtual void Render();
     void IsAlreadyFlying();
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
+                               CVector *pVecDamageNormal, eWeaponType weaponType);
     void SetGearUp();
     void SetGearDown();
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }  // vtable 43
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }  // vtable 44
+    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio,
-                          bool bPlaySoundSample);  // vtable 27
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
-    virtual void Fix();  // vtable 50
-    virtual void SetupDamageAfterLoad();  // vtable 51
+                          bool bPlaySoundSample);
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
+    virtual void Fix();
+    virtual void SetupDamageAfterLoad();
 };

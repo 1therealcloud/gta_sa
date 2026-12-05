@@ -1033,8 +1033,8 @@ public:
     CTaskSimpleSlideToCoord(const CVector &, const float, const float);
     CTaskSimpleSlideToCoord(const CVector &, const float, const float, const char *, const char *, const int32,
                             const float, const bool, const int);
-    virtual ~CTaskSimpleSlideToCoord();  // vtable 0
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual ~CTaskSimpleSlideToCoord();
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *Clone() const
     {
         if (m_bRunningAnim)
@@ -1042,12 +1042,12 @@ public:
                                                m_fBlendDelta, m_bRunInSequence, m_iTime);
         else
             return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed);
-    }  // vtable 2 (inline in Android)
+    }
     virtual int GetTaskType() const
     {
         return CTaskTypes::TASK_SIMPLE_SLIDE_TO_COORD;
-    }  // vtable 5 (inline in Android)
-    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    }
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 class CTaskComplexInvestigateDisturbance : public CTaskComplex

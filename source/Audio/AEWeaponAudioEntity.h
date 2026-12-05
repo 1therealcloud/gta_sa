@@ -44,7 +44,7 @@ public:
     // member right after its first user, and that user waits: imp), and so do the ??_G and AudioEngine.cpp's
     // Shutdown, which came out last; the original has the ??_G at 506dc0, right after Restart
     ~CAEWeaponAudioEntity() {}
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
     void Initialise();
     void Terminate();
     void Reset();

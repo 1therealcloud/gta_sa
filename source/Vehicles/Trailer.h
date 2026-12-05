@@ -35,17 +35,17 @@ public:
     static float m_fTrailerSuspensionForce;
     static float m_fTrailerDampingForce;
     CTrailer(int, UInt8);
-    virtual ~CTrailer();  // vtable 0
-    virtual void SetupSuspensionLines();  // vtable 48
-    virtual void ProcessControl();  // vtable 10
-    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
-    virtual void ProcessSuspension();  // vtable 70
-    virtual void PreRender();  // vtable 17
-    virtual void ResetSuspension();  // vtable 67
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);  // vtable 61
-    virtual bool BreakTowLink();  // vtable 62
+    virtual ~CTrailer();
+    virtual void SetupSuspensionLines();
+    virtual void ProcessControl();
+    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual void ProcessSuspension();
+    virtual void PreRender();
+    virtual void ResetSuspension();
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);
+    virtual bool BreakTowLink();
     void ScanForTowLink();
     // out of line here (6d0af0, among CAEVehicleAudioEntity's): CVehicle::UpdateTrailerLink calls it
     bool NoSupportRequired()
@@ -55,5 +55,5 @@ public:
         return false;
     }
 protected:
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
 };

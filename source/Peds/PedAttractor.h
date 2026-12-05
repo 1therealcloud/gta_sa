@@ -84,7 +84,7 @@ public:
     CPed *GetHeadOfQueue() const;
     CPed *GetTailOfQueue() const;
     int GetQueueSlot(const CPed *pPed) const;
-    virtual int GetType() const = 0;  // vtable 0
+    virtual int GetType() const = 0;
     const char *GetScriptName() const { return m_scriptName; }
     // declared here and defined in PedAttractor.cpp, as libGTASA's DWARF has them (PedAttractor.h:74-75, the
     // definitions at PedAttractor.cpp:523), so this header doesn't need Pools.h: the original's copies of the two are
@@ -95,16 +95,16 @@ public:
 protected:
     CPedAttractor(C2dEffect *, CEntity *, const int, const int, const float, const float, const float, const float,
                   const float, const float, const float);
-    virtual ~CPedAttractor()  // vtable 1
+    virtual ~CPedAttractor()
     {
         if (m_pEntity)
             CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
     bool HasEmptySlot() const { return GetNoOfRegisteredPeds() < m_iMaxNoOfPeds; }
-    virtual bool IsAtHeadOfQueue(CPed *pPed) const;  // vtable 2
+    virtual bool IsAtHeadOfQueue(CPed *pPed) const;
     int GetNoOfRegisteredPeds() const;
-    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;  // vtable 3
-    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;  // vtable 4
+    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;
+    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;
     void ComputeAttractTime(const int iSlot, bool bHasArrived, float &fAttractTime) const;
     int ComputeFreeSlot() const;
     float ComputeDeltaPos() const;
@@ -112,7 +112,7 @@ protected:
     bool RegisterPed(CPed *pPed);
     bool DeRegisterPed(CPed *pPed);
     bool BroadcastArrival(CPed *pPed);
-    virtual bool BroadcastDeparture(CPed *pLeavingPed);  // vtable 5
+    virtual bool BroadcastDeparture(CPed *pLeavingPed);
     bool IsRegisteredWithPed(const CPed *pPed) const;
     void SetTaskForPed(CPed *pPed, CTask *pTask);
 };
@@ -206,7 +206,7 @@ class CPedPizzaAttractor : public CPedAttractor
 public:
     virtual ~CPedPizzaAttractor() {}
     virtual int GetType() const { return 3; }
-    virtual float GetHeadOfQueueWaitTime() { return ms_fPizzaOrderTime; }  // vtable 6
+    virtual float GetHeadOfQueueWaitTime() { return ms_fPizzaOrderTime; }
 private:
     CPedPizzaAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMoveState)
         : CPedAttractor(pEffect, pEntity, iMoveState, ms_iMaxSlots, ms_fSpacing, ms_fAchieveQueueTime,
@@ -239,10 +239,10 @@ private:
                         ms_fAchieveQueueShuffleTime, ms_fArriveRange, ms_fHeadingRange, ms_fDeltaPos, ms_fDeltaHeading)
     {
     }
-    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;  // vtable 3
-    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;  // vtable 4
-    virtual bool BroadcastDeparture(CPed *pLeavingPed);  // vtable 5
-    virtual bool IsAtHeadOfQueue(CPed *pPed) const;  // vtable 2
+    virtual void ComputeAttractPos(const int iSlot, CVector &vAttractPos) const;
+    virtual void ComputeAttractHeading(const int iSlot, float &fAttractHeading) const;
+    virtual bool BroadcastDeparture(CPed *pLeavingPed);
+    virtual bool IsAtHeadOfQueue(CPed *pPed) const;
     static const CVector &GetDisplacement(const int iSlot);
 };
 

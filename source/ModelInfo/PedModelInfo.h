@@ -66,12 +66,12 @@ protected:
     Int16 m_NextVoice;
 public:
     CPedModelInfo() { m_pHitColModel = NULL; }
-    virtual ~CPedModelInfo() { delete m_pHitColModel; }  // vtable 0
-    virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
-    virtual void SetClump(RpClump *pClump);  // vtable 16
+    virtual ~CPedModelInfo() { delete m_pHitColModel; }
+    virtual uint8 GetModelType() { return MI_TYPE_PED; }
+    virtual void SetClump(RpClump *pClump);
     // libGTASA's DWARF declares this (PedModelInfo.h:75); no libGTASA unit defines it: a payment (#3499)
     void SetLowDetailClump(RpClump *);
-    virtual void DeleteRwObject();  // vtable 8
+    virtual void DeleteRwObject();
     void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
     AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }

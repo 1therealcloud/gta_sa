@@ -1,4 +1,5 @@
 #include "netutil.h"
+#include "netpedstate.h"
 
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -105,6 +106,7 @@ void NetDestroyPlayerPed(int iSlot)
     if (iSlot < NET_FIRST_REMOTE_SLOT || iSlot >= NET_MAX_GAME_SLOTS)
         return;
     CPlayerPed *pPed = CWorld::Players[iSlot].pPed;
+    NetPedResetState(pPed);
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         NetRemovePedFromVehicle(pPed);
     CPlayerPed::RemovePlayerPed(iSlot);

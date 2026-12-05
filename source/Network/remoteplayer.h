@@ -56,6 +56,8 @@ public:
     void ShowNameTag(bool bShow) { m_bShowNameTag = bShow; }
     bool IsNameTagShown() { return m_bShowNameTag; }
     BYTE GetSpecialAction() { return m_byteSpecialAction; }
+    // set by the ApplyAnimation rpc so the synced anim does not stop it
+    void SetScriptedAnimation(bool bOn) { m_bScriptedAnimation = bOn; }
     // no sync for 2s, shown as paused on the name tag
     bool IsPaused();
     float GetReportedHealth() { return m_fReportedHealth; }
@@ -108,6 +110,7 @@ private:
     bool m_bPassengerDriveByMode;
     bool m_bJetpack;
     DWORD m_dwAppliedAnimation;
+    bool m_bScriptedAnimation;
     float m_fReportedHealth;
     float m_fReportedArmour;
     DWORD m_dwLastRecvTick;

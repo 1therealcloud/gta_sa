@@ -15,3 +15,6 @@ const char *NetGetAnimationName(short sIndex);
 // low word anim id, bits 16-23 blend delta, bits 24-31 loop/lockx/locky/freeze/time direction
 DWORD NetGetPackedAnimation(CPed *pPed);
 void NetApplyPackedAnimation(CPed *pPed, DWORD dwPacked);
+// as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM), loads the anim block synchronously
+void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                       bool bLockY, bool bFreeze, int iTime);

@@ -96,6 +96,7 @@ public:
     BYTE GetTeam() { return m_byteTeam; }
     void ApplySpecialAction(BYTE byteSpecialAction);
     BYTE GetSpecialAction();
+    void ProcessSpecialActions();
     WORD GetAimedPlayer() { return m_wAimedPlayer; }
     WORD GetAimedActor() { return m_wAimedActor; }
     void ProcessSurfing();

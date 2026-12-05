@@ -1894,7 +1894,14 @@ void NetApplyPackedAnimation(CPed *pPed, DWORD dwPacked)
     bool bFreeze = ((dwFlags >> 3) & 1) != 0;
     DWORD dwDirection = (dwFlags >> 4) & 3;
     int iTime = dwDirection == 2 ? 1 : (dwDirection == 1 ? -1 : 0);
+    NetApplyAnimation(pPed, szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+}
 
+void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                       bool bLockY, bool bFreeze, int iTime)
+{
+    if (!pPed || !pPed->GetRwObject() || !szLibrary || !szName)
+        return;
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLibrary);
     if (iBlock < 0)
         return;

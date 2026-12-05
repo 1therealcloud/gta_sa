@@ -1173,6 +1173,9 @@
     <ClCompile Include="Network\netanims.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="Network\netpedstate.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -2442,6 +2445,9 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netanims.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netpedstate.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">

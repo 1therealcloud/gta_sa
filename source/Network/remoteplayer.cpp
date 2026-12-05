@@ -5,6 +5,7 @@
 #include "vehiclepool.h"
 #include "guiinterface.h"
 #include "netanims.h"
+#include "netpedstate.h"
 
 #include "../Core/World.h"
 #include "../Core/Pad.h"
@@ -64,6 +65,7 @@ CRemotePlayer::CRemotePlayer()
     m_bPassengerDriveByMode = false;
     m_bJetpack = false;
     m_dwAppliedAnimation = 0;
+    m_bScriptedAnimation = false;
     m_fReportedHealth = 0.0f;
     m_fReportedArmour = 0.0f;
     m_dwLastRecvTick = 0;
@@ -179,7 +181,7 @@ void CRemotePlayer::Process()
             return;
         m_VehicleID = wVeh;
         m_pCurrentVehicle = pVehicle;
-        m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.byteSeatFlags & 0x3f : 0;
+        m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.byteSeatID : 0;
 
         if (!PedIsInVehicle(m_pPlayerPed) || m_pPlayerPed->m_pMyVehicle != pVehicle)
             HandleVehicleEntryExit();
@@ -190,6 +192,15 @@ void CRemotePlayer::Process()
             UpdateInCarMatrixAndSpeed(&m_icSync.quat, &m_icSync.vecPos, &m_icSync.vecMoveSpeed);
             pVehicle->m_nHealth = m_icSync.fCarHealth;
             // todo: siren, landing gear, hydra thrust, bike lean, train speed, trailer attach/detach
+        }
+        if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && PedIsInVehicle(m_pPlayerPed))
+        {
+            ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
+            if (m_psSync.byteDriveBy && !NetPedHasDriveBy(m_pPlayerPed))
+                NetPedStartDriveBy(m_pPlayerPed);
+            else if (!m_psSync.byteDriveBy && NetPedHasDriveBy(m_pPlayerPed))
+                NetPedStopDriveBy(m_pPlayerPed);
+            NetPedSetCuffed(m_pPlayerPed, m_psSync.byteCuffed != 0);
         }
         if (m_byteState == PLAYER_STATE_DRIVER)
             UpdateInCarTargetPosition();
@@ -320,20 +331,88 @@ void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector *vecPos, CVector *ve
 
 void CRemotePlayer::ProcessSpecialActions(BYTE byteSpecialAction)
 {
-    // todo: duck, jetpack, cellphone, handsup, urinate, drinks/smoke, cuffed, carry tasks
     m_byteSpecialAction = byteSpecialAction;
+    CPlayerPed *pPed = m_pPlayerPed;
     m_bJetpack = byteSpecialAction == SPECIAL_ACTION_USEJETPACK;
+    // sa-mp's CRemotePlayer::ProcessSpecialAction; the duck itself comes from the crouch key
+    if (byteSpecialAction != SPECIAL_ACTION_DUCK && pPed->m_nPedFlags.bIsDucking)
+        pPed->m_nPedFlags.bIsDucking = false;
+    bool bPhone = byteSpecialAction == SPECIAL_ACTION_USECELLPHONE;
+    if (bPhone != NetPedUsingCellphone(pPed))
+    {
+        NetPedSetCellphone(pPed, bPhone);
+        return;
+    }
+    if (m_bJetpack != NetPedHasJetpack(pPed))
+    {
+        NetPedSetJetpack(pPed, m_bJetpack);
+        return;
+    }
+    bool bHandsUp = byteSpecialAction == SPECIAL_ACTION_HANDSUP;
+    if (bHandsUp != NetPedHandsUp(pPed))
+        NetPedSetHandsUp(pPed, bHandsUp);
+    bool bUrinate = byteSpecialAction == SPECIAL_ACTION_URINATE;
+    if (bUrinate && !NetPedIsUrinating(pPed))
+        NetPedStartUrinating(pPed, false);
+    else if (!bUrinate && NetPedIsUrinating(pPed))
+        NetPedStopUrinating(pPed);
+    int iStuff = NET_STUFF_NONE;
+    switch (byteSpecialAction)
+    {
+    case SPECIAL_ACTION_DRINK_BEER:
+        iStuff = NET_STUFF_BEER;
+        break;
+    case SPECIAL_ACTION_DRINK_WINE:
+        iStuff = NET_STUFF_WINE;
+        break;
+    case SPECIAL_ACTION_DRINK_SPRUNK:
+        iStuff = NET_STUFF_SPRUNK;
+        break;
+    case SPECIAL_ACTION_SMOKE_CIGGY:
+        iStuff = NET_STUFF_CIGAR;
+        break;
+    }
+    if (iStuff && NetPedGetStuff(pPed) != iStuff)
+        NetPedGiveStuff(pPed, iStuff);
+    if (NetPedGetStuff(pPed))
+    {
+        if (iStuff)
+            NetPedApplyStuff(pPed, false, false);
+        else
+            NetPedDropStuff(pPed);
+    }
+    // entering/exiting keep cuffed and carry
+    bool bKeep = byteSpecialAction == SPECIAL_ACTION_ENTER_VEHICLE || byteSpecialAction == SPECIAL_ACTION_EXIT_VEHICLE;
+    if (byteSpecialAction == SPECIAL_ACTION_CUFFED)
+        NetPedSetCuffed(pPed, true);
+    else if (!bKeep)
+        NetPedSetCuffed(pPed, false);
+    if (byteSpecialAction == SPECIAL_ACTION_CARRY)
+        NetPedSetCarrying(pPed, true);
+    else if (!bKeep)
+        NetPedSetCarrying(pPed, false);
 }
 
 void CRemotePlayer::HandleAnimations()
 {
     DWORD dwAnim = m_ofSync.iCurrentAnimationID;
-    if (m_dwAppliedAnimation == dwAnim)
-        return;
-    // todo: sa-mp's vending fallback (0x1804067c) and carry partial anim when the anim stops
-    if (dwAnim)
-        NetApplyPackedAnimation(m_pPlayerPed, dwAnim);
-    m_dwAppliedAnimation = dwAnim;
+    if (m_dwAppliedAnimation != dwAnim)
+    {
+        if (dwAnim)
+            NetApplyPackedAnimation(m_pPlayerPed, dwAnim);
+        // sa-mp finishes the vending anim when the eat anim stops
+        if (!dwAnim && m_dwAppliedAnimation == 0x1804067c)
+        {
+            NetApplyAnimation(m_pPlayerPed, "VENDING", "VEND_EAT_P", 4.0f, false, false, false, false, -1);
+            m_ofSync.iCurrentAnimationID = 0xffffffff;
+        }
+        dwAnim = m_ofSync.iCurrentAnimationID;
+        m_dwAppliedAnimation = dwAnim;
+        m_bScriptedAnimation = false;
+    }
+    // the remote's anim ended: a zero length partial anim stops ours
+    if (!m_bScriptedAnimation && !dwAnim && NetPedHasNamedAnim(m_pPlayerPed))
+        NetApplyAnimation(m_pPlayerPed, "CARRY", "crry_prtial", 4.0f, false, false, false, false, 0);
 }
 
 void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)
@@ -694,6 +773,12 @@ bool NetHook_PlayerPedProcessControlBegin(CPlayerPed *pPed)
     if (!pNetGame || !pPed)
         return false;
     int iSlot = NetFindGameSlot(pPed);
+    if (iSlot == 0)
+    {
+        // cuffed / carry block buttons of the local pad (sa-mp's ped process hook)
+        NetPedBlockInput(pPed, CPad::GetPad(0)->NewState);
+        return false;
+    }
     if (iSlot < NET_FIRST_REMOTE_SLOT)
         return false;
     CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(iSlot);

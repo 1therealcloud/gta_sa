@@ -64,6 +64,7 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 #include "../Core/ModelIds.h"
+#include "../Network/nethooks.h" // sa-mp
 
 // The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
 // original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
@@ -3402,7 +3403,7 @@ void CAutomobile::ProcessControl()
 
     ProcessCarOnFireAndExplode(forceExplode);
 
-    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() && GetModelIndex() != MODEL_MRWHOOP &&
+    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && (UsesSiren() || NetHook_VehicleHasSiren(this)) && GetModelIndex() != MODEL_MRWHOOP &&
         FindPlayerVehicle() == this)
     {
         CCarAI::MakeWayForCarWithSiren(this);

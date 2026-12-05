@@ -32,6 +32,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
 #include "../Core/ModelIds.h"
+#include "../Network/nethooks.h" // sa-mp
 
 enum
 {
@@ -1506,7 +1507,7 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     m_fFadeOut = 0.0f;
 
     m_VehicleAudioSetting = GetVehicleAudioSettings(pVehicle->GetModelIndex());
-    m_bUsesSiren = ((CVehicle *)pVehicle)->UsesSiren();
+    m_bUsesSiren = ((CVehicle *)pVehicle)->UsesSiren() || NetHook_VehicleHasSiren((CVehicle *)pVehicle);
 
     switch (m_VehicleAudioSetting.RadioType)
     {

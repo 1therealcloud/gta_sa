@@ -619,6 +619,18 @@ void CNetVehiclePool::Process()
     }
 }
 
+// as sa-mp's siren override: a vehicle added with a siren gets one whatever its model
+bool NetHook_VehicleHasSiren(const CVehicle *pVehicle)
+{
+    if (!pNetGame || !pNetGame->GetVehiclePool())
+        return false;
+    WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr((CEntity *)pVehicle);
+    if (wID == INVALID_VEHICLE_ID)
+        return false;
+    NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
+    return pNet && pNet->bSiren;
+}
+
 // as sa-mp's vehicle damage filter: only the vehicle the local player drives, only from a teammate
 bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor)
 {

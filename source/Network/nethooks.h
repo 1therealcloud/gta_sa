@@ -36,6 +36,9 @@ void NetHook_PickupCollected(int iIndex);
 // vehicle the local player drives (vehiclepool.cpp)
 bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor);
 
+// Vehicles/Vehicle.cpp, Automobile.cpp, AEVehicleAudioEntity.cpp: true for a server vehicle created with a siren (vehiclepool.cpp)
+bool NetHook_VehicleHasSiren(const CVehicle *pVehicle);
+
 // Text/Text.cpp CText::Get: text for the SAMPHED/SAMPRW1/SAMPRW2/SAMPcrr menu keys, null for any other key (menupool.cpp)
 char *NetHook_MenuText(const char *szKey);
 

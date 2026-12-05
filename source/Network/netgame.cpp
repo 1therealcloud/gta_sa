@@ -312,6 +312,7 @@ void CNetGame::ProcessGameStuff()
 
     NetCheckpointsProcess();
     NetProcessRemovedBuildings();
+    NetProcessCamera();
     UpdatePlayerScoresAndPings();
 }
 
@@ -806,6 +807,8 @@ void CNetGame::ShutdownForGameModeRestart()
     for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
         CStats::SetStatValue((uint16)i, 999.0f);
     NetRestoreRemovedBuildings();
+    NetCameraRestore();
+    TheCamera.PersistLookAt(false);
 
     if (pChatWindow)
         pChatWindow->AddInfoMessage("The server is restarting..");

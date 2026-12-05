@@ -53,6 +53,14 @@ DWORD NetGetTickCount();
 // stops the server audio stream; stub until the audio stream code lands
 void NetAudioStreamStop();
 
+// scripted camera: interpolation and AttachCameraToObject
+void NetCameraStop();
+void NetCameraRestore();
+void NetCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
+void NetCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
+void NetCameraAttachToObject(WORD wObjectID);
+void NetProcessCamera();
+
 // InitGame's per-model vehicle counts (400..611)
 void NetSetRequiredVehicleModels(const BYTE byteCounts[212]);
 

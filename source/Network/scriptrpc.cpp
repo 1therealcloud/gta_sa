@@ -658,7 +658,8 @@ static void ScrSetCameraPos(RPCParameters *rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    // as COMMAND_SET_FIXED_CAMERA_POSITION
+    // as sa-mp's CCamera::Set: stop, detach, then COMMAND_SET_FIXED_CAMERA_POSITION
+    NetCameraStop();
     TheCamera.SetCamPositionForFixedMode(vecPos, CVector(0.0f, 0.0f, 0.0f));
 }
 
@@ -680,6 +681,7 @@ static void ScrSetCameraLookAt(RPCParameters *rpcParams)
 static void ScrSetCameraBehind(RPCParameters *rpcParams)
 {
     // as COMMAND_RESTORE_CAMERA_JUMPCUT + COMMAND_SET_CAMERA_BEHIND_PLAYER
+    NetCameraRestore();
     TheCamera.RestoreWithJumpCut();
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
 }
@@ -689,7 +691,9 @@ static void ScrAttachCameraToObject(RPCParameters *rpcParams)
     SCRIPT_BS;
     WORD wObjectID;
     bsData.Read(wObjectID);
-    // todo: attach camera to entity (COMMAND_ATTACH_CAMERA_TO_OBJECT is a no-op in this build)
+    CNetObjectPool *pObjectPool = pNetGame->GetObjectPool();
+    if (pObjectPool && pObjectPool->GetAt(wObjectID))
+        NetCameraAttachToObject(wObjectID);
 }
 
 static void ScrInterpolateCamera(RPCParameters *rpcParams)
@@ -710,11 +714,12 @@ static void ScrInterpolateCamera(RPCParameters *rpcParams)
     bsData.Read(byteMode);
     if (byteMode < 1 || byteMode > 2)
         byteMode = 2;
-    // todo: camera interpolation (CCamera::VectorMoveLinear / VectorTrackLinear); jump to the end for now
+    if (iTime <= 0)
+        return;
     if (bMove)
-        TheCamera.SetCamPositionForFixedMode(vecTo, CVector(0.0f, 0.0f, 0.0f));
+        NetCameraMoveVector(vecFrom, vecTo, iTime, byteMode);
     else
-        TheCamera.TakeControlNoEntity(vecTo, byteMode, 1);
+        NetCameraTrackVector(vecFrom, vecTo, iTime, byteMode);
 }
 
 // ---- objects ----

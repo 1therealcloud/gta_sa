@@ -12,6 +12,9 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Core/Pools.h"
+#include "../Core/Camera.h"
+#include "netgame.h"
+#include "objectpool.h"
 #include "../Core/Dummy.h"
 #include "../Buildings/Building.h"
 #include "../Objects/Object.h"
@@ -248,6 +251,72 @@ DWORD NetGetTickCount()
 // todo: replace with the audio stream module's stop
 void NetAudioStreamStop()
 {
+}
+
+// ---- scripted camera (sa-mp's CCamera wrapper) ----
+static WORD s_wCameraObject = 0xFFFF;  // AttachCameraToObject target
+
+// sa-mp's g_cameraStop (opcode 0x925): drop any running vector move/track
+void NetCameraStop()
+{
+    TheCamera.InitialiseScriptableComponents();
+    s_wCameraObject = 0xFFFF;
+}
+
+// as sa-mp's CCamera::Restore before a jump cut restore
+void NetCameraRestore()
+{
+    TheCamera.PersistPosition(false);
+    NetCameraStop();
+}
+
+// InterpolateCameraPos: opcodes 0x925, 0x930 and 0x936; the mode goes in as the smooth-ends flag
+void NetCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+{
+    TheCamera.InitialiseScriptableComponents();
+    TheCamera.PersistPosition(true);
+    CVector from = vecFrom, to = vecTo;
+    TheCamera.VectorMoveLinear(&to, &from, (float)iTime, iMode != 0);
+}
+
+// InterpolateCameraLookAt: opcodes 0x92f and 0x920
+void NetCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+{
+    TheCamera.PersistLookAt(true);
+    CVector from = vecFrom, to = vecTo;
+    TheCamera.VectorTrackLinear(&to, &from, (float)iTime, iMode != 0);
+}
+
+static bool IsCameraPointValid(const CVector &v)
+{
+    return v.x < 20000.0f && v.x > -20000.0f && v.y < 20000.0f && v.y > -20000.0f && v.z < 100000.0f && v.z > -10000.0f;
+}
+
+void NetCameraAttachToObject(WORD wObjectID)
+{
+    s_wCameraObject = wObjectID;
+    NetProcessCamera();
+}
+
+// as sa-mp's CCamera::SetToOwner, every frame: the camera sits on the attached object
+void NetProcessCamera()
+{
+    if (s_wCameraObject == 0xFFFF)
+        return;
+    CNetObjectPool *pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
+    CObject *pObject = pObjectPool ? pObjectPool->GetAt(s_wCameraObject) : nullptr;
+    if (!pObject)
+    {
+        s_wCameraObject = 0xFFFF;
+        return;
+    }
+    CVector vecPos = pObject->GetPosition();
+    if (IsCameraPointValid(vecPos))
+    {
+        WORD wObject = s_wCameraObject;
+        NetCameraMoveVector(vecPos, vecPos, 100, 1);
+        s_wCameraObject = wObject;
+    }
 }
 
 // as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)

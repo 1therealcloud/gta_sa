@@ -11,6 +11,7 @@
 #include "../Control/shopping.h"
 #include "../Core/Clock.h"
 #include "../Core/KeyGen.h"
+#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -363,7 +364,12 @@ void CScriptWorld::Init()
     ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
     CPopulation::PedDensityMultiplier = 0.0f;
 
-    InitPlayer();
+    // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over
+    CPad::GetPad(0)->DisableControlsScript();
+    TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
+    TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
+
+    // clothes are rebuilt on the first frame, when the scm did it
 }
 
 // main.scm's create_player: the camera and everything after init need player 0

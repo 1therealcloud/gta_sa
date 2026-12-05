@@ -230,6 +230,7 @@ void CObject::Init()
     m_nObjectFlags.bCalculateLighting = false;
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
+    m_nObjectFlags.bNoCameraCollision = false;
 
     // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
     // CModelInfo::GetModelInfo(m_nModelIndex)->HasColModel()`), but PC tests the index alone: the HasColModel test

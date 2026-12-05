@@ -59,6 +59,9 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     // COMMAND_CREATE_OBJECT
     CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
     pModel->SetAlpha(255);
+    // as sa-mp: the draw distance goes on the model, so every object of it shares the last one sent
+    if (fDrawDistance != 0.0f && pModel->AsAtomicModelInfoPtr())
+        pModel->SetLodDistance(fDrawDistance);
     CObject *pObject = CObject::Create(iModel, false);
     if (!pObject)
         return false;
@@ -70,7 +73,6 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
     CWorld::Add(pObject);
-    // todo: per-object draw distance (sa-mp patches the model's lod distance with fDrawDistance)
 
     NetObject *pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
@@ -237,7 +239,8 @@ void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
     if (!pNet || !pNet->pObject)
         return;
     pNet->bNoCameraCol = true;
-    // todo: skip bNoCameraCol objects in the camera's line of sight tests (CCam collision)
+    // CWorld::CameraToIgnoreThisObject skips it
+    pNet->pObject->m_nObjectFlags.bNoCameraCollision = true;
 }
 
 void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)

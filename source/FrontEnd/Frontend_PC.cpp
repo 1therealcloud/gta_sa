@@ -404,6 +404,10 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         m_PrefsAutoMediaScan = !m_PrefsAutoMediaScan;
         SaveSettings();
         break;
+    case MENUOPT_ONOFF_GALLERY:
+        m_PrefsSavePhotosToGallery = !m_PrefsSavePhotosToGallery;
+        SaveSettings();
+        break;
     case MENUOPT_CONTROLMETHOD:
         if (m_ControlMethod == CONTROL_METHOD_JOYPAD)
         {
@@ -898,6 +902,10 @@ void CMenuManager::DisplayHelperText(char *passedHelper)
             break;
         case HELPER_ORIGINAL:
             pHelperString = TheText.Get("FET_RSO");
+            CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+            break;
+        case HELPER_SAVED_STATS:
+            pHelperString = TheText.Get("FET_STS");
             CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
             break;
         case HELPER_APPLY:

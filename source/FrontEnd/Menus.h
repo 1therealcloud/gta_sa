@@ -117,6 +117,7 @@ enum
     MENUOPT_SLIDER_MS_SPD_HORIZONTAL,
     MENUOPT_PLAY_MODE,
     MENUOPT_ONOFF_MP3_MEDIA_SCAN,
+    MENUOPT_ONOFF_GALLERY,
 };
 
 // what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,

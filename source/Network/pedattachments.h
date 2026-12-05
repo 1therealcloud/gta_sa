@@ -2,6 +2,9 @@
 
 #include "netgame.h"
 
+class CObject;
+class CMatrix;
+
 // SetPlayerAttachedObject: up to 10 objects per player, placed on a ped bone every frame (sa-mp's ped accessories)
 
 #define MAX_PLAYER_ATTACHED_OBJECTS 10
@@ -27,3 +30,5 @@ void NetPlayerRemoveAllAttachedObjects(WORD wPlayerID);
 void NetRemoveAllAttachedObjects();
 // every frame, after the peds are animated
 void NetProcessAttachedObjects();
+// local player's slot for the object editor, the info is live and moves the object next frame
+NET_ATTACHED_OBJECT *NetGetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix);

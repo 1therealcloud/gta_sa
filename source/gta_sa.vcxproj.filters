@@ -1259,6 +1259,9 @@
     <ClCompile Include="Network\gui\textdraw.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
+    <ClCompile Include="Network\gui\objectedit.cpp">
+      <Filter>Network\gui</Filter>
+    </ClCompile>
     <ClCompile Include="Network\gui\textdrawselection.cpp">
       <Filter>Network\gui</Filter>
     </ClCompile>
@@ -2403,6 +2406,9 @@
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\textdraw.h">
+      <Filter>Network\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\gui\objectedit.h">
       <Filter>Network\gui</Filter>
     </ClInclude>
     <ClInclude Include="Network\gui\textdrawselection.h">

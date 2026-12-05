@@ -490,6 +490,7 @@
     <ClCompile Include="Network\gui\spawnscreen.cpp" />
     <ClCompile Include="Network\gui\textdraw.cpp" />
     <ClCompile Include="Network\gui\textdrawselection.cpp" />
+    <ClCompile Include="Network\gui\objectedit.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Network\netcheckpoints.h" />
@@ -903,6 +904,7 @@
     <ClInclude Include="Network\gui\spawnscreen.h" />
     <ClInclude Include="Network\gui\textdraw.h" />
     <ClInclude Include="Network\gui\textdrawselection.h" />
+    <ClInclude Include="Network\gui\objectedit.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Audio\AEPedSpeechAudioEntityData.inl" />

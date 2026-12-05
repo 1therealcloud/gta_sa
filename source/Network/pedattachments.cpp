@@ -212,3 +212,32 @@ void NetProcessAttachedObjects()
         }
     }
 }
+
+NET_ATTACHED_OBJECT *NetGetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix)
+{
+    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    if (!pPlayerPool || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
+        return nullptr;
+    WORD wPlayerID = pPlayerPool->GetLocalPlayerID();
+    if (wPlayerID >= MAX_PLAYERS)
+        return nullptr;
+    NetPedAttachment *pAttach = s_pAttachments[wPlayerID][iIndex];
+    if (!pAttach)
+        return nullptr;
+    if (ppObject)
+        *ppObject = pAttach->pNet->pObject;
+    if (pBoneMatrix)
+    {
+        pBoneMatrix->SetUnity();
+        CPed *pPed = GetPlayerPed(wPlayerID);
+        RpHAnimHierarchy *pHierarchy = pPed && pPed->m_pRwObject ? GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject) : nullptr;
+        AnimBlendFrameData *pFrame = pHierarchy ? pPed->m_aPedFrames[pAttach->info.iBone] : nullptr;
+        int32 index = pFrame ? RpHAnimIDGetIndex(pHierarchy, pFrame->boneTag) : -1;
+        if (index >= 0)
+        {
+            RwMatrix mat = RpHAnimHierarchyGetMatrixArray(pHierarchy)[index];
+            pBoneMatrix->UpdateMatrix(&mat);
+        }
+    }
+    return &pAttach->info;
+}

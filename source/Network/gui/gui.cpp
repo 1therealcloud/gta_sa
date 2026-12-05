@@ -51,6 +51,8 @@ void GuiInitialise()
     pLabel = new CLabel;
     pChatBubble = new CChatBubble;
     pTextDrawSelection = new CTextDrawSelection;
+    pObjectSelection = new CObjectSelection;
+    pObjectEdit = new CObjectEdit;
     pObjectMaterialText = new CObjectMaterialText;
     pNetStats = new CNetStats;
     pSvrNetStats = new CSvrNetStats;
@@ -69,6 +71,8 @@ void GuiShutdown()
     delete pSvrNetStats;
     delete pNetStats;
     delete pObjectMaterialText;
+    delete pObjectEdit;
+    delete pObjectSelection;
     delete pTextDrawSelection;
     delete pChatBubble;
     delete pLabel;
@@ -85,6 +89,8 @@ void GuiShutdown()
     pSvrNetStats = nullptr;
     pNetStats = nullptr;
     pObjectMaterialText = nullptr;
+    pObjectEdit = nullptr;
+    pObjectSelection = nullptr;
     pTextDrawSelection = nullptr;
     pChatBubble = nullptr;
     pLabel = nullptr;
@@ -140,6 +146,8 @@ void GuiRender()
     // world space first, the windows draw over them
     if (pNetGame)
     {
+        pObjectEdit->Process();
+        pObjectSelection->Process();
         pTextDrawSelection->Process();
         CLabelPool *labels = pNetGame->GetLabelPool();
         if (labels)
@@ -184,6 +192,10 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     if (pCmdWindow->MsgProc(message, wparam, lparam))
         return true;
     if (pScoreBoard->MsgProc(message, wparam, lparam))
+        return true;
+    if (pObjectEdit->MsgProc(message, wparam, lparam))
+        return true;
+    if (pObjectSelection->MsgProc(message, wparam, lparam))
         return true;
     if (pTextDrawSelection->MsgProc(message, wparam, lparam))
         return true;

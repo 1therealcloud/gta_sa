@@ -191,6 +191,8 @@ extern CNetGame *pNetGame;
 void NetGameStartup();
 // -c -h -p -n [-z] on the command line
 bool NetIsNetworkLaunch();
+// false (after telling the user) when a file the client loads from the game folder is missing
+bool NetCheckClientFiles();
 void NetGameProcess();
 void NetGameShutdown();
 

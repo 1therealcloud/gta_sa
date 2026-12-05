@@ -33,6 +33,7 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Renderer/PostEffects.h"
 #include "../Network/gui/gui.h"
+#include "../Network/netgame.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
@@ -3723,6 +3724,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     {
         RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
     }
+
+    if (NetIsNetworkLaunch() && !NetCheckClientFiles())
+        return FALSE;
 
     PSGLOBAL(m_field0) = InitInstance(instance);
 

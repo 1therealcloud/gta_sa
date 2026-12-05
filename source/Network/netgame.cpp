@@ -1078,6 +1078,29 @@ bool NetIsNetworkLaunch()
     return s_iNetwork != 0;
 }
 
+bool NetCheckClientFiles()
+{
+    static const char *s_aszFiles[] = {
+        "sampgui.png", "mouse.png", "gtaweap3.ttf", "sampaux3.ttf", "samp.saa",
+        "SAMP/SAMP.img", "SAMP/SAMPCOL.img", "SAMP/SAMP.ide", "SAMP/SAMP.ipl",
+        "SAMP/CUSTOM.ide", "SAMP/custom.img", "SAMP/blanktex.txd", "SAMP/samaps.txd",
+    };
+    char szMissing[512] = "";
+    for (const char *szFile : s_aszFiles)
+    {
+        if (GetFileAttributesA(szFile) != INVALID_FILE_ATTRIBUTES)
+            continue;
+        strcat_s(szMissing, szFile);
+        strcat_s(szMissing, "\n");
+    }
+    if (!szMissing[0])
+        return true;
+    char szText[640];
+    sprintf_s(szText, "These files are missing from the game folder:\n\n%s", szMissing);
+    MessageBoxA(nullptr, szText, "SA-MP", MB_OK | MB_ICONERROR);
+    return false;
+}
+
 void NetGameStartup()
 {
     bNetStartupDone = true;

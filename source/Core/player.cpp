@@ -1106,8 +1106,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                 {
                     // sa-mp: exit notification
-                    NetHook_LocalPlayerExitVehicle(pPed->m_pMyVehicle);
-                    if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                    if (NetHook_LocalPlayerExitVehicle(pPed->m_pMyVehicle))
+                    {
+                        // warped out of a train, no leave task
+                    }
+                    else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                     {
                         pPed->GetPedIntelligence()->AddTaskPrimary(
                             new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);

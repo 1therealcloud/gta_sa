@@ -110,6 +110,7 @@ public:
     WORD GetAimedPlayer() { return m_wAimedPlayer; }
     WORD GetAimedActor() { return m_wAimedActor; }
     void ProcessSurfing();
+    void ApplySurfingPhysics();
     CEntity *GetSurfingEntity() { return m_pSurfingEntity; }
     // stops surfing; with pEntity only when surfing that one (it is going away)
     void ClearSurfing(CEntity *pEntity = nullptr);
@@ -118,7 +119,7 @@ public:
 
     // engine notifications (see nethooks.h)
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);
-    void OnExitVehicle(CVehicle *pVehicle);
+    bool OnExitVehicle(CVehicle *pVehicle);
     bool OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
     void OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon);
 
@@ -194,7 +195,6 @@ private:
     void ProcessPassengerEntry();
     void ProcessVehicleWorldBounds(CVehicle *pVehicle);
     void ProcessOnFootWorldBounds();
-    void ApplySurfingPhysics();
     BYTE GetPassengerSeat(CVehicle *pVehicle);
 
     BYTE m_byteSpecialAction;
@@ -202,6 +202,8 @@ private:
     bool m_bFirstSpawn;
     DWORD m_dwLastSurfTick;
     BYTE m_byteSurfMode; // 1 vehicle, 2 object
+    bool m_bSurfLocked;
+    DWORD m_dwSurfContactState;
     DWORD m_dwTrainCamTick;
     DWORD m_dwLastCameraTargetTick;
     WORD m_wCameraTarget[4];

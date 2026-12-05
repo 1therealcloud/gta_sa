@@ -20,8 +20,9 @@ void NetHook_VehicleProcessControlEnd(CVehicle *pVehicle);
 
 // local player asks to enter a vehicle as driver; false cancels it (locked, etc.) (localplayer.cpp)
 bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger);
-// local player starts leaving its vehicle (localplayer.cpp)
-void NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
+// local player starts leaving its vehicle (localplayer.cpp); true when it was warped out of a train instead and the
+// engine must not queue the leave task
+bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
 
 // damage dealt to pVictim by pAttacker; true blocks the engine from applying it (localplayer.cpp)
 bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
@@ -80,3 +81,6 @@ void NetHook_EntityDeleting(CEntity *pEntity);
 // FrontEnd/Radar.cpp CRadar::GetRadarTraceColour: sa-mp replaces it with its player colour table lookup; false when
 // not connected (playerpool.cpp)
 bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour);
+
+// Core/World.cpp CWorld::Process, after ProcessAttachedEntities: the local player's surfing physics (localplayer.cpp)
+void NetHook_WorldAttachedEntitiesProcessed();

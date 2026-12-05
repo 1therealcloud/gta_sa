@@ -115,6 +115,8 @@ void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
         ApplyTires(nv->pVehicle, byteTires);
 }
 
+#define VEHICLE_CREATE_LIFT 0.25f
+
 bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
 {
     WORD id = pNew->VehicleId;
@@ -163,6 +165,17 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
             pVehicle->UpdateRwMatrix();
             pVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
             pVehicle->nBodyDirtLevel = 0.0f;
+            // set_petrol_tank_weakpoint 0, set_car_hydraulics 0, set_can_burst_car_tyres 0
+            pVehicle->m_nVehicleFlags.bPetrolTankIsWeakPoint = false;
+            pVehicle->hFlagsLocal &= ~HF_HYDRAULICS_INSTALLED;
+            pVehicle->m_nVehicleFlags.bTyresDontBurst = true;
+            // lifted a little, except bikes and boats
+            if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+            {
+                CVector vecPlace = pNew->vecPos;
+                vecPlace.z += VEHICLE_CREATE_LIFT;
+                pVehicle->SetPosition(vecPlace);
+            }
         }
     }
 
@@ -173,6 +186,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
     memset(nv, 0, sizeof(NetVehicle));
     nv->pVehicle = pVehicle;
     nv->wTrailerID = 0xFFFF;
+    nv->wUnoccupiedSyncer = INVALID_PLAYER_ID;
     nv->iObjectiveMarker = -1;
     nv->iMarker = -1;
     nv->iEngineState = -1;

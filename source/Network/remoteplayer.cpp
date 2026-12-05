@@ -698,7 +698,9 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
-    #pragma todo("sa-mp records this player as the vehicle unoccupied syncer owner and sets m_dwRemoteUnoccupiedSync after a smooth update")
+    NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
+    if (pNet)
+        pNet->wUnoccupiedSyncer = m_wPlayerID;
     if (!pVehicle || pVehicle->pDriver || pVehicle->m_pTowingVehicle)
         return;
     CVector vecCur = pVehicle->GetPosition();
@@ -725,6 +727,8 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
     if (fabsf(vecDelta.z) > 0.05f)
         vecSpeed.z += vecDelta.z * 0.06f;
     pVehicle->SetMoveSpeed(vecSpeed);
+    if (pNet)
+        pNet->bRemoteUnoccupiedSync = true;
 }
 
 // sa-mp's UpdateBullet: arm the weapon and fire it from the synced origin at the synced hit for the effects

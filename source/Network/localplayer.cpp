@@ -1,3 +1,4 @@
+#include "../Collision/Collision.h"
 #include "localplayer.h"
 #include "netutil.h"
 #include "nethooks.h"
@@ -56,6 +57,8 @@ int iNetModeSendMultiplier = 2;
 #define PASSENGER_ENTRY_RANGE 8.0f
 #define CAMERA_TARGET_RANGE 70.0f
 #define SURFING_TIMEOUT 2000
+#define SURFING_MAX_DISTANCE 30.0f
+#define TRAIN_EXIT_OFFSET 2.5f
 
 // sa-mp key bits
 #define KEY_ACTION 1
@@ -251,6 +254,8 @@ void CLocalPlayer::ResetData()
     m_bPassengerDriveByMode = false;
 
     m_pSurfingEntity = nullptr;
+    m_bSurfLocked = false;
+    m_dwSurfContactState = 0;
     m_wSurfingID = INVALID_VEHICLE_ID;
     m_vecSurfOffset = CVector(0.0f, 0.0f, 0.0f);
     m_dwLastSurfTick = 0;
@@ -772,6 +777,12 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
     bs.Write((BYTE)ID_NET_UNOCCUPIED_SYNC);
     bs.Write((char *)&unSync, sizeof(unSync));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+
+    if (NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+    {
+        pNet->wUnoccupiedSyncer = pNetGame->GetPlayerPool()->GetLocalPlayerID();
+        pNet->bLocalUnoccupiedSync = true;
+    }
 }
 
 // sa-mp: a passenger syncs the vehicle it sits in, otherwise the closest player within 90 does
@@ -792,7 +803,8 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
     }
     if (bClear)
     {
-        #pragma todo("sa-mp also clears the vehicle's local and remote unoccupied sync flags here (vehiclepool)")
+        if (NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+            pNet->bLocalUnoccupiedSync = pNet->bRemoteUnoccupiedSync = false;
         return false;
     }
     // the first player ped passenger syncs it
@@ -837,7 +849,6 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
     if (iClosest != iLocal || fBest > UNOCCUPIED_SYNC_RANGE)
         return false;
     SendUnoccupiedData(wVehicleID, 0);
-    #pragma todo("sa-mp then records the local id as the vehicle's last unoccupied syncer and sets its local flag")
     return true;
 }
 
@@ -1101,6 +1112,134 @@ void CLocalPlayer::UpdateWeapons()
     }
 }
 
+// sa-mp's CVehiclePool/CPlayerPool/CActorPool/CObjectPool::FindInRay
+static float DistanceToCamera(CEntity *pEntity)
+{
+    return (pEntity->GetPosition() - TheCamera.GetPosition()).Magnitude();
+}
+
+// sa-mp's GameTestEntityLineSphere with the camera check on
+static bool TestEntityLineSphere(const CVector &vecOrigin, const CVector &vecEnd, CEntity *pEntity,
+                                 const CVector &vecCentre, float fScale)
+{
+    if (!pEntity->m_pMat)
+        return false;
+    float fColRadius = pEntity->GetColModel().GetBoundRadius();
+    if (!TheCamera.IsSphereVisible(vecCentre, fColRadius))
+        return false;
+    CColLine line(vecOrigin - vecCentre, vecEnd - vecCentre);
+    double dRadius = fColRadius;
+    if (dRadius < 0.5)
+        dRadius = 0.5;
+    if (dRadius < 1.0)
+        dRadius *= 1.5;
+    CColSphere sphere;
+    sphere.Set((float)(dRadius * fScale), CVector(0.0f, 0.0f, 0.0f), 0, 0, 0);
+    return CCollision::TestLineSphere(line, sphere);
+}
+
+static WORD FindVehicleInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+{
+    CNetVehiclePool *pPool = pNetGame->GetVehiclePool();
+    WORD wSelected = INVALID_VEHICLE_ID;
+    float fClosest = 100000.0f;
+    for (int i = 0; i <= pPool->GetLastVehicleId(); i++)
+    {
+        CVehicle *pVehicle = pPool->GetAt((WORD)i);
+        if (!pVehicle || !(DistanceToCamera(pVehicle) < fMaxCameraDistance) || pVehicle->pDriver)
+            continue;
+        CVector vecCentre;
+        pVehicle->GetBoundCentre(vecCentre);
+        if (!TestEntityLineSphere(vecOrigin, vecEnd, pVehicle, vecCentre, 1.0f))
+            continue;
+        float fDist = (pVehicle->GetPosition() - vecOrigin).Magnitude();
+        if (fDist < fClosest)
+        {
+            fClosest = fDist;
+            wSelected = (WORD)i;
+        }
+    }
+    return wSelected;
+}
+
+static WORD FindPlayerInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+{
+    CPlayerPool *pPool = pNetGame->GetPlayerPool();
+    WORD wSelected = INVALID_PLAYER_ID;
+    float fClosest = 100000.0f;
+    for (int i = 0; i <= pPool->GetLastPlayerId(); i++)
+    {
+        CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
+        CPed *pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
+            continue;
+        CVector vecCentre;
+        pPed->GetBoundCentre(vecCentre);
+        if (!TestEntityLineSphere(vecOrigin, vecEnd, pPed, vecCentre, 1.5f))
+            continue;
+        float fDist = (pPed->GetPosition() - vecOrigin).Magnitude();
+        if (fDist < fClosest)
+        {
+            fClosest = fDist;
+            wSelected = (WORD)i;
+        }
+    }
+    return wSelected;
+}
+
+static WORD FindActorInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+{
+    CActorPool *pPool = pNetGame->GetActorPool();
+    WORD wSelected = INVALID_ACTOR_ID;
+    float fClosest = 100000.0f;
+    for (int i = 0; i <= pPool->GetLastActorId(); i++)
+    {
+        CPed *pPed = pPool->GetAt((WORD)i);
+        if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
+            continue;
+        CVector vecCentre;
+        pPed->GetBoundCentre(vecCentre);
+        if (!TestEntityLineSphere(vecOrigin, vecEnd, pPed, vecCentre, 1.5f))
+            continue;
+        float fDist = (pPed->GetPosition() - vecOrigin).Magnitude();
+        if (fDist < fClosest)
+        {
+            fClosest = fDist;
+            wSelected = (WORD)i;
+        }
+    }
+    return wSelected;
+}
+
+static WORD FindObjectInRay(float fMaxDistance, const CVector &vecOrigin, const CVector &vecEnd)
+{
+    CNetObjectPool *pPool = pNetGame->GetObjectPool();
+    WORD wSelected = INVALID_OBJECT_ID;
+    float fClosest = fMaxDistance;
+    for (int i = 0; i <= pPool->GetLastObjectId(); i++)
+    {
+        CObject *pObject = pPool->GetAt((WORD)i);
+        if (!pObject)
+            continue;
+        float fDist = (pObject->GetPosition() - vecOrigin).Magnitude();
+        // 19300 is sa-mp's blank placeholder model
+        if (!pObject->m_pRwObject || pObject->m_nModelIndex == 19300 || !(fDist < fClosest))
+            continue;
+        bool bHit;
+        if (pObject->GetUsesCollision() && pObject->GetColModel().m_pColData)
+            bHit = CCollision::TestLineOfSight(CColLine(vecOrigin, vecEnd), *pObject->m_pMat, pObject->GetColModel(),
+                                               false, false);
+        else
+            bHit = TestEntityLineSphere(vecOrigin, vecEnd, pObject, pObject->GetBoundCentre(), 1.0f);
+        if (bHit)
+        {
+            fClosest = fDist;
+            wSelected = (WORD)i;
+        }
+    }
+    return wSelected;
+}
+
 void CLocalPlayer::UpdateCameraTarget()
 {
     if (!pNetGame->m_bUpdateCameraTarget)
@@ -1117,26 +1256,31 @@ void CLocalPlayer::UpdateCameraTarget()
     // sa-mp's internal aim is Cams[0]; the ray starts one unit along front
     CCam &cam = TheCamera.Cams[0];
     CVector vecOrigin = cam.Source + cam.Front;
-    CVector vecEnd = cam.Source + cam.Front * CAMERA_TARGET_RANGE;
     CColPoint colPoint;
     CEntity *pHit = nullptr;
     WORD wObject = INVALID_OBJECT_ID, wVehicle = INVALID_VEHICLE_ID, wPlayer = INVALID_PLAYER_ID,
          wActor = INVALID_ACTOR_ID;
 
-    #pragma todo("sa-mp casts 3 rays (buildings, +objects, +vehicles) and picks ids with the pools' FindInRay (40, 40, 20 and 20 units)")
-    if (CWorld::ProcessLineOfSight(vecOrigin, vecEnd, colPoint, pHit, false, true, true, true, false, false, false,
-                                   false) &&
-        pHit)
+    // 3 rays (buildings, +objects, +vehicles); the hit entity is left from the previous ray when one misses
+    for (int iStage = 0; iStage < 3; iStage++)
     {
-        if (pHit->GetIsTypeObject() && pNetGame->GetObjectPool())
-            wObject = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pHit);
-        else if (pHit->GetIsTypeVehicle())
-            wVehicle = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pHit);
-        else if (pHit->GetIsTypePed())
+        CVector vecEnd = cam.Source + cam.Front * CAMERA_TARGET_RANGE;
+        if (CWorld::ProcessLineOfSight(vecOrigin, vecEnd, colPoint, pHit, true, iStage == 2, false, iStage != 0, false,
+                                       false, false, false) &&
+            pHit)
+            vecEnd = colPoint.m_vecPosition;
+        if (iStage == 0)
         {
-            wPlayer = FindRemotePlayer(pHit);
-            if (wPlayer == INVALID_PLAYER_ID && pNetGame->GetActorPool())
-                wActor = pNetGame->GetActorPool()->FindIDFromGtaPtr((CPed *)pHit);
+            if (pNetGame->GetObjectPool())
+                wObject = FindObjectInRay(40.0f, vecOrigin, vecEnd);
+        }
+        else if (iStage == 1)
+            wVehicle = FindVehicleInRay(40.0f, vecOrigin, vecEnd);
+        else
+        {
+            wPlayer = FindPlayerInRay(20.0f, vecOrigin, vecEnd);
+            if (pNetGame->GetActorPool())
+                wActor = FindActorInRay(20.0f, vecOrigin, vecEnd);
         }
     }
 
@@ -1530,6 +1674,26 @@ void CLocalPlayer::ClearSurfing(CEntity *pEntity)
     m_pSurfingEntity = nullptr;
     m_wSurfingID = INVALID_VEHICLE_ID;
     m_byteSurfMode = 0;
+    m_bSurfLocked = false;
+}
+
+// sa-mp CPed::GetFloor: a ray 1.75 down from 0.25 under the ped, vehicles and objects only
+static CEntity *GetPedFloor(CPlayerPed *pPed)
+{
+    CVector vecStart = pPed->GetPosition();
+    vecStart.z -= 0.25f;
+    CVector vecEnd = vecStart;
+    vecEnd.z -= 1.75f;
+    CColPoint colPoint;
+    CEntity *pEntity = nullptr;
+    CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pEntity, false, true, false, true, false, false, false,
+                               false);
+    return pEntity;
+}
+
+static CTask *GetPedTask(CPed *pPed, int iPriority)
+{
+    return pPed->GetPedIntelligence()->GetTaskManager().GetTask(iPriority);
 }
 
 void CLocalPlayer::ProcessSurfing()
@@ -1537,79 +1701,164 @@ void CLocalPlayer::ProcessSurfing()
     CPlayerPed *pPed = GetPed();
     if (!pPed)
         return;
-    DWORD dwNow = NetGetTickCount();
+    CEntity *pFloor = GetPedFloor(pPed);
+    CNetVehiclePool *pVehicles = pNetGame->GetVehiclePool();
+    CNetObjectPool *pObjects = pNetGame->GetObjectPool();
+    WORD wVehicleID = INVALID_VEHICLE_ID, wObjectID = INVALID_OBJECT_ID;
+    int iMode = 0;
 
-    CEntity *pFloor = pPed->m_pGroundPhysical;
-    CEntity *pNew = nullptr;
-    WORD wNewID = INVALID_VEHICLE_ID;
-    BYTE byteMode = 0;
-
-    if (pFloor && pFloor->GetIsTypeVehicle())
+    if (pFloor)
     {
-        WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pFloor);
-        CVehicle *pVehicle = (CVehicle *)pFloor;
-        if (wID != INVALID_VEHICLE_ID && pVehicle->pDriver && pVehicle->GetMoveSpeed().Magnitude() > 0.0001f)
+        wVehicleID = pVehicles->FindIDFromGtaPtr(pFloor);
+        if (wVehicleID && wVehicleID != INVALID_VEHICLE_ID)
         {
-            pNew = pFloor;
-            wNewID = wID;
-            byteMode = 1;
+            CVehicle *pVehicle = pVehicles->GetAt(wVehicleID);
+            if (pVehicle && (pVehicle->pDriver || pVehicle->m_nModelIndex == 569 || pVehicle->m_nModelIndex == 570))
+            {
+                if ((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() < SURFING_MAX_DISTANCE)
+                    iMode = 1;
+            }
+        }
+        else if (pObjects)
+        {
+            wObjectID = pObjects->FindIDFromGtaPtr(pFloor);
+            if (wObjectID && wObjectID != INVALID_OBJECT_ID)
+            {
+                NetObject *pNet = pObjects->GetNetObject(wObjectID);
+                if (pNet && pNet->pObject)
+                {
+                    bool bMoving = pNet->bIsMoving || pNet->wAttachedVehicleID != INVALID_VEHICLE_ID;
+                    if (pNet->wAttachedObjectID != INVALID_OBJECT_ID)
+                    {
+                        NetObject *pAttached = pObjects->GetNetObject(pNet->wAttachedObjectID);
+                        bMoving = pAttached && pAttached->bIsMoving;
+                    }
+                    if (bMoving)
+                        iMode = 2;
+                }
+            }
         }
     }
-    else if (pFloor && pFloor->GetIsTypeObject() && pNetGame->GetObjectPool())
-    {
-        WORD wID = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pFloor);
-        if (wID != INVALID_OBJECT_ID && ((CPhysical *)pFloor)->GetMoveSpeed().Magnitude() > 0.0001f)
-        {
-            pNew = pFloor;
-            wNewID = (WORD)(wID + MAX_VEHICLES);
-            byteMode = 2;
-        }
-    }
 
-    if (pNew)
+    // falling and getting up, leaving a car or a car transition in progress
+    CTask *pTemp = GetPedTask(pPed, TASK_PRIORITY_EVENT_RESPONSE_TEMP);
+    CTask *pDefault = GetPedTask(pPed, TASK_PRIORITY_DEFAULT);
+    int iDefault = pDefault ? pDefault->GetTaskType() : -1;
+    if ((pTemp && pTemp->GetTaskType() == CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP) ||
+        iDefault == CTaskTypes::TASK_COMPLEX_LEAVE_CAR || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER ||
+        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED ||
+        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED)
     {
-        if (pNew != m_pSurfingEntity)
-        {
-            m_pSurfingEntity = pNew;
-            m_wSurfingID = wNewID;
-            m_byteSurfMode = byteMode;
-            CMatrix matInv = Invert(pNew->GetMatrix());
-            m_vecSurfOffset = matInv * pPed->GetPosition();
-        }
-        m_dwLastSurfTick = dwNow;
-    }
-    else if (m_pSurfingEntity && dwNow - m_dwLastSurfTick > SURFING_TIMEOUT)
-    {
+        m_dwSurfContactState = 0;
         m_pSurfingEntity = nullptr;
-        m_wSurfingID = INVALID_VEHICLE_ID;
-        m_byteSurfMode = 0;
+        m_bSurfLocked = false;
+        return;
     }
 
-    if (m_pSurfingEntity)
-        ApplySurfingPhysics();
+    DWORD dwNow = NetGetTickCount();
+    if (!iMode)
+    {
+        if (!m_byteSurfMode)
+        {
+            m_dwSurfContactState = 0;
+            m_pSurfingEntity = nullptr;
+            m_bSurfLocked = false;
+            return;
+        }
+        if (m_byteSurfMode == 1 && dwNow - m_dwLastSurfTick >= SURFING_TIMEOUT)
+        {
+            m_byteSurfMode = 0;
+            m_vecSurfOffset = CVector(0.0f, 0.0f, 0.0f);
+            m_wSurfingID = INVALID_VEHICLE_ID;
+            m_pSurfingEntity = nullptr;
+            m_bSurfLocked = false;
+            m_dwSurfContactState = 0;
+        }
+        if (m_byteSurfMode == 1 && dwNow - m_dwLastSurfTick < SURFING_TIMEOUT)
+        {
+            WORD wID = m_wSurfingID;
+            CEntity *pEntity = wID < MAX_VEHICLES ? (CEntity *)pVehicles->GetAt(wID)
+                                                  : (pObjects ? (CEntity *)pObjects->GetAt((WORD)(wID - MAX_VEHICLES)) : nullptr);
+            if (pEntity)
+            {
+                m_pSurfingEntity = pEntity;
+                m_bSurfLocked = true;
+            }
+            m_dwSurfContactState = 1;
+        }
+        else
+            m_dwSurfContactState = 0xffffffff;
+        return;
+    }
+
+    if (iMode == 1)
+    {
+        m_wSurfingID = wVehicleID;
+        m_dwLastSurfTick = dwNow;
+        CEntity *pEntity = (CEntity *)pVehicles->GetAt(m_wSurfingID);
+        if (!m_byteSurfMode)
+        {
+            m_pSurfingEntity = pEntity;
+            m_bSurfLocked = false;
+            ApplySurfingPhysics();
+        }
+        m_pSurfingEntity = pEntity;
+        m_byteSurfMode = 1;
+        m_bSurfLocked = true;
+    }
+    else
+    {
+        m_wSurfingID = (WORD)(wObjectID + MAX_VEHICLES);
+        m_dwLastSurfTick = dwNow;
+        CEntity *pEntity = (CEntity *)pObjects->GetAt(wObjectID);
+        if (pEntity)
+        {
+            if (!m_byteSurfMode)
+            {
+                m_pSurfingEntity = pEntity;
+                m_bSurfLocked = false;
+                ApplySurfingPhysics();
+            }
+            m_pSurfingEntity = pEntity;
+            m_byteSurfMode = 1;
+            m_bSurfLocked = true;
+        }
+    }
+    m_dwSurfContactState = 2;
 }
 
 void CLocalPlayer::ApplySurfingPhysics()
 {
     CPlayerPed *pPed = GetPed();
-    CEntity *pEnt = m_pSurfingEntity;
+    CPhysical *pEnt = (CPhysical *)m_pSurfingEntity;
     if (!pPed || !pEnt)
         return;
 
     WORD lr, ud;
-    WORD wKeys = GetKeys(&lr, &ud);
-    if (!lr && !ud && !(wKeys & (KEY_JUMP | KEY_SPRINT)))
+    GetKeys(&lr, &ud);
+    CTask *pDefault = GetPedTask(pPed, TASK_PRIORITY_DEFAULT);
+    bool bJumping = pDefault && pDefault->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP;
+    if (m_bSurfLocked && !lr && !ud && !bJumping)
     {
-        // standing still, ride along with the entity
-        CVector vecWorld = pEnt->GetMatrix() * m_vecSurfOffset;
-        pPed->GetPosition() = vecWorld;
-        pPed->SetMoveSpeed(((CPhysical *)pEnt)->GetMoveSpeed());
+        // standing still, ride along with the entity; z speed stays the ped's own
+        pPed->SetPosition(pEnt->GetMatrix() * m_vecSurfOffset);
+        pPed->m_vecMoveSpeed.x = pEnt->m_vecMoveSpeed.x;
+        pPed->m_vecMoveSpeed.y = pEnt->m_vecMoveSpeed.y;
+        pPed->m_vecTurnSpeed.z = pEnt->m_vecTurnSpeed.z;
     }
     else
     {
         CMatrix matInv = Invert(pEnt->GetMatrix());
         m_vecSurfOffset = matInv * pPed->GetPosition();
     }
+}
+
+// called after CWorld::ProcessAttachedEntities, sa-mp's hook at the same place
+void NetHook_WorldAttachedEntitiesProcessed()
+{
+    if (pNetGame && pNetGame->GetPlayerPool())
+        pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
 }
 
 void CLocalPlayer::ProcessPassengerEntry()
@@ -1934,11 +2183,22 @@ void CLocalPlayer::OnEnterVehicle(CVehicle *pVehicle, bool bPassenger)
         SendEnterVehicleNotification(wID, bPassenger);
 }
 
-void CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
+bool CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
 {
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
-    if (wID != INVALID_VEHICLE_ID)
-        SendExitVehicleNotification(wID);
+    if (wID == INVALID_VEHICLE_ID || !pNetGame->GetVehiclePool()->GetAt(wID))
+        return false;
+    if (IsTrainPart(pVehicle->GetModelIndex()))
+    {
+        // trains: no exit rpc, the ped is warped next to the carriage
+        CVector vecPos = pVehicle->GetPosition();
+        vecPos.x += TRAIN_EXIT_OFFSET;
+        vecPos.y += TRAIN_EXIT_OFFSET;
+        NetTeleportPed(GetPed(), vecPos);
+        return true;
+    }
+    SendExitVehicleNotification(wID);
+    return false;
 }
 
 bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart)
@@ -2094,11 +2354,12 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger)
     return true;
 }
 
-void NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle)
+bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle)
 {
     CLocalPlayer *pLocal = NetLocal();
     if (pLocal && pVehicle)
-        pLocal->OnExitVehicle(pVehicle);
+        return pLocal->OnExitVehicle(pVehicle);
+    return false;
 }
 
 bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart)

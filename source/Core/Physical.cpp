@@ -2434,7 +2434,6 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                         {
                             pPhysical->SetIsStatic(false);
                             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                         }
                     }
                     else
@@ -2460,7 +2459,6 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                     {
                         pPhysical->SetIsStatic(false);
                         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                     }
                     else
                         return ApplyCollision((CEntity *)pPhysical, colPoint, fImpulseMagnitudeA);
@@ -2987,7 +2985,6 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                 {
                     pPhysical->SetIsStatic(false);
                     CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-                    CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 30 + 30);
                 }
             }
             else

@@ -99,13 +99,6 @@ uint32 CShopping::GetKey(const char *pTag, int32 section)
     return key;
 }
 
-int32 GetStatFromChangingStatIndex(int32 index)
-{
-    int32 stats[] = {21, 66, 80, 335, 22, 245};
-
-    return stats[index];
-}
-
 int32 GetChangingStatIndex(const char *pString)
 {
     if (!strcmp("-", pString))
@@ -572,44 +565,6 @@ bool CShopping::FindSectionInSection(s_native fid, const char *pParentSectionNam
     return false;
 }
 
-void CShopping::IncrementStat(int32 statIndex, int32 change)
-{
-    if (statIndex == -1)
-        return;
-    int32 stat = GetStatFromChangingStatIndex(statIndex);
-    IncrementStat2(stat, change);
-}
-
-void CShopping::IncrementStat2(int32 stat, int32 change)
-{
-    if (stat == -1)
-        return;
-
-    switch (stat)
-    {
-    case 66:
-    case 80:
-        change *= 10;
-        break;
-    }
-
-    CStats::ModifyStat(stat, change);
-}
-
-void CShopping::UpdateStats(int32 index, bool bIncrement)
-{
-    if (bIncrement)
-    {
-        IncrementStat(ms_statModifiers[index].stat1, ms_statModifiers[index].stat1Change);
-        IncrementStat(ms_statModifiers[index].stat2, ms_statModifiers[index].stat2Change);
-    }
-    else
-    {
-        IncrementStat(ms_statModifiers[index].stat1, -ms_statModifiers[index].stat1Change);
-        IncrementStat(ms_statModifiers[index].stat2, -ms_statModifiers[index].stat2Change);
-    }
-}
-
 // Equivalent (and CVehicleModelInfo::GetWheelUpgradeClass is only emitted because this uses it). One byte: the original has
 // cmp cl, al as 38 c1 for BassSetting != 1, and ours is 3a c8. Its labels for GetWheelUpgrade and GetNumWheelUpgrades look
 // swapped: the one called GetWheelUpgrade takes one argument, which this file's aliases follow
@@ -693,66 +648,41 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
     int32 index = FindItem(key);
     int32 keyIndex = GetItemIndex(ms_prices[index].key);
     CPlayerPed *pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
-    CPedClothesDesc *pOldClothes = pPlayer->GetPlayerData()->m_pClothes;
     int32 level;
-    uint32 oldKey;
-
-    if (gClothesHaveBeenStored)
-        pOldClothes = &gStoredClothesState;
 
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;
-    UpdateStats(keyIndex, true);
-    CStats::ModifyStat(TOTAL_SHOPPING_BUDGET, price);
 
     ms_bHasBought[keyIndex] = true;
 
     switch (ms_priceSectionLoaded)
     {
     case CarModsPrices:
-        CStats::ModifyStat(CAR_MOD_BUDGET, price);
         BuyCarMod(key);
         break;
     case CarPaintJobPrices:
-        CStats::ModifyStat(CAR_MOD_BUDGET, price);
         break;
     case ClothesPrices:
     {
-        CStats::ModifyStat(FASHION_BUDGET, price);
-
-        oldKey = pOldClothes->GetTexture(ms_prices[index].clothes.type);
-        if (oldKey)
-            UpdateStats(GetItemIndex(oldKey), false);
-
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
                                                                  ms_prices[index].clothes.type);
 
         break;
     }
     case HaircutPrices:
-        CStats::ModifyStat(HAIRDRESSING_BUDGET, price);
-
-        oldKey = pOldClothes->GetTexture(ms_prices[index].clothes.type);
-        if (oldKey)
-            UpdateStats(GetItemIndex(oldKey), false);
 
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
                                                                  ms_prices[index].clothes.type);
         break;
     case TattoosPrices:
-        CStats::ModifyStat(TATTOO_BUDGET, price);
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, 0, ms_prices[index].tattoos.type1);
         break;
     case GiftsPrices:
         pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
         break;
     case FoodPrices:
-        CStats::ModifyStat(MEALS_EATEN, 1.0f);
-        CStats::ModifyStat(FOOD_BUDGET, price);
         break;
     case WeaponsPrices:
-        CStats::ModifyStat(WEAPON_BUDGET, price);
-
         if (key == WEAPONTYPE_ARMOUR)
         {
             pPlayer->m_nArmour = CWorld::Players[CWorld::PlayerInFocus].MaxArmour;

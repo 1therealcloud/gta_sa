@@ -365,11 +365,6 @@ bool CSlotMachine::Process()
                                 GivePedTask(pPlayerPed, pSlide, COMMAND_TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM);
 
                                 Player.Score -= m_Stake;
-                                CStats::IncrementStat(SLOT_STAT_SPENT, m_Stake);
-                                CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_SPENT, m_Stake);
-                                const float fSpent = (float)m_Stake * 0.001f;
-                                CStats::IncrementStat(SLOT_STAT_SPENT_THOUSANDS, fSpent);
-                                CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_SPENT_THOUSANDS, fSpent);
                                 SetMiniGameInProgress(true);
                                 m_Timer = CTimer::GetTimeInMilliseconds() + 750;
                                 m_State++;
@@ -487,16 +482,10 @@ bool CSlotMachine::Process()
             CBrains::StartCashWin(Win);
             Player.Score += Win;
             PlayMissionAudioEvent(SLOT_SOUND_WIN);
-            CStats::IncrementStat(SLOT_STAT_WON, Win);
-            CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_WON, Win);
-            CStats::SetNewRecordStat(SLOT_STAT_BIGGEST_WIN, Win);
-            CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_BIGGEST_WIN, Win);
         }
         else
         {
             CBrains::StartCashWin(0, 2500);
-            CStats::SetNewRecordStat(SLOT_STAT_LOST, m_Stake);
-            CStats::DisplayScriptStatUpdateMessage(true, SLOT_STAT_LOST, m_Stake);
         }
         Player.MakePlayerSafe(false, 10.0f);
         SetMiniGameInProgress(false);

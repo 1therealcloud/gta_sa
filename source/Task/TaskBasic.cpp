@@ -548,8 +548,6 @@ bool CTaskSimpleDrown::ProcessPed(CPed *pPed)
     {
         pPed->SetPedState(PED_DIE);
         pPed->m_nPedFlags.bIsInTheAir = false;
-        if (pPed == FindPlayerPed())
-            CStats::IncrementStat(TIMES_DROWNED, 1.0f);
         m_bFirstTime = false;
     }
     return CTaskSimpleDie::ProcessPed(pPed);
@@ -568,8 +566,6 @@ bool CTaskSimpleDrownInCar::ProcessPed(CPed *pPed)
 {
     pPed->SetPedState(PED_DIE);
     pPed->m_nPedFlags.bIsInTheAir = false;
-    if (pPed == FindPlayerPed())
-        CStats::IncrementStat(TIMES_DROWNED, 1.0f);
     if (pPed == FindPlayerPed())
         pPed->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
     CEventDeath event(true);

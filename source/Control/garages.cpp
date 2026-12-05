@@ -434,7 +434,6 @@ void CGarage::Update(Int32 MyIndex)
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_RESPRAY, 0.0f, 1.0f);
                     TimeOfNextEvent = CTimer::GetTimeInMilliseconds() + GARAGE_REOPEN_DELAY;
 
-                    CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
                     CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
                 }
 
@@ -477,7 +476,6 @@ void CGarage::Update(Int32 MyIndex)
                                 FindPlayerVehicle()->Fix();
                             }
 
-                            CStats::IncrementStat(SPRAYINGS, 1.0f);
 
                             // upside down: turn it the right way up (the up and right vectors negated)
                             if (FindPlayerVehicle()->GetMatrix().zz < 0.0f)
@@ -566,7 +564,6 @@ void CGarage::Update(Int32 MyIndex)
                                 CWorld::Players[CWorld::PlayerInFocus].Score =
                                     MAX(0, CWorld::Players[CWorld::PlayerInFocus].Score - RESPRAY_COST);
                             }
-                            CStats::IncrementStat(SPRAYING_BUDGET, RESPRAY_COST_STAT);
 
                             CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
                         }

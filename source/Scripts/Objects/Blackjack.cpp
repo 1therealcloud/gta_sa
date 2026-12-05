@@ -302,19 +302,9 @@ static int32 GetCreditLimit()
     return 1000000;
 }
 
-static void IncrementIntStat(UInt16 Stat, int32 Amount)
-{
-    CStats::IncrementStat(Stat, (float)Amount);
-    CStats::DisplayScriptStatUpdateMessage(true, Stat, (float)Amount);
-}
-
 // a bet's stats and money: the stake goes from the player
 static void PayStake(int32 Amount)
 {
-    IncrementIntStat(STAT_GAMBLING_BET, Amount);
-    const float fAmount = (float)Amount * 0.001f;
-    CStats::IncrementStat(STAT_GAMBLING, fAmount);
-    CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING, fAmount);
     CWorld::Players[0].Score -= Amount;
 }
 
@@ -1293,10 +1283,6 @@ void CBlackjack::StageBet()
                 if (IsButtonPressed(16))
                 {
                     Game.RememberedBet = Game.Bet1;
-                    IncrementIntStat(STAT_GAMBLING_BET, Game.Bet1);
-                    const float fAmount = (float)Game.Bet1 * 0.001f;
-                    CStats::IncrementStat(STAT_GAMBLING, fAmount);
-                    CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING, fAmount);
                     Game.Refund = 0;
                     Game.LastBet = Game.Bet1;
                     DrawBetWindow();
@@ -1920,15 +1906,12 @@ void CBlackjack::StageResult()
         }
 
         int32 Net = Game.Payout - Game.Stake;
-        IncrementIntStat(STAT_GAMBLING_NET, Net);
         Player.Score += Game.Payout;
         // 69 shows BJ_PUSH for a push
         CBrains::StartCashWin(Net, 3000, 69);
         CStats::bShowUpdateStats = FALSE;
         if (Net > 0)
         {
-            CStats::SetNewRecordStat(STAT_GAMBLING_BIGGEST_WIN, (float)Net);
-            CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING_BIGGEST_WIN, (float)Net);
             const float fRatio = (float)Net / (float)m_MaxBet;
             Game.WinStreak++;
             if (5 > Game.WinStreak)
@@ -1951,8 +1934,6 @@ void CBlackjack::StageResult()
         }
         else
         {
-            CStats::SetNewRecordStat(STAT_GAMBLING_BIGGEST_LOSS, (float)-Net);
-            CStats::DisplayScriptStatUpdateMessage(true, STAT_GAMBLING_BIGGEST_LOSS, (float)-Net);
             Game.WinStreak = 0;
             const float fRatio = (float)-Net / (float)m_MaxBet;
             if (!IsDealerDead())

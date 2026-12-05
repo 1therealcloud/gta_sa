@@ -337,12 +337,6 @@ static void PrintWithNumbers(const char *pLabel, UInt32 duration, UInt16 colour,
     CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
-static void RegisterStat(UInt16 index, float value)
-{
-    CStats::SetNewRecordStat(index, value);
-    CStats::DisplayScriptStatUpdateMessage(true, index, value);
-}
-
 bool CScriptWorld::IsStuntBonusEnabled()
 {
     return CScriptState::bStuntBonusEnabled > 0;
@@ -725,16 +719,12 @@ static void HJFinish(CPlayerInfo *pPlayer, CVehicle *pVehicle)
     {
         CVector pos = pVehicle->GetPosition();
         float dist = (CVector2D(pos) - CVector2D(s_hjStart)).Magnitude();
-        RegisterStat(MAX_JUMP_DISTANCE, dist);
         distance = (Int32)dist;
         s_hjMaxZ -= s_hjStart.z;
-        RegisterStat(MAX_JUMP_HEIGHT, s_hjMaxZ);
         height = (Int32)s_hjMaxZ;
         distanceFrac = (Int32)((dist - (float)distance) * 100.0f);
         s_hjMaxZ -= (float)height;
         heightFrac = (Int32)(s_hjMaxZ * 100.0f);
-        RegisterStat(MAX_JUMP_FLIPS, (float)s_hjFlips);
-        RegisterStat(MAX_JUMP_SPINS, (float)s_hjSpins);
     }
 
     // the scm tests the height's fraction here, so this one never counts
@@ -758,7 +748,6 @@ static void HJFinish(CPlayerInfo *pPlayer, CVehicle *pVehicle)
     if (stunts <= 4)
     {
         PrintWithNumbers(s_labels[stunts - 1], 2000, 1, bonus);
-        RegisterStat(BEST_STUNT, (float)(stunts * 2 - 1));
     }
 
     if (CLocalisation::Metric())

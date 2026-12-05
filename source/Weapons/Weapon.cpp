@@ -340,40 +340,6 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             }
         }
 
-        if (bPlayerFired)
-        {
-            switch (m_eWeaponType)
-            {
-            case WEAPONTYPE_PISTOL:
-            case WEAPONTYPE_PISTOL_SILENCED:
-            case WEAPONTYPE_DESERT_EAGLE:
-            case WEAPONTYPE_SHOTGUN:
-            case WEAPONTYPE_SAWNOFF_SHOTGUN:
-            case WEAPONTYPE_SPAS12_SHOTGUN:
-            case WEAPONTYPE_MICRO_UZI:
-            case WEAPONTYPE_MP5:
-            case WEAPONTYPE_AK47:
-            case WEAPONTYPE_M4:
-            case WEAPONTYPE_TEC9:
-            case WEAPONTYPE_COUNTRYRIFLE:
-            case WEAPONTYPE_SNIPERRIFLE:
-            case WEAPONTYPE_MINIGUN:
-                CStats::IncrementStat(ROUNDS_FIRED, 1.0f);
-                break;
-            case WEAPONTYPE_GRENADE:
-            case WEAPONTYPE_MOLOTOV:
-            case WEAPONTYPE_ROCKET:
-            case WEAPONTYPE_ROCKETLAUNCHER:
-            case WEAPONTYPE_ROCKETLAUNCHER_HS:
-            case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-            case WEAPONTYPE_DETONATOR:
-                CStats::IncrementStat(EXPLOSIVES_USED, 1.0f);
-                break;
-            default:
-                break;
-            }
-        }
-
         if (m_nAmmoInClip > 0)
             m_nAmmoInClip--;
         if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
@@ -1061,14 +1027,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
 
         if ((pPlayerPed && pHitEntity != pEntity) || pEntity->GetStatus() == STATUS_PLAYER)
         {
-            if (pHitEntity->GetIsTypePed() || pHitEntity->GetIsTypeVehicle() || pHitEntity->GetIsTypeObject())
-            {
-                if (CStats::GetStatValue(BULLETS_HIT) <= CStats::GetStatValue(ROUNDS_FIRED))
-                {
-                    CStats::IncrementStat(BULLETS_HIT, 1.0f);
-                }
-            }
-
             if (m_eWeaponType >= WEAPONTYPE_PISTOL && m_eWeaponType <= WEAPONTYPE_TEC9)
             {
                 bool8 bValidShot = false;
@@ -1580,12 +1538,9 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
 
     if (m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
     {
-        if (CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
-                                                     vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
-                                                 0, true, false, 2.3f))
-        {
-            CStats::IncrementStat(FIRES_STARTED, 1.0f);
-        }
+        CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
+                                                 vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
+                                             0, true, false, 2.3f);
     }
 
     return true;
@@ -1718,7 +1673,6 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
     ms_bPhotographHasBeenTaken = true;
     ms_bTakePhoto = true;
 
-    CStats::IncrementStat(PHOTOS_TAKEN, 1.0f);
 
     CPedPool &pool = CPools::GetPedPool();
     CPed *pPed;

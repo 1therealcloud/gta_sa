@@ -408,12 +408,6 @@ static void ClearThisPrint(const char *pKey)
     CMessages::ClearThisPrint(TheText.Get(pKey));
 }
 
-static void IncrementSpentStat(float fAmount)
-{
-    CStats::IncrementStat(CARMOD_STAT_SPENT, fAmount);
-    CStats::DisplayScriptStatUpdateMessage(true, CARMOD_STAT_SPENT, fAmount);
-}
-
 static void CopyMenuLabel(char *pDest, const char *pLabel)
 {
     pDest[0] = '\0';
@@ -1070,7 +1064,6 @@ void CCarMod::Buy()
             if (OldColour != m_SelColour)
             {
                 Player.Score -= CARMOD_COLOUR_PRICE;
-                IncrementSpentStat((float)CARMOD_COLOUR_PRICE);
                 m_pCar->SetBodyDirtLevel(0.0f);
                 m_Colour1 = m_pCar->m_colour1;
                 m_Colour2 = m_pCar->m_colour2;
@@ -1113,7 +1106,6 @@ void CCarMod::Buy()
             else
             {
                 Player.Score -= CARMOD_PAINTJOB_PRICE;
-                IncrementSpentStat((float)CARMOD_PAINTJOB_PRICE);
                 m_pCar->SetBodyDirtLevel(0.0f);
                 m_pCar->Fix();
                 m_pCar->m_nHealth = 1000.0f;

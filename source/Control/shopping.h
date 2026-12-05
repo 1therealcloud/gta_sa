@@ -91,9 +91,6 @@ public:
     static void LoadStats();
     static int32 GetPrice(uint32 key);
     static void Buy(uint32 key, int32 extraInfo);
-    static void IncrementStat(int32 statIndex, int32 change);
-    static void IncrementStat2(int32 stat, int32 change);
-    static void UpdateStats(int32 index, bool bIncrement);
     static int32 GetExtraInfo(uint32 key, int32 index);
     static const char *GetNameTag(uint32 key);
     // inline: script10.cpp's copies are at shopping.h:95 and :96
@@ -127,6 +124,5 @@ private:
     static bool FindSectionInSection(s_native fid, const char *pParentSectionName, const char *pSectionName);
 };
 
-int32 GetStatFromChangingStatIndex(int32 index);
 int32 GetChangingStatIndex(const char *pString);
 bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle);

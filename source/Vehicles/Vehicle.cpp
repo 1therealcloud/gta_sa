@@ -1473,7 +1473,6 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         {
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 1.0f;
-            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 20 + 5);
         }
     }
 

@@ -401,7 +401,6 @@ void CGameLogic::PassTime(UInt32 GameMinutes)
         Days++;
         if (Days > 7)
             Days = 1;
-        CStats::IncrementStat(DAYS_PASSED, 1.0f);
     }
 
     CClock::SetGameClock(Hours, Minutes, Days);

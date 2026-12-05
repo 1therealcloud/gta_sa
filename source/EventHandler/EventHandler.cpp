@@ -2559,10 +2559,6 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
             CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
         }
-        else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle())
-        {
-            CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-        }
     }
 }
 

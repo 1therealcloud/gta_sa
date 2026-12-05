@@ -120,7 +120,6 @@ void CClock::Update()
                     CurrentDay = 1;
                 else
                     CurrentDay++;
-                CStats::IncrementStat(STAT_DAYS_PASSED_IN_GAME, 1.0f);
                 if (ms_nGameClockDays >= daysInMonth[ms_nGameClockMonths - 1])
                 {
                     ms_nGameClockDays = 1;

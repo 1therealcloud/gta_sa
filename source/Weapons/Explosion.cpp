@@ -736,10 +736,6 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
                     gFireManager.StartFire(pos, FIRE_DEFAULT_SIZE, i != 0, pExplosion->m_pEntExplosionOwner,
                                            CGeneral::GetRandomNumberInRange(0.8f, 1.2f) * 7000.0f, 3, true);
             }
-
-            if (pEntExplosionOwner && pEntExplosionOwner->GetIsTypePed() &&
-                ((CPed *)pEntExplosionOwner)->GetPedType() == PEDTYPE_PLAYER1)
-                CStats::IncrementStat(FIRES_STARTED, 1.0f);
         }
 
         {

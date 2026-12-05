@@ -11006,12 +11006,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     GetVectorsReadyForRW();
 
     bool bProcessedIdleCam = false;  // unused: libGTASA's DWARF (3901, const 0)
-    if (!nType && TheCamera.WhoIsInControlOfTheCamera != SCRIPT_CAM_CONTROL && pPed->GetIsStanding() &&
-        !TheCamera.m_bFOVScript && !TheCamera.m_bVectorMoveScript &&
-        !TheCamera.m_bVectorTrackScript && pPed->GetMoveSpeed().MagnitudeSqr() <= 0.0001f)
-        gIdleCam.Process();
-    else
-        gIdleCam.idleTickerFrames = 0;
+    // sa-mp: no idle camera
+    gIdleCam.idleTickerFrames = 0;
 
     ResetStatics = false;
 }

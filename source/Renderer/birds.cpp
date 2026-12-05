@@ -74,7 +74,8 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
 
             // with bLineTest, a bird whose flight path is blocked isn't created
 
-            if (!bLineTest || CWorld::GetIsLineOfSightClear(pBird->Coors, TargetCoors, true, false, false, false, false,
+            // sa-mp: objects block the flight path too
+            if (!bLineTest || CWorld::GetIsLineOfSightClear(pBird->Coors, TargetCoors, true, false, false, true, false,
                                                             false, false))
             {
                 Int32 RandomSpeed = CGeneral::GetRandomNumber() % 31;

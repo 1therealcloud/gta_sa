@@ -569,7 +569,7 @@ void CEventHandler::ComputeEventResponseTask(CEvent *pEvent, CTask *pAbortedTask
         ComputeKnockOffBikeResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
     case CEventTypes::EVENT_GUN_AIMED_AT:
-        ComputeGunAimedAtResponse(pEvent, pTaskActive, pTaskActiveSimplest);
+        // sa-mp: peds don't react to a gun aimed at them
         break;
     case CEventTypes::EVENT_SCRIPT_COMMAND:
         ComputeScriptCommandResponse(pEvent, pTaskActive, pTaskActiveSimplest);

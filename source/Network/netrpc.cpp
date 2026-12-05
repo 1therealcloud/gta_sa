@@ -637,8 +637,7 @@ static void ScrSetVehicleParamsEx(RPCParameters *p)
     if (!pVehiclePool->GetAt(wVehicleID))
         return;
     // engine, lights, alarm, doors, bonnet, boot, objective
-    pVehiclePool->SetParamsEx(wVehicleID, params[0], params[1], params[2], params[3], params[4], params[5], params[6]);
-    // todo: siren (7), passenger doors (8-11) and windows (12-15) need SetParamsEx to take all 16 bytes
+    pVehiclePool->SetParamsEx(wVehicleID, params);
 }
 
 static void ScrSetPlayerSkillLevel(RPCParameters *p)

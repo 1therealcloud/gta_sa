@@ -16,6 +16,7 @@
 #include "../Vehicles/train.h"
 #include "../Peds/PlayerPed.h"
 #include "../FrontEnd/Radar.h"
+#include "../Renderer/HierarchyIds.h"
 
 #include <string.h>
 #include <math.h>
@@ -80,6 +81,15 @@ void CNetVehiclePool::ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDo
                 pCar->Fix();
             }
         }
+    }
+    ApplyTires(pVehicle, byteTires);
+}
+
+void CNetVehiclePool::ApplyTires(CVehicle *pVehicle, BYTE byteTires)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        CAutomobile *pCar = (CAutomobile *)pVehicle;
         // sa-mp tyre bits are rear right first
         pCar->Damage.m_Wheel[3] = byteTires & 1;
         pCar->Damage.m_Wheel[2] = (byteTires >> 1) & 1;
@@ -92,6 +102,13 @@ void CNetVehiclePool::ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDo
         pBike->m_nWheelStatus[1] = byteTires & 1;
         pBike->m_nWheelStatus[0] = (byteTires >> 1) & 1;
     }
+}
+
+void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
+{
+    NetVehicle *nv = GetNetVehicle(VehicleID);
+    if (nv && nv->pVehicle)
+        ApplyTires(nv->pVehicle, byteTires);
 }
 
 bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
@@ -374,9 +391,10 @@ void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char *szPlate)
     // todo: write the plate texture through CVehicleModelInfo's plate code before the vehicle is created
 }
 
-void CNetVehiclePool::SetParamsEx(WORD VehicleID, BYTE engine, BYTE lights, BYTE alarm, BYTE doors, BYTE bonnet, BYTE boot,
-                                  BYTE objective)
+void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
 {
+    BYTE engine = params[0], lights = params[1], alarm = params[2], doors = params[3];
+    BYTE bonnet = params[4], boot = params[5], objective = params[6];
     NetVehicle *nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
         return;
@@ -384,15 +402,34 @@ void CNetVehiclePool::SetParamsEx(WORD VehicleID, BYTE engine, BYTE lights, BYTE
     // 0xFF means unset on the wire
     nv->iEngineState = engine == 0xFF ? -1 : engine;
     nv->iLightsState = lights == 0xFF ? -1 : lights;
-    if (alarm != 0xFF)
+    if (alarm <= 1)
+    {
         pVehicle->m_nVehicleFlags.bSirenOrAlarm = alarm != 0;
+        pVehicle->CarAlarmState = alarm ? 20000 : 0;
+    }
+    if (params[7] <= 1)
+        pVehicle->m_nVehicleFlags.bSirenOrAlarm = params[7] != 0;
     if (doors != 0xFF)
         AssignSpecialParams(VehicleID, objective == 0xFF ? nv->byteObjective : objective, doors);
     else if (objective != 0xFF)
         nv->byteObjective = objective;
-    // todo: bonnet and boot open/close via door component ratios
-    (void)bonnet;
-    (void)boot;
+    // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
+    if (bonnet <= 1)
+        pVehicle->OpenDoor(nullptr, CAR_BONNET, BONNET, bonnet ? 1.0f : 0.0f, false);
+    if (boot <= 1)
+        pVehicle->OpenDoor(nullptr, CAR_BOOT, BOOT, boot ? 1.0f : 0.0f, false);
+    // driver, passenger, rear left, rear right
+    static const int32 doorNodes[4] = {CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR};
+    for (int i = 0; i < 4; i++)
+    {
+        if (params[8 + i] <= 1)
+            pVehicle->OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, false);
+        // windows are inverted: 0 is open
+        if (params[12 + i] == 0)
+            pVehicle->SetWindowOpenFlag((uint8)doorNodes[i]);
+        else if (params[12 + i] == 1)
+            pVehicle->ClearWindowOpenFlag((uint8)doorNodes[i]);
+    }
 }
 
 void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)

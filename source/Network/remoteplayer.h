@@ -91,6 +91,7 @@ private:
     void ProcessSpecialActions(BYTE byteSpecialAction);
     void HandleVehicleEntryExit();
     void HandleAnimations();
+    void ArmSyncedWeapon(BYTE byteWeapon);
 
     WORD m_wPlayerID;
     CPlayerPed *m_pPlayerPed;
@@ -106,6 +107,7 @@ private:
     bool m_bShowNameTag;
     bool m_bPassengerDriveByMode;
     bool m_bJetpack;
+    DWORD m_dwAppliedAnimation;
     float m_fReportedHealth;
     float m_fReportedArmour;
     DWORD m_dwLastRecvTick;

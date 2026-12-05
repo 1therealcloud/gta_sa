@@ -4,6 +4,7 @@
 #include "playerpool.h"
 #include "vehiclepool.h"
 #include "guiinterface.h"
+#include "netanims.h"
 
 #include "../Core/World.h"
 #include "../Core/Pad.h"
@@ -18,6 +19,9 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
+#include "../Weapons/Weapon.h"
+#include "../Weapons/WeaponInfo.h"
+#include "../Core/player.h"
 
 #include <math.h>
 #include <string.h>
@@ -59,6 +63,7 @@ CRemotePlayer::CRemotePlayer()
     m_bShowNameTag = true;
     m_bPassengerDriveByMode = false;
     m_bJetpack = false;
+    m_dwAppliedAnimation = 0;
     m_fReportedHealth = 0.0f;
     m_fReportedArmour = 0.0f;
     m_dwLastRecvTick = 0;
@@ -161,7 +166,8 @@ void CRemotePlayer::Process()
             UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
             ProcessSpecialActions(m_ofSync.byteSpecialAction);
             HandleAnimations();
-            // todo: arm byteCurrentWeapon & 63 with 9999 ammo, surfing on vehicles/objects (wSurfInfo)
+            ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
+            // todo: surfing on vehicles/objects (wSurfInfo)
         }
         UpdateOnFootTargetPosition();
     }
@@ -321,7 +327,34 @@ void CRemotePlayer::ProcessSpecialActions(BYTE byteSpecialAction)
 
 void CRemotePlayer::HandleAnimations()
 {
-    // todo: apply packed iCurrentAnimationID (low word anim id, high word flags)
+    DWORD dwAnim = m_ofSync.iCurrentAnimationID;
+    if (m_dwAppliedAnimation == dwAnim)
+        return;
+    // todo: sa-mp's vending fallback (0x1804067c) and carry partial anim when the anim stops
+    if (dwAnim)
+        NetApplyPackedAnimation(m_pPlayerPed, dwAnim);
+    m_dwAppliedAnimation = dwAnim;
+}
+
+void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)
+{
+    if (byteWeapon >= WEAPONTYPE_LAST_WEAPONTYPE)
+        return;
+    eWeaponType eType = (eWeaponType)byteWeapon;
+    if ((BYTE)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
+        return;
+    m_pPlayerPed->SetCurrentWeapon(eType);
+    if ((BYTE)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
+        return;
+    // sa-mp gives the weapon with 9999 ammo then arms it
+    if (eType != WEAPONTYPE_UNARMED)
+    {
+        CWeaponInfo *pInfo = CWeaponInfo::GetWeaponInfo(eType, 1);
+        if (pInfo && pInfo->GetModelId() > 0)
+            NetLoadModel(pInfo->GetModelId());
+        m_pPlayerPed->GiveWeapon(eType, 9999, false);
+    }
+    m_pPlayerPed->SetCurrentWeapon(eType);
 }
 
 void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA *pData, DWORD dwTime)
@@ -362,6 +395,20 @@ void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA *pData)
 void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA *pData)
 {
     memcpy(&m_aimSync, pData, sizeof(AIM_SYNC_DATA));
+    if (!m_pPlayerPed)
+        return;
+    // sa-mp ignores aim pitches outside +-100
+    if (pData->fAimZ >= -100.0f && pData->fAimZ <= 100.0f && m_pPlayerPed->GetPlayerData())
+        m_pPlayerPed->GetPlayerData()->m_fLookPitch = pData->fAimZ;
+    // 3 reloading, 2 more than one bullet, 0/1 last bullet or none
+    CWeapon *pWeapon = m_pPlayerPed->GetWeapon();
+    BYTE byteState = pData->byteWeaponState;
+    if (byteState == 3)
+        pWeapon->m_eState = WEAPONSTATE_RELOADING;
+    else if (byteState != 2)
+        pWeapon->m_nAmmoInClip = byteState;
+    else if (pWeapon->m_nAmmoInClip < 2)
+        pWeapon->m_nAmmoInClip = 2;
 }
 
 void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA *pData)
@@ -610,8 +657,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     cam.Up = CrossProduct(vecRight, cam.Front);
     cam.Mode = m_aimSync.byteCamMode;
     cam.FOV = m_aimSync.byteCamExtZoom * (1.0f / 63.0f) * 35.0f + 35.0f;
-    // todo: aspect ratio swap (aspect_ratio / 255 + 1), CDraw has no setter
-    // todo: fAimZ to the ped's aim pitch and byteWeaponState to reload/ammo state
+    CDraw::SetAspectRatio(m_aimSync.aspect_ratio * (1.0f / 255.0f) + 1.0f);
 
     m_bControlStateApplied = true;
 }
@@ -636,6 +682,7 @@ void CRemotePlayer::RestoreControlState()
     cam.Up = s->up;
     cam.Mode = s->mode;
     cam.FOV = s->fov;
+    CDraw::SetAspectRatio(s->aspect);
     for (int i = 0; i < NUM_WEAPON_SKILL_STATS; i++)
         CStats::StatTypesFloat[FIRST_WEAPON_SKILL_STAT + i] = s->skills[i];
 

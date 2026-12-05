@@ -7,6 +7,7 @@
 #include "objectpool.h"
 #include "actorpool.h"
 #include "guiinterface.h"
+#include "netanims.h"
 
 #include "../Core/World.h"
 #include "../Core/Pad.h"
@@ -15,6 +16,7 @@
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
 #include "../FrontEnd/Hud.h"
+#include "../Renderer/Draw.h"
 #include "../Scripts/ScriptState.h"
 #include "../Audio/AudioEngine.h"
 #include "../Peds/PlayerPed.h"
@@ -429,8 +431,7 @@ void CLocalPlayer::SendOnFootFullSyncData()
         ofSync.wSurfInfo = m_wSurfingID;
     }
 
-    // todo: packed animation id and flags (sa-mp reads the ped's main anim association)
-    ofSync.iCurrentAnimationID = 0;
+    ofSync.iCurrentAnimationID = NetGetPackedAnimation(pPed);
 
     if (HasDataChanged(&ofSync, &m_OnFootData, sizeof(ofSync), &m_dwLastUpdateOnFootData))
     {
@@ -587,14 +588,15 @@ void CLocalPlayer::SendAimSyncData()
     aimSync.vecAimf1 = cam.Front;
     aimSync.vecAimPos = cam.Source;
     aimSync.fAimZ = cam.Alpha;
-    // todo: sa-mp sends the gta zoom (fov) scaled by 63; we use the cam fov over 70 degrees
-    aimSync.byteCamExtZoom = (BYTE)((int)(cam.FOV / 70.0f * 63.0f) & 0x3F);
+    // sa-mp reads Cams[0].FOV as (fov - 35) / 35, scaled by 63
+    aimSync.byteCamExtZoom = (BYTE)((int)((TheCamera.Cams[0].FOV - 35.0f) / 35.0f * 63.0f) & 0x3F);
 
     CWeapon *pWeapon = pPed->GetWeapon();
     BYTE byteState = (BYTE)pWeapon->m_eState;
     aimSync.byteWeaponState = byteState == WEAPONSTATE_RELOADING ? 3 : (byteState > 2 ? 2 : byteState);
-    // todo: real aspect ratio (sa-mp reads the screen aspect)
-    aimSync.aspect_ratio = (BYTE)(1.333333f * 255.0f / 2.0f);
+    // sa-mp sends (aspect - 1) * 255, the remote adds 1 back
+    float fAspect = CDraw::GetAspectRatio() - 1.0f;
+    aimSync.aspect_ratio = (BYTE)(fAspect < 0.0f ? 0 : (fAspect > 1.0f ? 255 : (int)(fAspect * 255.0f)));
 
     RakNet::BitStream bs;
     bs.Write((BYTE)ID_NET_AIM_SYNC);

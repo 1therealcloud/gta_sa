@@ -677,9 +677,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent *pEvent, CTask *pAbortedTask
     case CEventTypes::EVENT_DANGER:
         ComputeDangerResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         break;
-    case CEventTypes::EVENT_DONT_JOIN_GROUP:
-        ComputeDontJoinGroupResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-        break;
     }
 }
 
@@ -4685,11 +4682,6 @@ void CEventHandler::ComputeSeenCopResponse(CEvent *pEvent, CTask *pTaskActive, C
 void CEventHandler::ComputeOnEscalatorResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     m_pTaskEventResponse = new CTaskSimpleOnEscalator();
-}
-
-void CEventHandler::ComputeDontJoinGroupResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
-{
-    m_pTaskEventResponse = new CTaskComplexGangJoinRespond(false);
 }
 
 void CEventHandler::ComputeDangerResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)

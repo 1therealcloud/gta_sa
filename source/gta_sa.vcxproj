@@ -342,7 +342,6 @@
     <ClCompile Include="Peds\CopPed.cpp" />
     <ClCompile Include="Peds\DummyPed.cpp" />
     <ClCompile Include="Peds\EmergencyPed.cpp" />
-    <ClCompile Include="Peds\Gangs.cpp" />
     <ClCompile Include="Peds\Ped.cpp" />
     <ClCompile Include="Peds\PedAI.cpp" />
     <ClCompile Include="Peds\PedAttractor.cpp" />
@@ -749,7 +748,6 @@
     <ClInclude Include="Peds\copped.h" />
     <ClInclude Include="Peds\DummyPed.h" />
     <ClInclude Include="Peds\EmergencyPed.h" />
-    <ClInclude Include="Peds\Gangs.h" />
     <ClInclude Include="Peds\Ped.h" />
     <ClInclude Include="Peds\PedAttractor.h" />
     <ClInclude Include="Peds\PedGeometryAnalyser.h" />

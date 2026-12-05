@@ -20,7 +20,6 @@
 uint8 CPopCycle::m_nMaxNumPeds[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nMaxNumCars[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nPercDealers[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercGang[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nPercCops[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nPercOther[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nPercTypeGroup[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
@@ -29,18 +28,13 @@ Int32 CPopCycle::m_nCurrentTimeOfWeek;
 Int32 CPopCycle::m_nCurrentZoneType;
 CZoneInfo *CPopCycle::m_pCurrZoneInfo;
 CZone *CPopCycle::m_pCurrZone;
-float CPopCycle::m_fCurrentZoneDodgyness;
-bool CPopCycle::m_bCurrentZoneIsGangArea;
 float CPopCycle::m_fPercDealers;
-float CPopCycle::m_fPercGangs;
 float CPopCycle::m_fPercCops;
 float CPopCycle::m_fPercOther;
 float CPopCycle::m_NumDealers_Peds;
-float CPopCycle::m_NumGangs_Peds;
 float CPopCycle::m_NumCops_Peds;
 float CPopCycle::m_NumOther_Peds;
 float CPopCycle::m_NumDealers_Cars;
-float CPopCycle::m_NumGangs_Cars;
 float CPopCycle::m_NumCops_Cars;
 float CPopCycle::m_NumOther_Cars;
 
@@ -98,8 +92,6 @@ void CPopCycle::Update()
     }
 
     UpdatePercentages();
-    UpdateAreaDodgyness();
-    UpdateIsGangArea();
 }
 
 void CPopCycle::Display()
@@ -108,20 +100,8 @@ void CPopCycle::Display()
 
 void CPopCycle::UpdatePercentages()
 {
-    Int32 TotalGangStrength;
-
     m_fPercDealers = MIN(0.1f, m_pCurrZoneInfo->DealerStrength / 100.0f);
-
-    TotalGangStrength = 0;
-    for (Int32 C = 0; C < NUM_GANGS; C++)
-        TotalGangStrength += m_pCurrZoneInfo->aGangStrengths[C];
-
-    m_fPercGangs = MIN(0.5f, TotalGangStrength / 100.0f);
-
-    if (m_fPercGangs < 0.15f)
-        m_fPercCops = MAX(0.02f, m_fPercGangs);
-    else
-        m_fPercCops = MAX(0.03f, 0.3f - m_fPercGangs);
+    m_fPercCops = 0.02f;
 
     switch (m_pCurrZoneInfo->ZonePopulationType)
     {
@@ -139,24 +119,22 @@ void CPopCycle::UpdatePercentages()
         break;
     }
 
-    float TotalPercSoFar = m_fPercCops + m_fPercGangs + m_fPercDealers;
+    float TotalPercSoFar = m_fPercCops + m_fPercDealers;
 
     if (TotalPercSoFar > 1.0f)
     {
         m_fPercDealers /= TotalPercSoFar;
-        m_fPercGangs /= TotalPercSoFar;
         m_fPercCops /= TotalPercSoFar;
         m_fPercOther = 0.0f;
     }
     else
     {
-        m_fPercOther = 1.0f - m_fPercDealers - m_fPercGangs - m_fPercCops;
+        m_fPercOther = 1.0f - m_fPercDealers - m_fPercCops;
     }
 
-    float LocalPercDealers, LocalPercGangs, LocalPercCops, LocalPercOther_Peds, LocalPercOther_Cars;
+    float LocalPercDealers, LocalPercCops, LocalPercOther_Peds, LocalPercOther_Cars;
 
     LocalPercDealers = m_fPercDealers * GetCurrentPercDealers() * 0.01f;
-    LocalPercGangs = m_fPercGangs * GetCurrentPercGangs() * 0.01f;
     LocalPercCops = m_fPercCops * GetCurrentPercCops() * 0.01f;
     LocalPercOther_Cars = m_fPercOther * GetCurrentPercOther_Cars() * 0.01f;
     LocalPercOther_Peds = m_fPercOther * GetCurrentPercOther_Peds() * 0.01f;
@@ -164,12 +142,10 @@ void CPopCycle::UpdatePercentages()
     Int32 CurrentMaxNumPeds = GetCurrentMaxNumPeds();
 
     m_NumDealers_Peds = LocalPercDealers * CurrentMaxNumPeds;
-    m_NumGangs_Peds = LocalPercGangs * CurrentMaxNumPeds;
     m_NumCops_Peds = LocalPercCops * CurrentMaxNumPeds;
     m_NumOther_Peds = LocalPercOther_Peds * CurrentMaxNumPeds;
 
     m_NumDealers_Cars = LocalPercDealers * GetCurrentMaxNumCars();
-    m_NumGangs_Cars = LocalPercGangs * GetCurrentMaxNumCars();
     m_NumCops_Cars = LocalPercCops * GetCurrentMaxNumCars();
     m_NumOther_Cars = LocalPercOther_Cars * GetCurrentMaxNumCars();
 }
@@ -276,11 +252,6 @@ Int32 CPopCycle::GetCurrentPercDealers()
     return m_nPercDealers[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
 }
 
-Int32 CPopCycle::GetCurrentPercGangs()
-{
-    return m_nPercGang[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
 Int32 CPopCycle::GetCurrentPercCops()
 {
     return m_nPercCops[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
@@ -331,36 +302,6 @@ Int32 CPopCycle::PickARandomGroupOfOtherPeds()
     }
 
     return Group;
-}
-
-void CPopCycle::PlayerKilledADealer()
-{
-    if (m_pCurrZoneInfo)
-    {
-        if (m_pCurrZoneInfo->DealerStrength > 0)
-            m_pCurrZoneInfo->DealerStrength--;
-    }
-}
-
-void CPopCycle::UpdateAreaDodgyness()
-{
-    m_fCurrentZoneDodgyness = 0.0f;
-    m_fCurrentZoneDodgyness += m_pCurrZoneInfo->DealerStrength * 0.07f;
-
-    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
-        m_fCurrentZoneDodgyness += m_pCurrZoneInfo->aGangStrengths[Gang] * 0.01f;
-
-    m_fCurrentZoneDodgyness = MIN(m_fCurrentZoneDodgyness, 1.0f);
-}
-
-void CPopCycle::UpdateIsGangArea()
-{
-    Int32 TotalGangStrength = 0;
-
-    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
-        TotalGangStrength += m_pCurrZoneInfo->aGangStrengths[Gang];
-
-    m_bCurrentZoneIsGangArea = TotalGangStrength > 20;
 }
 
 bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)

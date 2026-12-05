@@ -834,7 +834,6 @@ public:
     }
     virtual int GetWanderType() const { return WANDER_TYPE_GANG; }
     virtual void ScanForStuff(CPed *pPed) {}
-    bool8 CanJoinGang();
     float GetDistanceSqToNode(CPed *pPed);
 };
 

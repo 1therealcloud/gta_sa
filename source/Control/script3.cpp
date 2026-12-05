@@ -25,7 +25,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -339,7 +338,6 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_GANG_WEAPONS:
         CollectParameters(4);
-        CGangs::SetGangWeapons(ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3]);
         return 0;
     case COMMAND_IS_CHAR_TOUCHING_OBJECT_ON_FOOT:
         CollectParameters(2);

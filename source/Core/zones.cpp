@@ -11,7 +11,6 @@
 #include <string.h>
 
 #include "../Text/text.h"
-#include "../Peds/Gangs.h"
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 UInt16 CTheZones::TotalNumberOfNavigationZones;

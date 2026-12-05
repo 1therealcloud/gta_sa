@@ -124,10 +124,6 @@ void CCarCtrl::Init()
         apCarsToKeep[C] = NULL;
     }
 
-    for (C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
-    {
-        CPopulation::m_LoadedGangCars[C].Clear();
-    }
     CPopulation::m_AppropriateLoadedCars.Clear();
     CPopulation::m_InAppropriateLoadedCars.Clear();
     CPopulation::m_LoadedBoats.Clear();
@@ -147,10 +143,6 @@ void CCarCtrl::ReInit()
         apCarsToKeep[C] = NULL;
     }
 
-    for (C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
-    {
-        CPopulation::m_LoadedGangCars[C].Clear();
-    }
     CPopulation::m_AppropriateLoadedCars.Clear();
     CPopulation::m_InAppropriateLoadedCars.Clear();
     CPopulation::m_LoadedBoats.Clear();

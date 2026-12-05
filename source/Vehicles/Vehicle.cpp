@@ -6357,8 +6357,6 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     }
 }
 
-// PC's turns the lights on for the gang drivers' test, then returns the flag: Android returns true or false in each
-// branch, with a switch over the gang types
 bool8 CVehicle::GetVehicleLightsStatus()
 {
     bool8 lightsOn = false;
@@ -6370,9 +6368,6 @@ bool8 CVehicle::GetVehicleLightsStatus()
         lightsOn = true;
     if (m_lightingFromCollision < 0.05f && CCullZones::CamNoRain())
         lightsOn = true;
-    if (lightsOn && pDriver && CPedType::IsGangType(pDriver->GetPedType()) && (pDriver->RandomSeed & 1) &&
-        CPopCycle::m_bCurrentZoneIsGangArea)
-        return false;
     return lightsOn;
 }
 

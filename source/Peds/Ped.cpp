@@ -4889,15 +4889,6 @@ void CPed::GiveWeaponAtStartOfFight()
     }
 }
 
-void CPed::GiveWeaponWhenJoiningGang()
-{
-    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED && m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
-    {
-        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 200);
-        SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
-    }
-}
-
 bool8 CPed::IsPlayingHandSignal()
 {
     CTaskComplexPlayHandSignalAnim *pTask =

@@ -2239,13 +2239,6 @@ CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_minWanderTime);
 }
 
-bool8 CTaskComplexWanderGang::CanJoinGang()
-{
-    if (m_timer.IsOutOfTime())
-        return true;
-    return false;
-}
-
 // 16 is CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
 const float CTaskComplexAvoidOtherPedWhileWandering::ms_fPedAvoidRadius = 1.05f;
 const int CTaskComplexAvoidOtherPedWhileWandering::ms_iPeriod = 200;

@@ -60,7 +60,6 @@
 #include "../FrontEnd/menusystem.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Objects/BreakObject.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"

@@ -1350,29 +1350,4 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         pVehicle->AutoPilot.SpeedMultiplier -= MaxChange;
     else
         pVehicle->AutoPilot.SpeedMultiplier += MaxChange;
-
-    if ((CTimer::m_FrameCounter & CARAI_GANG_AREA_FRAME_MASK) == CARAI_GANG_AREA_FRAME &&
-        pVehicle->GetIsLawEnforcer() &&
-        (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS) &&
-        pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR &&
-        CPopCycle::m_bCurrentZoneIsGangArea)
-    {
-        Int32 GangMembers = 0;
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-        int32 i = pool.GetSize();
-
-        while (i--)
-        {
-            if ((pPed = pool.GetSlot(i)) != NULL)
-            {
-                if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_DEALER)
-                {
-                    if ((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() < CARAI_GANG_AREA_PED_DIST)
-                        GangMembers++;
-                }
-            }
-        }
-        pVehicle->AutoPilot.CruiseSpeed = MAX(1, CARAI_GANG_AREA_CRUISE_SPEED - GangMembers);
-    }
 }

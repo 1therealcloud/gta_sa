@@ -75,7 +75,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Renderer/birds.h"
@@ -491,8 +490,6 @@ bool CGame::Init2(const char *pDatFile)
     LoadingScreen("Loading the Game", "Load scripts", NULL);
 
     CTheScripts::Init();
-
-    CGangs::Initialise();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
 
@@ -1668,7 +1665,6 @@ void CPopCycle::Initialise()
                 m_nMaxNumPeds[Time][TimeOfWeek][Zone] = nMaxNumPeds;
                 m_nMaxNumCars[Time][TimeOfWeek][Zone] = nMaxNumCars;
                 m_nPercDealers[Time][TimeOfWeek][Zone] = nPercDealers;
-                m_nPercGang[Time][TimeOfWeek][Zone] = nPercGang;
                 m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
                 m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
                 m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;

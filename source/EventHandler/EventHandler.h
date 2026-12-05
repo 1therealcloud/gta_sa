@@ -142,7 +142,6 @@ private:
     void ComputeSeenCopResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeOnEscalatorResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void ComputeDangerResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
-    void ComputeDontJoinGroupResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest);
     void SetEventResponseTask(const CEvent &event) const;
     bool Response() const;
     static bool IsKillTaskAppropriate(CPed *pPed, CPed *pOtherPed, const CEvent &event);

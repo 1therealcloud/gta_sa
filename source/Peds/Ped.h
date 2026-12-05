@@ -493,7 +493,6 @@ public:
     void SetAimFlag(float fLookHeading);
     void SetAimFlag(CEntity *pLookEntity);
     void ClearAimFlag();
-    void GiveWeaponWhenJoiningGang();
     bool CanUseTorsoWhenLooking();
     void SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride);
     void SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride);

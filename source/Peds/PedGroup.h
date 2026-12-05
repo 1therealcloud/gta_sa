@@ -271,8 +271,6 @@ protected:
                                                         CPed *pOriginatorPed);
     static CTaskAllocator *ComputeResponseVehicleDamage(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                         CPed *pOriginatorPed);
-    static CTaskAllocator *ComputeResponseNewGangMember(const CEvent &rEvent, CPedGroup *pPedGroup,
-                                                        CPed *pOriginatorPed);
     static CTaskAllocator *ComputeResponsePlayerCommand(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                         CPed *pOriginatorPed);
     static CTaskAllocator *ComputeResponseDanger(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);

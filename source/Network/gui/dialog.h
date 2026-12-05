@@ -2,6 +2,9 @@
 
 #include <windows.h>
 
+class CGuiDialog;
+class CGuiControl;
+class CGuiStatic;
 class CGuiButton;
 class CGuiEditBox;
 class CGuiListBox;
@@ -19,25 +22,21 @@ enum
 // sends RPC_DialogResponse, set by the netcode
 typedef void (*DialogResponseProc)(WORD id, BYTE button, WORD listItem, const char *input);
 
+// samp's server dialog on a CGuiDialog: caption, text, input or list, two buttons
 class CDialog
 {
 public:
-    int m_nX, m_nY, m_nWidth, m_nHeight;
-    int m_nButtonWidth, m_nButtonHeight;
-    int m_nCaptionHeight;
+    CGuiDialog *m_pDialog;
+    CGuiStatic *m_pText;
     CGuiButton *m_pButton1;
     CGuiButton *m_pButton2;
     CGuiListBox *m_pList;
     CGuiEditBox *m_pInput;
+    int m_nButtonWidth, m_nButtonHeight;
     BOOL m_bActive;
     int m_nType, m_nId;
     char *m_szText;
-    int m_nTextWidth, m_nTextHeight;
-    char m_szTitle[65];
     BOOL m_bServerSide;
-    int m_nColumnCount;
-    char m_szColumnTitles[4][129];
-    int m_nColumnWidths[4];
     DialogResponseProc m_pResponseProc;
 
     CDialog();
@@ -56,6 +55,7 @@ public:
     void SetResponseHandler(DialogResponseProc proc) { m_pResponseProc = proc; }
 
 private:
+    static void OnEvent(UINT event, int id, CGuiControl *control, void *context);
     int GetTextWidth(const char *text);
     int GetFontHeight();
     const char *CopyColumn(const char *text, char *output, int limit);

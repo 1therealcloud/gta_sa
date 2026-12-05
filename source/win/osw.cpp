@@ -339,15 +339,8 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
 
 void psCameraShowRaster(RwCamera *camera)
 {
-    // the frame limiter caps by time, vsync only keeps the loading screen from tearing
-    if (CLoadingScreen::IsActive())
-    {
-        RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
-    }
-    else
-    {
-        RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
-    }
+    // no vsync, the frame limiter caps by time
+    RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
 }
 
 RwUInt32 psTimer()

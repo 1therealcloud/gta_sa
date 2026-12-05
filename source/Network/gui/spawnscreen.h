@@ -19,7 +19,6 @@ typedef void (*SpawnScreenButtonProc)(int button);
 class CSpawnScreen
 {
 public:
-    char *m_szSpawnText;
     BOOL m_bEnabled;
     CGuiDialog *m_pDialog;
     CGuiButton *m_pButtons[3];
@@ -28,8 +27,8 @@ public:
     CSpawnScreen();
     ~CSpawnScreen();
 
-    void SetText(const char *text);
     void Show(BOOL show);
+    BOOL IsVisible() { return m_bEnabled; }
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Draw();
     void SetButtonHandler(SpawnScreenButtonProc proc) { m_pButtonProc = proc; }

@@ -52,7 +52,9 @@ void CTextDrawSelection::UpdateHovered()
     m_wHoveredId = 0xffff;
     if (!pool)
         return;
-    POINT point = {(LONG)g_guiMouse.x, (LONG)g_guiMouse.y};
+    // samp reads the system cursor here
+    POINT point;
+    GuiGetCursorPos(&point);
     for (int id = 0; id < MAX_TEXT_DRAWS_TOTAL; id++)
     {
         CTextDraw *textDraw = pool->GetAt((WORD)id);
@@ -73,17 +75,15 @@ void CTextDrawSelection::SendNotification()
         m_pClickProc(m_wHoveredId);
 }
 
+// escape (WM_CHAR) is the window procedure's
 BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bEnabled)
-        return FALSE;
-    if (message == WM_KEYDOWN && wparam == VK_ESCAPE)
+    if (m_bEnabled && message == WM_LBUTTONUP)
     {
-        Disable();
+        if (m_wHoveredId != 0xffff)
+            SendNotification();
         return TRUE;
     }
-    if (message == WM_KEYUP && wparam == VK_ESCAPE)
-        return TRUE;
     return FALSE;
 }
 
@@ -92,8 +92,6 @@ void CTextDrawSelection::Process()
     if (!m_bEnabled)
         return;
     GuiSetCursorMode(2, FALSE);
+    #pragma todo("sa-mp hides the hud while selecting textdraws (EnableHUD(FALSE) in CTextDrawSelection::Process)")
     UpdateHovered();
-    // samp fires on WM_LBUTTONUP, the cursor here is fed from cpad
-    if (g_guiMouse.leftReleased && m_wHoveredId != 0xffff)
-        SendNotification();
 }

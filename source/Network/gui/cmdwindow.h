@@ -27,6 +27,13 @@ public:
     CMDPROC m_pDefaultCommand;
     // sends an unknown /command to the server (RPC_ServerCommand), set by the netcode
     CMDPROC m_pSendCommand;
+    // samp's recall, the newest first
+    char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT + 1];
+    char m_szCurrentBuffer[MAX_CMD_INPUT + 1];
+    int m_nCurrentRecall;
+    int m_nTotalRecall;
+    // samp's input dialog size, (0, 0) to here takes clicks without closing
+    int m_nGameUiWidth, m_nGameUiHeight;
 
     CCmdWindow();
     ~CCmdWindow();
@@ -34,12 +41,17 @@ public:
     void Open();
     void Close();
     void Draw();
+    // samp: mode 2 every frame while open
     void EnableCursor();
+    void GetRect(RECT *rect);
+    void AddRecall(const char *text);
+    void RecallUp();
+    void RecallDown();
     CMDPROC GetCommandHandler(const char *name);
     void SetDefaultCommand(CMDPROC command) { m_pDefaultCommand = command; }
     void SetSendCommand(CMDPROC command) { m_pSendCommand = command; }
     void AddCommand(const char *name, CMDPROC command);
-    // wndproc input while open, true when consumed
+    // samp's input dialog MsgProc while open, true when the edit box used the message
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Send(const char *text);
     void ProcessInput();

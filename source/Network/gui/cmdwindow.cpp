@@ -15,6 +15,12 @@ CCmdWindow::CCmdWindow()
     m_pDefaultCommand = nullptr;
     m_pSendCommand = nullptr;
     memset(m_szInput, 0, sizeof(m_szInput));
+    memset(m_szRecallBuffer, 0, sizeof(m_szRecallBuffer));
+    memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
+    m_nCurrentRecall = -1;
+    m_nTotalRecall = 0;
+    m_nGameUiWidth = GuiScreenWidth();
+    m_nGameUiHeight = GuiScreenHeight();
 
     // samp's chat input: a bare dxut dialog holding one edit box
     m_pDialog = new CGuiDialog;
@@ -24,7 +30,6 @@ CCmdWindow::CCmdWindow()
     m_pDialog->SetVisible(false);
     m_pEditbox = m_pDialog->AddEditBox(0, "", 0, 0, 0, 0);
     m_pEditbox->SetMaxLength(MAX_CMD_INPUT);
-    m_pEditbox->SetHistorySize(MAX_RECALLS);
     // samp's edit box colours
     m_pEditbox->SetTextColor(0xffffffff);
     m_pEditbox->m_dwBackColor = 0xf0050505;
@@ -40,6 +45,7 @@ CCmdWindow::~CCmdWindow()
 
 void CCmdWindow::OnEvent(UINT event, int id, CGuiControl *control, void *context)
 {
+    // enter is taken on its release in MsgProc, the edit box's own keydown event never comes
     if (event == GUI_EVENT_EDITBOX_STRING)
         ((CCmdWindow *)context)->ProcessInput();
 }
@@ -57,9 +63,11 @@ void CCmdWindow::Open()
     m_pDialog->SetLocation(40, bottom);
     m_pDialog->SetSize(width, height);
     m_pEditbox->SetSize(width, height);
-    m_pEditbox->ResetHistoryPosition();
     m_pDialog->SetVisible(true);
     m_pDialog->RequestFocus(m_pEditbox);
+    // samp sizes its input dialog to (width + 100, bottom + 50), the outside click test uses it
+    m_nGameUiWidth = width + 100;
+    m_nGameUiHeight = bottom + 50;
     m_bEnabled = TRUE;
 }
 
@@ -69,7 +77,49 @@ void CCmdWindow::Close()
         return;
     m_pDialog->ClearFocus();
     m_pDialog->SetVisible(false);
+    GuiSetCursorMode(0, TRUE);
     m_bEnabled = FALSE;
+}
+
+void CCmdWindow::GetRect(RECT *rect)
+{
+    rect->left = 0;
+    rect->top = 0;
+    rect->right = m_nGameUiWidth;
+    rect->bottom = m_nGameUiHeight;
+}
+
+void CCmdWindow::AddRecall(const char *text)
+{
+    for (int i = MAX_RECALLS - 2; i >= 0; --i)
+        strcpy_s(m_szRecallBuffer[i + 1], m_szRecallBuffer[i]);
+    strncpy_s(m_szRecallBuffer[0], text, _TRUNCATE);
+    if (m_nTotalRecall < MAX_RECALLS)
+        ++m_nTotalRecall;
+}
+
+void CCmdWindow::RecallUp()
+{
+    if (m_nCurrentRecall < m_nTotalRecall - 1)
+    {
+        if (m_nCurrentRecall == -1)
+            strncpy_s(m_szCurrentBuffer, m_pEditbox->GetText(), _TRUNCATE);
+        ++m_nCurrentRecall;
+        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+    }
+}
+
+void CCmdWindow::RecallDown()
+{
+    --m_nCurrentRecall;
+    if (m_nCurrentRecall >= 0)
+    {
+        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+        return;
+    }
+    if (m_nCurrentRecall == -1)
+        m_pEditbox->SetText(m_szCurrentBuffer, false);
+    m_nCurrentRecall = -1;
 }
 
 void CCmdWindow::Draw()
@@ -102,36 +152,41 @@ void CCmdWindow::AddCommand(const char *name, CMDPROC command)
     }
 }
 
+// samp's dxut edit box: enter acts on its release, every character is taken, every key press but
+// escape, tab and insert is trapped; other releases go on to the game
 BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEnabled)
         return FALSE;
     switch (message)
     {
+    case WM_KEYUP:
+        if (wparam != VK_RETURN)
+            return FALSE;
+        ProcessInput();
+        return TRUE;
     case WM_CHAR:
         m_pDialog->MsgProc(message, wparam, lparam);
         return TRUE;
     case WM_KEYDOWN:
         switch (wparam)
         {
+        case VK_RETURN:
+        case VK_UP:
+        case VK_DOWN:
+            // recall is on the release (ClientHandleKeyRelease)
+            return TRUE;
         case VK_ESCAPE:
-            Close();
+            return FALSE;
+        case VK_TAB:
+            // dxut cycles the dialog's focus, the edit box is its only control
             return TRUE;
-        case VK_PRIOR:
-            if (pChatWindow)
-                pChatWindow->m_pScrollbar->Scroll(-(int)pChatWindow->m_nPageSize);
-            return TRUE;
-        case VK_NEXT:
-            if (pChatWindow)
-                pChatWindow->m_pScrollbar->Scroll(pChatWindow->m_nPageSize);
-            return TRUE;
+        case VK_INSERT:
+            m_pDialog->MsgProc(message, wparam, lparam);
+            return FALSE;
         }
-        // enter comes back through OnEvent
         m_pDialog->MsgProc(message, wparam, lparam);
         return TRUE;
-    case WM_KEYUP:
-        // the escape release would otherwise open the pause menu
-        return wparam == VK_ESCAPE || wparam == VK_RETURN;
     }
     return FALSE;
 }
@@ -147,7 +202,8 @@ void CCmdWindow::ProcessInput()
     strncpy_s(m_szInput, m_pEditbox->GetText(), _TRUNCATE);
     if (m_szInput[0])
     {
-        m_pEditbox->AddHistory(m_szInput);
+        AddRecall(m_szInput);
+        m_nCurrentRecall = -1;
         if (m_szInput[0] != '/')
         {
             if (m_pDefaultCommand)
@@ -176,7 +232,10 @@ void CCmdWindow::ProcessInput()
         m_szInput[0] = 0;
         m_pEditbox->SetText("");
     }
-    if (pChatWindow)
-        pChatWindow->ScrollToBottom();
-    Close();
+    if (m_bEnabled)
+    {
+        if (pChatWindow)
+            pChatWindow->ScrollToBottom();
+        Close();
+    }
 }

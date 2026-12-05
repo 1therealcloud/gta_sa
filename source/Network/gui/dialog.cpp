@@ -332,7 +332,6 @@ void CDialog::Show(int id, int type, const char *title, const char *text, const 
     m_pDialog->SetVisible(true);
     m_pDialog->BringToFront();
     m_bActive = TRUE;
-    GuiSetCursorMode(2, FALSE);
 }
 
 void CDialog::Hide()
@@ -358,26 +357,59 @@ void CDialog::Close(char response)
     m_pResponseProc((WORD)m_nId, (BYTE)response, (WORD)item, input);
 }
 
+// samp's server dxut dialog MsgProc, the window procedure checks it is up and acts on the result.
+// the focused input box (samp's edit box) takes every character, every key press but escape, tab and
+// insert, and enter's release (event 19 closes with 1); the list only its arrows and paging keys
 BOOL CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    if (!m_bActive || (pCmdWindow && pCmdWindow->IsActive()))
+    if (!m_bActive)
         return FALSE;
+    bool inputFocused = m_pInput->GetVisible() && m_pDialog->GetFocus() == m_pInput;
     switch (message)
     {
+    case WM_KEYUP:
+        if (inputFocused && wparam == VK_RETURN)
+        {
+            Close(1);
+            return TRUE;
+        }
+        return FALSE;
     case WM_CHAR:
+        if (!inputFocused)
+            return FALSE;
         m_pDialog->MsgProc(message, wparam, lparam);
         return TRUE;
     case WM_KEYDOWN:
-        // focused input or list first, enter in the input closes through OnEvent
+        if (inputFocused)
+        {
+            switch (wparam)
+            {
+            case VK_RETURN:
+            case VK_UP:
+            case VK_DOWN:
+                // trapped, enter acts on its release
+                return TRUE;
+            case VK_ESCAPE:
+                return FALSE;
+            case VK_TAB:
+                // dxut cycles the focus
+                return TRUE;
+            case VK_INSERT:
+                m_pDialog->MsgProc(message, wparam, lparam);
+                return FALSE;
+            }
+            m_pDialog->MsgProc(message, wparam, lparam);
+            return TRUE;
+        }
         if (m_pDialog->MsgProc(message, wparam, lparam))
             return TRUE;
-        if (wparam == VK_RETURN)
-            Close(1);
-        else if (wparam == VK_ESCAPE)
-            Close(0);
-        return TRUE;
-    case WM_KEYUP:
-        return TRUE;
+        // dxut cycles the focus on tab, and on the arrows while a control has it
+        if (wparam == VK_TAB)
+            return TRUE;
+        if (m_pDialog->GetFocus() &&
+            (wparam == VK_LEFT || wparam == VK_RIGHT || wparam == VK_UP || wparam == VK_DOWN))
+            return TRUE;
+        return FALSE;
     }
     return FALSE;
 }

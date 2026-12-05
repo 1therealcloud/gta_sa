@@ -32,21 +32,38 @@ void GuiDrawTexture(RwTexture *texture, float x, float y, float w, float h, DWOR
 // world to screen, false when behind the camera
 bool GuiWorldToScreen(const RwV3d &world, float *sx, float *sy, float *depth = nullptr);
 
-// mouse cursor owned by the gui, driven from cpad deltas
+// the gui's mouse, once a frame: position from the system cursor, clicks and wheel from the window messages
 struct GuiMouse
 {
     float x, y;
+    // samp's d3d cursor (ShowCursor), also gates the dialogs' mouse
     bool visible;
     bool left, leftPressed, leftReleased, leftDouble;
+    // wheel notches this frame
     float wheel;
     DWORD lastClickTime;
 };
 extern GuiMouse g_guiMouse;
 
-// samp's SetCursorMode: 0 off, 2 cursor and controls locked, 3 cursor with camera
+// samp's CGame::SetCursorMode: 0 game input, 1 keyboard off, 2 cursor with keyboard and camera off,
+// 3 cursor with camera off, 4 camera off without cursor. back to 0 the input returns in GuiProcessInputEnabling
 void GuiSetCursorMode(int mode, BOOL immediately);
 int GuiGetCursorMode();
+// samp's CGame::ProcessInputEnabling, every frame after the 2d stuff
+void GuiProcessInputEnabling();
+// samp's m_nInputEnableWaitFrames = 0 then ProcessInputEnabling
+void GuiForceInputEnabling();
+// samp's d3d ShowCursor
+void GuiShowCursor(bool show);
+// window mouse messages the frame's gui mouse is built from
+void GuiMouseMessage(UINT message, WPARAM wparam, LPARAM lparam);
 void GuiUpdateMouse();
+// the system cursor in gui coordinates, and back
+void GuiGetCursorPos(POINT *point);
+void GuiSetMousePos(int x, int y);
+// a mouse message's client coordinates in gui coordinates
+POINT GuiMessagePoint(LPARAM lparam);
+HWND GuiGetWindow();
 void GuiDrawCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, DWORD argb);

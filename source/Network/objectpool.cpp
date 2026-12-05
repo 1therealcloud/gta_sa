@@ -1,6 +1,7 @@
 #include "objectpool.h"
 #include "vehiclepool.h"
 #include "netutil.h"
+#include "objectmaterial.h"
 #include "../Core/World.h"
 #include "../Core/Pools.h"
 #include "../Maths/Maths.h"
@@ -59,6 +60,10 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     // COMMAND_CREATE_OBJECT
     CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
     pModel->SetAlpha(255);
+    // as sa-mp, a non zero draw distance becomes the object model's lod distance
+    uint8 modelType = pModel->GetModelType();
+    if (fDrawDistance != 0.0f && (modelType == MI_TYPE_ATOMIC || modelType == MI_TYPE_TIME || modelType == MI_TYPE_LOD))
+        pModel->SetLodDistance(fDrawDistance);
     CObject *pObject = CObject::Create(iModel, false);
     if (!pObject)
         return false;
@@ -70,7 +75,6 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
     CWorld::Add(pObject);
-    // todo: per-object draw distance (sa-mp patches the model's lod distance with fDrawDistance)
 
     NetObject *pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
@@ -92,6 +96,8 @@ bool CNetObjectPool::Delete(WORD wObjectID)
         return false;
 
     NetObject *pNet = &m_Objects[wObjectID];
+    for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
+        NetObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject *pObject = pNet->pObject;
     if (pObject)
     {
@@ -200,6 +206,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
+    NetObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     pMat->szText = nullptr;
     pMat->byteType = 1;
@@ -207,7 +214,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     strncpy(pMat->szTxd, szTxd ? szTxd : "", sizeof(pMat->szTxd) - 1);
     strncpy(pMat->szTexture, szTexture ? szTexture : "", sizeof(pMat->szTexture) - 1);
     pMat->dwColor = dwColor;
-    // todo: apply texture materials, needs a per-object rpmaterial texture/colour swap in the object's render callback
+    NetObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMaterialSize, const char *szFont, BYTE byteFontSize, BYTE byteBold, DWORD dwFontColor, DWORD dwBackgroundColor, BYTE byteAlignment, const char *szText)
@@ -216,6 +223,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
+    NetObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     size_t len = szText ? strlen(szText) : 0;
     pMat->szText = new char[len + 1];
@@ -228,7 +236,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     pMat->dwFontColor = dwFontColor;
     pMat->dwBackgroundColor = dwBackgroundColor;
     pMat->byteAlignment = byteAlignment;
-    // todo: render text materials, needs a d3d render target per material (sa-mp's CObjectMaterialText)
+    NetObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
@@ -237,7 +245,10 @@ void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
     if (!pNet || !pNet->pObject)
         return;
     pNet->bNoCameraCol = true;
-    // todo: skip bNoCameraCol objects in the camera's line of sight tests (CCam collision)
+    // the camera's collision tests skip objects whose info says CAMERA_DISALLOW_COLLISION
+    pNet->ObjectInfo = *pNet->pObject->m_pObjectInfo;
+    pNet->ObjectInfo.m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
+    pNet->pObject->m_pObjectInfo = &pNet->ObjectInfo;
 }
 
 void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)

@@ -6,6 +6,7 @@ class CPed;
 class CPlayerPed;
 class CVehicle;
 class CEntity;
+class CObject;
 class CVector;
 
 // Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
@@ -29,6 +30,11 @@ void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &
 
 // Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
 void NetHook_PickupCollected(int iIndex);
+
+// Objects/Object.cpp CObject::Render: swap in SetObjectMaterial overrides around the render; true when swapped and
+// NetHook_ObjectRenderEnd must be called (objectmaterial.cpp)
+bool NetHook_ObjectRenderBegin(CObject *pObject);
+void NetHook_ObjectRenderEnd(CObject *pObject);
 
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();

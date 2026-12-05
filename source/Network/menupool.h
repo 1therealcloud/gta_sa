@@ -48,6 +48,7 @@ public:
 
     void SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char *szTitle);
     void AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char *szText);
+    char *GetTextPointer(const char *szSuffix);
 
 private:
     NetMenu *m_pMenus[MAX_MENUS];

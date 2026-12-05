@@ -5,6 +5,7 @@
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../Network/nethooks.h" // sa-mp
 #include <new>
 #include <stdio.h>
 #include <string.h>
@@ -603,6 +604,10 @@ char *CText::Get(const char *Ident)
         memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
         return GxtErrorString;
     }
+
+    // sa-mp: SAMPxxx keys are the shown server menu's raw text
+    if (char *pMenuText = NetHook_MenuText(Ident))
+        return pMenuText;
 
     pReturnText = KeyArray.Search(Ident, &Found);
 

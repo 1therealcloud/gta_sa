@@ -1,6 +1,7 @@
 #pragma once
 
 #include "netgame.h"
+#include "../Objects/ObjectData.h"
 
 class CObject;
 class CEntity;
@@ -33,6 +34,8 @@ struct NetObject
     int iModel;
     float fDrawDistance;
     bool bNoCameraCol;
+    // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
+    CObjectInfo ObjectInfo;
     // MoveObject
     bool bIsMoving;
     CVector vecTarget;

@@ -1164,7 +1164,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed *pPed)
         return true;
     if (m_bIsFinished)
     {
-        pPed->RemoveWeaponWhenEnteringVehicle(0);
+        // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
         return true;
     }
     if (!m_pAnim)
@@ -1577,7 +1577,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
         m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsToClear);
     if (m_nNumGettingInToClear)
         m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInToClear;
-    pPed->RemoveWeaponWhenEnteringVehicle(0);
+    // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
         pPed->m_nPedFlags.bRenderPedInCar = false;
     else
@@ -1675,7 +1675,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
         m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInToClear;
     CCarEnterExit::RemoveGetInAnims(*pPed);
     CCarEnterExit::AddInCarAnim(*m_pTargetVehicle, pPed, true);
-    pPed->RemoveWeaponWhenEnteringVehicle(0);
+    // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != MODEL_BUS)  // the bus model
         pPed->m_nPedFlags.bRenderPedInCar = false;
     else

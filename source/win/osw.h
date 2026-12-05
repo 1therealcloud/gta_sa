@@ -39,6 +39,11 @@ extern "C" char **GetVideoModeStringArray_();
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 RwUInt8 isCurrentModeFullscreen();
 bool IsForeground();
+// sa-mp: windowed mode (alt+enter)
+RwBool IsWindowedMode();
+void ToggleWindowedMode();
+// audio keeps playing: focused, or windowed in the background
+bool IsAudioForeground();
 // pumps the window's messages
 void MessageLoop();
 long DInput_InitMouseDevice(bool exclusive);  // an HRESULT

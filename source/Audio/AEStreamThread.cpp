@@ -88,7 +88,8 @@ DWORD WINAPI CAEStreamThread::MainLoop(void *pData)
 
     while (_this->m_bActive)
     {
-        Foreground = IsForeground();
+        // sa-mp: windowed keeps streaming in the background
+        Foreground = IsAudioForeground();
 
         if (Foreground)
         {

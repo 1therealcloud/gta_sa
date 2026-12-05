@@ -494,8 +494,8 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
         }
         if (nv->iObjectiveMarker == -1)
         {
-            nv->iObjectiveMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0, BLIPDISPLAY_BOTH, (Char *)"");
-            #pragma todo("sa-mp colour 1006 (objective) has no engine palette entry, using 0")
+            // samp colour 1006: yellow, raw rgba passes through GetRadarTraceColour
+            nv->iObjectiveMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0xE2C063FF, BLIPDISPLAY_BOTH, (Char *)"");
             CRadar::ChangeBlipDisplay(nv->iObjectiveMarker, BLIPDISPLAY_BOTH);
         }
         return;
@@ -510,8 +510,8 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
     bool bShow = !pVehicle->pDriver && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
     if (bShow && nv->iMarker == -1)
     {
-        #pragma todo("sa-mp colour 1004 (unoccupied vehicle) has no engine palette entry, using 0")
-        nv->iMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0, BLIPDISPLAY_BLIPONLY, (Char *)"");
+        // samp colour 1004: faint grey-blue, alpha 0x40
+        nv->iMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0x89A4C440, BLIPDISPLAY_BLIPONLY, (Char *)"");
     }
     else if (!bShow && nv->iMarker != -1)
     {

@@ -98,7 +98,8 @@ void CScoreBoard::Show(BOOL show)
         Recalc();
         m_nPlayerCount = -1;
         m_bToggle = TRUE;
-        GuiSetCursorMode(2, FALSE);
+        // samp: mode 3, mouse only, the player can still move
+        GuiSetCursorMode(3, FALSE);
         m_pDialog->SetVisible(true);
         m_pDialog->BringToFront();
         m_pDialog->RequestFocus(m_pList);

@@ -133,13 +133,11 @@ void GuiUpdateMouse()
         g_guiMouse.leftDouble = now - g_guiMouse.lastClickTime < GetDoubleClickTime();
         g_guiMouse.lastClickTime = now;
     }
-    // samp: the cursor owns the mouse, keep it away from the camera and weapons
+    // samp: the cursor owns the whole mouse (look, buttons, wheel), mode 2 also takes the keyboard
     ms.m_AmountMoved.x = ms.m_AmountMoved.y = 0.0f;
+    ms.m_bLeftButton = ms.m_bRightButton = ms.m_bWheelMovedUp = ms.m_bWheelMovedDown = false;
     if (s_cursorMode == 2)
-    {
-        ms.m_bLeftButton = ms.m_bRightButton = ms.m_bWheelMovedUp = ms.m_bWheelMovedDown = false;
         pad->DisablePlayerControls |= DISABLE_CONTROLS_SAMP_GUI;
-    }
     else
         pad->DisablePlayerControls &= ~DISABLE_CONTROLS_SAMP_GUI;
 }

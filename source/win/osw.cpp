@@ -1000,22 +1000,6 @@ static void ResizeCameraToClient()
     RsEventHandler(rsCAMERASIZE, &rect);
 }
 
-static void LoadWindowedRect()
-{
-    DWORD values[4], type;
-    const char *names[4] = {"WindowLeft", "WindowTop", "WindowRight", "WindowBottom"};
-
-    for (int i = 0; i < 4; i++)
-    {
-        if (ReadRegistryValue(names[i], &values[i], &type, sizeof(DWORD)) != ERROR_SUCCESS || type != REG_DWORD)
-            return;
-    }
-    s_windowedRect.left = (LONG)values[0];
-    s_windowedRect.top = (LONG)values[1];
-    s_windowedRect.right = (LONG)values[2];
-    s_windowedRect.bottom = (LONG)values[3];
-}
-
 static void SaveWindowedRect()
 {
     HWND window = (HWND)PSGLOBAL(m_field0);
@@ -1032,18 +1016,15 @@ static void SaveWindowedRect()
         placement.rcNormalPosition.bottom - placement.rcNormalPosition.top < 100)
         return;
 
-    // rcNormalPosition is in workspace coordinates: screen ones for the registry
+    // rcNormalPosition is in workspace coordinates: screen ones for SetWindowPos
     MONITORINFO info;
     info.cbSize = sizeof(info);
     if (GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info))
         OffsetRect(&placement.rcNormalPosition, info.rcWork.left - info.rcMonitor.left,
                    info.rcWork.top - info.rcMonitor.top);
 
+    // session only, never written to the registry
     s_windowedRect = placement.rcNormalPosition;
-    WriteRegistryDword("WindowLeft", (DWORD)s_windowedRect.left);
-    WriteRegistryDword("WindowTop", (DWORD)s_windowedRect.top);
-    WriteRegistryDword("WindowRight", (DWORD)s_windowedRect.right);
-    WriteRegistryDword("WindowBottom", (DWORD)s_windowedRect.bottom);
 }
 
 // the windowed rect to use: the saved one if it's still on a monitor, else centred with the given client size
@@ -1052,9 +1033,6 @@ static RECT GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
     HWND window = (HWND)PSGLOBAL(m_field0);
     RECT rect;
     MONITORINFO info;
-
-    if (s_windowedRect.right <= s_windowedRect.left)
-        LoadWindowedRect();
 
     if (s_windowedRect.right > s_windowedRect.left && MonitorFromRect(&s_windowedRect, MONITOR_DEFAULTTONULL))
         return s_windowedRect;

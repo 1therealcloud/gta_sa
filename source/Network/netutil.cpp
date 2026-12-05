@@ -189,11 +189,9 @@ void NetSetPedModel(CPed *pPed, int iSkin)
         return;
     if (pPed->m_nModelIndex == iSkin)
         return;
-    AssocGroupId animGrp = pPed->m_motionAnimGroup;
     pPed->DeleteRwObject();
     pPed->m_nModelIndex = -1;
     pPed->SetModelIndex(iSkin);
-    pPed->m_motionAnimGroup = animGrp;
     // sa-mp's CPed::SetModelIndex re-inits the speech entity so the voice follows the skin (0x4e68d0)
     pPed->m_PedSpeechAudioEntity.Initialise(pPed);
 }

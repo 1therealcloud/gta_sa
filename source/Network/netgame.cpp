@@ -1078,6 +1078,11 @@ bool NetIsNetworkLaunch()
     return s_iNetwork != 0;
 }
 
+bool NetHook_UsePlayerPedAnims()
+{
+    return !pNetGame || pNetGame->GetSettings()->bUseCJWalk;
+}
+
 bool NetCheckClientFiles()
 {
     static const char *s_aszFiles[] = {

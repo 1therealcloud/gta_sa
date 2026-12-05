@@ -97,6 +97,8 @@ public:
     void ApplySpecialAction(BYTE byteSpecialAction);
     BYTE GetSpecialAction();
     void ProcessSpecialActions();
+    DWORD m_dwAnimation = 0;
+    bool m_bAnimationSent = false;
     WORD GetAimedPlayer() { return m_wAimedPlayer; }
     WORD GetAimedActor() { return m_wAimedActor; }
     void ProcessSurfing();

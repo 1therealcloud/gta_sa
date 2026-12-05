@@ -1,4 +1,9 @@
 #include "netanims.h"
+#include "nethooks.h"
+#include "netutil.h"
+#include "../Core/KeyGen.h"
+#include "../Animation/AnimBlendHierarchy.h"
+#include "../Peds/PlayerPed.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Peds/Ped.h"
@@ -1844,6 +1849,59 @@ const char *NetGetAnimationName(short sIndex)
     return s_szAnimationNames[sIndex - 1];
 }
 
+// sa-mp's queued anim (its AddAnimation/BlendAnimation hooks on the local clump)
+static int s_iQueuedGroup;
+static int s_iQueuedAnim;
+static float s_fQueuedDelta;
+static bool s_bHaveQueued;
+static DWORD s_dwAnimKeys[NET_NUM_ANIMATIONS];
+static bool s_bKeysReady;
+
+void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta)
+{
+    CPlayerPed *pLocal = NetGetLocalPed();
+    if (!pLocal || !pClump || (RpClump *)pLocal->GetRwObject() != pClump)
+        return;
+    // the plain idle (ped group, anim 160) is not queued
+    if (iGroup == 0 && iAnim == 0xa0)
+        return;
+    s_iQueuedGroup = iGroup;
+    s_iQueuedAnim = iAnim;
+    if (fDelta >= 0.0f)
+        s_fQueuedDelta = fDelta;
+    s_bHaveQueued = true;
+}
+
+// sa-mp matches by the anim name's key only, the first table entry wins
+static WORD FindAnimationByKey(DWORD dwKey)
+{
+    if (!s_bKeysReady)
+    {
+        for (int i = 0; i < NET_NUM_ANIMATIONS; i++)
+        {
+            const char *szSep = strchr(s_szAnimationNames[i], ':');
+            s_dwAnimKeys[i] = szSep ? CKeyGen::GetUppercaseKey(szSep + 1) : 0;
+        }
+        s_bKeysReady = true;
+    }
+    for (int i = 0; i < NET_NUM_ANIMATIONS; i++)
+        if (s_dwAnimKeys[i] == dwKey)
+            return (WORD)(i + 1);
+    return 0xffff;
+}
+
+static DWORD PackQueuedAnimation()
+{
+    if (!s_bHaveQueued)
+        return 0;
+    CAnimBlendStaticAssociation *pStatic =
+        CAnimManager::GetAnimAssociation((AssocGroupId)s_iQueuedGroup, (AnimationId)s_iQueuedAnim);
+    DWORD dwKey = (pStatic && pStatic->GetAnimHierarchy()) ? pStatic->GetAnimHierarchy()->GetHashKey() : 0;
+    short sIndex = (short)FindAnimationByKey(dwKey);
+    BYTE byteSpeed = (BYTE)(int)s_fQueuedDelta;
+    return (DWORD)(int)sIndex | ((0xffff8000u | (DWORD)byteSpeed) << 16);
+}
+
 DWORD NetGetPackedAnimation(CPed *pPed)
 {
     if (!pPed || !pPed->GetRwObject())
@@ -1852,9 +1910,8 @@ DWORD NetGetPackedAnimation(CPed *pPed)
     CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_PRIMARY);
     while (pTask && pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
         pTask = pTask->GetSubTask();
-    // todo: queued anims (sa-mp's hooked BlendAnimation fallback) are not packed
     if (!pTask)
-        return 0;
+        return pPed == NetGetLocalPed() ? PackQueuedAnimation() : 0;
     CTaskSimpleRunNamedAnim *pAnim = (CTaskSimpleRunNamedAnim *)pTask;
     WORD wIndex = NetFindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
     BYTE byteSpeed = (BYTE)(int)pAnim->GetRawBlendDelta();

@@ -494,7 +494,17 @@ void CLocalPlayer::SendOnFootFullSyncData()
         ofSync.wSurfInfo = m_wSurfingID;
     }
 
-    ofSync.iCurrentAnimationID = NetGetPackedAnimation(pPed);
+    // sa-mp keeps the last non zero anim until it has been sent once
+    DWORD dwAnim = NetGetPackedAnimation(pPed);
+    if (dwAnim)
+    {
+        m_dwAnimation = dwAnim;
+        m_bAnimationSent = false;
+    }
+    else if (m_dwAnimation && m_bAnimationSent)
+        m_dwAnimation = 0;
+    ofSync.iCurrentAnimationID = m_dwAnimation;
+    m_bAnimationSent = true;
 
     if (HasDataChanged(&ofSync, &m_OnFootData, sizeof(ofSync), &m_dwLastUpdateOnFootData))
     {
@@ -655,7 +665,8 @@ void CLocalPlayer::SendAimSyncData()
     aimSync.byteCamMode = (BYTE)cam.Mode;
     aimSync.vecAimf1 = cam.Front;
     aimSync.vecAimPos = cam.Source;
-    aimSync.fAimZ = cam.Alpha;
+    // sa-mp sends the ped's look pitch, which the remote's aiming reads back
+    aimSync.fAimZ = pPed->GetPlayerData() ? pPed->GetPlayerData()->m_fLookPitch : 0.0f;
     // sa-mp reads Cams[0].FOV as (fov - 35) / 35, scaled by 63
     aimSync.byteCamExtZoom = (BYTE)((int)((TheCamera.Cams[0].FOV - 35.0f) / 35.0f * 63.0f) & 0x3F);
 

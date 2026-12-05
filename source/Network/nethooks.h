@@ -7,6 +7,7 @@ class CPlayerPed;
 class CVehicle;
 class CEntity;
 class CVector;
+struct RpClump;
 
 // Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
 // returns true when state was swapped and NetHook_PlayerPedProcessControlEnd must be called (remoteplayer.cpp)
@@ -29,6 +30,10 @@ void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &
 
 // Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
 void NetHook_PickupCollected(int iIndex);
+
+// Animation/AnimManager.cpp AddAnimation/BlendAnimation by group and id: the local ped's last queued anim,
+// packed by sa-mp when no named anim task runs (netanims.cpp); fDelta < 0 keeps the last blend
+void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta);
 
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();
